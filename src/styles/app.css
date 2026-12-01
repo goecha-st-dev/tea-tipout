@@ -480,3 +480,9 @@ body {
   .preset-row { grid-template-columns: minmax(0, 1fr) minmax(5rem, 0.75fr) auto; }
   .cocktail-subtotal { min-width: 5.5rem; }
 }
+
+.checkbox-field { display: grid; align-content: center; gap: 0.35rem; }
+.checkbox-field label { display: flex; align-items: center; gap: 0.65rem; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.checkbox-field input { width: 1.15rem; height: 1.15rem; accent-color: var(--tea-accent); cursor: pointer; }
+.checkbox-field input:focus-visible { outline: 3px solid var(--tea-accent); outline-offset: 2px; }
+.checkbox-field small { color: var(--tea-muted); font-size: 0.73rem; line-height: 1.4; }

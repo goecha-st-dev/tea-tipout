@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allocate, cents, hourUnits } from '../src/lib/money.ts';
-import { initialState, demoState } from '../src/lib/defaults.ts';
+import { DEFAULT_DRINKS, initialState } from '../src/lib/defaults.ts';
+import { demoState } from './fixtures.mjs';
 import { calculateSettlement } from '../src/lib/settlement.ts';
 import { normalizeState } from '../src/lib/storage.ts';
 
@@ -131,4 +132,15 @@ test('old dollar exclusions survive migration without silently changing values',
   assert.equal(migrated.drinks.find(drink => drink.id === 'espresso').price, '18.00');
   assert.equal(calculateSettlement(migrated).totals.excludedCents, expected);
   assert.deepEqual(migrated.servers[0].excludedQuantities, {});
+});
+
+test('new service has no example values and uses equal server split', () => {
+  const state = initialState('2026-11-30');
+  assert.equal(state.serverSplit, 'equal');
+  assert.equal(state.servers.length, 1);
+  assert.equal(state.servers[0].reportedTips, '');
+  assert.equal(state.servers[0].netSales, '');
+  assert.equal(state.servers[0].hours, '');
+  assert.ok(state.support.every(person => person.eligibleHours === ''));
+  assert.deepEqual(DEFAULT_DRINKS.map(drink => drink.price), ['18.00', '18.00', '8.00', '15.00']);
 });

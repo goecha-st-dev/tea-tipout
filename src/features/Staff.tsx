@@ -1,7 +1,8 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Choice, Field } from '@/components/ui/field';
+import { Field } from '@/components/ui/field';
+import { CheckboxField } from '@/components/ui/checkbox-field';
 import { Form } from '@/components/ui/form';
 import { ADD_ROLE_LABELS, ROLE_DESCRIPTIONS } from '@/config/ui';
 import { roleName, ROLE_ORDER, newSupport } from '@/lib/defaults';
@@ -36,22 +37,20 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
         <CardHeader>
           <div>
             <CardTitle>Distribution settings</CardTitle>
-            <p>Server take-home is equal by default. Switch to hours only when needed.</p>
+            <p>Equal server take-home is the default. Enable the hours-based split only when needed.</p>
           </div>
         </CardHeader>
         <CardContent>
           <Form className="form-grid" aria-label="Distribution settings">
-            <Choice
-              label="Server payout split"
-              value={state.serverSplit}
+            <CheckboxField
+              label="Split server take-home by hours"
+              hint="Off by default. Enable only when server payouts should be proportional to hours worked."
+              checked={state.serverSplit === 'hours'}
               onChange={(event) => onChange({
                 ...state,
-                serverSplit: event.target.value as SplitMode,
+                serverSplit: event.target.checked ? 'hours' : 'equal',
               })}
-            >
-              <option value="equal">Equal take-home for every server</option>
-              <option value="hours">Proportional to server hours</option>
-            </Choice>
+            />
             <Field
               label="Churchill handoff time (reference)"
               type="time"

@@ -6,7 +6,7 @@ import { Field } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 import { APP_TEXT } from '@/config/ui';
 import { HistoryPanel, Reports, Results, Staff } from '@/features';
-import { demoState, initialState } from '@/lib/defaults';
+import { initialState } from '@/lib/defaults';
 import { calculateSettlement } from '@/lib/settlement';
 import { downloadText, loadState, normalizeState, saveState } from '@/lib/storage';
 
@@ -129,7 +129,6 @@ const App = () => {
     <Layout
       header={
         <WorkflowHeader
-          onLoadExample={() => replace(demoState())}
           onNewService={() => replace(initialState())}
         />
       }

@@ -79,7 +79,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       continue;
     }
     const weights = staff.map(e => readHours(e.eligibleHours, `${e.name || role} eligible hours`));
-    if (pools[role] > 0 && sum(weights) === 0) errors.push(`Enter eligible hours for ${role} recipients.`);
+    if (role !== 'busser' && pools[role] > 0 && sum(weights) === 0) errors.push(`Enter eligible hours for ${role} recipients.`);
     // Bussers are traditionally equal; other recipients share the daily pool by eligible hours.
     const shares = allocate(pools[role], role === 'busser' ? staff.map(() => 1) : weights);
     for (const [index, employee] of staff.entries()) {
