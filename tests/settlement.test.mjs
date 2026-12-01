@@ -234,7 +234,31 @@ test('new service defaults to host equal split and blank cocktail food sales', (
   const service = initialState();
   assert.equal(service.version, 3);
   assert.equal(service.supportSplitByHours.host, false);
-  assert.equal(service.supportSplitByHours.runner, true);
+  assert.equal(service.supportSplitByHours.runner, false);
+  assert.equal(service.supportSplitByHours.bartender, false);
   assert.equal(service.serverSplit, 'equal');
   assert.equal(service.servers[0].cocktailFoodSales, '');
+});
+
+test('all support role hours stay off unless explicitly opted in on a new service', () => {
+  const service = initialState('2026-11-30');
+  assert.deepEqual(service.supportSplitByHours, {
+    busser: false, runner: false, bartender: false, host: false,
+  });
+  service.supportSplitByHours.runner = true;
+  assert.equal(service.supportSplitByHours.runner, true);
+});
+
+test('legacy hourly role configuration remains enabled during v2 migration', () => {
+  const state = demoState();
+  const { supportSplitByHours, ...old } = state;
+  const v2 = {
+    ...old,
+    version: 2,
+    servers: old.servers.map(({ cocktailFoodSales, ...server }) => server),
+  };
+  const migrated = normalizeState(v2);
+  assert.ok(migrated);
+  assert.equal(migrated.supportSplitByHours.runner, true);
+  assert.equal(migrated.supportSplitByHours.bartender, true);
 });

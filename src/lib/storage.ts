@@ -64,6 +64,7 @@ export const validState = (value: unknown): value is ServiceState =>
 
 /** Derive the old 5%-eligible food base without treating full food sales as cocktail food sales. */
 const legacyCocktailFoodSales = (server: Record<string, unknown>): string => {
+  if (!(String(server.foodSales ?? '')).trim() && !(String(server.signatureSales ?? '')).trim()) return '';
   try {
     const total = cents(String(server.foodSales ?? ''), 'Historical food sales');
     const signature = cents(String(server.signatureSales ?? ''), 'Historical signature sales');

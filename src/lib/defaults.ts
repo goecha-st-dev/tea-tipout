@@ -27,7 +27,7 @@ function localDate(): string {
 export function initialState(date = localDate()): ServiceState {
   return {
     version: 3, date, handoffTime: '16:00', serverSplit: 'equal',
-    supportSplitByHours: { busser: false, runner: true, bartender: true, host: false },
+    supportSplitByHours: { busser: false, runner: false, bartender: false, host: false },
     drinks: DEFAULT_DRINKS.map(x => ({ ...x })),
     servers: [newServer()],
     support: [

@@ -52,7 +52,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       }
       return legacy + byQuantity;
     }));
-    if (rowExcluded > rowLiquor) errors.push(`${name}: excluded cocktail sales (${(rowExcluded / 100).toFixed(2)}) exceed liquor sales (${(rowLiquor / 100).toFixed(2)}). Check saved dollar exclusions and quantities.`);
+    if (rowExcluded > rowLiquor) errors.push(`${name}: excluded cocktail sales ($${(rowExcluded / 100).toFixed(2)}) exceed liquor sales ($${(rowLiquor / 100).toFixed(2)}). Check saved dollar exclusions and quantities.`);
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
     signatureQty += rowSigQty; signatureSales += rowSigSales; excluded += rowExcluded;
