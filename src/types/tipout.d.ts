@@ -1,91 +1,85 @@
-// Shared application types. These declarations are global by design.
-// Do not import them from components or utility modules.
-export {};
+type Role = 'busser' | 'runner' | 'bartender' | 'host';
+type SplitMode = 'equal' | 'hours';
 
-declare global {
-  type Role = 'busser' | 'runner' | 'bartender' | 'host';
-  type SplitMode = 'equal' | 'hours';
-
-  interface DrinkPreset { id: string; name: string }
-  interface ServerReport {
-    id: string;
-    name: string;
-    netSales: string;
-    reportedTips: string;
-    foodSales: string;
-    liquorSales: string;
-    signatureQty: string;
-    signatureSales: string;
-    hours: string;
-    excludedSales: Record<string, string>;
-  }
-  interface SupportEmployee {
-    id: string;
-    role: Role;
-    name: string;
-    outlet: string;
-    eligibleHours: string;
-    /** Blank means calculated payout; a value including 0 means manual override. */
-    override: string;
-  }
-  interface ServiceState {
-    version: 1;
-    date: string;
-    handoffTime: string;
-    serverSplit: SplitMode;
-    drinks: DrinkPreset[];
-    servers: ServerReport[];
-    support: SupportEmployee[];
-  }
-  interface CalculatedEmployee extends SupportEmployee {
-    suggestedCents: number;
-    actualCents: number;
-  }
-  interface SupportAssignment {
-    employeeId: string;
-    employeeName: string;
-    role: Role;
-    serverId: string;
-    serverName: string;
-    cents: number;
-  }
-  interface Transfer {
-    fromId: string;
-    toId: string;
-    cents: number;
-  }
-  interface ServerSettlement {
-    id: string;
-    name: string;
-    reportedCents: number;
-    hours: number;
-    supportPaidCents: number;
-    transferInCents: number;
-    transferOutCents: number;
-    takeHomeCents: number;
-    targetCents: number;
-  }
-  interface Settlement {
-    errors: string[];
-    totals: {
-      salesCents: number;
-      tipsCents: number;
-      foodCents: number;
-      liquorCents: number;
-      signatureQty: number;
-      signatureSalesCents: number;
-      excludedCents: number;
-      eligibleLiquorCents: number;
-      busserPoolCents: number;
-      runnerPoolCents: number;
-      bartenderPoolCents: number;
-      hostPoolCents: number;
-      supportCents: number;
-      serverPoolCents: number;
-    };
-    employees: CalculatedEmployee[];
-    assignments: SupportAssignment[];
-    transfers: Transfer[];
-    servers: ServerSettlement[];
-  }
+interface DrinkPreset { id: string; name: string }
+interface ServerReport {
+  id: string;
+  name: string;
+  netSales: string;
+  reportedTips: string;
+  foodSales: string;
+  liquorSales: string;
+  signatureQty: string;
+  signatureSales: string;
+  hours: string;
+  excludedSales: Record<string, string>;
+}
+interface SupportEmployee {
+  id: string;
+  role: Role;
+  name: string;
+  outlet: string;
+  eligibleHours: string;
+  /** Blank means calculated payout; a value including 0 means manual override. */
+  override: string;
+}
+interface ServiceState {
+  version: 1;
+  date: string;
+  handoffTime: string;
+  serverSplit: SplitMode;
+  drinks: DrinkPreset[];
+  servers: ServerReport[];
+  support: SupportEmployee[];
+}
+interface CalculatedEmployee extends SupportEmployee {
+  suggestedCents: number;
+  actualCents: number;
+}
+interface SupportAssignment {
+  employeeId: string;
+  employeeName: string;
+  role: Role;
+  serverId: string;
+  serverName: string;
+  cents: number;
+}
+interface Transfer {
+  fromId: string;
+  toId: string;
+  cents: number;
+}
+interface ServerSettlement {
+  id: string;
+  name: string;
+  reportedCents: number;
+  hours: number;
+  supportPaidCents: number;
+  transferInCents: number;
+  transferOutCents: number;
+  takeHomeCents: number;
+  targetCents: number;
+}
+interface Settlement {
+  errors: string[];
+  totals: {
+    salesCents: number;
+    tipsCents: number;
+    foodCents: number;
+    liquorCents: number;
+    signatureQty: number;
+    signatureSalesCents: number;
+    excludedCents: number;
+    eligibleLiquorCents: number;
+    busserPoolCents: number;
+    runnerPoolCents: number;
+    bartenderPoolCents: number;
+    hostPoolCents: number;
+    supportCents: number;
+    serverPoolCents: number;
+  };
+  employees: CalculatedEmployee[];
+  assignments: SupportAssignment[];
+  transfers: Transfer[];
+  servers: ServerSettlement[];
 }
