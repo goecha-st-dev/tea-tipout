@@ -93,3 +93,5 @@ interface SavedSettlement {
   at: string;
   state: ServiceState;
 }
+
+type ServerFieldKey = Exclude<keyof ServerReport, 'id' | 'excludedSales' | 'excludedQuantities'>;
