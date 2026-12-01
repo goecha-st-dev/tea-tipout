@@ -1,26 +1,30 @@
 /* Tea Tipout presentation layer. Keep shadcn tokens in index.css. */
 :root {
-  --tea-accent: #08746d;
-  --tea-accent-hover: #08635d;
-  --tea-accent-soft: #e4f4f1;
-  --tea-ink: #172b34;
-  --tea-muted: #526872;
-  --tea-canvas: #f3f7f6;
-  --tea-panel: #ffffff;
-  --tea-outline: #d9e5e2;
-  --tea-shadow: 0 12px 32px rgb(20 52 54 / 6%);
+  /* Warm heritage palette with legible contrast on mobile. */
+  --tea-accent: #702a43;
+  --tea-accent-hover: #542036;
+  --tea-accent-soft: #f6eae9;
+  --tea-gold: #8b622f;
+  --tea-ink: #302329;
+  --tea-muted: #5c4e51;
+  --tea-canvas: #f8f4ec;
+  --tea-panel: #fffefa;
+  --tea-outline: #d4c5b2;
+  --tea-shadow: 0 10px 28px rgb(61 36 37 / 8%);
+  --tea-heading-font: Georgia, 'Times New Roman', serif;
 }
 
 .dark {
-  --tea-accent: #6cddd0;
-  --tea-accent-hover: #8be8dc;
-  --tea-accent-soft: #173b3d;
-  --tea-ink: #e8f4f2;
-  --tea-muted: #a9bfbd;
-  --tea-canvas: #101b20;
-  --tea-panel: #1a2a30;
-  --tea-outline: #345057;
-  --tea-shadow: 0 12px 32px rgb(0 0 0 / 20%);
+  --tea-accent: #efb8c9;
+  --tea-accent-hover: #f4c9d7;
+  --tea-accent-soft: #442b36;
+  --tea-gold: #e6bd7f;
+  --tea-ink: #fff5ed;
+  --tea-muted: #e4d1c8;
+  --tea-canvas: #251e21;
+  --tea-panel: #34282e;
+  --tea-outline: #715864;
+  --tea-shadow: 0 10px 28px rgb(0 0 0 / 20%);
 }
 
 body {
@@ -29,9 +33,9 @@ body {
 }
 
 .app-shell {
-  width: min(100% - 2.5rem, 1180px);
+  width: min(100% - 2rem, 1180px);
   margin-inline: auto;
-  padding-block: 1.5rem 3rem;
+  padding-block: 1rem 3rem;
 }
 
 .app-shell > main {
@@ -61,24 +65,39 @@ body {
 }
 
 .brand { gap: 0.9rem; min-width: 0; }
-.brand-mark {
-  width: 3rem;
-  height: 3rem;
+.brand-logo-frame {
+  width: 4.5rem;
+  height: 4.9rem;
+  position: relative;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 1rem;
-  color: white;
-  background: linear-gradient(145deg, #11978b, #095d62);
-  box-shadow: 0 8px 18px rgb(8 116 109 / 22%);
+  overflow: hidden;
+  border: 1px solid var(--tea-outline);
+  border-radius: .45rem;
+  background: #fff;
 }
+.brand-logo-fallback {
+  color: #956b43;
+  font: 700 1.5rem var(--tea-heading-font);
+  letter-spacing: -.04em;
+}
+.brand-logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+.brand-logo[hidden] { display: none; }
 
 .eyebrow,
 .brand .eyebrow,
 .hero-kicker {
   display: block;
-  font-size: 0.69rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 750;
   letter-spacing: 0.12em;
   line-height: 1.5;
   text-transform: uppercase;
@@ -87,8 +106,9 @@ body {
 .brand .eyebrow { color: var(--tea-accent); }
 .brand h1 {
   margin: 0;
-  font-size: clamp(1.35rem, 2.6vw, 1.75rem);
-  font-weight: 800;
+  font-family: var(--tea-heading-font);
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+  font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.035em;
 }
@@ -101,24 +121,25 @@ body {
   overflow: hidden;
   padding: clamp(1.5rem, 4vw, 2.5rem);
   border-radius: 1.25rem;
-  color: #f7fffe;
-  background: radial-gradient(circle at 90% 15%, rgb(82 216 196 / 27%), transparent 30%), linear-gradient(120deg, #123e47 0%, #086b67 100%);
-  box-shadow: 0 14px 32px rgb(10 65 69 / 15%);
+  color: #fff8ee;
+  background: radial-gradient(circle at 92% 12%, rgb(206 163 100 / 14%), transparent 40%), linear-gradient(120deg, #4f2034 0%, #702b43 100%);
+  box-shadow: 0 14px 32px rgb(57 25 39 / 16%);
 }
 
-.hero-kicker { color: #a9eee2; margin-bottom: 0.5rem; }
+.hero-kicker { color: #f4d5a8; margin-bottom: 0.7rem; }
 .hero h2 {
   margin: 0;
-  font-size: clamp(1.55rem, 3.7vw, 2.6rem);
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.04em;
+  font-family: var(--tea-heading-font);
+  font-size: clamp(1.75rem, 3.7vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.018em;
 }
 .hero p {
   max-width: 60ch;
   margin: 0.75rem 0 0;
-  color: #daf1ed;
-  line-height: 1.55;
+  color: #fff4e9;
+  line-height: 1.65;
 }
 .hero-icon {
   flex: 0 0 4rem;
@@ -133,7 +154,7 @@ body {
 
 .metric-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
 }
 .metric {
@@ -175,15 +196,15 @@ body {
 .dark .notice { background: #423319; color: #ffe0a5; }
 
 .ui-button {
-  min-height: 2.65rem;
+  min-height: 2.875rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
   padding: 0.65rem 1rem;
   border: 1px solid transparent;
-  border-radius: 0.65rem;
-  font-size: 0.88rem;
+  border-radius: 0.55rem;
+  font-size: 0.95rem;
   line-height: 1.2;
   font-weight: 700;
   white-space: normal;
@@ -199,8 +220,8 @@ body {
 }
 .ui-button:disabled { opacity: 0.45; cursor: not-allowed; }
 .ui-button:not(:disabled):active { transform: translateY(1px); }
-.ui-button-default { color: white; background: #08746d; }
-.ui-button-default:not(:disabled):hover { background: #08635d; }
+.ui-button-default { color: #fff; background: #702a43; }
+.ui-button-default:not(:disabled):hover { background: #542036; }
 .ui-button-outline {
   color: var(--tea-ink);
   background: var(--tea-panel);
@@ -236,10 +257,10 @@ body {
 .tabs .ui-button.selected,
 .tabs .ui-button[aria-current="step"] {
   color: #fff;
-  background: #08746d;
-  box-shadow: 0 2px 7px rgb(8 116 109 / 16%);
+  background: #702a43;
+  box-shadow: 0 2px 7px rgb(71 28 44 / 17%);
 }
-.tabs .ui-button.selected:hover { color: #fff; background: #08635d; }
+.tabs .ui-button.selected:hover { color: #fff; background: #542036; }
 
 .app-content { min-width: 0; }
 .app-content > :where(*) + * { margin-top: 1rem; }
@@ -268,9 +289,10 @@ body {
   gap: 0.5rem;
   margin: 0;
   color: var(--tea-ink);
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: var(--tea-heading-font);
+  font-size: 1.24rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .ui-card-header p { margin: 0.45rem 0 0; color: var(--tea-muted); font-size: 0.84rem; line-height: 1.5; }
 .ui-card-content { padding: 1.35rem 1.5rem 1.5rem; }
@@ -279,19 +301,19 @@ body {
 .ui-card-header .eyebrow { margin-bottom: 0.4rem; color: var(--tea-muted); }
 
 .field { min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
-.field > label { color: var(--tea-ink); font-weight: 650; font-size: 0.8rem; }
+.field > label { color: var(--tea-ink); font-weight: 700; font-size: .93rem; }
 .field-control { position: relative; display: flex; align-items: center; }
 .field :is(input, select) {
   min-width: 0;
   width: 100%;
-  min-height: 2.55rem;
+  min-height: 2.95rem;
   padding: 0.62rem 0.8rem;
   border: 1px solid var(--tea-outline);
   border-radius: 0.6rem;
   outline: 0;
   background: var(--tea-panel);
   color: var(--tea-ink);
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
   transition: box-shadow 140ms ease, border-color 140ms ease;
 }
@@ -310,7 +332,7 @@ body {
   pointer-events: none;
 }
 .field-adornment + input { padding-left: 1.65rem; }
-.field small { color: var(--tea-muted); font-size: 0.73rem; line-height: 1.4; }
+.field small { color: var(--tea-muted); font-size: .81rem; line-height: 1.5; }
 
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 1rem; margin-bottom: 1rem; }
@@ -325,7 +347,7 @@ body {
   border-radius: 0.85rem;
   background: color-mix(in srgb, var(--tea-canvas) 70%, var(--tea-panel));
 }
-.sub-panel h3 { margin: 0 0 0.85rem; font-size: 0.9rem; font-weight: 750; }
+.sub-panel h3 { margin: 0 0 0.85rem; font-family: var(--tea-heading-font); font-size: 1.15rem; font-weight: 700; }
 
 .pool-value { flex-direction: column; align-items: flex-end; gap: 0.15rem; text-align: right; flex-shrink: 0; }
 .pool-value small { color: var(--tea-muted); font-size: 0.72rem; }
@@ -398,7 +420,7 @@ body {
 }
 
 @media (max-width: 640px) {
-  .app-shell { width: min(100% - 1.5rem, 1180px); padding-top: 0.75rem; }
+  .app-shell { width: min(100% - 1.25rem, 1180px); padding-top: 0.5rem; }
   .site-header { align-items: flex-start; gap: 1rem; flex-direction: column; }
   .header-actions { width: 100%; flex-wrap: wrap; }
   .header-actions > .ui-button { flex: 1 1 auto; }
@@ -409,7 +431,7 @@ body {
   .form-grid, .preset-grid { grid-template-columns: 1fr; }
   .ui-card-header { flex-wrap: wrap; padding: 1.15rem 1rem 0.85rem; }
   .ui-card-content { padding: 1.1rem 1rem 1.2rem; }
-  .tabs .ui-button { flex-basis: calc(50% - 0.25rem); }
+  .tabs .ui-button { flex-basis: calc(50% - 0.25rem); min-height: 3rem; }
   .history-row { align-items: flex-start; flex-direction: column; }
 }
 
@@ -437,4 +459,42 @@ body {
   .ui-card-content { padding: 0.7rem 0.8rem; }
   .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .paper { break-inside: avoid; }
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Mobile service entry: readable values, large tap targets, no horizontal scroll. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:is(button, input, select, textarea) { touch-action: manipulation; }
+:where(button, input, select, textarea):focus-visible {
+  outline-offset: 3px;
+}
+.ui-card-title, .daily-total-section h3 { font-family: var(--tea-heading-font); }
+.brand .eyebrow { letter-spacing: .08em; }
+@media (max-width: 640px) {
+  .brand { align-items: center; gap: .7rem; }
+  .brand-logo-frame { width: 3.8rem; height: 4.25rem; }
+  .brand h1 { font-size: 1.42rem; }
+  .brand .eyebrow { font-size: .67rem; letter-spacing: .045em; }
+  .hero { padding: 1.45rem 1.1rem; }
+  .hero h2 { font-size: clamp(1.7rem, 7vw, 2.15rem); }
+  .hero p { font-size: .97rem; line-height: 1.65; }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .metric { padding: .85rem; }
+  .metric span { font-size: .77rem; }
+  .metric strong { font-size: clamp(1.08rem, 4vw, 1.5rem); }
+  .ui-card-content { padding: 1rem .85rem 1.15rem; }
+  .ui-card-header { padding: 1.05rem .85rem .85rem; }
+  .ui-card-header p { font-size: .9rem; }
+  .field :is(input, select) { min-height: 3.15rem; font-size: 16px; }
+  .ui-button, .ui-button-sm { min-height: 2.85rem; font-size: .94rem; }
+  .tabs { gap: .35rem; }
+  .tabs .ui-button { font-size: .88rem; line-height: 1.25; }
+  .staff-total span, .pool-value small { font-size: .82rem; }
+}
+@media (max-width: 350px) {
+  .metric-grid { grid-template-columns: 1fr; }
+  .brand-logo-frame { width: 3.3rem; height: 3.9rem; }
 }

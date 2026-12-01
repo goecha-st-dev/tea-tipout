@@ -1,32 +1,33 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Download, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
 import { Layout, MetricOverview, WorkflowHeader, WorkflowTabs } from '@/components';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
-import { APP_TEXT } from '@/config/ui';
 import { HistoryPanel, Reports, Results, Staff } from '@/features';
-import { demoState, initialState } from '@/lib/defaults';
+import { initialState } from '@/lib/defaults';
 import { calculateSettlement } from '@/lib/settlement';
-import { downloadText, loadState, saveState, validState } from '@/lib/storage';
+import { downloadText, loadState, normalizeState, saveState } from '@/lib/storage';
 
 const HISTORY_KEY = 'tea-tipout-mira-history-v1';
 
-const isSavedSettlement = (item: unknown): item is SavedSettlement => {
-  if (!item || typeof item !== 'object') return false;
-  const value = item as Record<string, unknown>;
-
-  return (
-    typeof value.id === 'string' &&
-    typeof value.at === 'string' &&
-    validState(value.state)
-  );
+const normalizeSavedSettlement = (item: unknown): SavedSettlement | null => {
+  if (!item || typeof item !== 'object') return null;
+  const entry = item as Record<string, unknown>;
+  const state = normalizeState(entry.state);
+  return typeof entry.id === 'string' && typeof entry.at === 'string' && state
+    ? { id: entry.id, at: entry.at, state }
+    : null;
 };
 
 const loadHistory = (): SavedSettlement[] => {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
-    return Array.isArray(stored) ? stored.filter(isSavedSettlement).slice(0, 50) : [];
+    const saved: unknown = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
+    if (!Array.isArray(saved)) return [];
+    return saved
+      .map(normalizeSavedSettlement)
+      .filter((item): item is SavedSettlement => item !== null)
+      .slice(0, 50);
   } catch {
     return [];
   }
@@ -71,7 +72,7 @@ const App = () => {
   };
 
   const exportBackup = () => {
-    const backup = { format: 'tea-tipout-mira', version: 1, state, history };
+    const backup = { format: 'tea-tipout-mira', version: 6, state, history };
 
     downloadText(
       `tea-tipout-backup-${state.date}.json`,
@@ -95,20 +96,25 @@ const App = () => {
         history?: unknown;
       };
 
+      const importedState = normalizeState(data.state);
+      const importedHistory = Array.isArray(data.history)
+        ? data.history.map(normalizeSavedSettlement)
+        : null;
+
       if (
         data.format !== 'tea-tipout-mira' ||
-        data.version !== 1 ||
-        !validState(data.state) ||
-        !Array.isArray(data.history) ||
-        data.history.length > 50 ||
-        !data.history.every(isSavedSettlement)
+        (data.version !== 1 && data.version !== 2 && data.version !== 3 && data.version !== 4 && data.version !== 5 && data.version !== 6) ||
+        !importedState ||
+        !importedHistory ||
+        importedHistory.length > 50 ||
+        importedHistory.some((item) => item === null)
       ) {
         throw new Error('Unsupported backup file.');
       }
 
       if (window.confirm('Replace your current draft and saved history with this backup?')) {
-        setState(data.state);
-        setHistory(data.history as SavedSettlement[]);
+        setState(importedState);
+        setHistory(importedHistory as SavedSettlement[]);
         setTab('reports');
       }
     } catch (error) {
@@ -122,14 +128,8 @@ const App = () => {
     <Layout
       header={
         <WorkflowHeader
-          onLoadExample={() => replace(demoState())}
           onNewService={() => replace(initialState())}
         />
-      }
-      footer={
-        <>
-          <ShieldCheck size={15} aria-hidden="true" /> {APP_TEXT.footer}
-        </>
       }
     >
       <MetricOverview result={result} />
@@ -198,7 +198,7 @@ const App = () => {
           </>
         )}
         {tab === 'settlement' && (
-          <Results state={state} result={result} onFinalize={finalize} />
+          <Results state={state} result={result} onChange={setState} onFinalize={finalize} />
         )}
         {tab === 'history' && (
           <HistoryPanel

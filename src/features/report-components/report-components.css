@@ -1,0 +1,123 @@
+/* Reports feature presentation. Base tokens and primitives live in app.css. */
+.preset-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(6.5rem, 0.8fr) auto;
+  align-items: end;
+  gap: 0.55rem;
+}
+.preset-row .ui-button { align-self: end; }
+.cocktail-exclusions {
+  border: 1px solid var(--tea-outline);
+  background: color-mix(in srgb, var(--tea-accent-soft) 35%, var(--tea-panel));
+}
+.cocktail-exclusions-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
+  margin-bottom: 1rem;
+}
+.cocktail-exclusions-heading h3 { margin: 0 0 0.25rem; font-size: 0.95rem; }
+.cocktail-exclusions-heading p { margin: 0; color: var(--tea-muted); font-size: 0.8rem; line-height: 1.45; }
+.cocktail-exclusions-total { display: grid; gap: 0.12rem; text-align: right; min-width: 7rem; }
+.cocktail-exclusions-total span, .cocktail-selected-subtotal span { color: var(--tea-muted); font-size: 0.72rem; }
+.cocktail-exclusions-total output { font-size: 1.2rem; font-weight: 850; color: var(--tea-accent); font-variant-numeric: tabular-nums; }
+
+.cocktail-quantity-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.cocktail-quantity-card {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  padding: 0.85rem;
+  border: 1px solid var(--tea-outline);
+  border-radius: 0.8rem;
+  background: var(--tea-panel);
+}
+.cocktail-quantity-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+}
+.cocktail-quantity-name {
+  font-weight: 750;
+  font-size: 0.85rem;
+  color: var(--tea-ink);
+}
+.cocktail-line-total {
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--tea-accent);
+}
+.cocktail-quantity-card .field {
+  max-width: 13rem;
+}
+.cocktail-quantity-card .field small { font-size: 0.72rem; }
+.cocktail-legacy-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--tea-outline);
+  font-size: 0.75rem;
+  color: var(--tea-muted);
+}
+.cocktail-legacy-clear {
+  color: var(--tea-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.cocktail-legacy-clear:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--tea-accent) 50%, transparent);
+  outline-offset: 3px;
+}
+.server-tip-preview {
+  margin-top: 1.15rem;
+  padding: 1rem;
+  border: 1px solid var(--tea-outline);
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--tea-canvas) 72%, var(--tea-panel));
+}
+.server-tip-preview-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 0.4rem 1rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+.server-tip-preview-heading h3 { margin: 0; font-size: 0.86rem; font-weight: 800; }
+.server-tip-preview-heading small { color: var(--tea-muted); font-size: 0.72rem; }
+.server-tip-preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.55rem; }
+.server-tip-metric { display: grid; gap: 0.35rem; padding: 0.7rem; border: 1px solid var(--tea-outline); border-radius: 0.55rem; background: var(--tea-panel); }
+.server-tip-metric span { font-size: 0.72rem; line-height: 1.35; color: var(--tea-muted); }
+.server-tip-metric strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.server-tip-metric small { font-size: 0.69rem; line-height: 1.45; color: var(--tea-muted); }
+.server-tip-metric.total { border-color: color-mix(in srgb, var(--tea-accent) 35%, var(--tea-outline)); background: var(--tea-accent-soft); }
+.server-tip-metric.total strong { color: var(--tea-accent); }
+
+@media (max-width: 650px) {
+  .cocktail-quantity-grid { grid-template-columns: 1fr; }
+  .cocktail-exclusions-total { text-align: left; }
+}
+@media print {
+  .cocktail-quantity-card, .server-tip-metric { break-inside: avoid; }
+}
+
+@media (max-width: 640px) {
+  .cocktail-quantity-card { padding: .95rem; }
+  .cocktail-quantity-name { font-size: .98rem; }
+  .cocktail-quantity-card .field { max-width: none; }
+  .cocktail-quantity-card .field small,
+  .server-tip-metric small { font-size: .8rem; }
+  .server-tip-metric span { font-size: .84rem; }
+  .server-tip-metric strong { font-size: 1.2rem; }
+  .cocktail-exclusions-heading p { font-size: .86rem; }
+}

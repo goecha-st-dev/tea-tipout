@@ -1,0 +1,96 @@
+/* Daily support breakdown follows individual settlement reports on screen and on paper. */
+.service-totals-card { padding: 0; }
+.daily-totals-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+.daily-total-section {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--tea-outline);
+  border-radius: 0.8rem;
+  background: var(--tea-canvas);
+}
+.daily-total-section h3 {
+  margin: 0 0 0.8rem;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--tea-ink);
+}
+.daily-quantity { display: grid; gap: 0.3rem; }
+.daily-quantity span { font-size: 0.77rem; color: var(--tea-muted); }
+.daily-quantity strong { font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.daily-total-lines { display: grid; gap: 0.65rem; }
+.daily-total-lines > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.7rem;
+  font-size: 0.83rem;
+}
+.daily-total-lines span { color: var(--tea-muted); }
+.daily-total-lines strong { color: var(--tea-ink); text-align: right; font-variant-numeric: tabular-nums; }
+.daily-total-lines > .daily-total-emphasis {
+  border-top: 1px solid var(--tea-outline);
+  margin-top: 0.2rem;
+  padding-top: 0.75rem;
+}
+.daily-total-emphasis span, .daily-total-emphasis strong { color: var(--tea-accent); font-weight: 850; }
+.daily-footnote { margin: 0.7rem 0 0; font-size: 0.74rem; line-height: 1.5; color: var(--tea-muted); }
+.daily-support-section { grid-column: 1 / -1; }
+.daily-support-table { display: grid; margin-top: 0.4rem; }
+.daily-support-table > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) repeat(2, minmax(0, .75fr));
+  gap: 0.8rem;
+  align-items: center;
+  border-bottom: 1px solid var(--tea-outline);
+  padding: 0.55rem 0;
+}
+.daily-support-table > .daily-support-header {
+  color: var(--tea-muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.daily-support-table > div > strong { font-size: 0.82rem; text-align: right; font-variant-numeric: tabular-nums; }
+.daily-support-role { display: grid; gap: 0.16rem; }
+.daily-support-role > strong { font-size: 0.85rem; }
+.daily-support-role > small { font-size: 0.71rem; line-height: 1.35; color: var(--tea-muted); }
+.daily-support-footer { background: var(--tea-accent-soft); border-radius: .4rem; padding-inline: .5rem !important; }
+.daily-support-footer > strong { color: var(--tea-accent); }
+.daily-settlement-lines { margin-top: 1rem; }
+@media (max-width: 750px) {
+  .daily-totals-grid { grid-template-columns: 1fr; }
+  .daily-support-section { grid-column: auto; }
+}
+@media (max-width: 420px) {
+  .daily-support-table > div { grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr) minmax(0, .8fr); gap: .3rem; }
+  .daily-support-table > div > strong { font-size: .75rem; }
+}
+@media print {
+  .service-totals-card { break-before: page; page-break-before: always; }
+  .daily-total-section { break-inside: avoid; }
+  .daily-totals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .daily-total-section { padding: 0.65rem; }
+  .daily-support-role small, .daily-footnote { font-size: 0.64rem; }
+}
+
+@media (max-width: 640px) {
+  .daily-total-section h3 { font-size: 1.2rem; }
+  .daily-total-lines > div { font-size: .96rem; }
+  .daily-total-lines > div span { line-height: 1.45; }
+  .daily-quantity span { font-size: .87rem; }
+  .daily-footnote, .daily-support-role small { font-size: .84rem; }
+  .daily-support-table > div > strong { font-size: .88rem; }
+}
+
+.daily-quantity-breakdown {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .6rem;
+  padding: .65rem 0 .85rem;
+  border-bottom: 1px solid var(--tea-outline);
+  margin-bottom: .85rem;
+}
+.daily-quantity-breakdown .daily-quantity strong { font-size: 1.4rem; }
+@media (max-width: 500px) {
+  .daily-quantity-breakdown .daily-quantity strong { font-size: 1.24rem; }
+}

@@ -1,8 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allocate, cents, hourUnits } from '../src/lib/money.ts';
-import { initialState, demoState } from '../src/lib/defaults.ts';
+import { DEFAULT_DRINKS, initialState } from '../src/lib/defaults.ts';
+import { demoState } from './fixtures.mjs';
 import { calculateSettlement } from '../src/lib/settlement.ts';
+import { normalizeState, settlementCsv } from '../src/lib/storage.ts';
+import { standardSupportRate, activeSupportRate, supportRateBasisPoints, percentageTipoutCents } from '../src/lib/support-rates.ts';
+import { tipToSalesRatio, runnerTipPreview, supportToServerTipsRatio, bartenderTipPreview } from '../src/lib/analytics.ts';
+import { newSupport } from '../src/lib/defaults.ts';
+import { chainTransfers } from '../src/lib/transfers.ts';
 
 const total = values => values.reduce((a, b) => a + b, 0);
 test('exact money parsing and hour validation', () => {
@@ -88,4 +94,492 @@ test('randomized reconciliation across 1,000 different tip distributions and rec
 test('missing reports are blocked before settlement', () => {
   const r = calculateSettlement(initialState());
   assert.ok(r.errors.length > 0);
+});
+
+test('cocktail quantity uses the shared unit price and updates when price changes', () => {
+  const state = demoState();
+  const initial = calculateSettlement(state);
+  assert.deepEqual(initial.errors, []);
+  state.servers[0].excludedQuantities.espresso = '2';
+  let result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.excludedCents, initial.totals.excludedCents + 3600);
+  assert.equal(result.totals.bartenderPoolCents, initial.totals.bartenderPoolCents - 180);
+
+  state.drinks.find(drink => drink.id === 'espresso').price = '20.00';
+  result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.excludedCents, initial.totals.excludedCents + 4000);
+});
+
+test('cocktails require valid whole quantities and shared prices when used', () => {
+  const state = demoState();
+  state.servers[0].excludedQuantities.espresso = '1.5';
+  assert.ok(calculateSettlement(state).errors.some(error => error.includes('whole number')));
+  state.servers[0].excludedQuantities.espresso = '1';
+  state.drinks.find(drink => drink.id === 'espresso').price = '';
+  assert.ok(calculateSettlement(state).errors.some(error => error.includes('unit price')));
+});
+
+test('old dollar exclusions survive migration without silently changing values', () => {
+  const old = demoState();
+  const expected = calculateSettlement(old).totals.excludedCents;
+  const legacy = {
+    ...old,
+    version: 1,
+    drinks: old.drinks.map(({ id, name }) => ({ id, name })),
+    servers: old.servers.map(({ excludedQuantities, ...server }) => server),
+  };
+  const migrated = normalizeState(legacy);
+  assert.ok(migrated);
+  assert.equal(migrated.version, 6);
+  assert.equal(migrated.drinks.find(drink => drink.id === 'espresso').price, '18.00');
+  assert.equal(calculateSettlement(migrated).totals.excludedCents, expected);
+  assert.deepEqual(migrated.servers[0].excludedQuantities, {});
+});
+
+test('new service has no example values and uses equal server split', () => {
+  const state = initialState('2026-11-30');
+  assert.equal(state.serverSplit, 'equal');
+  assert.equal(state.servers.length, 1);
+  assert.equal(state.servers[0].reportedTips, '');
+  assert.equal(state.servers[0].netSales, '');
+  assert.equal(state.servers[0].hours, '');
+  assert.ok(state.support.every(person => person.eligibleHours === ''));
+  assert.deepEqual(DEFAULT_DRINKS.map(drink => drink.price), ['18.00', '18.00', '8.00', '15.00']);
+});
+
+test('cocktail food sales feed the 5% runner pool directly', () => {
+  const state = demoState();
+  const baseline = calculateSettlement(state);
+  assert.deepEqual(baseline.errors, []);
+  assert.equal(baseline.totals.runnerPoolCents, 2620);
+
+  state.servers[0].cocktailFoodSales = '58.00';
+  const updated = calculateSettlement(state);
+  assert.deepEqual(updated.errors, []);
+  assert.equal(updated.totals.runnerPoolCents, baseline.totals.runnerPoolCents - 10);
+});
+
+test('v2 food subtotal migrates without changing runner tipout or saved exclusions', () => {
+  const state = demoState();
+  const original = calculateSettlement(state);
+  const { supportSplitByHours, ...withoutModes } = state;
+  const oldVersion = {
+    ...withoutModes,
+    version: 2,
+    servers: state.servers.map(({ cocktailFoodSales, ...other }) => other),
+  };
+  const migrated = normalizeState(oldVersion);
+  assert.ok(migrated);
+  assert.equal(migrated.version, 6);
+  assert.deepEqual(migrated.servers.map(s => s.cocktailFoodSales), ['60.00', '80.00', '60.00']);
+  assert.equal(calculateSettlement(migrated).totals.runnerPoolCents, original.totals.runnerPoolCents);
+  assert.equal(calculateSettlement(migrated).totals.excludedCents, original.totals.excludedCents);
+});
+
+test('host payouts do not require hours unless Divide by hours is enabled', () => {
+  const state = demoState();
+  state.support.find(person => person.role === 'host').eligibleHours = '';
+  state.support.push(newSupport('host', 'Host 2'));
+
+  let result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.employees.filter(person => person.role === 'host').map(person => person.actualCents), [900, 900]);
+
+  state.supportSplitByHours.host = true;
+  result = calculateSettlement(state);
+  assert.ok(result.errors.some(error => error.includes('eligible hours for host')));
+
+  const hosts = state.support.filter(person => person.role === 'host');
+  hosts[0].eligibleHours = '2';
+  hosts[1].eligibleHours = '6';
+  result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.employees.filter(person => person.role === 'host').map(person => person.actualCents), [450, 1350]);
+});
+
+test('zero liquor and zero cocktail exclusions do not cause the liquor-exceeded error', () => {
+  const state = demoState();
+  for (const server of state.servers) {
+    server.liquorSales = '';
+    server.excludedSales = {};
+    server.excludedQuantities = {};
+  }
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.liquorCents, 0);
+  assert.equal(result.totals.excludedCents, 0);
+  assert.equal(result.totals.bartenderPoolCents, 0);
+});
+
+test('legacy dollar exclusions remain explicit when reported liquor sales are zero', () => {
+  const state = demoState();
+  state.servers[0].liquorSales = '0';
+  state.servers[0].excludedQuantities = {};
+  const result = calculateSettlement(state);
+  assert.ok(result.errors.some(error => error.includes('Check saved dollar exclusions')));
+});
+
+test('tip-to-sales ratio and signature quantity calculator handle zero sales', () => {
+  assert.equal(tipToSalesRatio('30.00', '150.00'), '20.0%');
+  assert.equal(tipToSalesRatio('0', '0'), '—');
+  assert.equal(tipToSalesRatio('0', '150.00'), '0.0%');
+  assert.deepEqual(runnerTipPreview('2', '58.00'), {
+    signatureCents: 60,
+    cocktailFoodCents: 290,
+    totalCents: 350,
+  });
+});
+
+test('new service defaults to host equal split and blank cocktail food sales', () => {
+  const service = initialState();
+  assert.equal(service.version, 6);
+  assert.equal(service.supportSplitByHours.host, false);
+  assert.equal(service.supportSplitByHours.runner, false);
+  assert.equal(service.supportSplitByHours.bartender, false);
+  assert.equal(service.serverSplit, 'equal');
+  assert.equal(service.servers[0].cocktailFoodSales, '');
+});
+
+test('all support role hours stay off unless explicitly opted in on a new service', () => {
+  const service = initialState('2026-11-30');
+  assert.deepEqual(service.supportSplitByHours, {
+    busser: false, runner: false, bartender: false, host: false,
+  });
+  service.supportSplitByHours.runner = true;
+  assert.equal(service.supportSplitByHours.runner, true);
+});
+
+test('legacy hourly role configuration remains enabled during v2 migration', () => {
+  const state = demoState();
+  const { supportSplitByHours, ...old } = state;
+  const v2 = {
+    ...old,
+    version: 2,
+    servers: old.servers.map(({ cocktailFoodSales, ...server }) => server),
+  };
+  const migrated = normalizeState(v2);
+  assert.ok(migrated);
+  assert.equal(migrated.supportSplitByHours.runner, true);
+  assert.equal(migrated.supportSplitByHours.bartender, true);
+});
+
+test('excluded cocktails default to zero and calculate bar tipout from remaining liquor', () => {
+  const state = demoState();
+  const server = state.servers[0];
+  server.liquorSales = '100.00';
+  server.excludedSales = {};
+  server.excludedQuantities = { espresso: '2', aft: '3' };
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  // $100 liquor - (2 x $18) - (3 x $8) = $40 eligible; server contributes $2 bar tipout.
+  // Other servers contribute their own 5%-rounded shares.
+  assert.equal(result.totals.excludedCents, 3600 + 2400 + 3400 + 1800);
+  assert.equal(result.totals.bartenderPoolCents, 200 + 580 + 510);
+  assert.equal(state.servers[0].excludedQuantities.kir ?? '0', '0');
+});
+
+test('support-to-server-tips ratio uses actual support and handles zero tips', () => {
+  assert.equal(supportToServerTipsRatio(1750, 10000), '17.5%');
+  assert.equal(supportToServerTipsRatio(0, 10000), '0.0%');
+  assert.equal(supportToServerTipsRatio(0, 0), '—');
+});
+
+test('per-server rounding in the bartender pool reconciles report calculations', () => {
+  const state = demoState();
+  state.servers[0].liquorSales = '0.10';
+  state.servers[0].excludedSales = {};
+  state.servers[1].liquorSales = '0.10';
+  state.servers[1].excludedSales = {};
+  state.servers[2].liquorSales = '0.10';
+  state.servers[2].excludedSales = {};
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.bartenderPoolCents, 3); // 1 cent per server, not 2 cents pooled
+});
+
+test('combined bottom server tipout preview agrees with the bartender settlement pool', () => {
+  const state = demoState();
+  state.servers[0].liquorSales = '580.00';
+  state.servers[0].excludedSales = {};
+  state.servers[0].excludedQuantities = { espresso: '2', aft: '3', rose: '1' };
+  const first = bartenderTipPreview(state.servers[0], state.drinks);
+  assert.equal(first.liquorCents, 58000);
+  assert.equal(first.excludedCents, 7500);
+  assert.equal(first.eligibleCents, 50500);
+  assert.equal(first.tipoutCents, 2525);
+  const settlement = calculateSettlement(state);
+  assert.deepEqual(settlement.errors, []);
+  assert.equal(settlement.totals.bartenderPoolCents, state.servers.reduce(
+    (total, server) => total + bartenderTipPreview(server, state.drinks).tipoutCents,
+    0
+  ));
+});
+
+test('bar preview returns zero when liquor and excluded cocktails are zero', () => {
+  const state = demoState();
+  const server = state.servers[0];
+  server.liquorSales = '';
+  server.excludedSales = {};
+  server.excludedQuantities = {};
+  assert.deepEqual(bartenderTipPreview(server, state.drinks), {
+    liquorCents: 0, excludedCents: 0, eligibleCents: 0, tipoutCents: 0,
+  });
+});
+
+test('bar preview includes older saved exclusions and rejects exclusions over liquor', () => {
+  const state = demoState();
+  const server = state.servers[0];
+  server.liquorSales = '10.00';
+  assert.throws(() => bartenderTipPreview(server, state.drinks), /exceed liquor/);
+  server.liquorSales = '100.00';
+  const r = bartenderTipPreview(server, state.drinks);
+  assert.equal(r.excludedCents, 1300);
+  assert.equal(r.tipoutCents, 435);
+});
+
+test('final daily totals reconcile quantities and sales without changing support formula', () => {
+  const state = demoState();
+  state.signatureTotalSales = '1080.00';
+  state.servers[0].cocktailFoodQty = '3';
+  state.servers[1].cocktailFoodQty = '4';
+  state.servers[2].cocktailFoodQty = '5';
+  state.servers[0].excludedQuantities.espresso = '2';
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.signatureQty, 54);
+  assert.equal(result.totals.cocktailFoodQty, 12);
+  assert.equal(result.totals.signatureUpgradeQty, 0);
+  assert.equal(result.totals.signatureStandardQty, 54);
+  assert.equal(result.totals.foodCents, 20000);
+  assert.equal(result.totals.runnerPoolCents, 2620);
+  assert.equal(result.totals.excludedQty, 2);
+  assert.equal(result.totals.excludedCents, 10100); // $65 historical + $36 by quantity
+  assert.equal(result.totals.runnerPoolCents, 54 * 30 + 1000);
+  assert.equal(result.totals.eligibleLiquorCents, result.totals.liquorCents - result.totals.excludedCents);
+});
+
+test('v3 saved state migrates to v4 with signature item sales and no fabricated cocktail qty', () => {
+  const state = demoState();
+  const { signatureTotalSales, ...without } = state;
+  const v3 = { ...without, version: 3, servers: state.servers.map(({ cocktailFoodQty, ...server }) => server) };
+  const upgraded = normalizeState(v3);
+  assert.ok(upgraded);
+  assert.equal(upgraded.version, 6);
+  assert.equal(upgraded.signatureTotalSales, '1080.00');
+  assert.ok(upgraded.servers.every(server => server.cocktailFoodQty === ''));
+  const oldTotal = calculateSettlement(state);
+  assert.equal(calculateSettlement(upgraded).totals.runnerPoolCents, oldTotal.totals.runnerPoolCents);
+});
+
+test('daily totals export contains quantity and support payout reconciliation columns', () => {
+  const state = demoState();
+  state.signatureTotalSales = '1080.00';
+  state.servers[0].cocktailFoodQty = '5';
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  const csv = settlementCsv(state, result);
+  assert.match(csv, /"Amount \(\$\)","Quantity","Rate"/);
+  assert.match(csv, /"Signature tea quantity"/);
+  assert.match(csv, /"Cocktail food sales"/);
+  assert.match(csv, /"Excluded cocktail sales"/);
+  assert.match(csv, /"Actual host support tipout"/);
+  assert.match(csv, /"Server take-home after support"/);
+});
+
+test('support rate defaults match the original Tea Service payout rules', () => {
+  const state = demoState();
+  assert.deepEqual(state.supportRateOverrides, {});
+  assert.equal(standardSupportRate('busser', 1), '2');
+  assert.equal(activeSupportRate(state, 'busser'), '2');
+  assert.equal(activeSupportRate(state, 'runner'), '5');
+  assert.equal(activeSupportRate(state, 'bartender'), '5');
+  assert.equal(activeSupportRate(state, 'host'), '1');
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.busserPoolCents, 3600);
+  assert.equal(result.totals.runnerPoolCents, 2620);
+  assert.equal(result.totals.bartenderPoolCents, 1475);
+  assert.equal(result.totals.hostPoolCents, 1800);
+});
+
+test('busser count plus one sets the initial percentage, but custom 6% and 7% recompute live', () => {
+  const state = demoState();
+  const netSalesCents = calculateSettlement(state).totals.salesCents;
+  assert.equal(netSalesCents, 180000);
+  assert.equal(activeSupportRate(state, 'busser'), '2');
+  state.supportRateOverrides.busser = '6';
+  const six = calculateSettlement(state);
+  assert.deepEqual(six.errors, []);
+  assert.equal(six.totals.busserPoolCents, 10800);
+  assert.equal(six.totals.serverPoolCents, six.totals.tipsCents - six.totals.supportCents);
+  state.supportRateOverrides.busser = '7';
+  const seven = calculateSettlement(state);
+  assert.deepEqual(seven.errors, []);
+  assert.equal(seven.totals.busserPoolCents, 12600);
+  assert.equal(seven.totals.busserPoolCents - six.totals.busserPoolCents, 1800);
+
+  delete state.supportRateOverrides.busser;
+  state.support.push(newSupport('busser', 'B2'), newSupport('busser', 'B3'),
+    newSupport('busser', 'B4'), newSupport('busser', 'B5'));
+  assert.equal(activeSupportRate(state, 'busser'), '6');
+  assert.equal(calculateSettlement(state).totals.busserPoolCents, 10800);
+});
+
+test('editable runner, bar and host rates update settlement calculations and individual payout previews', () => {
+  const state = demoState();
+  state.supportRateOverrides.runner = '6.5';
+  state.supportRateOverrides.bartender = '7';
+  state.supportRateOverrides.host = '2.5';
+  const changed = calculateSettlement(state);
+  assert.deepEqual(changed.errors, []);
+  assert.equal(changed.totals.runnerPoolCents, 54 * 30 + 1300);
+  assert.equal(changed.totals.bartenderPoolCents, 2065);
+  assert.equal(changed.totals.hostPoolCents, 4500);
+  assert.equal(percentageTipoutCents(10000, supportRateBasisPoints('6.25')), 625);
+  assert.equal(percentageTipoutCents(3, supportRateBasisPoints('5')), 0);
+  assert.equal(changed.totals.serverPoolCents, changed.totals.tipsCents - changed.totals.supportCents);
+  const csv = settlementCsv(state, changed);
+  assert.match(csv, /"runner tipout rate","","","","6.5%"/);
+  assert.match(csv, /"bartender tipout rate","","","","7%"/);
+});
+
+test('invalid or out-of-range support percentages block settlement without silently applying them', () => {
+  const state = demoState();
+  state.supportRateOverrides.busser = '6z';
+  let result = calculateSettlement(state);
+  assert.ok(result.errors.some(error => error.includes('busser tipout percentage')));
+  state.supportRateOverrides.busser = '101';
+  result = calculateSettlement(state);
+  assert.ok(result.errors.some(error => error.includes('busser tipout percentage')));
+  assert.throws(() => supportRateBasisPoints('6.333'));
+  assert.equal(supportRateBasisPoints('0'), 0);
+  assert.equal(supportRateBasisPoints('100'), 10000);
+});
+
+test('older v4 saved settlements preserve payouts and gain dynamic default rates without losing data', () => {
+  const state = demoState();
+  const baseline = calculateSettlement(state);
+  const { supportRateOverrides, ...legacy } = state;
+  const migrated = normalizeState({ ...legacy, version: 4 });
+  assert.ok(migrated);
+  assert.equal(migrated.version, 6);
+  assert.deepEqual(migrated.supportRateOverrides, {});
+  assert.equal(migrated.servers.length, state.servers.length);
+  assert.equal(migrated.signatureTotalSales, state.signatureTotalSales);
+  assert.equal(migrated.servers[0].excludedSales.kir, '13.00');
+  assert.equal(calculateSettlement(migrated).totals.supportCents, baseline.totals.supportCents);
+});
+
+test('custom support percentages are preserved in a saved current-version report', () => {
+  const state = demoState();
+  state.supportRateOverrides.busser = '7';
+  state.supportRateOverrides.runner = '6.25';
+  const normalized = normalizeState(state);
+  assert.ok(normalized);
+  assert.deepEqual(normalized.supportRateOverrides, { busser: '7', runner: '6.25' });
+  assert.equal(calculateSettlement(normalized).totals.busserPoolCents, 12600);
+});
+
+test('clean chain: one server is tipped out by one other server', () => {
+  const transfers = chainTransfers([
+    { id: 'Server 1', balance: -14663 },
+    { id: 'Server 2', balance: 7457 },
+    { id: 'Server 3', balance: 7206 },
+  ]);
+  assert.deepEqual(transfers, [
+    { fromId: 'Server 2', toId: 'Server 3', cents: 7457 },
+    { fromId: 'Server 3', toId: 'Server 1', cents: 14663 },
+  ]);
+  assert.equal(transfers.filter(transfer => transfer.toId === 'Server 1').length, 1);
+});
+
+test('settlement transfers reconcile with no server receiving from multiple people', () => {
+  let seed = 4173;
+  const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
+  for (let k = 0; k < 500; k++) {
+    const state = demoState();
+    state.servers.forEach(server => { server.reportedTips = (50 + Math.floor(rng() * 200)).toFixed(2); });
+    const result = calculateSettlement(state);
+    assert.deepEqual(result.errors, []);
+    for (const server of result.servers) {
+      const incoming = result.transfers.filter(t => t.toId === server.id);
+      const outgoing = result.transfers.filter(t => t.fromId === server.id);
+      assert.ok(incoming.length <= 1, `Server had multiple incoming transfers: ${server.name}`);
+      assert.ok(outgoing.length <= 1, `Server had multiple outgoing transfers: ${server.name}`);
+      assert.equal(
+        server.reportedCents - server.supportPaidCents
+        + total(incoming.map(t => t.cents)) - total(outgoing.map(t => t.cents)),
+        server.targetCents
+      );
+    }
+  }
+});
+
+test('signature runner tipout is quantity based for standard and upgraded items', () => {
+  const state = demoState();
+  state.servers[0].signatureUpgradeQty = '3';
+  state.servers[1].signatureUpgradeQty = '1';
+  const r = calculateSettlement(state);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.totals.signatureQty, 54);
+  assert.equal(r.totals.signatureStandardQty, 50);
+  assert.equal(r.totals.signatureUpgradeQty, 4);
+  assert.equal(r.totals.runnerPoolCents, 54 * 30 + 1000);
+  state.signaturePrice = '99.00';
+  state.signatureUpgradePrice = '150.00';
+  assert.equal(calculateSettlement(state).totals.runnerPoolCents, r.totals.runnerPoolCents);
+});
+
+test('upgraded quantity cannot exceed total signature item quantity', () => {
+  const state = demoState();
+  state.servers[0].signatureUpgradeQty = '16';
+  assert.ok(calculateSettlement(state).errors.some(e => e.includes('upgraded signature quantity cannot exceed')));
+  state.servers[0].signatureUpgradeQty = '2';
+  assert.deepEqual(calculateSettlement(state).errors, []);
+});
+
+test('migrating saved v5 service preserves archived sales without guessing prices or upgrades', () => {
+  const state = demoState();
+  const { signaturePrice, signatureUpgradePrice, ...prior } = state;
+  const v5 = {
+    ...prior,
+    version: 5,
+    signatureTotalSales: '1080.00',
+    servers: prior.servers.map(({ signatureUpgradeQty, ...server }) => server),
+  };
+  const migrated = normalizeState(v5);
+  assert.ok(migrated);
+  assert.equal(migrated.version, 6);
+  assert.equal(migrated.signatureTotalSales, '1080.00');
+  assert.equal(migrated.signaturePrice, '');
+  assert.equal(migrated.signatureUpgradePrice, '');
+  assert.ok(migrated.servers.every(server => server.signatureUpgradeQty === ''));
+  const calculation = calculateSettlement(migrated);
+  assert.deepEqual(calculation.errors, []);
+  assert.equal(calculation.totals.runnerPoolCents, calculateSettlement(state).totals.runnerPoolCents);
+});
+
+test('daily totals export quantities and the runner amount without signature prices or sales', () => {
+  const state = demoState();
+  state.servers[0].signatureUpgradeQty = '2';
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  const csv = settlementCsv(state, result);
+  assert.match(csv, /"Signature tea quantity"/);
+  assert.match(csv, /"Standard signature item quantity"/);
+  assert.match(csv, /"Upgraded signature item quantity"/);
+  assert.match(csv, /"Signature tea runner tipout"/);
+  assert.doesNotMatch(csv, /"Signature tea sales"/);
+  assert.doesNotMatch(csv, /"Standard signature item sales"/);
+  assert.match(csv, /"0.30 per item"/);
+});
+
+test('new services require no signature price to settle', () => {
+  const state = demoState();
+  delete state.signaturePrice;
+  delete state.signatureUpgradePrice;
+  assert.deepEqual(calculateSettlement(state).errors, []);
+  assert.ok(normalizeState(state));
 });

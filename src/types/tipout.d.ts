@@ -1,18 +1,25 @@
 type Role = 'busser' | 'runner' | 'bartender' | 'host';
 type SplitMode = 'equal' | 'hours';
 
-interface DrinkPreset { id: string; name: string }
+interface DrinkPreset { id: string; name: string; price: string }
 interface ServerReport {
   id: string;
   name: string;
   netSales: string;
   reportedTips: string;
+  /** Original POS food total, retained for historical import compatibility. */
   foodSales: string;
+  cocktailFoodSales: string;
+  cocktailFoodQty: string;
   liquorSales: string;
   signatureQty: string;
+  /** Upgraded item count, a subset of signatureQty, not an additional count. */
+  signatureUpgradeQty: string;
   signatureSales: string;
   hours: string;
+  /** Older entered dollar exclusions, preserved during migration. */
   excludedSales: Record<string, string>;
+  excludedQuantities: Record<string, string>;
 }
 interface SupportEmployee {
   id: string;
@@ -24,10 +31,18 @@ interface SupportEmployee {
   override: string;
 }
 interface ServiceState {
-  version: 1;
+  version: 6;
   date: string;
   handoffTime: string;
   serverSplit: SplitMode;
+  /** Archived manually entered signature sales from prior versions, never used for current calculations. */
+  signatureTotalSales: string;
+  /** Legacy pricing fields retained when loading historical reports. */
+  signaturePrice?: string;
+  signatureUpgradePrice?: string;
+  supportSplitByHours: Record<Role, boolean>;
+  /** Missing or blank override uses the standard formula. */
+  supportRateOverrides: Partial<Record<Role, string>>;
   drinks: DrinkPreset[];
   servers: ServerReport[];
   support: SupportEmployee[];
@@ -68,7 +83,10 @@ interface Settlement {
     foodCents: number;
     liquorCents: number;
     signatureQty: number;
-    signatureSalesCents: number;
+    signatureUpgradeQty: number;
+    signatureStandardQty: number;
+    cocktailFoodQty: number;
+    excludedQty: number;
     excludedCents: number;
     eligibleLiquorCents: number;
     busserPoolCents: number;
@@ -91,3 +109,5 @@ interface SavedSettlement {
   at: string;
   state: ServiceState;
 }
+
+type ServerFieldKey = Exclude<keyof ServerReport, 'id' | 'excludedSales' | 'excludedQuantities'>;
