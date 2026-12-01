@@ -288,7 +288,44 @@ export const settlementCsv = (
     }),
   ];
 
+  // Append the printable end-of-day support totals in the same CSV export.
+  // Quantity and rate have dedicated columns to avoid treating counts as dollars.
+  const totals = result.totals;
+  const signatureRunnerCents = totals.signatureQty * 30;
+  const cocktailRunnerCents = totals.runnerPoolCents - signatureRunnerCents;
+  const roleCalculated: Record<Role, number> = {
+    busser: totals.busserPoolCents,
+    runner: totals.runnerPoolCents,
+    bartender: totals.bartenderPoolCents,
+    host: totals.hostPoolCents,
+  };
+  const roles: Role[] = ['busser', 'runner', 'bartender', 'host'];
+  const summaryRows: CsvRow[] = [
+    [state.date, 'ALL SERVERS', 'Signature tea sales', '', formatCents(totals.signatureSalesCents), totals.signatureQty, '0.30 per item'],
+    [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.signatureQty, '0.30 per item'],
+    [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), totals.cocktailFoodQty, '5%'],
+    [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), totals.cocktailFoodQty, '5%'],
+    [state.date, 'ALL SERVERS', 'Combined food sales before runner tipout', '', formatCents(totals.signatureSalesCents + totals.foodCents)],
+    [state.date, 'ALL SERVERS', 'Total food runner tipout', '', formatCents(totals.runnerPoolCents)],
+    [state.date, 'ALL SERVERS', 'Excluded cocktail sales', '', formatCents(totals.excludedCents), totals.excludedQty],
+    [state.date, 'ALL SERVERS', 'Total liquor sales', '', formatCents(totals.liquorCents)],
+    [state.date, 'ALL SERVERS', 'Eligible liquor after exclusions', '', formatCents(totals.eligibleLiquorCents)],
+    [state.date, 'ALL SERVERS', 'Calculated bartender tipout', '', formatCents(totals.bartenderPoolCents), '', '5%'],
+    ...roles.flatMap((role): CsvRow[] => {
+      const actual = result.employees.filter(employee => employee.role === role)
+        .reduce((total, employee) => total + employee.actualCents, 0);
+      return [
+        [state.date, 'ALL SERVERS', `Calculated ${role} support tipout`, '', formatCents(roleCalculated[role])],
+        [state.date, 'ALL SERVERS', `Actual ${role} support tipout`, '', formatCents(actual)],
+      ];
+    }),
+    [state.date, 'ALL SERVERS', 'Total reported card tips before support tipout', '', formatCents(totals.tipsCents)],
+    [state.date, 'ALL SERVERS', 'Actual support tipout', '', formatCents(totals.supportCents)],
+    [state.date, 'ALL SERVERS', 'Server take-home after support', '', formatCents(totals.serverPoolCents)],
+  ];
+  rows[0] = ['Date', 'Server', 'Entry', 'Recipient', 'Amount ($)', 'Quantity', 'Rate'];
+  rows.push(...summaryRows);
   return rows
-    .map(row => row.map(escapeCsvCell).join(','))
+    .map(row => [...row, ...Array(Math.max(0, 7 - row.length)).fill('')].map(escapeCsvCell).join(','))
     .join('\r\n');
 };

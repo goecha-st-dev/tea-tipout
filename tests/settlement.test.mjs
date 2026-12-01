@@ -4,7 +4,7 @@ import { allocate, cents, hourUnits } from '../src/lib/money.ts';
 import { DEFAULT_DRINKS, initialState } from '../src/lib/defaults.ts';
 import { demoState } from './fixtures.mjs';
 import { calculateSettlement } from '../src/lib/settlement.ts';
-import { normalizeState } from '../src/lib/storage.ts';
+import { normalizeState, settlementCsv } from '../src/lib/storage.ts';
 import { tipToSalesRatio, runnerTipPreview, supportToServerTipsRatio, bartenderTipPreview } from '../src/lib/analytics.ts';
 import { newSupport } from '../src/lib/defaults.ts';
 
@@ -335,4 +335,52 @@ test('bar preview includes older saved exclusions and rejects exclusions over li
   const r = bartenderTipPreview(server, state.drinks);
   assert.equal(r.excludedCents, 1300);
   assert.equal(r.tipoutCents, 435);
+});
+
+test('final daily totals reconcile quantities and sales without changing support formula', () => {
+  const state = demoState();
+  state.signatureTotalSales = '1080.00';
+  state.servers[0].cocktailFoodQty = '3';
+  state.servers[1].cocktailFoodQty = '4';
+  state.servers[2].cocktailFoodQty = '5';
+  state.servers[0].excludedQuantities.espresso = '2';
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.signatureQty, 54);
+  assert.equal(result.totals.cocktailFoodQty, 12);
+  assert.equal(result.totals.signatureSalesCents, 108000);
+  assert.equal(result.totals.foodCents, 20000);
+  assert.equal(result.totals.runnerPoolCents, 2620);
+  assert.equal(result.totals.excludedQty, 2);
+  assert.equal(result.totals.excludedCents, 9200);
+  assert.equal(result.totals.runnerPoolCents, 54 * 30 + 1000);
+  assert.equal(result.totals.eligibleLiquorCents, result.totals.liquorCents - result.totals.excludedCents);
+});
+
+test('v3 saved state migrates to v4 with signature item sales and no fabricated cocktail qty', () => {
+  const state = demoState();
+  const { signatureTotalSales, ...without } = state;
+  const v3 = { ...without, version: 3, servers: state.servers.map(({ cocktailFoodQty, ...server }) => server) };
+  const upgraded = normalizeState(v3);
+  assert.ok(upgraded);
+  assert.equal(upgraded.version, 4);
+  assert.equal(upgraded.signatureTotalSales, '1080.00');
+  assert.ok(upgraded.servers.every(server => server.cocktailFoodQty === ''));
+  const oldTotal = calculateSettlement(state);
+  assert.equal(calculateSettlement(upgraded).totals.runnerPoolCents, oldTotal.totals.runnerPoolCents);
+});
+
+test('daily totals export contains quantity and support payout reconciliation columns', () => {
+  const state = demoState();
+  state.signatureTotalSales = '1080.00';
+  state.servers[0].cocktailFoodQty = '5';
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  const csv = settlementCsv(state, result);
+  assert.match(csv, /"Amount \(\$\)","Quantity","Rate"/);
+  assert.match(csv, /"Signature tea sales"/);
+  assert.match(csv, /"Cocktail food sales"/);
+  assert.match(csv, /"Excluded cocktail sales"/);
+  assert.match(csv, /"Actual host support tipout"/);
+  assert.match(csv, /"Server take-home after support"/);
 });
