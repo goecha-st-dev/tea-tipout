@@ -167,9 +167,8 @@ export const normalizeState = (value: unknown): ServiceState | null => {
     };
   }
 
-  return validState({ ...oldV4, version: 5, supportRateOverrides: {} })
-    ? { ...oldV4, version: 5, supportRateOverrides: {} } as ServiceState
-    : null;
+  const upgraded = { ...oldV4, version: 5, supportRateOverrides: {} };
+  return validState(upgraded) ? upgraded : null;
 };
 
 // Local storage

@@ -75,10 +75,10 @@ export const SupportRoleCard = ({
         })()}
       />
       <div className="support-rate-context">
-        <span>${baseLabel}</span>
-        <strong>${usd(baseCents)}</strong>
+        <span>{baseLabel}</span>
+        <strong>{usd(baseCents)}</strong>
         {role === 'runner' && <small>Plus $0.30 per signature item (unchanged)</small>}
-        <small>Current percentage: ${formattedRate(percentage)}</small>
+        <small>Current percentage: {formattedRate(percentage)}</small>
       </div>
       <Button variant="ghost" size="sm" onClick={onResetPercentage} disabled={!hasOverride}>
         Reset to default
