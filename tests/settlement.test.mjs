@@ -352,7 +352,7 @@ test('final daily totals reconcile quantities and sales without changing support
   assert.equal(result.totals.foodCents, 20000);
   assert.equal(result.totals.runnerPoolCents, 2620);
   assert.equal(result.totals.excludedQty, 2);
-  assert.equal(result.totals.excludedCents, 9200);
+  assert.equal(result.totals.excludedCents, 10100); // $65 historical + $36 by quantity
   assert.equal(result.totals.runnerPoolCents, 54 * 30 + 1000);
   assert.equal(result.totals.eligibleLiquorCents, result.totals.liquorCents - result.totals.excludedCents);
 });
