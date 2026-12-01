@@ -8,6 +8,7 @@ import { normalizeState, settlementCsv } from '../src/lib/storage.ts';
 import { standardSupportRate, activeSupportRate, supportRateBasisPoints, percentageTipoutCents } from '../src/lib/support-rates.ts';
 import { tipToSalesRatio, runnerTipPreview, supportToServerTipsRatio, bartenderTipPreview } from '../src/lib/analytics.ts';
 import { newSupport } from '../src/lib/defaults.ts';
+import { chainTransfers } from '../src/lib/transfers.ts';
 
 const total = values => values.reduce((a, b) => a + b, 0);
 test('exact money parsing and hour validation', () => {
@@ -478,4 +479,39 @@ test('custom support percentages are preserved in a saved current-version report
   assert.ok(normalized);
   assert.deepEqual(normalized.supportRateOverrides, { busser: '7', runner: '6.25' });
   assert.equal(calculateSettlement(normalized).totals.busserPoolCents, 12600);
+});
+
+test('clean chain: one server is tipped out by one other server', () => {
+  const transfers = chainTransfers([
+    { id: 'Server 1', balance: -14663 },
+    { id: 'Server 2', balance: 7457 },
+    { id: 'Server 3', balance: 7206 },
+  ]);
+  assert.deepEqual(transfers, [
+    { fromId: 'Server 2', toId: 'Server 3', cents: 7457 },
+    { fromId: 'Server 3', toId: 'Server 1', cents: 14663 },
+  ]);
+  assert.equal(transfers.filter(transfer => transfer.toId === 'Server 1').length, 1);
+});
+
+test('settlement transfers reconcile with no server receiving from multiple people', () => {
+  let seed = 4173;
+  const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
+  for (let k = 0; k < 500; k++) {
+    const state = demoState();
+    state.servers.forEach(server => { server.reportedTips = (50 + Math.floor(rng() * 200)).toFixed(2); });
+    const result = calculateSettlement(state);
+    assert.deepEqual(result.errors, []);
+    for (const server of result.servers) {
+      const incoming = result.transfers.filter(t => t.toId === server.id);
+      const outgoing = result.transfers.filter(t => t.fromId === server.id);
+      assert.ok(incoming.length <= 1, `Server had multiple incoming transfers: ${server.name}`);
+      assert.ok(outgoing.length <= 1, `Server had multiple outgoing transfers: ${server.name}`);
+      assert.equal(
+        server.reportedCents - server.supportPaidCents
+        + total(incoming.map(t => t.cents)) - total(outgoing.map(t => t.cents)),
+        server.targetCents
+      );
+    }
+  }
 });

@@ -1,6 +1,7 @@
 import { allocate, cents, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
+import { chainTransfers } from './transfers.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -127,20 +128,13 @@ export function calculateSettlement(state: ServiceState): Settlement {
     assignments.push({ employeeId: employee.id, employeeName: employee.name, role: employee.role, serverId: parsed[best]!.id, serverName: parsed[best]!.name, cents: employee.actualCents });
   }
 
-  const balances = parsed.map((server, index) => server.tips - paid[index]! - targets[index]!);
-  const debtors = balances.map((balance, i) => ({ i, amount: Math.max(0, -balance) })).filter(x => x.amount > 0).sort((a, b) => b.amount - a.amount);
-  const donors = balances.map((balance, i) => ({ i, amount: Math.max(0, balance) })).filter(x => x.amount > 0).sort((a, b) => b.amount - a.amount);
-  const transfers: Transfer[] = [];
-  let debtorIndex = 0, donorIndex = 0;
-  while (debtorIndex < debtors.length && donorIndex < donors.length) {
-    const debtor = debtors[debtorIndex]!, donor = donors[donorIndex]!;
-    const amount = Math.min(debtor.amount, donor.amount);
-    if (amount <= 0) break;
-    transfers.push({ fromId: parsed[donor.i]!.id, toId: parsed[debtor.i]!.id, cents: amount });
-    donor.amount -= amount; debtor.amount -= amount;
-    if (donor.amount === 0) donorIndex++;
-    if (debtor.amount === 0) debtorIndex++;
-  }
+  const balances = parsed.map((server, index) => ({
+    id: server.id,
+    balance: server.tips - paid[index]! - targets[index]!,
+  }));
+  // One incoming (and at most one outgoing) transfer per server.
+  // A relay server can receive before paying another server.
+  const transfers = chainTransfers(balances);
   const serverSettlements: ServerSettlement[] = parsed.map((server, i) => {
     const transferInCents = sum(transfers.filter(t => t.toId === server.id).map(t => t.cents));
     const transferOutCents = sum(transfers.filter(t => t.fromId === server.id).map(t => t.cents));
