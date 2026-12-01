@@ -87,7 +87,7 @@ export const CocktailExclusions = ({
           inputMode="numeric"
           placeholder="0"
           value={server.excludedQuantities[selected.id] ?? ''}
-          hint={selected.price ? `${usd(cents(selected.price || '0'))} each` : 'Set a unit price above'}
+          hint={selected.price ? `${selected.price} each` : 'Set a unit price above'}
           onChange={event => onEdit(selected.id, event.target.value, 'excludedQuantities')}
         />
         <div className="cocktail-selected-subtotal">

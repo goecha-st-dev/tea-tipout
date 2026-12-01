@@ -1,0 +1,17 @@
+/* Support role layout; follows the shared app/card styling. */
+.support-split-settings {
+  margin-bottom: 0.8rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--tea-outline);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--tea-accent-soft) 30%, var(--tea-panel));
+}
+.support-split-settings .checkbox-field label {
+  color: var(--tea-ink);
+  font-weight: 800;
+}
+.support-split-settings .checkbox-field small { margin-left: 1.8rem; }
+.support-split-settings + .staff-row { border-top: 0; }
+@media (max-width: 640px) {
+  .support-split-settings { padding: 0.75rem; }
+}
