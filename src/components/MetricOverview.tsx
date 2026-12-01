@@ -1,6 +1,7 @@
 import { Wallet } from 'lucide-react';
 import { APP_TEXT, OVERVIEW_METRICS } from '@/config/ui';
 import { usd } from '@/lib/money';
+import { supportToServerTipsRatio } from '@/lib/analytics';
 import { Metric } from '@/components/ui/metric';
 import { PageHeading } from '@/components/ui/page-heading';
 
@@ -29,6 +30,10 @@ export const MetricOverview = ({ result }: MetricOverviewProps) => (
           featured={featured}
         />
       ))}
+      <Metric
+        label="Support as % of server tips"
+        value={supportToServerTipsRatio(result.totals.supportCents, result.totals.tipsCents)}
+      />
     </section>
   </>
 );

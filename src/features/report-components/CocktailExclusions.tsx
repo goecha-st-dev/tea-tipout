@@ -1,7 +1,4 @@
-import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Choice, Field } from '@/components/ui/field';
+import { Field } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 import { cocktailTotalCents } from '@/lib/cocktails';
 import { cents, usd } from '@/lib/money';
@@ -15,28 +12,11 @@ interface CocktailExclusionsProps {
   onEdit: (drinkId: string, value: string, field: ExclusionField) => void;
 }
 
-const formatSubtotal = (quantity: string, drink: DrinkPreset): string => {
+const subtotal = (quantity: string, drink: DrinkPreset): string => {
   try {
     return usd(cocktailTotalCents(quantity, drink.price, drink.name));
   } catch {
-    return 'Check entry';
-  }
-};
-
-const totalExcluded = (server: ServerReport, drinks: DrinkPreset[]): string => {
-  try {
-    const total = drinks.reduce((sum, drink) => {
-      const fromQuantity = cocktailTotalCents(
-        server.excludedQuantities[drink.id] ?? '',
-        drink.price,
-        drink.name
-      );
-      const savedAmount = cents(server.excludedSales[drink.id] ?? '', `${drink.name} saved amount`);
-      return sum + fromQuantity + savedAmount;
-    }, 0);
-    return usd(total);
-  } catch {
-    return 'Check entries';
+    return 'Check quantity/price';
   }
 };
 
@@ -46,95 +26,102 @@ export const CocktailExclusions = ({
   serverIndex,
   onEdit,
 }: CocktailExclusionsProps) => {
-  const [selectedId, setSelectedId] = useState('');
-  const selected = drinks.find(drink => drink.id === selectedId) ?? drinks[0];
-  // Keep the active quantity editor visible and show only other entered cocktails below.
-  // This avoids repeating the full price list (or the active cocktail) for each server.
-  const enteredDrinks = drinks.filter(drink => {
-    const quantity = (server.excludedQuantities[drink.id] ?? '').trim();
-    return drink.id !== selected?.id && quantity !== '' && quantity !== '0';
-  });
   const savedEntries = drinks.filter(drink =>
     (server.excludedSales[drink.id] ?? '').trim() !== ''
   );
 
-  if (!selected) return null;
+  let totalExcludedCents = 0;
+  let validExclusions = true;
+  for (const drink of drinks) {
+    try {
+      totalExcludedCents += cocktailTotalCents(
+        server.excludedQuantities[drink.id] ?? '0',
+        drink.price,
+        drink.name
+      ) + cents(server.excludedSales[drink.id] ?? '', `${drink.name} saved exclusion`);
+    } catch {
+      validExclusions = false;
+    }
+  }
+
+  let liquorCents: number | null = null;
+  try {
+    liquorCents = cents(server.liquorSales, 'Liquor sales');
+  } catch {
+    // The settlement calculator reports invalid inputs.
+  }
+  const eligibleCents = liquorCents !== null && validExclusions
+    ? liquorCents - totalExcludedCents
+    : null;
+  const barTipoutCents = eligibleCents !== null && eligibleCents >= 0
+    ? Math.floor((eligibleCents * 5 + 50) / 100)
+    : null;
 
   return (
-    <section className="sub-panel cocktail-exclusions" aria-label="Excluded cocktail sales">
+    <section className="sub-panel cocktail-exclusions" aria-label="Excluded cocktails and bartender tipout">
       <div className="cocktail-exclusions-heading">
         <div>
-          <h3>Excluded cocktail sales</h3>
-          <p>Choose a cocktail and enter the quantity. Prices come from the shared list above.</p>
+          <h3>Excluded cocktail quantities</h3>
+          <p>All cocktails appear automatically. Enter a quantity for each item sold.</p>
         </div>
         <div className="cocktail-exclusions-total">
           <span>Total excluded</span>
-          <output aria-live="polite">{totalExcluded(server, drinks)}</output>
-        </div>
-      </div>
-      <Form className="cocktail-picker" aria-label={`Excluded cocktails for server ${serverIndex + 1}`}>
-        <Choice
-          label="Cocktail"
-          value={selected.id}
-          onChange={event => setSelectedId(event.target.value)}
-        >
-          {drinks.map(drink => (
-            <option key={drink.id} value={drink.id}>
-              {drink.name || 'Unnamed cocktail'}
-            </option>
-          ))}
-        </Choice>
-        <Field
-          label="Total Qty"
-          inputMode="numeric"
-          placeholder="0"
-          value={server.excludedQuantities[selected.id] ?? ''}
-          hint={selected.price ? `Unit price: ${selected.price} each` : 'Set a unit price above'}
-          onChange={event => onEdit(selected.id, event.target.value, 'excludedQuantities')}
-        />
-        <div className="cocktail-selected-subtotal">
-          <span>Subtotal</span>
           <output aria-live="polite">
-            {formatSubtotal(server.excludedQuantities[selected.id] ?? '', selected)}
+            {validExclusions ? usd(totalExcludedCents) : 'Check entries'}
           </output>
         </div>
-      </Form>
-      {enteredDrinks.length > 0 && (
-        <div className="cocktail-entered" aria-label="Other entered cocktails">
-          <h4>Other cocktails entered</h4>
-          {enteredDrinks.map(drink => (
-            <div key={drink.id} className="cocktail-entry-row">
-              <div className="cocktail-entry-name">{drink.name || 'Unnamed cocktail'}</div>
+      </div>
+
+      <Form
+        className="cocktail-quantity-grid"
+        aria-label={`Excluded cocktail quantities for server ${serverIndex + 1}`}
+      >
+        {drinks.map(drink => {
+          const entered = server.excludedQuantities[drink.id] ?? '0';
+          return (
+            <div key={drink.id} className="cocktail-quantity-card">
+              <div className="cocktail-quantity-card-header">
+                <span className="cocktail-quantity-name">{drink.name || 'Unnamed cocktail'}</span>
+                <output aria-label={`${drink.name} subtotal`} className="cocktail-line-total">
+                  {subtotal(entered, drink)}
+                </output>
+              </div>
               <Field
                 label="Total Qty"
                 inputMode="numeric"
                 placeholder="0"
-                value={server.excludedQuantities[drink.id] ?? ''}
-                hint={drink.price ? `Unit price: $${drink.price} each` : 'Set a unit price above'}
+                value={entered}
+                hint={drink.price ? `Unit price: $${drink.price}` : 'Set price in the cocktail list above'}
+                onFocus={event => event.currentTarget.select()}
                 onChange={event => onEdit(drink.id, event.target.value, 'excludedQuantities')}
+                onBlur={event => {
+                  if (event.target.value.trim() === '') {
+                    onEdit(drink.id, '0', 'excludedQuantities');
+                  }
+                }}
               />
-              <div className="cocktail-entry-subtotal">
-                <span>Subtotal</span>
-                <output aria-live="polite">{formatSubtotal(server.excludedQuantities[drink.id] ?? '', drink)}</output>
-              </div>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={`Clear ${drink.name} quantity`}
-                onClick={() => onEdit(drink.id, '', 'excludedQuantities')}
-              >
-                <Trash2 size={14} aria-hidden="true" />
-              </Button>
             </div>
-          ))}
+          );
+        })}
+      </Form>
+
+      <div className="bar-tipout-summary" aria-label="Bartender tipout breakdown">
+        <div className="bar-tipout-title">
+          <h4>Bar tipout</h4>
+          <small>5% of liquor sales after cocktail exclusions</small>
         </div>
-      )}
+        <div className="bar-tipout-lines">
+          <div><span>Liquor sales</span><strong>{liquorCents !== null ? usd(liquorCents) : 'Check amount'}</strong></div>
+          <div><span>Less excluded cocktails</span><strong>{validExclusions ? `−${usd(totalExcludedCents)}` : 'Check entries'}</strong></div>
+          <div><span>Eligible liquor sales</span><strong>{eligibleCents !== null && eligibleCents >= 0 ? usd(eligibleCents) : 'Check entries'}</strong></div>
+          <div className="bar-tipout-total"><span>Bar tipout (5%)</span><strong>{barTipoutCents !== null ? usd(barTipoutCents) : 'Check entries'}</strong></div>
+        </div>
+      </div>
+
       {savedEntries.length > 0 && (
         <details className="cocktail-saved-legacy">
-          <summary>
-            Previously saved dollar exclusions included ({savedEntries.length}). Open to review or clear.
-          </summary>
-          <p>These are included in Total excluded. Clear an amount when you replace it with a quantity to avoid double counting.</p>
+          <summary>Previously saved dollar exclusions included ({savedEntries.length})</summary>
+          <p>These are included in the excluded total. Clear an old amount if you replace it with a quantity, to avoid double counting.</p>
           <Form className="form-grid" aria-label={`Saved dollar exclusions for server ${serverIndex + 1}`}>
             {savedEntries.map(drink => (
               <Field

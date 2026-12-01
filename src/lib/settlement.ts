@@ -22,7 +22,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
   if (state.servers.length > 50 || state.support.length > 100) errors.push('Too many rows for this MVP.');
 
   const parsed: ParsedServer[] = [];
-  let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0, signatureSales = 0, excluded = 0;
+  let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0, signatureSales = 0, excluded = 0, barTipoutCents = 0;
   const names = new Set<string>();
   for (const [index, server] of state.servers.entries()) {
     const name = server.name.trim() || `Server ${index + 1}`;
@@ -53,6 +53,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       return legacy + byQuantity;
     }));
     if (rowExcluded > rowLiquor) errors.push(`${name}: excluded cocktail sales ($${(rowExcluded / 100).toFixed(2)}) exceed liquor sales ($${(rowLiquor / 100).toFixed(2)}). Check saved dollar exclusions and quantities.`);
+    barTipoutCents += percent(Math.max(0, rowLiquor - rowExcluded), 5);
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
     signatureQty += rowSigQty; signatureSales += rowSigSales; excluded += rowExcluded;
@@ -68,7 +69,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     busser: busserCount ? percent(sales, busserCount + 1) : 0,
     // Tea rule: $0.30 per signature item plus 5% of cocktail food sales.
     runner: signatureQty * 30 + percent(food, 5),
-    bartender: percent(eligibleLiquor, 5),
+    bartender: barTipoutCents,
     host: percent(sales, 1),
   };
   const employees: CalculatedEmployee[] = [];

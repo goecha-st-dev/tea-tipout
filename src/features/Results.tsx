@@ -1,5 +1,6 @@
 import { ArrowDownLeft, ArrowUpRight, Printer, FileDown, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { usd } from '@/lib/money';
+import { supportToServerTipsRatio } from '@/lib/analytics';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { downloadText, settlementCsv } from '@/lib/storage';
@@ -18,6 +19,7 @@ export function Results({ state, result, onFinalize }: Props) {
       <div className="summary-lines">
         <div><span>Total credit-card tips</span><strong>{usd(result.totals.tipsCents)}</strong></div>
         <div><span>Actual support tipouts</span><strong>−{usd(result.totals.supportCents)}</strong></div>
+        <div><span>Support as % of reported server tips</span><strong>{supportToServerTipsRatio(result.totals.supportCents, result.totals.tipsCents)}</strong></div>
         <div className="sum-emphasis"><span>Server take-home pool</span><strong>{usd(result.totals.serverPoolCents)}</strong></div>
       </div></CardContent></Card>
     <div className="report-grid">{result.servers.map(server => <Card className="paper" key={server.id}>

@@ -133,7 +133,7 @@ body {
 
 .metric-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
 }
 .metric {
@@ -437,4 +437,8 @@ body {
   .ui-card-content { padding: 0.7rem 0.8rem; }
   .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .paper { break-inside: avoid; }
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

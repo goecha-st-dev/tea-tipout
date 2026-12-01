@@ -5,7 +5,7 @@ import { DEFAULT_DRINKS, initialState } from '../src/lib/defaults.ts';
 import { demoState } from './fixtures.mjs';
 import { calculateSettlement } from '../src/lib/settlement.ts';
 import { normalizeState } from '../src/lib/storage.ts';
-import { tipToSalesRatio, runnerTipPreview } from '../src/lib/analytics.ts';
+import { tipToSalesRatio, runnerTipPreview, supportToServerTipsRatio } from '../src/lib/analytics.ts';
 import { newSupport } from '../src/lib/defaults.ts';
 
 const total = values => values.reduce((a, b) => a + b, 0);
@@ -261,4 +261,38 @@ test('legacy hourly role configuration remains enabled during v2 migration', () 
   assert.ok(migrated);
   assert.equal(migrated.supportSplitByHours.runner, true);
   assert.equal(migrated.supportSplitByHours.bartender, true);
+});
+
+test('excluded cocktails default to zero and calculate bar tipout from remaining liquor', () => {
+  const state = demoState();
+  const server = state.servers[0];
+  server.liquorSales = '100.00';
+  server.excludedSales = {};
+  server.excludedQuantities = { espresso: '2', aft: '3' };
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  // $100 liquor - (2 x $18) - (3 x $8) = $40 eligible; server contributes $2 bar tipout.
+  // Other servers contribute their own 5%-rounded shares.
+  assert.equal(result.totals.excludedCents, 3600 + 2400 + 3400 + 1800);
+  assert.equal(result.totals.bartenderPoolCents, 200 + 580 + 510);
+  assert.equal(state.servers[0].excludedQuantities.kir ?? '0', '0');
+});
+
+test('support-to-server-tips ratio uses actual support and handles zero tips', () => {
+  assert.equal(supportToServerTipsRatio(1750, 10000), '17.5%');
+  assert.equal(supportToServerTipsRatio(0, 10000), '0.0%');
+  assert.equal(supportToServerTipsRatio(0, 0), '—');
+});
+
+test('per-server rounding in the bartender pool reconciles report calculations', () => {
+  const state = demoState();
+  state.servers[0].liquorSales = '0.10';
+  state.servers[0].excludedSales = {};
+  state.servers[1].liquorSales = '0.10';
+  state.servers[1].excludedSales = {};
+  state.servers[2].liquorSales = '0.10';
+  state.servers[2].excludedSales = {};
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.bartenderPoolCents, 3); // 1 cent per server, not 2 cents pooled
 });

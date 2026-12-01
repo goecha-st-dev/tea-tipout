@@ -16,3 +16,11 @@ export const runnerTipPreview = (signatureQty: string, cocktailFoodSales: string
   const cocktailFoodCents = percent(cents(cocktailFoodSales, 'Cocktail food sales'), 5);
   return { signatureCents, cocktailFoodCents, totalCents: signatureCents + cocktailFoodCents };
 };
+
+/** Actual support payouts as a share of total reported server card tips. */
+export const supportToServerTipsRatio = (supportCents: number, tipsCents: number): string => {
+  if (!Number.isFinite(supportCents) || !Number.isFinite(tipsCents) || tipsCents < 0) {
+    return 'Check amounts';
+  }
+  return tipsCents === 0 ? '—' : `${((supportCents / tipsCents) * 100).toFixed(1)}%`;
+};
