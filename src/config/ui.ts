@@ -1,11 +1,10 @@
 /** Static labels and field metadata. Financial formulas live in lib/settlement.ts. */
 export const APP_TEXT = {
-  eyebrow: 'Tea Service · MVP',
+  eyebrow: 'The Brown Palace · Afternoon Tea',
   title: 'Tipout Studio',
-  heroEyebrow: 'NIGHTLY SETTLEMENT',
-  heroTitle: 'Fair payouts, zero guesswork.',
-  heroDescription: "Calculate support tipouts, keep payouts whole, and reconcile every server's final take-home.",
-  footer: 'Local-first MVP. No login, payment processing, or server connection. Verify calculations with one real POS report before using at work.',
+  heroEyebrow: 'AFTERNOON TEA · SERVICE SETTLEMENT',
+  heroTitle: 'A polished finish to every service.',
+  heroDescription: "Record server sales, calculate support tipouts, and review the day's totals in one place.",
 } as const;
 
 export const WORKFLOW_STEPS: ReadonlyArray<{ id: WorkflowTab; label: string }> = [

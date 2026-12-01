@@ -74,3 +74,12 @@
   .daily-total-section { padding: 0.65rem; }
   .daily-support-role small, .daily-footnote { font-size: 0.64rem; }
 }
+
+@media (max-width: 640px) {
+  .daily-total-section h3 { font-size: 1.2rem; }
+  .daily-total-lines > div { font-size: .96rem; }
+  .daily-total-lines > div span { line-height: 1.45; }
+  .daily-quantity span { font-size: .87rem; }
+  .daily-footnote, .daily-support-role small { font-size: .84rem; }
+  .daily-support-table > div > strong { font-size: .88rem; }
+}

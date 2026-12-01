@@ -11,7 +11,7 @@ interface MetricOverviewProps {
 
 export const MetricOverview = ({ result }: MetricOverviewProps) => (
   <>
-    <section className="hero no-print" aria-label="Nightly settlement">
+    <section className="hero no-print" aria-label="Afternoon Tea service settlement">
       <PageHeading
         eyebrow={APP_TEXT.heroEyebrow}
         eyebrowClassName="hero-kicker"

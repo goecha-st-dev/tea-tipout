@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Download, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
 import { Layout, MetricOverview, WorkflowHeader, WorkflowTabs } from '@/components';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
-import { APP_TEXT } from '@/config/ui';
 import { HistoryPanel, Reports, Results, Staff } from '@/features';
 import { initialState } from '@/lib/defaults';
 import { calculateSettlement } from '@/lib/settlement';
@@ -131,11 +130,6 @@ const App = () => {
         <WorkflowHeader
           onNewService={() => replace(initialState())}
         />
-      }
-      footer={
-        <>
-          <ShieldCheck size={15} aria-hidden="true" /> {APP_TEXT.footer}
-        </>
       }
     >
       <MetricOverview result={result} />

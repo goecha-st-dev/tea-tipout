@@ -110,3 +110,14 @@
 @media print {
   .cocktail-quantity-card, .server-tip-metric { break-inside: avoid; }
 }
+
+@media (max-width: 640px) {
+  .cocktail-quantity-card { padding: .95rem; }
+  .cocktail-quantity-name { font-size: .98rem; }
+  .cocktail-quantity-card .field { max-width: none; }
+  .cocktail-quantity-card .field small,
+  .server-tip-metric small { font-size: .8rem; }
+  .server-tip-metric span { font-size: .84rem; }
+  .server-tip-metric strong { font-size: 1.2rem; }
+  .cocktail-exclusions-heading p { font-size: .86rem; }
+}

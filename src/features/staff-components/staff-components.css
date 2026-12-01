@@ -40,3 +40,9 @@
   .support-rate-settings { grid-template-columns: 1fr; }
   .support-rate-context { gap: .15rem; }
 }
+
+@media (max-width: 640px) {
+  .support-rate-context span, .support-rate-context small { font-size: .85rem; }
+  .support-rate-context strong { font-size: 1.1rem; }
+  .support-split-settings { padding: .9rem; }
+}
