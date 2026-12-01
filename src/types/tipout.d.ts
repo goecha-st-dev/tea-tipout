@@ -7,7 +7,9 @@ interface ServerReport {
   name: string;
   netSales: string;
   reportedTips: string;
+  /** Original POS food total, retained for historical import compatibility. */
   foodSales: string;
+  cocktailFoodSales: string;
   liquorSales: string;
   signatureQty: string;
   signatureSales: string;
@@ -26,10 +28,11 @@ interface SupportEmployee {
   override: string;
 }
 interface ServiceState {
-  version: 2;
+  version: 3;
   date: string;
   handoffTime: string;
   serverSplit: SplitMode;
+  supportSplitByHours: Record<Role, boolean>;
   drinks: DrinkPreset[];
   servers: ServerReport[];
   support: SupportEmployee[];

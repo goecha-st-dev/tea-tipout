@@ -32,10 +32,12 @@ export function calculateSettlement(state: ServiceState): Settlement {
     if (!server.reportedTips.trim()) errors.push(`${name}: enter reported credit-card tips (0 if none).`);
     const rowSales = readMoney(server.netSales, `${name} net sales`);
     const rowTips = readMoney(server.reportedTips, `${name} reported tips`);
-    const rowFood = readMoney(server.foodSales, `${name} food sales`);
+    const rowFood = readMoney(server.cocktailFoodSales, `${name} cocktail food sales`);
     const rowLiquor = readMoney(server.liquorSales, `${name} liquor sales`);
     const rowSigQty = readQuantity(server.signatureQty, `${name} signature quantity`);
-    const rowSigSales = readMoney(server.signatureSales, `${name} signature item sales`);
+    // Original signature sales remain in saved state for historical reference only.
+    let rowSigSales = 0;
+    try { rowSigSales = cents(server.signatureSales, `${name} historical signature sales`); } catch { /* legacy only */ }
     const rowExcluded = sum(state.drinks.map(drink => {
       const legacy = readMoney(server.excludedSales[drink.id] ?? '', `${name} saved ${drink.name} amount`);
       let byQuantity = 0;
@@ -50,8 +52,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       }
       return legacy + byQuantity;
     }));
-    if (rowSigSales > rowFood) errors.push(`${name}: signature sales cannot exceed total food sales.`);
-    if (rowExcluded > rowLiquor) errors.push(`${name}: excluded cocktail sales cannot exceed liquor sales.`);
+    if (rowExcluded > rowLiquor) errors.push(`${name}: excluded cocktail sales (${(rowExcluded / 100).toFixed(2)}) exceed liquor sales (${(rowLiquor / 100).toFixed(2)}). Check saved dollar exclusions and quantities.`);
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
     signatureQty += rowSigQty; signatureSales += rowSigSales; excluded += rowExcluded;
@@ -65,8 +66,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const busserCount = state.support.filter(e => e.role === 'busser').length;
   const pools: Record<Role, number> = {
     busser: busserCount ? percent(sales, busserCount + 1) : 0,
-    // Tea rule: $0.30 per signature item plus 5% of non-signature food sales.
-    runner: signatureQty * 30 + percent(Math.max(0, food - signatureSales), 5),
+    // Tea rule: $0.30 per signature item plus 5% of cocktail food sales.
+    runner: signatureQty * 30 + percent(food, 5),
     bartender: percent(eligibleLiquor, 5),
     host: percent(sales, 1),
   };
@@ -78,10 +79,14 @@ export function calculateSettlement(state: ServiceState): Settlement {
       if (pools[role] > 0) errors.push(`Add a ${role} recipient or review the ${role} tipout rule.`);
       continue;
     }
-    const weights = staff.map(e => readHours(e.eligibleHours, `${e.name || role} eligible hours`));
-    if (role !== 'busser' && pools[role] > 0 && sum(weights) === 0) errors.push(`Enter eligible hours for ${role} recipients.`);
-    // Bussers are traditionally equal; other recipients share the daily pool by eligible hours.
-    const shares = allocate(pools[role], role === 'busser' ? staff.map(() => 1) : weights);
+    const divideByHours = state.supportSplitByHours[role];
+    const weights = divideByHours
+      ? staff.map(e => readHours(e.eligibleHours, `${e.name || role} eligible hours`))
+      : staff.map(() => 1);
+    if (divideByHours && pools[role] > 0 && sum(weights) === 0) {
+      errors.push(`Enter eligible hours for ${role} recipients or turn off Divide by hours.`);
+    }
+    const shares = allocate(pools[role], weights);
     for (const [index, employee] of staff.entries()) {
       if (!employee.name.trim()) errors.push(`Enter a name for each ${role} recipient.`);
       const actual = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`);

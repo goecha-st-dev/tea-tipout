@@ -1,4 +1,5 @@
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
+import { cents } from './money.ts';
 import type { calculateSettlement } from './settlement.ts';
 
 type SettlementResult = ReturnType<typeof calculateSettlement>;
@@ -12,7 +13,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isStringMap = (value: unknown): value is Record<string, string> =>
   isRecord(value) && Object.values(value).every(item => typeof item === 'string');
 
-const isServerReport = (value: unknown, legacy: boolean): boolean => {
+const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: boolean): boolean => {
   if (!isRecord(value)) return false;
   const requiredFields = [
     'id', 'name', 'reportedTips', 'netSales', 'foodSales',
@@ -21,7 +22,8 @@ const isServerReport = (value: unknown, legacy: boolean): boolean => {
 
   return requiredFields.every(field => typeof value[field] === 'string') &&
     isStringMap(value.excludedSales) &&
-    (legacy || isStringMap(value.excludedQuantities));
+    (legacy || isStringMap(value.excludedQuantities)) &&
+    (!requireCocktailFood || typeof value.cocktailFoodSales === 'string');
 };
 
 const isSupportEmployee = (value: unknown): boolean =>
@@ -36,7 +38,7 @@ const isDrinkPreset = (value: unknown, legacy: boolean): boolean =>
   typeof value.name === 'string' &&
   (legacy || typeof value.price === 'string');
 
-const validShape = (value: Record<string, unknown>, legacy: boolean): boolean =>
+const validShape = (value: Record<string, unknown>, legacy: boolean, requireCocktailFood = false): boolean =>
   typeof value.date === 'string' &&
   typeof value.handoffTime === 'string' &&
   (value.serverSplit === 'equal' || value.serverSplit === 'hours') &&
@@ -46,32 +48,78 @@ const validShape = (value: Record<string, unknown>, legacy: boolean): boolean =>
   value.servers.length <= 50 &&
   value.support.length <= 100 &&
   value.drinks.length <= 40 &&
-  value.servers.every((server: unknown) => isServerReport(server, legacy)) &&
+  value.servers.every((server: unknown) => isServerReport(server, legacy, requireCocktailFood)) &&
   value.support.every(isSupportEmployee) &&
   value.drinks.every((drink: unknown) => isDrinkPreset(drink, legacy));
 
-export const validState = (value: unknown): value is ServiceState =>
-  isRecord(value) && value.version === 2 && validShape(value, false);
+const isSplitConfiguration = (value: unknown): value is Record<Role, boolean> =>
+  isRecord(value) &&
+  ['busser', 'runner', 'bartender', 'host'].every(role => typeof value[role] === 'boolean');
 
-/** Upgrade local drafts, history and imported v1 backups without dropping dollar exclusions. */
+export const validState = (value: unknown): value is ServiceState =>
+  isRecord(value) &&
+  value.version === 3 &&
+  validShape(value, false, true) &&
+  isSplitConfiguration(value.supportSplitByHours);
+
+/** Derive the old 5%-eligible food base without treating full food sales as cocktail food sales. */
+const legacyCocktailFoodSales = (server: Record<string, unknown>): string => {
+  try {
+    const total = cents(String(server.foodSales ?? ''), 'Historical food sales');
+    const signature = cents(String(server.signatureSales ?? ''), 'Historical signature sales');
+    return ((Math.max(0, total - signature)) / 100).toFixed(2);
+  } catch {
+    return ''; // Unreadable old data must be re-entered, not guessed.
+  }
+};
+
+const preserveSupportDistribution = (staff: SupportEmployee[]): Record<Role, boolean> => {
+  const hosts = staff.filter(person => person.role === 'host');
+  const hostHours = hosts.map(person => person.eligibleHours.trim());
+  return {
+    busser: false,
+    runner: true,
+    bartender: true,
+    host: hosts.length > 1 && hostHours.some(value => value !== hostHours[0]),
+  };
+};
+
+/** Upgrade saved v1/v2 services, history and backups without losing prior exclusions. */
 export const normalizeState = (value: unknown): ServiceState | null => {
   if (validState(value)) return value;
-  if (!isRecord(value) || value.version !== 1 || !validShape(value, true)) return null;
+  if (!isRecord(value)) return null;
 
-  const upgraded = {
-    ...value,
-    version: 2,
-    drinks: (value.drinks as Array<{ id: string; name: string }>).map(drink => ({
-      ...drink,
-      price: DEFAULT_DRINKS.find(preset => preset.id === drink.id)?.price ?? '',
-    })),
-    servers: (value.servers as Array<Record<string, unknown>>).map(server => ({
+  let oldV2: Record<string, unknown>;
+  if (value.version === 1 && validShape(value, true)) {
+    oldV2 = {
+      ...value,
+      version: 2,
+      drinks: (value.drinks as Array<{ id: string; name: string }>).map(drink => ({
+        ...drink,
+        price: DEFAULT_DRINKS.find(preset => preset.id === drink.id)?.price ?? '',
+      })),
+      servers: (value.servers as Array<Record<string, unknown>>).map(server => ({
+        ...server,
+        excludedQuantities: {},
+      })),
+    };
+  } else if (value.version === 2 && validShape(value, false)) {
+    oldV2 = value;
+  } else {
+    return null;
+  }
+
+  const updated = {
+    ...oldV2,
+    version: 3,
+    supportSplitByHours: preserveSupportDistribution(oldV2.support as SupportEmployee[]),
+    servers: (oldV2.servers as Array<Record<string, unknown>>).map(server => ({
       ...server,
-      excludedQuantities: {},
+      cocktailFoodSales: legacyCocktailFoodSales(server),
     })),
   };
 
-  return validState(upgraded) ? upgraded : null;
+  return validState(updated) ? updated : null;
 };
 
 // Local storage
