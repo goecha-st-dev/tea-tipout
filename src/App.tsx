@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Download } from 'lucide-react';
+import { ArrowRight, ArrowUp, Download } from 'lucide-react';
 import { Layout, MetricOverview, WorkflowHeader, WorkflowTabs } from '@/components';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -52,6 +52,16 @@ const App = () => {
       setStorageFailed(true);
     }
   }, [history]);
+
+  const scrollToTop = () => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
+  };
+
+  const advanceTo = (next: WorkflowTab) => {
+    setTab(next);
+    window.requestAnimationFrame(scrollToTop);
+  };
 
   const replace = (next: ServiceState) => {
     if (!window.confirm('Replace the current draft? Export a backup first if needed.')) return;
@@ -126,6 +136,13 @@ const App = () => {
 
   return (
     <Layout
+      footer={
+        <div className="flex justify-center py-4">
+          <Button type="button" variant="ghost" onClick={scrollToTop}>
+            <ArrowUp size={16} aria-hidden="true" /> Back to top
+          </Button>
+        </div>
+      }
       header={
         <WorkflowHeader
           onNewService={() => replace(initialState())}
@@ -181,7 +198,7 @@ const App = () => {
           <>
             <Reports state={state} onChange={setState} />
             <div className="next-row">
-              <Button onClick={() => setTab('staff')}>
+              <Button onClick={() => advanceTo('staff')}>
                 Next: Support & split <ArrowRight size={16} aria-hidden="true" />
               </Button>
             </div>
@@ -191,7 +208,7 @@ const App = () => {
           <>
             <Staff state={state} onChange={setState} result={result} />
             <div className="next-row">
-              <Button onClick={() => setTab('settlement')}>
+              <Button onClick={() => advanceTo('settlement')}>
                 View settlement <ArrowRight size={16} aria-hidden="true" />
               </Button>
             </div>
