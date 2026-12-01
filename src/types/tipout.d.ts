@@ -1,7 +1,7 @@
 type Role = 'busser' | 'runner' | 'bartender' | 'host';
 type SplitMode = 'equal' | 'hours';
 
-interface DrinkPreset { id: string; name: string }
+interface DrinkPreset { id: string; name: string; price: string }
 interface ServerReport {
   id: string;
   name: string;
@@ -12,7 +12,9 @@ interface ServerReport {
   signatureQty: string;
   signatureSales: string;
   hours: string;
+  /** Older entered dollar exclusions, preserved during migration. */
   excludedSales: Record<string, string>;
+  excludedQuantities: Record<string, string>;
 }
 interface SupportEmployee {
   id: string;
@@ -24,7 +26,7 @@ interface SupportEmployee {
   override: string;
 }
 interface ServiceState {
-  version: 1;
+  version: 2;
   date: string;
   handoffTime: string;
   serverSplit: SplitMode;

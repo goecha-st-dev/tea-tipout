@@ -1,6 +1,5 @@
-
-import { initialState } from './defaults';
-import type { calculateSettlement } from './settlement';
+import { DEFAULT_DRINKS, initialState } from './defaults.ts';
+import type { calculateSettlement } from './settlement.ts';
 
 type SettlementResult = ReturnType<typeof calculateSettlement>;
 type CsvRow = Array<string | number>;
@@ -10,69 +9,69 @@ const STORAGE_KEY = 'tea-tipout-mira-v1';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isServerReport = (value: unknown): boolean => {
-  if (!isRecord(value)) return false;
+const isStringMap = (value: unknown): value is Record<string, string> =>
+  isRecord(value) && Object.values(value).every(item => typeof item === 'string');
 
+const isServerReport = (value: unknown, legacy: boolean): boolean => {
+  if (!isRecord(value)) return false;
   const requiredFields = [
-    'id',
-    'name',
-    'reportedTips',
-    'netSales',
-    'foodSales',
-    'liquorSales',
-    'signatureQty',
-    'signatureSales',
-    'hours',
+    'id', 'name', 'reportedTips', 'netSales', 'foodSales',
+    'liquorSales', 'signatureQty', 'signatureSales', 'hours',
   ];
 
-  return (
-    requiredFields.every(field => typeof value[field] === 'string') &&
-    isRecord(value.excludedSales)
-  );
+  return requiredFields.every(field => typeof value[field] === 'string') &&
+    isStringMap(value.excludedSales) &&
+    (legacy || isStringMap(value.excludedQuantities));
 };
 
-const isSupportEmployee = (value: unknown): boolean => {
-  if (!isRecord(value)) return false;
+const isSupportEmployee = (value: unknown): boolean =>
+  isRecord(value) &&
+  ['id', 'name', 'outlet', 'eligibleHours', 'override']
+    .every(key => typeof value[key] === 'string') &&
+  ['busser', 'runner', 'bartender', 'host'].includes(String(value.role));
 
-  const validRoles = ['busser', 'runner', 'bartender', 'host'];
-
-  return (
-    typeof value.id === 'string' &&
-    typeof value.name === 'string' &&
-    typeof value.eligibleHours === 'string' &&
-    typeof value.override === 'string' &&
-    typeof value.role === 'string' &&
-    validRoles.includes(value.role)
-  );
-};
-
-const isDrinkPreset = (value: unknown): boolean =>
+const isDrinkPreset = (value: unknown, legacy: boolean): boolean =>
   isRecord(value) &&
   typeof value.id === 'string' &&
-  typeof value.name === 'string';
+  typeof value.name === 'string' &&
+  (legacy || typeof value.price === 'string');
 
-// State validation
-export const validState = (value: unknown): value is ServiceState => {
-  if (!isRecord(value)) return false;
+const validShape = (value: Record<string, unknown>, legacy: boolean): boolean =>
+  typeof value.date === 'string' &&
+  typeof value.handoffTime === 'string' &&
+  (value.serverSplit === 'equal' || value.serverSplit === 'hours') &&
+  Array.isArray(value.servers) &&
+  Array.isArray(value.support) &&
+  Array.isArray(value.drinks) &&
+  value.servers.length <= 50 &&
+  value.support.length <= 100 &&
+  value.drinks.length <= 40 &&
+  value.servers.every((server: unknown) => isServerReport(server, legacy)) &&
+  value.support.every(isSupportEmployee) &&
+  value.drinks.every((drink: unknown) => isDrinkPreset(drink, legacy));
 
-  const { version, date, handoffTime, serverSplit, servers, support, drinks } =
-    value;
+export const validState = (value: unknown): value is ServiceState =>
+  isRecord(value) && value.version === 2 && validShape(value, false);
 
-  return (
-    version === 1 &&
-    typeof date === 'string' &&
-    typeof handoffTime === 'string' &&
-    (serverSplit === 'equal' || serverSplit === 'hours') &&
-    Array.isArray(servers) &&
-    Array.isArray(support) &&
-    Array.isArray(drinks) &&
-    servers.length <= 50 &&
-    support.length <= 100 &&
-    drinks.length <= 40 &&
-    servers.every(isServerReport) &&
-    support.every(isSupportEmployee) &&
-    drinks.every(isDrinkPreset)
-  );
+/** Upgrade local drafts, history and imported v1 backups without dropping dollar exclusions. */
+export const normalizeState = (value: unknown): ServiceState | null => {
+  if (validState(value)) return value;
+  if (!isRecord(value) || value.version !== 1 || !validShape(value, true)) return null;
+
+  const upgraded = {
+    ...value,
+    version: 2,
+    drinks: (value.drinks as Array<{ id: string; name: string }>).map(drink => ({
+      ...drink,
+      price: DEFAULT_DRINKS.find(preset => preset.id === drink.id)?.price ?? '',
+    })),
+    servers: (value.servers as Array<Record<string, unknown>>).map(server => ({
+      ...server,
+      excludedQuantities: {},
+    })),
+  };
+
+  return validState(upgraded) ? upgraded : null;
 };
 
 // Local storage
@@ -84,7 +83,7 @@ export const loadState = (): ServiceState => {
 
     const parsed: unknown = JSON.parse(saved);
 
-    return validState(parsed) ? parsed : initialState();
+    return normalizeState(parsed) ?? initialState();
   } catch {
     return initialState();
   }

@@ -1,4 +1,5 @@
 import { allocate, cents, hourUnits, numberOf, percent } from './money.ts';
+import { cocktailTotalCents } from './cocktails.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -35,7 +36,20 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const rowLiquor = readMoney(server.liquorSales, `${name} liquor sales`);
     const rowSigQty = readQuantity(server.signatureQty, `${name} signature quantity`);
     const rowSigSales = readMoney(server.signatureSales, `${name} signature item sales`);
-    const rowExcluded = sum(state.drinks.map(drink => readMoney(server.excludedSales[drink.id] ?? '', `${name} ${drink.name}`)));
+    const rowExcluded = sum(state.drinks.map(drink => {
+      const legacy = readMoney(server.excludedSales[drink.id] ?? '', `${name} saved ${drink.name} amount`);
+      let byQuantity = 0;
+      try {
+        byQuantity = cocktailTotalCents(
+          server.excludedQuantities[drink.id] ?? '',
+          drink.price,
+          `${name} ${drink.name}`
+        );
+      } catch (error) {
+        errors.push(error instanceof Error ? error.message : 'Invalid excluded cocktail entry.');
+      }
+      return legacy + byQuantity;
+    }));
     if (rowSigSales > rowFood) errors.push(`${name}: signature sales cannot exceed total food sales.`);
     if (rowExcluded > rowLiquor) errors.push(`${name}: excluded cocktail sales cannot exceed liquor sales.`);
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`) : 0;
@@ -44,6 +58,9 @@ export function calculateSettlement(state: ServiceState): Settlement {
     parsed.push({ id: server.id, name, tips: rowTips, hours });
   }
   if (state.drinks.some(d => !d.name.trim())) errors.push('Give every excluded cocktail a name or remove it.');
+  for (const drink of state.drinks) {
+    if (drink.price.trim()) readMoney(drink.price, `${drink.name} unit price`);
+  }
   const eligibleLiquor = Math.max(0, liquor - excluded);
   const busserCount = state.support.filter(e => e.role === 'busser').length;
   const pools: Record<Role, number> = {
