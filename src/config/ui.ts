@@ -25,7 +25,7 @@ export const OVERVIEW_METRICS: ReadonlyArray<{
   { key: 'serverPoolCents', label: 'Server take-home pool', featured: true },
 ];
 
-type ServerEntryKey = Exclude<keyof ServerReport, 'id' | 'excludedSales'>;
+type ServerEntryKey = Exclude<keyof ServerReport, 'id' | 'excludedSales' | 'excludedQuantities'>;
 
 export const REPORT_FIELDS: ReadonlyArray<{
   key: ServerEntryKey;
