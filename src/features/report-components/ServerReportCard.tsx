@@ -5,6 +5,7 @@ import { Form } from '@/components/ui/form';
 import { SectionCard } from '@/components/ui/section-card';
 import { REPORT_FIELDS } from '@/config/ui';
 import { CocktailExclusions } from './CocktailExclusions';
+import { ServerTipCalculator } from './ServerTipCalculator';
 
 interface ServerReportCardProps {
   server: ServerReport;
@@ -59,6 +60,7 @@ export const ServerReportCard = ({
           />
         ))}
     </Form>
+    <ServerTipCalculator server={server} />
     <CocktailExclusions
       server={server}
       drinks={drinks}

@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { newId, newServer } from '@/lib/defaults';
 import { CocktailCatalog, ServerReportCard } from './report-components';
+import './report-components/report-components.css';
 
 interface ReportsProps {
   state: ServiceState;
