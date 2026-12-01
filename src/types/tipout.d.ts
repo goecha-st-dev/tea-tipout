@@ -10,7 +10,6 @@ interface ServerReport {
   /** Original POS food total, retained for historical import compatibility. */
   foodSales: string;
   cocktailFoodSales: string;
-  cocktailFoodQty: string;
   liquorSales: string;
   signatureQty: string;
   /** Upgraded item count, a subset of signatureQty, not an additional count. */
@@ -85,7 +84,6 @@ interface Settlement {
     signatureQty: number;
     signatureUpgradeQty: number;
     signatureStandardQty: number;
-    cocktailFoodQty: number;
     excludedQty: number;
     excludedCents: number;
     eligibleLiquorCents: number;

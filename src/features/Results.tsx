@@ -32,6 +32,7 @@ export function Results({ state, result, onChange, onFinalize }: Props) {
     </Card>
     <Card><CardHeader><CardTitle>Pool summary · {state.date}</CardTitle></CardHeader><CardContent>
       <div className="summary-lines">
+        <div><span>Total net sales (all servers)</span><strong>{usd(result.totals.salesCents)}</strong></div>
         <div><span>Total credit-card tips</span><strong>{usd(result.totals.tipsCents)}</strong></div>
         <div><span>Actual support tipouts</span><strong>−{usd(result.totals.supportCents)}</strong></div>
         <div><span>Support as % of reported server tips</span><strong>{supportToServerTipsRatio(result.totals.supportCents, result.totals.tipsCents)}</strong></div>

@@ -68,9 +68,8 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
             </section>
 
             <section className="daily-total-section">
-              <h3>B. Cocktail food items</h3>
+              <h3>B. Cocktail food sales</h3>
               <div className="daily-total-lines">
-                <div><span>Total cocktail food item quantity</span><strong>{t.cocktailFoodQty}</strong></div>
                 <div><span>Total cocktail food sales</span><strong>{usd(t.foodCents)}</strong></div>
                 <div><span>Food runner percentage</span><strong>{rate('runner')}</strong></div>
                 <div><span>Food runner · {rate('runner')} of cocktail food sales</span><strong>{usd(cocktailRunnerCents)}</strong></div>
@@ -130,6 +129,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                 Actual amounts reflect manual support overrides. Differences from calculated amounts are intentional only if reviewed.
               </p>
               <div className="daily-total-lines daily-settlement-lines">
+                <div><span>Total net sales (all servers)</span><strong>{usd(t.salesCents)}</strong></div>
                 <div><span>Total reported card tips before support tipout</span><strong>{usd(t.tipsCents)}</strong></div>
                 <div><span>Support as % of reported card tips</span><strong>{supportToServerTipsRatio(t.supportCents, t.tipsCents)}</strong></div>
                 <div><span>Less actual support tipouts</span><strong>−{usd(t.supportCents)}</strong></div>

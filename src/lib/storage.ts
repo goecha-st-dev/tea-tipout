@@ -14,7 +14,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isStringMap = (value: unknown): value is Record<string, string> =>
   isRecord(value) && Object.values(value).every(item => typeof item === 'string');
 
-const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: boolean, requireCocktailQty: boolean, requireSignatureUpgrade = false): boolean => {
+const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: boolean, requireSignatureUpgrade = false): boolean => {
   if (!isRecord(value)) return false;
   const requiredFields = [
     'id', 'name', 'reportedTips', 'netSales', 'foodSales',
@@ -25,7 +25,6 @@ const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: bo
     isStringMap(value.excludedSales) &&
     (legacy || isStringMap(value.excludedQuantities)) &&
     (!requireCocktailFood || typeof value.cocktailFoodSales === 'string') &&
-    (!requireCocktailQty || typeof value.cocktailFoodQty === 'string') &&
     (!requireSignatureUpgrade || typeof value.signatureUpgradeQty === 'string');
 };
 
@@ -41,7 +40,7 @@ const isDrinkPreset = (value: unknown, legacy: boolean): boolean =>
   typeof value.name === 'string' &&
   (legacy || typeof value.price === 'string');
 
-const validShape = (value: Record<string, unknown>, legacy: boolean, requireCocktailFood = false, requireCocktailQty = false, requireSignatureUpgrade = false): boolean =>
+const validShape = (value: Record<string, unknown>, legacy: boolean, requireCocktailFood = false, requireSignatureUpgrade = false): boolean =>
   typeof value.date === 'string' &&
   typeof value.handoffTime === 'string' &&
   (value.serverSplit === 'equal' || value.serverSplit === 'hours') &&
@@ -51,7 +50,7 @@ const validShape = (value: Record<string, unknown>, legacy: boolean, requireCock
   value.servers.length <= 50 &&
   value.support.length <= 100 &&
   value.drinks.length <= 40 &&
-  value.servers.every((server: unknown) => isServerReport(server, legacy, requireCocktailFood, requireCocktailQty, requireSignatureUpgrade)) &&
+  value.servers.every((server: unknown) => isServerReport(server, legacy, requireCocktailFood, requireSignatureUpgrade)) &&
   value.support.every(isSupportEmployee) &&
   value.drinks.every((drink: unknown) => isDrinkPreset(drink, legacy));
 
@@ -67,7 +66,7 @@ export const validState = (value: unknown): value is ServiceState =>
   isRecord(value) &&
   value.version === 6 &&
   typeof value.signatureTotalSales === 'string' &&
-  validShape(value, false, true, true, true) &&
+  validShape(value, false, true, true) &&
   isSplitConfiguration(value.supportSplitByHours) &&
   isRateOverrides(value.supportRateOverrides);
 
@@ -115,7 +114,7 @@ export const normalizeState = (value: unknown): ServiceState | null => {
   let oldV5: Record<string, unknown>;
   if (value.version === 5 &&
       typeof value.signatureTotalSales === 'string' &&
-      validShape(value, false, true, true) &&
+      validShape(value, false, true) &&
       isSplitConfiguration(value.supportSplitByHours) &&
       isRateOverrides(value.supportRateOverrides)) {
     oldV5 = value;
@@ -123,7 +122,7 @@ export const normalizeState = (value: unknown): ServiceState | null => {
   let oldV4: Record<string, unknown>;
   if (value.version === 4 &&
       typeof value.signatureTotalSales === 'string' &&
-      validShape(value, false, true, true) &&
+      validShape(value, false, true) &&
       isSplitConfiguration(value.supportSplitByHours)) {
     oldV4 = value;
   } else {
@@ -169,10 +168,7 @@ export const normalizeState = (value: unknown): ServiceState | null => {
       ...oldV3,
       version: 4,
       signatureTotalSales: legacySignatureSalesTotal(servers),
-      servers: servers.map(server => ({
-        ...server,
-        cocktailFoodQty: '',
-      })),
+      servers,
     };
   }
 
@@ -346,8 +342,8 @@ export const settlementCsv = (
     [state.date, 'ALL SERVERS', 'Standard signature item quantity', '', '', totals.signatureStandardQty],
     [state.date, 'ALL SERVERS', 'Upgraded signature item quantity', '', '', totals.signatureUpgradeQty],
     [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.signatureQty, '0.30 per item'],
-    [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), totals.cocktailFoodQty, rates.runner],
-    [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), totals.cocktailFoodQty, rates.runner],
+    [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), '', rates.runner],
+    [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Total food runner tipout', '', formatCents(totals.runnerPoolCents)],
     [state.date, 'ALL SERVERS', 'Excluded cocktail sales', '', formatCents(totals.excludedCents), totals.excludedQty],
     [state.date, 'ALL SERVERS', 'Total liquor sales', '', formatCents(totals.liquorCents)],
@@ -361,6 +357,7 @@ export const settlementCsv = (
         [state.date, 'ALL SERVERS', `Actual ${role} support tipout`, '', formatCents(actual)],
       ];
     }),
+    [state.date, 'ALL SERVERS', 'Total net sales (all servers)', '', formatCents(totals.salesCents)],
     [state.date, 'ALL SERVERS', 'Total reported card tips before support tipout', '', formatCents(totals.tipsCents)],
     [state.date, 'ALL SERVERS', 'Actual support tipout', '', formatCents(totals.supportCents)],
     [state.date, 'ALL SERVERS', 'Server take-home after support', '', formatCents(totals.serverPoolCents)],
