@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { allocate, cents, hourUnits } from '../src/lib/money.ts';
+import { initialState, demoState } from '../src/lib/defaults.ts';
+import { calculateSettlement } from '../src/lib/settlement.ts';
+
+const total = values => values.reduce((a, b) => a + b, 0);
+test('exact money parsing and hour validation', () => {
+  assert.equal(cents('17.40'), 1740);
+  assert.equal(cents('0.03'), 3);
+  assert.throws(() => cents('-1.00'));
+  assert.throws(() => cents('1.999'));
+  assert.equal(hourUnits('4.25', 'Hours'), 425);
+  assert.equal(hourUnits('4.17', 'Hours'), 417);
+  assert.throws(() => hourUnits('4.123', 'Hours'));
+});
+test('largest remainder never loses pennies', () => {
+  assert.deepEqual(allocate(100, [1, 1, 1]), [34, 33, 33]);
+  assert.equal(total(allocate(103, [5, 7, 2])), 103);
+  assert.deepEqual(allocate(0, [1, 1]), [0, 0]);
+});
+test('sample: formulas, whole support payments and equal server take-home', () => {
+  const r = calculateSettlement(demoState());
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.totals.tipsCents, 45000);
+  assert.equal(r.totals.busserPoolCents, 3600);
+  assert.equal(r.totals.runnerPoolCents, 2620);
+  assert.equal(r.totals.bartenderPoolCents, 1475);
+  assert.equal(r.totals.hostPoolCents, 1800);
+  assert.equal(r.totals.supportCents, 9495);
+  assert.equal(r.totals.serverPoolCents, 35505);
+  assert.equal(r.servers[0].takeHomeCents, 11835);
+  assert.ok(r.servers.every(s => s.takeHomeCents === 11835));
+  assert.equal(total(r.assignments.map(a => a.cents)), r.totals.supportCents);
+  assert.equal(r.assignments.length, r.employees.length);
+  assert.equal(new Set(r.assignments.map(a => a.employeeId)).size, r.assignments.length);
+});
+test('manual payout override changes the server remainder without redistributing support override', () => {
+  const state = demoState();
+  const host = state.support.find(s => s.role === 'host');
+  host.override = '27.13';
+  const r = calculateSettlement(state);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.employees.find(e => e.id === host.id).actualCents, 2713);
+  assert.equal(r.totals.supportCents, 10408);
+  assert.equal(total(r.servers.map(s => s.takeHomeCents)), 45000 - 10408);
+  assert.ok(Math.max(...r.servers.map(s => s.takeHomeCents)) - Math.min(...r.servers.map(s => s.takeHomeCents)) <= 1);
+});
+test('hour-based server distribution produces distinct, correctly reconciled take-home', () => {
+  const state = demoState(); state.serverSplit = 'hours';
+  const r = calculateSettlement(state);
+  assert.deepEqual(r.errors, []);
+  assert.ok(r.servers[0].takeHomeCents > r.servers[1].takeHomeCents);
+  assert.ok(r.servers[1].takeHomeCents > r.servers[2].takeHomeCents);
+  assert.equal(total(r.servers.map(s => s.takeHomeCents)), r.totals.serverPoolCents);
+});
+test('no splitting: transfers can fund one full support payout even when server tips are low', () => {
+  const s = demoState();
+  s.servers[0].reportedTips = '2.00';
+  s.servers[1].reportedTips = '198.00';
+  s.servers[2].reportedTips = '250.00';
+  const r = calculateSettlement(s);
+  assert.deepEqual(r.errors, []);
+  for (const emp of r.employees.filter(x => x.actualCents > 0)) assert.equal(r.assignments.filter(x => x.employeeId === emp.id).length, 1);
+  assert.ok(r.servers.every(x => x.takeHomeCents === x.targetCents));
+});
+test('blocked when actual support tipout exceeds tips', () => {
+  const s = demoState(); s.support[0].override = '999.99';
+  const r = calculateSettlement(s);
+  assert.ok(r.errors.some(x => x.includes('exceed reported server tips')));
+});
+test('randomized reconciliation across 1,000 different tip distributions and recipient adjustments', () => {
+  let seed = 64120;
+  const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2**32; };
+  for (let k = 0; k < 1000; k++) {
+    const s = demoState();
+    // Each random server still reports enough tips to cover the support pool in aggregate.
+    s.servers.forEach(x => { x.reportedTips = (40 + Math.floor(rng() * 200)).toFixed(2); x.hours = String(1 + Math.floor(rng() * 14)); });
+    if (rng() < .4) s.support[Math.floor(rng() * s.support.length)].override = String(Math.floor(rng() * 30));
+    s.serverSplit = rng() < .5 ? 'equal' : 'hours';
+    const r = calculateSettlement(s);
+    assert.deepEqual(r.errors, [], `Case ${k}: ${r.errors.join('; ')}`);
+    assert.equal(total(r.servers.map(x => x.takeHomeCents)), r.totals.serverPoolCents);
+    assert.equal(total(r.assignments.map(x => x.cents)), r.totals.supportCents);
+    assert.ok(r.servers.every(x => x.takeHomeCents === x.targetCents));
+  }
+});
+test('missing reports are blocked before settlement', () => {
+  const r = calculateSettlement(initialState());
+  assert.ok(r.errors.length > 0);
+});

@@ -1,0 +1,134 @@
+import { allocate, cents, hourUnits, numberOf, percent } from './money.ts';
+
+type ParsedServer = { id: string; name: string; tips: number; hours: number };
+const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+const ROLES: Role[] = ['busser', 'runner', 'bartender', 'host'];
+
+/** Pure calculation: never saves data, makes network calls, or moves money. */
+export function calculateSettlement(state: ServiceState): Settlement {
+  const errors: string[] = [];
+  const err = (message: string) => { errors.push(message); return 0; };
+  const readMoney = (value: string, label: string) => {
+    try { return cents(value, label); } catch (e) { return err((e as Error).message); }
+  };
+  const readHours = (value: string, label: string) => {
+    try { return hourUnits(value, label); } catch (e) { return err((e as Error).message); }
+  };
+  const readQuantity = (value: string, label: string) => {
+    try { return numberOf(value, label); } catch (e) { return err((e as Error).message); }
+  };
+  if (!state.servers.length) errors.push('Add at least one server.');
+  if (state.servers.length > 50 || state.support.length > 100) errors.push('Too many rows for this MVP.');
+
+  const parsed: ParsedServer[] = [];
+  let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0, signatureSales = 0, excluded = 0;
+  const names = new Set<string>();
+  for (const [index, server] of state.servers.entries()) {
+    const name = server.name.trim() || `Server ${index + 1}`;
+    if (!server.name.trim()) errors.push(`Server ${index + 1}: enter a name.`);
+    if (names.has(name.toLowerCase())) errors.push(`Duplicate server name: ${name}.`);
+    names.add(name.toLowerCase());
+    if (!server.reportedTips.trim()) errors.push(`${name}: enter reported credit-card tips (0 if none).`);
+    const rowSales = readMoney(server.netSales, `${name} net sales`);
+    const rowTips = readMoney(server.reportedTips, `${name} reported tips`);
+    const rowFood = readMoney(server.foodSales, `${name} food sales`);
+    const rowLiquor = readMoney(server.liquorSales, `${name} liquor sales`);
+    const rowSigQty = readQuantity(server.signatureQty, `${name} signature quantity`);
+    const rowSigSales = readMoney(server.signatureSales, `${name} signature item sales`);
+    const rowExcluded = sum(state.drinks.map(drink => readMoney(server.excludedSales[drink.id] ?? '', `${name} ${drink.name}`)));
+    if (rowSigSales > rowFood) errors.push(`${name}: signature sales cannot exceed total food sales.`);
+    if (rowExcluded > rowLiquor) errors.push(`${name}: excluded cocktail sales cannot exceed liquor sales.`);
+    const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`) : 0;
+    sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
+    signatureQty += rowSigQty; signatureSales += rowSigSales; excluded += rowExcluded;
+    parsed.push({ id: server.id, name, tips: rowTips, hours });
+  }
+  if (state.drinks.some(d => !d.name.trim())) errors.push('Give every excluded cocktail a name or remove it.');
+  const eligibleLiquor = Math.max(0, liquor - excluded);
+  const busserCount = state.support.filter(e => e.role === 'busser').length;
+  const pools: Record<Role, number> = {
+    busser: busserCount ? percent(sales, busserCount + 1) : 0,
+    // Tea rule: $0.30 per signature item plus 5% of non-signature food sales.
+    runner: signatureQty * 30 + percent(Math.max(0, food - signatureSales), 5),
+    bartender: percent(eligibleLiquor, 5),
+    host: percent(sales, 1),
+  };
+  const employees: CalculatedEmployee[] = [];
+  const actualByRole: Record<Role, number> = { busser: 0, runner: 0, bartender: 0, host: 0 };
+  for (const role of ROLES) {
+    const staff = state.support.filter(e => e.role === role);
+    if (!staff.length) {
+      if (pools[role] > 0) errors.push(`Add a ${role} recipient or review the ${role} tipout rule.`);
+      continue;
+    }
+    const weights = staff.map(e => readHours(e.eligibleHours, `${e.name || role} eligible hours`));
+    if (pools[role] > 0 && sum(weights) === 0) errors.push(`Enter eligible hours for ${role} recipients.`);
+    // Bussers are traditionally equal; other recipients share the daily pool by eligible hours.
+    const shares = allocate(pools[role], role === 'busser' ? staff.map(() => 1) : weights);
+    for (const [index, employee] of staff.entries()) {
+      if (!employee.name.trim()) errors.push(`Enter a name for each ${role} recipient.`);
+      const actual = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`);
+      actualByRole[role] += actual;
+      employees.push({ ...employee, suggestedCents: shares[index]!, actualCents: actual });
+    }
+  }
+  const supportCents = sum(employees.map(e => e.actualCents));
+  const serverPoolCents = tips - supportCents;
+  if (serverPoolCents < 0) errors.push('Actual support tipouts exceed reported server tips.');
+  if (state.serverSplit === 'hours' && parsed.length && sum(parsed.map(s => s.hours)) === 0) errors.push('Enter server hours to use hourly distribution.');
+  const targets = serverPoolCents >= 0 ? allocate(serverPoolCents, state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours)) : parsed.map(() => 0);
+  const paid = parsed.map(() => 0);
+  const assignments: SupportAssignment[] = [];
+
+  // Assign complete payouts, highest first, to the server with the most remaining surplus.
+  // When necessary, later server-to-server transfers fund that server before support is paid.
+  for (const employee of [...employees].sort((a, b) => b.actualCents - a.actualCents || a.name.localeCompare(b.name))) {
+    if (!employee.actualCents || !parsed.length) continue;
+    let best = 0;
+    for (let i = 1; i < parsed.length; i++) {
+      const capacity = parsed[i]!.tips - targets[i]! - paid[i]!;
+      const bestCapacity = parsed[best]!.tips - targets[best]! - paid[best]!;
+      if (capacity > bestCapacity) best = i;
+    }
+    paid[best] = (paid[best] ?? 0) + employee.actualCents;
+    assignments.push({ employeeId: employee.id, employeeName: employee.name, role: employee.role, serverId: parsed[best]!.id, serverName: parsed[best]!.name, cents: employee.actualCents });
+  }
+
+  const balances = parsed.map((server, index) => server.tips - paid[index]! - targets[index]!);
+  const debtors = balances.map((balance, i) => ({ i, amount: Math.max(0, -balance) })).filter(x => x.amount > 0).sort((a, b) => b.amount - a.amount);
+  const donors = balances.map((balance, i) => ({ i, amount: Math.max(0, balance) })).filter(x => x.amount > 0).sort((a, b) => b.amount - a.amount);
+  const transfers: Transfer[] = [];
+  let debtorIndex = 0, donorIndex = 0;
+  while (debtorIndex < debtors.length && donorIndex < donors.length) {
+    const debtor = debtors[debtorIndex]!, donor = donors[donorIndex]!;
+    const amount = Math.min(debtor.amount, donor.amount);
+    if (amount <= 0) break;
+    transfers.push({ fromId: parsed[donor.i]!.id, toId: parsed[debtor.i]!.id, cents: amount });
+    donor.amount -= amount; debtor.amount -= amount;
+    if (donor.amount === 0) donorIndex++;
+    if (debtor.amount === 0) debtorIndex++;
+  }
+  const serverSettlements: ServerSettlement[] = parsed.map((server, i) => {
+    const transferInCents = sum(transfers.filter(t => t.toId === server.id).map(t => t.cents));
+    const transferOutCents = sum(transfers.filter(t => t.fromId === server.id).map(t => t.cents));
+    return {
+      id: server.id, name: server.name, reportedCents: server.tips, hours: server.hours / 100,
+      supportPaidCents: paid[i]!, transferInCents, transferOutCents,
+      takeHomeCents: server.tips - paid[i]! + transferInCents - transferOutCents,
+      targetCents: targets[i]!,
+    };
+  });
+  if (sum(serverSettlements.map(x => x.takeHomeCents)) !== serverPoolCents ||
+      serverSettlements.some(x => x.takeHomeCents !== x.targetCents)) errors.push('Settlement failed reconciliation.');
+  return {
+    errors,
+    totals: {
+      salesCents: sales, tipsCents: tips, foodCents: food, liquorCents: liquor,
+      signatureQty, signatureSalesCents: signatureSales, excludedCents: excluded,
+      eligibleLiquorCents: eligibleLiquor, busserPoolCents: pools.busser,
+      runnerPoolCents: pools.runner, bartenderPoolCents: pools.bartender,
+      hostPoolCents: pools.host, supportCents, serverPoolCents,
+    },
+    employees, assignments, transfers, servers: serverSettlements,
+  };
+}
