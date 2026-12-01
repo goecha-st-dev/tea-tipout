@@ -439,8 +439,8 @@ test('editable runner, bar and host rates update settlement calculations and ind
   assert.equal(percentageTipoutCents(3, supportRateBasisPoints('5')), 0);
   assert.equal(changed.totals.serverPoolCents, changed.totals.tipsCents - changed.totals.supportCents);
   const csv = settlementCsv(state, changed);
-  assert.match(csv, /"runner tipout rate","","","6.5%"/);
-  assert.match(csv, /"bartender tipout rate","","","7%"/);
+  assert.match(csv, /"runner tipout rate","","","","6.5%"/);
+  assert.match(csv, /"bartender tipout rate","","","","7%"/);
 });
 
 test('invalid or out-of-range support percentages block settlement without silently applying them', () => {
