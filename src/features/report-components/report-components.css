@@ -95,16 +95,30 @@
 }
 .bar-tipout-total span { color: var(--tea-ink); font-weight: 800; }
 .bar-tipout-total strong { color: var(--tea-accent); font-size: 1.1rem; }
-.cocktail-saved-legacy {
+.cocktail-legacy-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
   margin-top: 0.85rem;
-  padding: 0.75rem 0.85rem;
-  border: 1px solid #d2aa6a;
-  border-radius: 0.65rem;
-  background: color-mix(in srgb, #fceccf 55%, var(--tea-panel));
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--tea-outline);
+  font-size: 0.75rem;
+  color: var(--tea-muted);
 }
-.cocktail-saved-legacy summary { cursor: pointer; color: #704b0c; font-size: 0.8rem; font-weight: 750; }
-.cocktail-saved-legacy p { margin: 0.75rem 0; font-size: 0.79rem; color: #704b0c; }
-.cocktail-saved-legacy .form-grid { margin-top: 0.75rem; }
+.cocktail-legacy-clear {
+  color: var(--tea-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.cocktail-legacy-clear:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--tea-accent) 50%, transparent);
+  outline-offset: 3px;
+}
 .server-tip-preview {
   margin-top: 1.15rem;
   padding: 1rem;

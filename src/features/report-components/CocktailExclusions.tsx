@@ -10,6 +10,7 @@ interface CocktailExclusionsProps {
   drinks: DrinkPreset[];
   serverIndex: number;
   onEdit: (drinkId: string, value: string, field: ExclusionField) => void;
+  onClearSavedExclusions: () => void;
 }
 
 const subtotal = (quantity: string, drink: DrinkPreset): string => {
@@ -25,6 +26,7 @@ export const CocktailExclusions = ({
   drinks,
   serverIndex,
   onEdit,
+  onClearSavedExclusions,
 }: CocktailExclusionsProps) => {
   const savedEntries = drinks.filter(drink =>
     (server.excludedSales[drink.id] ?? '').trim() !== ''
@@ -119,22 +121,16 @@ export const CocktailExclusions = ({
       </div>
 
       {savedEntries.length > 0 && (
-        <details className="cocktail-saved-legacy">
-          <summary>Previously saved dollar exclusions included ({savedEntries.length})</summary>
-          <p>These are included in the excluded total. Clear an old amount if you replace it with a quantity, to avoid double counting.</p>
-          <Form className="form-grid" aria-label={`Saved dollar exclusions for server ${serverIndex + 1}`}>
-            {savedEntries.map(drink => (
-              <Field
-                key={drink.id}
-                label={drink.name}
-                adornment="$"
-                inputMode="decimal"
-                value={server.excludedSales[drink.id] ?? ''}
-                onChange={event => onEdit(drink.id, event.target.value, 'excludedSales')}
-              />
-            ))}
-          </Form>
-        </details>
+        <div className="cocktail-legacy-note" role="note">
+          <span>Older dollar exclusions are included in the total.</span>
+          <button
+            type="button"
+            className="cocktail-legacy-clear"
+            onClick={onClearSavedExclusions}
+          >
+            Clear old amounts
+          </button>
+        </div>
       )}
     </section>
   );

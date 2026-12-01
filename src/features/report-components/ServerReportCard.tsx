@@ -15,6 +15,7 @@ interface ServerReportCardProps {
   splitByHours: boolean;
   onRemove: () => void;
   onFieldChange: (field: ServerFieldKey, value: string) => void;
+  onClearSavedExclusions: () => void;
   onExcludedChange: (
     drinkId: string,
     value: string,
@@ -30,6 +31,7 @@ export const ServerReportCard = ({
   splitByHours,
   onRemove,
   onFieldChange,
+  onClearSavedExclusions,
   onExcludedChange,
 }: ServerReportCardProps) => (
   <SectionCard
@@ -66,6 +68,7 @@ export const ServerReportCard = ({
       drinks={drinks}
       serverIndex={index}
       onEdit={onExcludedChange}
+      onClearSavedExclusions={onClearSavedExclusions}
     />
   </SectionCard>
 );

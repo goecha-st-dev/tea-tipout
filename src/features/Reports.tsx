@@ -80,6 +80,11 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
             servers: state.servers.filter(item => item.id !== server.id),
           })}
           onFieldChange={(field, value) => editServer(server.id, { [field]: value })}
+          onClearSavedExclusions={() => {
+            if (window.confirm('Clear all previously saved dollar exclusions for this server? Cocktail quantities and prices will not change.')) {
+              editServer(server.id, { excludedSales: {} });
+            }
+          }}
           onExcludedChange={(drinkId, value, field) => editExcluded(server.id, drinkId, value, field)}
         />
       ))}
