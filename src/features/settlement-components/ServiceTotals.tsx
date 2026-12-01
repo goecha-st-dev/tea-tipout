@@ -10,7 +10,7 @@ interface ServiceTotalsProps {
   onChange: (state: ServiceState) => void;
 }
 
-export const ServiceTotals = ({ state, result, onChange }: ServiceTotalsProps) => {
+export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
   const t = result.totals;
   const rate = (role: Role) => formattedRate(activeSupportRate(state, role));
   const signatureRunnerCents = t.signatureQty * 30;
