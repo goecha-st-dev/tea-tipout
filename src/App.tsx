@@ -204,7 +204,7 @@ const App = () => {
           </>
         )}
         {tab === 'settlement' && (
-          <Results state={state} result={result} onFinalize={finalize} />
+          <Results state={state} result={result} onChange={setState} onFinalize={finalize} />
         )}
         {tab === 'history' && (
           <HistoryPanel
