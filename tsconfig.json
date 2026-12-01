@@ -26,7 +26,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "typeRoots": ["./node_modules/@types", "./src/types"],
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts", "src", "vite-env.d.ts"]
 }
 
