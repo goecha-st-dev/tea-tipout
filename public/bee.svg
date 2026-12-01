@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">Tipout Studio golden honey bee</title>
   <rect width="64" height="64" rx="15" fill="#702a43"/>
-  <path d="M12 12h40v40H12z" fill="none" stroke="#c6a16c" stroke-width="1.5" opacity=".6" rx="8"/>
+  <rect x="7" y="7" width="50" height="50" rx="10" fill="none" stroke="#c6a16c" stroke-width="1.5" opacity=".6"/>
   <path d="M29 18c-4-6-8-7-10-6m16 6c4-6 8-7 10-6" fill="none" stroke="#eac88b" stroke-width="2.1" stroke-linecap="round"/>
   <ellipse cx="22" cy="32" rx="9" ry="13" transform="rotate(-35 22 32)" fill="#fff5e8" stroke="#d8b97e" stroke-width="1.5"/>
   <ellipse cx="42" cy="32" rx="9" ry="13" transform="rotate(35 42 32)" fill="#fff5e8" stroke="#d8b97e" stroke-width="1.5"/>
