@@ -37,9 +37,9 @@ interface ServiceState {
   serverSplit: SplitMode;
   /** Archived manually entered signature sales from prior versions, never used for current calculations. */
   signatureTotalSales: string;
-  /** Full unit prices: standard and upgraded signature tea items. */
-  signaturePrice: string;
-  signatureUpgradePrice: string;
+  /** Legacy pricing fields retained when loading historical reports. */
+  signaturePrice?: string;
+  signatureUpgradePrice?: string;
   supportSplitByHours: Record<Role, boolean>;
   /** Missing or blank override uses the standard formula. */
   supportRateOverrides: Partial<Record<Role, string>>;
@@ -85,11 +85,8 @@ interface Settlement {
     signatureQty: number;
     signatureUpgradeQty: number;
     signatureStandardQty: number;
-    signatureStandardSalesCents: number;
-    signatureUpgradeSalesCents: number;
     cocktailFoodQty: number;
     excludedQty: number;
-    signatureSalesCents: number;
     excludedCents: number;
     eligibleLiquorCents: number;
     busserPoolCents: number;

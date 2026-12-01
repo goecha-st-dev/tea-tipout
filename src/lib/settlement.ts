@@ -35,10 +35,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const parsed: ParsedServer[] = [];
   let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0;
   let signatureUpgradeQty = 0, signatureStandardQty = 0;
-  let signatureStandardSales = 0, signatureUpgradeSales = 0;
   let cocktailFoodQty = 0, excludedQty = 0, excluded = 0, barTipoutCents = 0;
-  const standardPriceCents = readMoney(state.signaturePrice, 'Standard signature tea price');
-  const upgradePriceCents = readMoney(state.signatureUpgradePrice, 'Upgraded signature tea price');
   const names = new Set<string>();
   for (const [index, server] of state.servers.entries()) {
     const name = server.name.trim() || `Server ${index + 1}`;
@@ -56,17 +53,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
     if (rowUpgradeQty > rowSigQty) {
       errors.push(`${name}: upgraded signature quantity cannot exceed total signature quantity.`);
     }
-    const rowStandardQty = Math.max(0, rowSigQty - rowUpgradeQty);
-    if (rowStandardQty > 0 && !state.signaturePrice.trim()) {
-      errors.push('Enter the standard signature tea price on the settlement page.');
-    }
-    if (rowUpgradeQty > 0 && !state.signatureUpgradePrice.trim()) {
-      errors.push('Enter the upgraded signature tea price on the settlement page.');
-    }
-    signatureStandardQty += rowStandardQty;
+    signatureStandardQty += Math.max(0, rowSigQty - rowUpgradeQty);
     signatureUpgradeQty += rowUpgradeQty;
-    signatureStandardSales += rowStandardQty * standardPriceCents;
-    signatureUpgradeSales += rowUpgradeQty * upgradePriceCents;
     const rowExcluded = sum(state.drinks.map(drink => {
       const legacy = readMoney(server.excludedSales[drink.id] ?? '', `${name} saved ${drink.name} amount`);
       try { excludedQty += numberOf(server.excludedQuantities[drink.id] ?? '0', `${name} ${drink.name} quantity`); } catch { /* Reported by the cocktail price calculation below. */ }
@@ -171,10 +159,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     totals: {
       salesCents: sales, tipsCents: tips, foodCents: food, liquorCents: liquor,
       signatureQty, signatureUpgradeQty, signatureStandardQty,
-      signatureStandardSalesCents: signatureStandardSales,
-      signatureUpgradeSalesCents: signatureUpgradeSales,
-      cocktailFoodQty, excludedQty,
-      signatureSalesCents: signatureStandardSales + signatureUpgradeSales, excludedCents: excluded,
+      cocktailFoodQty, excludedQty, excludedCents: excluded,
       eligibleLiquorCents: eligibleLiquor, busserPoolCents: pools.busser,
       runnerPoolCents: pools.runner, bartenderPoolCents: pools.bartender,
       hostPoolCents: pools.host, supportCents, serverPoolCents,

@@ -1,9 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Field } from '@/components/ui/field';
-import { Form } from '@/components/ui/form';
 import { supportToServerTipsRatio } from '@/lib/analytics';
 import { roleName, ROLE_ORDER } from '@/lib/defaults';
-import { cents, usd } from '@/lib/money';
+import { usd } from '@/lib/money';
 import { activeSupportRate, formattedRate } from '@/lib/support-rates';
 
 interface ServiceTotalsProps {
@@ -12,18 +10,11 @@ interface ServiceTotalsProps {
   onChange: (state: ServiceState) => void;
 }
 
-const ratio = (part: number, whole: number): string =>
-  whole > 0 ? `${((part / whole) * 100).toFixed(1)}%` : '—';
-
 export const ServiceTotals = ({ state, result, onChange }: ServiceTotalsProps) => {
   const t = result.totals;
   const rate = (role: Role) => formattedRate(activeSupportRate(state, role));
   const signatureRunnerCents = t.signatureQty * 30;
   const cocktailRunnerCents = t.runnerPoolCents - signatureRunnerCents;
-  const combinedFoodSales = t.signatureSalesCents + t.foodCents;
-  const signaturePriceDisplay = (price: string) => {
-    try { return usd(cents(price)); } catch { return 'Check price'; }
-  };
   const hasOldExclusions = state.servers.some(server =>
     state.drinks.some(drink => (server.excludedSales[drink.id] ?? '').trim() !== '')
   );
@@ -56,7 +47,7 @@ export const ServiceTotals = ({ state, result, onChange }: ServiceTotalsProps) =
           <div>
             <span className="eyebrow">End of day report</span>
             <CardTitle>Daily support totals · {state.date}</CardTitle>
-            <p>Daily quantities, calculated sales, and support payouts from all server reports.</p>
+            <p>Daily quantities and support payouts from all server reports.</p>
           </div>
         </CardHeader>
         <CardContent>
@@ -68,57 +59,12 @@ export const ServiceTotals = ({ state, result, onChange }: ServiceTotalsProps) =
                 <div className="daily-quantity"><span>Standard</span><strong>{t.signatureStandardQty}</strong></div>
                 <div className="daily-quantity"><span>Upgraded</span><strong>{t.signatureUpgradeQty}</strong></div>
               </div>
-              <Form className="daily-signature-prices" aria-label="Signature tea item prices">
-                <Field
-                  label="Standard signature price"
-                  adornment="$"
-                  inputMode="decimal"
-                  placeholder="0.00"
-                  value={state.signaturePrice}
-                  onChange={event => onChange({ ...state, signaturePrice: event.target.value })}
-                />
-                <Field
-                  label="Upgraded signature price"
-                  adornment="$"
-                  inputMode="decimal"
-                  placeholder="0.00"
-                  value={state.signatureUpgradePrice}
-                  hint="Full upgraded item price, not an additional charge."
-                  onChange={event => onChange({ ...state, signatureUpgradePrice: event.target.value })}
-                />
-              </Form>
               <div className="daily-total-lines">
-                <div>
-                  <span>Standard sales · {t.signatureStandardQty} × {signaturePriceDisplay(state.signaturePrice)}</span>
-                  <strong>{usd(t.signatureStandardSalesCents)}</strong>
-                </div>
-                <div>
-                  <span>Upgraded sales · {t.signatureUpgradeQty} × {signaturePriceDisplay(state.signatureUpgradePrice)}</span>
-                  <strong>{usd(t.signatureUpgradeSalesCents)}</strong>
-                </div>
                 <div className="daily-total-emphasis">
-                  <span>Total signature item sales</span>
-                  <strong>{usd(t.signatureSalesCents)}</strong>
-                </div>
-                <div>
                   <span>Food runner · {t.signatureQty} items × $0.30</span>
                   <strong>{usd(signatureRunnerCents)}</strong>
                 </div>
-                <div>
-                  <span>Effective tipout as % of signature sales</span>
-                  <strong>{ratio(signatureRunnerCents, t.signatureSalesCents)}</strong>
-                </div>
               </div>
-              <p className="daily-footnote">
-                Food runner tipout is always $0.30 per signature item, including upgrades.
-                Item prices calculate sales only.
-              </p>
-              {state.signatureTotalSales.trim() && !state.signaturePrice.trim() && (
-                <p className="daily-footnote">
-                  Previous saved sales: {signaturePriceDisplay(state.signatureTotalSales)} (reference only).
-                  Enter standard and upgrade prices to calculate current sales.
-                </p>
-              )}
             </section>
 
             <section className="daily-total-section">
@@ -128,7 +74,6 @@ export const ServiceTotals = ({ state, result, onChange }: ServiceTotalsProps) =
                 <div><span>Total cocktail food sales</span><strong>{usd(t.foodCents)}</strong></div>
                 <div><span>Food runner percentage</span><strong>{rate('runner')}</strong></div>
                 <div><span>Food runner · {rate('runner')} of cocktail food sales</span><strong>{usd(cocktailRunnerCents)}</strong></div>
-                <div><span>Combined food sales before runner tipout</span><strong>{usd(combinedFoodSales)}</strong></div>
                 <div className="daily-total-emphasis">
                   <span>Total calculated food runner tipout</span>
                   <strong>{usd(t.runnerPoolCents)}</strong>
