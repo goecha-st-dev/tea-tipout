@@ -62,7 +62,6 @@ export const ServerReportCard = ({
           />
         ))}
     </Form>
-    <ServerTipCalculator server={server} />
     <CocktailExclusions
       server={server}
       drinks={drinks}
@@ -70,5 +69,6 @@ export const ServerReportCard = ({
       onEdit={onExcludedChange}
       onClearSavedExclusions={onClearSavedExclusions}
     />
+    <ServerTipCalculator server={server} drinks={drinks} />
   </SectionCard>
 );

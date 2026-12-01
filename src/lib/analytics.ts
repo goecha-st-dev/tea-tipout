@@ -1,4 +1,5 @@
 import { cents, numberOf, percent } from './money.ts';
+import { cocktailTotalCents } from './cocktails.ts';
 
 /** Informational ratio only. Never used to allocate or round tipout payments. */
 export const tipToSalesRatio = (reportedTips: string, netSales: string): string => {
@@ -23,4 +24,17 @@ export const supportToServerTipsRatio = (supportCents: number, tipsCents: number
     return 'Check amounts';
   }
   return tipsCents === 0 ? '—' : `${((supportCents / tipsCents) * 100).toFixed(1)}%`;
+};
+
+// Use the same per-server rounding rule as the settlement bartender pool.
+export const bartenderTipPreview = (server: ServerReport, drinks: DrinkPreset[]) => {
+  const liquorCents = cents(server.liquorSales, 'Liquor sales');
+  const excludedCents = drinks.reduce((total, drink) => total
+    + cocktailTotalCents(server.excludedQuantities[drink.id] ?? '0', drink.price, drink.name)
+    + cents(server.excludedSales[drink.id] ?? '', `${drink.name} saved exclusion`), 0);
+  const eligibleCents = liquorCents - excludedCents;
+  if (eligibleCents < 0) {
+    throw new Error('Cocktail exclusions exceed liquor sales.');
+  }
+  return { liquorCents, excludedCents, eligibleCents, tipoutCents: percent(eligibleCents, 5) };
 };

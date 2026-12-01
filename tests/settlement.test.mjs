@@ -5,7 +5,7 @@ import { DEFAULT_DRINKS, initialState } from '../src/lib/defaults.ts';
 import { demoState } from './fixtures.mjs';
 import { calculateSettlement } from '../src/lib/settlement.ts';
 import { normalizeState } from '../src/lib/storage.ts';
-import { tipToSalesRatio, runnerTipPreview, supportToServerTipsRatio } from '../src/lib/analytics.ts';
+import { tipToSalesRatio, runnerTipPreview, supportToServerTipsRatio, bartenderTipPreview } from '../src/lib/analytics.ts';
 import { newSupport } from '../src/lib/defaults.ts';
 
 const total = values => values.reduce((a, b) => a + b, 0);
@@ -295,4 +295,44 @@ test('per-server rounding in the bartender pool reconciles report calculations',
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
   assert.equal(result.totals.bartenderPoolCents, 3); // 1 cent per server, not 2 cents pooled
+});
+
+test('combined bottom server tipout preview agrees with the bartender settlement pool', () => {
+  const state = demoState();
+  state.servers[0].liquorSales = '580.00';
+  state.servers[0].excludedSales = {};
+  state.servers[0].excludedQuantities = { espresso: '2', aft: '3', rose: '1' };
+  const first = bartenderTipPreview(state.servers[0], state.drinks);
+  assert.equal(first.liquorCents, 58000);
+  assert.equal(first.excludedCents, 7500);
+  assert.equal(first.eligibleCents, 50500);
+  assert.equal(first.tipoutCents, 2525);
+  const settlement = calculateSettlement(state);
+  assert.deepEqual(settlement.errors, []);
+  assert.equal(settlement.totals.bartenderPoolCents, state.servers.reduce(
+    (total, server) => total + bartenderTipPreview(server, state.drinks).tipoutCents,
+    0
+  ));
+});
+
+test('bar preview returns zero when liquor and excluded cocktails are zero', () => {
+  const state = demoState();
+  const server = state.servers[0];
+  server.liquorSales = '';
+  server.excludedSales = {};
+  server.excludedQuantities = {};
+  assert.deepEqual(bartenderTipPreview(server, state.drinks), {
+    liquorCents: 0, excludedCents: 0, eligibleCents: 0, tipoutCents: 0,
+  });
+});
+
+test('bar preview includes older saved exclusions and rejects exclusions over liquor', () => {
+  const state = demoState();
+  const server = state.servers[0];
+  server.liquorSales = '10.00';
+  assert.throws(() => bartenderTipPreview(server, state.drinks), /exceed liquor/);
+  server.liquorSales = '100.00';
+  const r = bartenderTipPreview(server, state.drinks);
+  assert.equal(r.excludedCents, 1300);
+  assert.equal(r.tipoutCents, 435);
 });

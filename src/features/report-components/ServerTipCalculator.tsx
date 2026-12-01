@@ -1,23 +1,30 @@
-import { tipToSalesRatio, runnerTipPreview } from '@/lib/analytics';
+import { bartenderTipPreview, runnerTipPreview, tipToSalesRatio } from '@/lib/analytics';
 import { usd } from '@/lib/money';
 
 interface ServerTipCalculatorProps {
   server: ServerReport;
+  drinks: DrinkPreset[];
 }
 
-export const ServerTipCalculator = ({ server }: ServerTipCalculatorProps) => {
-  let breakdown: ReturnType<typeof runnerTipPreview> | null = null;
+export const ServerTipCalculator = ({ server, drinks }: ServerTipCalculatorProps) => {
+  let runner: ReturnType<typeof runnerTipPreview> | null = null;
+  let bar: ReturnType<typeof bartenderTipPreview> | null = null;
   try {
-    breakdown = runnerTipPreview(server.signatureQty, server.cocktailFoodSales);
+    runner = runnerTipPreview(server.signatureQty, server.cocktailFoodSales);
   } catch {
-    // Invalid entries are reported by the settlement validation.
+    // Invalid inputs are reported by settlement validation.
+  }
+  try {
+    bar = bartenderTipPreview(server, drinks);
+  } catch {
+    // Invalid inputs are reported by settlement validation.
   }
 
   return (
-    <section className="server-tip-preview" aria-label="Live tip and quantity calculator">
+    <section className="server-tip-preview" aria-label="Server tipout summary">
       <div className="server-tip-preview-heading">
-        <h3>Tip-to-sales & quantity calculator</h3>
-        <small>Live preview from this report</small>
+        <h3>Server tipout summary</h3>
+        <small>Calculated from this report</small>
       </div>
       <div className="server-tip-preview-grid">
         <div className="server-tip-metric">
@@ -26,15 +33,24 @@ export const ServerTipCalculator = ({ server }: ServerTipCalculatorProps) => {
         </div>
         <div className="server-tip-metric">
           <span>Signature qty × $0.30</span>
-          <strong>{breakdown ? usd(breakdown.signatureCents) : 'Check entry'}</strong>
+          <strong>{runner ? usd(runner.signatureCents) : 'Check entry'}</strong>
         </div>
         <div className="server-tip-metric">
           <span>Cocktail food sales × 5%</span>
-          <strong>{breakdown ? usd(breakdown.cocktailFoodCents) : 'Check entry'}</strong>
+          <strong>{runner ? usd(runner.cocktailFoodCents) : 'Check entry'}</strong>
         </div>
         <div className="server-tip-metric total">
           <span>Food runner tipout</span>
-          <strong>{breakdown ? usd(breakdown.totalCents) : 'Check entry'}</strong>
+          <strong>{runner ? usd(runner.totalCents) : 'Check entry'}</strong>
+        </div>
+        <div className="server-tip-metric total">
+          <span>Bar tipout · 5%</span>
+          <strong>{bar ? usd(bar.tipoutCents) : 'Check entry'}</strong>
+          <small>
+            {bar
+              ? `${usd(bar.liquorCents)} liquor − ${usd(bar.excludedCents)} excluded = ${usd(bar.eligibleCents)} eligible`
+              : 'Liquor sales less excluded cocktails'}
+          </small>
         </div>
       </div>
     </section>

@@ -46,21 +46,8 @@ export const CocktailExclusions = ({
     }
   }
 
-  let liquorCents: number | null = null;
-  try {
-    liquorCents = cents(server.liquorSales, 'Liquor sales');
-  } catch {
-    // The settlement calculator reports invalid inputs.
-  }
-  const eligibleCents = liquorCents !== null && validExclusions
-    ? liquorCents - totalExcludedCents
-    : null;
-  const barTipoutCents = eligibleCents !== null && eligibleCents >= 0
-    ? Math.floor((eligibleCents * 5 + 50) / 100)
-    : null;
-
   return (
-    <section className="sub-panel cocktail-exclusions" aria-label="Excluded cocktails and bartender tipout">
+    <section className="sub-panel cocktail-exclusions" aria-label="Excluded cocktail quantities">
       <div className="cocktail-exclusions-heading">
         <div>
           <h3>Excluded cocktail quantities</h3>
@@ -106,19 +93,6 @@ export const CocktailExclusions = ({
           );
         })}
       </Form>
-
-      <div className="bar-tipout-summary" aria-label="Bartender tipout breakdown">
-        <div className="bar-tipout-title">
-          <h4>Bar tipout</h4>
-          <small>5% of liquor sales after cocktail exclusions</small>
-        </div>
-        <div className="bar-tipout-lines">
-          <div><span>Liquor sales</span><strong>{liquorCents !== null ? usd(liquorCents) : 'Check amount'}</strong></div>
-          <div><span>Less excluded cocktails</span><strong>{validExclusions ? `−${usd(totalExcludedCents)}` : 'Check entries'}</strong></div>
-          <div><span>Eligible liquor sales</span><strong>{eligibleCents !== null && eligibleCents >= 0 ? usd(eligibleCents) : 'Check entries'}</strong></div>
-          <div className="bar-tipout-total"><span>Bar tipout (5%)</span><strong>{barTipoutCents !== null ? usd(barTipoutCents) : 'Check entries'}</strong></div>
-        </div>
-      </div>
 
       {savedEntries.length > 0 && (
         <div className="cocktail-legacy-note" role="note">
