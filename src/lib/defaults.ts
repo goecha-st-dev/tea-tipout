@@ -13,7 +13,7 @@ export function newId(): string {
 }
 export function newServer(name = ''): ServerReport {
   return {
-    id: newId(), name, netSales: '', reportedTips: '', foodSales: '', cocktailFoodSales: '', liquorSales: '',
+    id: newId(), name, netSales: '', reportedTips: '', foodSales: '', cocktailFoodSales: '', cocktailFoodQty: '', liquorSales: '',
     signatureQty: '', signatureSales: '', hours: '', excludedSales: {}, excludedQuantities: {},
   };
 }
@@ -26,7 +26,7 @@ function localDate(): string {
 }
 export function initialState(date = localDate()): ServiceState {
   return {
-    version: 3, date, handoffTime: '16:00', serverSplit: 'equal',
+    version: 4, date, handoffTime: '16:00', serverSplit: 'equal', signatureTotalSales: '',
     supportSplitByHours: { busser: false, runner: false, bartender: false, host: false },
     drinks: DEFAULT_DRINKS.map(x => ({ ...x })),
     servers: [newServer()],

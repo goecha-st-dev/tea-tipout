@@ -73,7 +73,7 @@ const App = () => {
   };
 
   const exportBackup = () => {
-    const backup = { format: 'tea-tipout-mira', version: 3, state, history };
+    const backup = { format: 'tea-tipout-mira', version: 4, state, history };
 
     downloadText(
       `tea-tipout-backup-${state.date}.json`,
@@ -104,7 +104,7 @@ const App = () => {
 
       if (
         data.format !== 'tea-tipout-mira' ||
-        (data.version !== 1 && data.version !== 2 && data.version !== 3) ||
+        (data.version !== 1 && data.version !== 2 && data.version !== 3 && data.version !== 4) ||
         !importedState ||
         !importedHistory ||
         importedHistory.length > 50 ||

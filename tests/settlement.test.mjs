@@ -130,7 +130,7 @@ test('old dollar exclusions survive migration without silently changing values',
   };
   const migrated = normalizeState(legacy);
   assert.ok(migrated);
-  assert.equal(migrated.version, 3);
+  assert.equal(migrated.version, 4);
   assert.equal(migrated.drinks.find(drink => drink.id === 'espresso').price, '18.00');
   assert.equal(calculateSettlement(migrated).totals.excludedCents, expected);
   assert.deepEqual(migrated.servers[0].excludedQuantities, {});
@@ -170,7 +170,7 @@ test('v2 food subtotal migrates without changing runner tipout or saved exclusio
   };
   const migrated = normalizeState(oldVersion);
   assert.ok(migrated);
-  assert.equal(migrated.version, 3);
+  assert.equal(migrated.version, 4);
   assert.deepEqual(migrated.servers.map(s => s.cocktailFoodSales), ['60.00', '80.00', '60.00']);
   assert.equal(calculateSettlement(migrated).totals.runnerPoolCents, original.totals.runnerPoolCents);
   assert.equal(calculateSettlement(migrated).totals.excludedCents, original.totals.excludedCents);
@@ -232,7 +232,7 @@ test('tip-to-sales ratio and signature quantity calculator handle zero sales', (
 
 test('new service defaults to host equal split and blank cocktail food sales', () => {
   const service = initialState();
-  assert.equal(service.version, 3);
+  assert.equal(service.version, 4);
   assert.equal(service.supportSplitByHours.host, false);
   assert.equal(service.supportSplitByHours.runner, false);
   assert.equal(service.supportSplitByHours.bartender, false);

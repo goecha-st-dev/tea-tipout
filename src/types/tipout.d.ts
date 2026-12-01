@@ -10,6 +10,7 @@ interface ServerReport {
   /** Original POS food total, retained for historical import compatibility. */
   foodSales: string;
   cocktailFoodSales: string;
+  cocktailFoodQty: string;
   liquorSales: string;
   signatureQty: string;
   signatureSales: string;
@@ -28,10 +29,12 @@ interface SupportEmployee {
   override: string;
 }
 interface ServiceState {
-  version: 3;
+  version: 4;
   date: string;
   handoffTime: string;
   serverSplit: SplitMode;
+  /** Total signature tea item sales entered on the final settlement page. */
+  signatureTotalSales: string;
   supportSplitByHours: Record<Role, boolean>;
   drinks: DrinkPreset[];
   servers: ServerReport[];
@@ -73,6 +76,8 @@ interface Settlement {
     foodCents: number;
     liquorCents: number;
     signatureQty: number;
+    cocktailFoodQty: number;
+    excludedQty: number;
     signatureSalesCents: number;
     excludedCents: number;
     eligibleLiquorCents: number;

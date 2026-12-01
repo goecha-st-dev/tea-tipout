@@ -22,7 +22,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
   if (state.servers.length > 50 || state.support.length > 100) errors.push('Too many rows for this MVP.');
 
   const parsed: ParsedServer[] = [];
-  let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0, signatureSales = 0, excluded = 0, barTipoutCents = 0;
+  let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0, cocktailFoodQty = 0, excludedQty = 0, excluded = 0, barTipoutCents = 0;
+  const signatureSales = readMoney(state.signatureTotalSales, 'Total signature item sales');
   const names = new Set<string>();
   for (const [index, server] of state.servers.entries()) {
     const name = server.name.trim() || `Server ${index + 1}`;
@@ -33,13 +34,12 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const rowSales = readMoney(server.netSales, `${name} net sales`);
     const rowTips = readMoney(server.reportedTips, `${name} reported tips`);
     const rowFood = readMoney(server.cocktailFoodSales, `${name} cocktail food sales`);
+    const rowCocktailFoodQty = readQuantity(server.cocktailFoodQty, `${name} cocktail food quantity`);
     const rowLiquor = readMoney(server.liquorSales, `${name} liquor sales`);
     const rowSigQty = readQuantity(server.signatureQty, `${name} signature quantity`);
-    // Original signature sales remain in saved state for historical reference only.
-    let rowSigSales = 0;
-    try { rowSigSales = cents(server.signatureSales, `${name} historical signature sales`); } catch { /* legacy only */ }
     const rowExcluded = sum(state.drinks.map(drink => {
       const legacy = readMoney(server.excludedSales[drink.id] ?? '', `${name} saved ${drink.name} amount`);
+      try { excludedQty += numberOf(server.excludedQuantities[drink.id] ?? '0', `${name} ${drink.name} quantity`); } catch { /* Reported by the cocktail price calculation below. */ }
       let byQuantity = 0;
       try {
         byQuantity = cocktailTotalCents(
@@ -56,7 +56,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     barTipoutCents += percent(Math.max(0, rowLiquor - rowExcluded), 5);
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
-    signatureQty += rowSigQty; signatureSales += rowSigSales; excluded += rowExcluded;
+    signatureQty += rowSigQty; cocktailFoodQty += rowCocktailFoodQty; excluded += rowExcluded;
     parsed.push({ id: server.id, name, tips: rowTips, hours });
   }
   if (state.drinks.some(d => !d.name.trim())) errors.push('Give every excluded cocktail a name or remove it.');
@@ -147,7 +147,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     errors,
     totals: {
       salesCents: sales, tipsCents: tips, foodCents: food, liquorCents: liquor,
-      signatureQty, signatureSalesCents: signatureSales, excludedCents: excluded,
+      signatureQty, cocktailFoodQty, excludedQty, signatureSalesCents: signatureSales, excludedCents: excluded,
       eligibleLiquorCents: eligibleLiquor, busserPoolCents: pools.busser,
       runnerPoolCents: pools.runner, bartenderPoolCents: pools.bartender,
       hostPoolCents: pools.host, supportCents, serverPoolCents,

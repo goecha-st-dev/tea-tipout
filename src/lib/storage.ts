@@ -13,7 +13,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isStringMap = (value: unknown): value is Record<string, string> =>
   isRecord(value) && Object.values(value).every(item => typeof item === 'string');
 
-const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: boolean): boolean => {
+const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: boolean, requireCocktailQty: boolean): boolean => {
   if (!isRecord(value)) return false;
   const requiredFields = [
     'id', 'name', 'reportedTips', 'netSales', 'foodSales',
@@ -23,7 +23,8 @@ const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: bo
   return requiredFields.every(field => typeof value[field] === 'string') &&
     isStringMap(value.excludedSales) &&
     (legacy || isStringMap(value.excludedQuantities)) &&
-    (!requireCocktailFood || typeof value.cocktailFoodSales === 'string');
+    (!requireCocktailFood || typeof value.cocktailFoodSales === 'string') &&
+    (!requireCocktailQty || typeof value.cocktailFoodQty === 'string');
 };
 
 const isSupportEmployee = (value: unknown): boolean =>
@@ -38,7 +39,7 @@ const isDrinkPreset = (value: unknown, legacy: boolean): boolean =>
   typeof value.name === 'string' &&
   (legacy || typeof value.price === 'string');
 
-const validShape = (value: Record<string, unknown>, legacy: boolean, requireCocktailFood = false): boolean =>
+const validShape = (value: Record<string, unknown>, legacy: boolean, requireCocktailFood = false, requireCocktailQty = false): boolean =>
   typeof value.date === 'string' &&
   typeof value.handoffTime === 'string' &&
   (value.serverSplit === 'equal' || value.serverSplit === 'hours') &&
@@ -48,7 +49,7 @@ const validShape = (value: Record<string, unknown>, legacy: boolean, requireCock
   value.servers.length <= 50 &&
   value.support.length <= 100 &&
   value.drinks.length <= 40 &&
-  value.servers.every((server: unknown) => isServerReport(server, legacy, requireCocktailFood)) &&
+  value.servers.every((server: unknown) => isServerReport(server, legacy, requireCocktailFood, requireCocktailQty)) &&
   value.support.every(isSupportEmployee) &&
   value.drinks.every((drink: unknown) => isDrinkPreset(drink, legacy));
 
@@ -58,8 +59,9 @@ const isSplitConfiguration = (value: unknown): value is Record<Role, boolean> =>
 
 export const validState = (value: unknown): value is ServiceState =>
   isRecord(value) &&
-  value.version === 3 &&
-  validShape(value, false, true) &&
+  value.version === 4 &&
+  typeof value.signatureTotalSales === 'string' &&
+  validShape(value, false, true, true) &&
   isSplitConfiguration(value.supportSplitByHours);
 
 /** Derive the old 5%-eligible food base without treating full food sales as cocktail food sales. */
@@ -70,7 +72,20 @@ const legacyCocktailFoodSales = (server: Record<string, unknown>): string => {
     const signature = cents(String(server.signatureSales ?? ''), 'Historical signature sales');
     return ((Math.max(0, total - signature)) / 100).toFixed(2);
   } catch {
-    return ''; // Unreadable old data must be re-entered, not guessed.
+    return '';
+  }
+};
+
+/** Only transfer a complete historical signature sales total; never fabricate partial totals. */
+const legacySignatureSalesTotal = (servers: Array<Record<string, unknown>>): string => {
+  if (!servers.length || !servers.every(server => String(server.signatureSales ?? '').trim())) return '';
+  try {
+    return (servers.reduce(
+      (sum, server) => sum + cents(String(server.signatureSales), 'Historical signature sales'),
+      0
+    ) / 100).toFixed(2);
+  } catch {
+    return '';
   }
 };
 
@@ -85,42 +100,60 @@ const preserveSupportDistribution = (staff: SupportEmployee[]): Record<Role, boo
   };
 };
 
-/** Upgrade saved v1/v2 services, history and backups without losing prior exclusions. */
+/** Upgrade saved v1-v3 services, history and backups without losing prior entries. */
 export const normalizeState = (value: unknown): ServiceState | null => {
   if (validState(value)) return value;
   if (!isRecord(value)) return null;
 
-  let oldV2: Record<string, unknown>;
-  if (value.version === 1 && validShape(value, true)) {
-    oldV2 = {
-      ...value,
-      version: 2,
-      drinks: (value.drinks as Array<{ id: string; name: string }>).map(drink => ({
-        ...drink,
-        price: DEFAULT_DRINKS.find(preset => preset.id === drink.id)?.price ?? '',
-      })),
-      servers: (value.servers as Array<Record<string, unknown>>).map(server => ({
+  let oldV3: Record<string, unknown>;
+  if (value.version === 3 &&
+      validShape(value, false, true) &&
+      isSplitConfiguration(value.supportSplitByHours)) {
+    oldV3 = value;
+  } else {
+    let oldV2: Record<string, unknown>;
+    if (value.version === 1 && validShape(value, true)) {
+      oldV2 = {
+        ...value,
+        version: 2,
+        drinks: (value.drinks as Array<{ id: string; name: string }>).map(drink => ({
+          ...drink,
+          price: DEFAULT_DRINKS.find(preset => preset.id === drink.id)?.price ?? '',
+        })),
+        servers: (value.servers as Array<Record<string, unknown>>).map(server => ({
+          ...server,
+          excludedQuantities: {},
+        })),
+      };
+    } else if (value.version === 2 && validShape(value, false)) {
+      oldV2 = value;
+    } else {
+      return null;
+    }
+
+    oldV3 = {
+      ...oldV2,
+      version: 3,
+      supportSplitByHours: preserveSupportDistribution(oldV2.support as SupportEmployee[]),
+      servers: (oldV2.servers as Array<Record<string, unknown>>).map(server => ({
         ...server,
-        excludedQuantities: {},
+        cocktailFoodSales: legacyCocktailFoodSales(server),
       })),
     };
-  } else if (value.version === 2 && validShape(value, false)) {
-    oldV2 = value;
-  } else {
-    return null;
   }
 
-  const updated = {
-    ...oldV2,
-    version: 3,
-    supportSplitByHours: preserveSupportDistribution(oldV2.support as SupportEmployee[]),
-    servers: (oldV2.servers as Array<Record<string, unknown>>).map(server => ({
+  const servers = oldV3.servers as Array<Record<string, unknown>>;
+  const upgraded = {
+    ...oldV3,
+    version: 4,
+    signatureTotalSales: legacySignatureSalesTotal(servers),
+    servers: servers.map(server => ({
       ...server,
-      cocktailFoodSales: legacyCocktailFoodSales(server),
+      cocktailFoodQty: '',
     })),
   };
 
-  return validState(updated) ? updated : null;
+  return validState(upgraded) ? upgraded : null;
 };
 
 // Local storage
