@@ -35,9 +35,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! git diff --quiet -- package-lock.json; then
-            gh api -X PUT "repos/${{ github.repository }}/contents/package-lock.json" \
-              -f message="chore: sync lockfile for CSS imports" \
-              -f content="$(base64 -w0 package-lock.json)" \
-              -f sha="$(git rev-parse HEAD:package-lock.json)" \
-              -f branch="${{ github.ref_name }}"
+            node -e 'const fs = require("node:fs"); const { execFileSync } = require("node:child_process"); const payload = { message: "chore: sync lockfile for CSS imports", content: fs.readFileSync("package-lock.json").toString("base64"), sha: execFileSync("git", ["rev-parse", "HEAD:package-lock.json"], { encoding: "utf8" }).trim(), branch: process.env.GITHUB_REF_NAME }; fs.writeFileSync(process.env.RUNNER_TEMP + "/lockfile-request.json", JSON.stringify(payload));'
+            gh api -X PUT "repos/${{ github.repository }}/contents/package-lock.json" --input "$RUNNER_TEMP/lockfile-request.json"
           fi
