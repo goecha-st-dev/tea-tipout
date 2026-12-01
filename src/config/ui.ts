@@ -35,26 +35,7 @@ export const REPORT_FIELDS: ReadonlyArray<{
   { key: 'name', label: 'Server name' },
   { key: 'reportedTips', label: 'Reported card tips', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
   { key: 'netSales', label: 'Net sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
-  { key: 'cocktailFoodSales', label: 'Cocktail food sales', inputMode: 'decimal', placeholder: '0.00', adornment: '
-  { key: 'liquorSales', label: 'Total liquor sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
-  { key: 'signatureQty', label: 'Signature tea item quantity', inputMode: 'numeric', placeholder: '0' },
-  { key: 'hours', label: 'Server shift hours (optional split)', inputMode: 'decimal' },
-];
-
-export const ROLE_DESCRIPTIONS: Record<Role, string> = {
-  busser: '(Number of bussers + 1)% of net sales, split equally.',
-  runner: '$0.30 per signature item plus 5% of cocktail food sales.',
-  bartender: '5% of eligible liquor sales, distributed across eligible bartenders.',
-  host: '1% of net sales. Split equally unless Divide by hours is enabled.',
-};
-
-export const ADD_ROLE_LABELS: Record<Role, string> = {
-  busser: 'busser',
-  runner: 'food runner',
-  bartender: 'bartender',
-  host: 'host',
-};
- },
+  { key: 'cocktailFoodSales', label: 'Cocktail food sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
   { key: 'cocktailFoodQty', label: 'Cocktail food item quantity', inputMode: 'numeric', placeholder: '0' },
   { key: 'liquorSales', label: 'Total liquor sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
   { key: 'signatureQty', label: 'Signature tea item quantity', inputMode: 'numeric', placeholder: '0' },
