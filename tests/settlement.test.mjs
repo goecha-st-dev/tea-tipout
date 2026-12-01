@@ -5,6 +5,8 @@ import { DEFAULT_DRINKS, initialState } from '../src/lib/defaults.ts';
 import { demoState } from './fixtures.mjs';
 import { calculateSettlement } from '../src/lib/settlement.ts';
 import { normalizeState } from '../src/lib/storage.ts';
+import { tipToSalesRatio, runnerTipPreview } from '../src/lib/analytics.ts';
+import { newSupport } from '../src/lib/defaults.ts';
 
 const total = values => values.reduce((a, b) => a + b, 0);
 test('exact money parsing and hour validation', () => {
@@ -128,7 +130,7 @@ test('old dollar exclusions survive migration without silently changing values',
   };
   const migrated = normalizeState(legacy);
   assert.ok(migrated);
-  assert.equal(migrated.version, 2);
+  assert.equal(migrated.version, 3);
   assert.equal(migrated.drinks.find(drink => drink.id === 'espresso').price, '18.00');
   assert.equal(calculateSettlement(migrated).totals.excludedCents, expected);
   assert.deepEqual(migrated.servers[0].excludedQuantities, {});
@@ -143,4 +145,96 @@ test('new service has no example values and uses equal server split', () => {
   assert.equal(state.servers[0].hours, '');
   assert.ok(state.support.every(person => person.eligibleHours === ''));
   assert.deepEqual(DEFAULT_DRINKS.map(drink => drink.price), ['18.00', '18.00', '8.00', '15.00']);
+});
+
+test('cocktail food sales feed the 5% runner pool directly', () => {
+  const state = demoState();
+  const baseline = calculateSettlement(state);
+  assert.deepEqual(baseline.errors, []);
+  assert.equal(baseline.totals.runnerPoolCents, 2620);
+
+  state.servers[0].cocktailFoodSales = '58.00';
+  const updated = calculateSettlement(state);
+  assert.deepEqual(updated.errors, []);
+  assert.equal(updated.totals.runnerPoolCents, baseline.totals.runnerPoolCents - 10);
+});
+
+test('v2 food subtotal migrates without changing runner tipout or saved exclusions', () => {
+  const state = demoState();
+  const original = calculateSettlement(state);
+  const { supportSplitByHours, ...withoutModes } = state;
+  const oldVersion = {
+    ...withoutModes,
+    version: 2,
+    servers: state.servers.map(({ cocktailFoodSales, ...other }) => other),
+  };
+  const migrated = normalizeState(oldVersion);
+  assert.ok(migrated);
+  assert.equal(migrated.version, 3);
+  assert.deepEqual(migrated.servers.map(s => s.cocktailFoodSales), ['60.00', '80.00', '60.00']);
+  assert.equal(calculateSettlement(migrated).totals.runnerPoolCents, original.totals.runnerPoolCents);
+  assert.equal(calculateSettlement(migrated).totals.excludedCents, original.totals.excludedCents);
+});
+
+test('host payouts do not require hours unless Divide by hours is enabled', () => {
+  const state = demoState();
+  state.support.find(person => person.role === 'host').eligibleHours = '';
+  state.support.push(newSupport('host', 'Host 2'));
+
+  let result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.employees.filter(person => person.role === 'host').map(person => person.actualCents), [900, 900]);
+
+  state.supportSplitByHours.host = true;
+  result = calculateSettlement(state);
+  assert.ok(result.errors.some(error => error.includes('eligible hours for host')));
+
+  const hosts = state.support.filter(person => person.role === 'host');
+  hosts[0].eligibleHours = '2';
+  hosts[1].eligibleHours = '6';
+  result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.employees.filter(person => person.role === 'host').map(person => person.actualCents), [450, 1350]);
+});
+
+test('zero liquor and zero cocktail exclusions do not cause the liquor-exceeded error', () => {
+  const state = demoState();
+  for (const server of state.servers) {
+    server.liquorSales = '';
+    server.excludedSales = {};
+    server.excludedQuantities = {};
+  }
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.liquorCents, 0);
+  assert.equal(result.totals.excludedCents, 0);
+  assert.equal(result.totals.bartenderPoolCents, 0);
+});
+
+test('legacy dollar exclusions remain explicit when reported liquor sales are zero', () => {
+  const state = demoState();
+  state.servers[0].liquorSales = '0';
+  state.servers[0].excludedQuantities = {};
+  const result = calculateSettlement(state);
+  assert.ok(result.errors.some(error => error.includes('Check saved dollar exclusions')));
+});
+
+test('tip-to-sales ratio and signature quantity calculator handle zero sales', () => {
+  assert.equal(tipToSalesRatio('30.00', '150.00'), '20.0%');
+  assert.equal(tipToSalesRatio('0', '0'), '—');
+  assert.equal(tipToSalesRatio('0', '150.00'), '0.0%');
+  assert.deepEqual(runnerTipPreview('2', '58.00'), {
+    signatureCents: 60,
+    cocktailFoodCents: 290,
+    totalCents: 350,
+  });
+});
+
+test('new service defaults to host equal split and blank cocktail food sales', () => {
+  const service = initialState();
+  assert.equal(service.version, 3);
+  assert.equal(service.supportSplitByHours.host, false);
+  assert.equal(service.supportSplitByHours.runner, true);
+  assert.equal(service.serverSplit, 'equal');
+  assert.equal(service.servers[0].cocktailFoodSales, '');
 });
