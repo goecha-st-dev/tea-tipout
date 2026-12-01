@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { allocate, cents, hourUnits } from '../src/lib/money.ts';
 import { initialState, demoState } from '../src/lib/defaults.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
+import { normalizeState } from '../src/lib/storage.ts';
 
 const total = values => values.reduce((a, b) => a + b, 0);
 test('exact money parsing and hour validation', () => {
@@ -88,4 +89,46 @@ test('randomized reconciliation across 1,000 different tip distributions and rec
 test('missing reports are blocked before settlement', () => {
   const r = calculateSettlement(initialState());
   assert.ok(r.errors.length > 0);
+});
+
+test('cocktail quantity uses the shared unit price and updates when price changes', () => {
+  const state = demoState();
+  const initial = calculateSettlement(state);
+  assert.deepEqual(initial.errors, []);
+  state.servers[0].excludedQuantities.espresso = '2';
+  let result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.excludedCents, initial.totals.excludedCents + 3600);
+  assert.equal(result.totals.bartenderPoolCents, initial.totals.bartenderPoolCents - 180);
+
+  state.drinks.find(drink => drink.id === 'espresso').price = '20.00';
+  result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.excludedCents, initial.totals.excludedCents + 4000);
+});
+
+test('cocktails require valid whole quantities and shared prices when used', () => {
+  const state = demoState();
+  state.servers[0].excludedQuantities.espresso = '1.5';
+  assert.ok(calculateSettlement(state).errors.some(error => error.includes('whole number')));
+  state.servers[0].excludedQuantities.espresso = '1';
+  state.drinks.find(drink => drink.id === 'espresso').price = '';
+  assert.ok(calculateSettlement(state).errors.some(error => error.includes('unit price')));
+});
+
+test('old dollar exclusions survive migration without silently changing values', () => {
+  const old = demoState();
+  const expected = calculateSettlement(old).totals.excludedCents;
+  const legacy = {
+    ...old,
+    version: 1,
+    drinks: old.drinks.map(({ id, name }) => ({ id, name })),
+    servers: old.servers.map(({ excludedQuantities, ...server }) => server),
+  };
+  const migrated = normalizeState(legacy);
+  assert.ok(migrated);
+  assert.equal(migrated.version, 2);
+  assert.equal(migrated.drinks.find(drink => drink.id === 'espresso').price, '18.00');
+  assert.equal(calculateSettlement(migrated).totals.excludedCents, expected);
+  assert.deepEqual(migrated.servers[0].excludedQuantities, {});
 });
