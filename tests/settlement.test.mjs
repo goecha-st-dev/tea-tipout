@@ -350,7 +350,6 @@ test('final daily totals reconcile quantities and sales without changing support
   assert.deepEqual(result.errors, []);
   assert.equal(result.totals.signatureQty, 54);
   assert.equal(result.totals.cocktailFoodQty, 12);
-  assert.equal(result.totals.signatureSalesCents, 108000);
   assert.equal(result.totals.signatureUpgradeQty, 0);
   assert.equal(result.totals.signatureStandardQty, 54);
   assert.equal(result.totals.foodCents, 20000);
@@ -382,7 +381,7 @@ test('daily totals export contains quantity and support payout reconciliation co
   assert.deepEqual(result.errors, []);
   const csv = settlementCsv(state, result);
   assert.match(csv, /"Amount \(\$\)","Quantity","Rate"/);
-  assert.match(csv, /"Signature tea sales"/);
+  assert.match(csv, /"Signature tea quantity"/);
   assert.match(csv, /"Cocktail food sales"/);
   assert.match(csv, /"Excluded cocktail sales"/);
   assert.match(csv, /"Actual host support tipout"/);
@@ -518,42 +517,27 @@ test('settlement transfers reconcile with no server receiving from multiple peop
   }
 });
 
-test('signature prices derive sales while runner tipout stays quantity-based', () => {
+test('signature runner tipout is quantity based for standard and upgraded items', () => {
   const state = demoState();
-  state.signaturePrice = '35.00';
-  state.signatureUpgradePrice = '48.00';
   state.servers[0].signatureUpgradeQty = '3';
   state.servers[1].signatureUpgradeQty = '1';
-
-  const result = calculateSettlement(state);
-  assert.deepEqual(result.errors, []);
-  assert.equal(result.totals.signatureQty, 54);
-  assert.equal(result.totals.signatureStandardQty, 50);
-  assert.equal(result.totals.signatureUpgradeQty, 4);
-  assert.equal(result.totals.signatureStandardSalesCents, 175000);
-  assert.equal(result.totals.signatureUpgradeSalesCents, 19200);
-  assert.equal(result.totals.signatureSalesCents, 194200);
-  assert.equal(result.totals.runnerPoolCents, 54 * 30 + 1000);
-
-  state.signaturePrice = '40.00';
-  const repriced = calculateSettlement(state);
-  assert.equal(repriced.totals.signatureSalesCents, 219200);
-  assert.equal(repriced.totals.runnerPoolCents, result.totals.runnerPoolCents);
+  const r = calculateSettlement(state);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.totals.signatureQty, 54);
+  assert.equal(r.totals.signatureStandardQty, 50);
+  assert.equal(r.totals.signatureUpgradeQty, 4);
+  assert.equal(r.totals.runnerPoolCents, 54 * 30 + 1000);
+  state.signaturePrice = '99.00';
+  state.signatureUpgradePrice = '150.00';
+  assert.equal(calculateSettlement(state).totals.runnerPoolCents, r.totals.runnerPoolCents);
 });
 
-test('upgraded quantities are a subset and require a full upgraded item price', () => {
+test('upgraded quantity cannot exceed total signature item quantity', () => {
   const state = demoState();
   state.servers[0].signatureUpgradeQty = '16';
-  let result = calculateSettlement(state);
-  assert.ok(result.errors.some(e => e.includes('upgraded signature quantity cannot exceed')));
-
+  assert.ok(calculateSettlement(state).errors.some(e => e.includes('upgraded signature quantity cannot exceed')));
   state.servers[0].signatureUpgradeQty = '2';
-  state.signatureUpgradePrice = '';
-  result = calculateSettlement(state);
-  assert.ok(result.errors.some(e => e.includes('Enter the upgraded signature tea price')));
-  state.signatureUpgradePrice = '42.00';
-  result = calculateSettlement(state);
-  assert.deepEqual(result.errors, []);
+  assert.deepEqual(calculateSettlement(state).errors, []);
 });
 
 test('migrating saved v5 service preserves archived sales without guessing prices or upgrades', () => {
@@ -573,18 +557,29 @@ test('migrating saved v5 service preserves archived sales without guessing price
   assert.equal(migrated.signatureUpgradePrice, '');
   assert.ok(migrated.servers.every(server => server.signatureUpgradeQty === ''));
   const calculation = calculateSettlement(migrated);
-  assert.ok(calculation.errors.some(e => e.includes('Enter the standard signature tea price')));
+  assert.deepEqual(calculation.errors, []);
   assert.equal(calculation.totals.runnerPoolCents, calculateSettlement(state).totals.runnerPoolCents);
 });
 
-test('signature item prices and upgraded quantities appear in exported daily totals', () => {
+test('daily totals export quantities and the runner amount without signature prices or sales', () => {
   const state = demoState();
   state.servers[0].signatureUpgradeQty = '2';
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
   const csv = settlementCsv(state, result);
-  assert.match(csv, /"Standard signature item sales"/);
-  assert.match(csv, /"Upgraded signature item sales"/);
-  assert.match(csv, /"Signature tea sales"/);
+  assert.match(csv, /"Signature tea quantity"/);
+  assert.match(csv, /"Standard signature item quantity"/);
+  assert.match(csv, /"Upgraded signature item quantity"/);
+  assert.match(csv, /"Signature tea runner tipout"/);
+  assert.doesNotMatch(csv, /"Signature tea sales"/);
+  assert.doesNotMatch(csv, /"Standard signature item sales"/);
   assert.match(csv, /"0.30 per item"/);
+});
+
+test('new services require no signature price to settle', () => {
+  const state = demoState();
+  delete state.signaturePrice;
+  delete state.signatureUpgradePrice;
+  assert.deepEqual(calculateSettlement(state).errors, []);
+  assert.ok(normalizeState(state));
 });
