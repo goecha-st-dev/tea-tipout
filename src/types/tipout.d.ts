@@ -13,6 +13,8 @@ interface ServerReport {
   cocktailFoodQty: string;
   liquorSales: string;
   signatureQty: string;
+  /** Upgraded item count, a subset of signatureQty, not an additional count. */
+  signatureUpgradeQty: string;
   signatureSales: string;
   hours: string;
   /** Older entered dollar exclusions, preserved during migration. */
@@ -29,12 +31,15 @@ interface SupportEmployee {
   override: string;
 }
 interface ServiceState {
-  version: 5;
+  version: 6;
   date: string;
   handoffTime: string;
   serverSplit: SplitMode;
-  /** Total signature tea item sales entered on the final settlement page. */
+  /** Archived manually entered signature sales from prior versions, never used for current calculations. */
   signatureTotalSales: string;
+  /** Full unit prices: standard and upgraded signature tea items. */
+  signaturePrice: string;
+  signatureUpgradePrice: string;
   supportSplitByHours: Record<Role, boolean>;
   /** Missing or blank override uses the standard formula. */
   supportRateOverrides: Partial<Record<Role, string>>;
@@ -78,6 +83,10 @@ interface Settlement {
     foodCents: number;
     liquorCents: number;
     signatureQty: number;
+    signatureUpgradeQty: number;
+    signatureStandardQty: number;
+    signatureStandardSalesCents: number;
+    signatureUpgradeSalesCents: number;
     cocktailFoodQty: number;
     excludedQty: number;
     signatureSalesCents: number;

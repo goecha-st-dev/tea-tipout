@@ -37,7 +37,8 @@ export const REPORT_FIELDS: ReadonlyArray<{
   { key: 'cocktailFoodSales', label: 'Cocktail food sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
   { key: 'cocktailFoodQty', label: 'Cocktail food item quantity', inputMode: 'numeric', placeholder: '0' },
   { key: 'liquorSales', label: 'Total liquor sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
-  { key: 'signatureQty', label: 'Signature tea item quantity', inputMode: 'numeric', placeholder: '0' },
+  { key: 'signatureQty', label: 'Total signature tea item quantity', inputMode: 'numeric', placeholder: '0' },
+  { key: 'signatureUpgradeQty', label: 'Upgraded signature item quantity', inputMode: 'numeric', placeholder: '0' },
   { key: 'hours', label: 'Server shift hours (optional split)', inputMode: 'decimal' },
 ];
 

@@ -14,7 +14,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isStringMap = (value: unknown): value is Record<string, string> =>
   isRecord(value) && Object.values(value).every(item => typeof item === 'string');
 
-const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: boolean, requireCocktailQty: boolean): boolean => {
+const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: boolean, requireCocktailQty: boolean, requireSignatureUpgrade = false): boolean => {
   if (!isRecord(value)) return false;
   const requiredFields = [
     'id', 'name', 'reportedTips', 'netSales', 'foodSales',
@@ -25,7 +25,8 @@ const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: bo
     isStringMap(value.excludedSales) &&
     (legacy || isStringMap(value.excludedQuantities)) &&
     (!requireCocktailFood || typeof value.cocktailFoodSales === 'string') &&
-    (!requireCocktailQty || typeof value.cocktailFoodQty === 'string');
+    (!requireCocktailQty || typeof value.cocktailFoodQty === 'string') &&
+    (!requireSignatureUpgrade || typeof value.signatureUpgradeQty === 'string');
 };
 
 const isSupportEmployee = (value: unknown): boolean =>
@@ -40,7 +41,7 @@ const isDrinkPreset = (value: unknown, legacy: boolean): boolean =>
   typeof value.name === 'string' &&
   (legacy || typeof value.price === 'string');
 
-const validShape = (value: Record<string, unknown>, legacy: boolean, requireCocktailFood = false, requireCocktailQty = false): boolean =>
+const validShape = (value: Record<string, unknown>, legacy: boolean, requireCocktailFood = false, requireCocktailQty = false, requireSignatureUpgrade = false): boolean =>
   typeof value.date === 'string' &&
   typeof value.handoffTime === 'string' &&
   (value.serverSplit === 'equal' || value.serverSplit === 'hours') &&
@@ -50,7 +51,7 @@ const validShape = (value: Record<string, unknown>, legacy: boolean, requireCock
   value.servers.length <= 50 &&
   value.support.length <= 100 &&
   value.drinks.length <= 40 &&
-  value.servers.every((server: unknown) => isServerReport(server, legacy, requireCocktailFood, requireCocktailQty)) &&
+  value.servers.every((server: unknown) => isServerReport(server, legacy, requireCocktailFood, requireCocktailQty, requireSignatureUpgrade)) &&
   value.support.every(isSupportEmployee) &&
   value.drinks.every((drink: unknown) => isDrinkPreset(drink, legacy));
 
@@ -64,9 +65,11 @@ const isRateOverrides = (value: unknown): value is Partial<Record<Role, string>>
 
 export const validState = (value: unknown): value is ServiceState =>
   isRecord(value) &&
-  value.version === 5 &&
+  value.version === 6 &&
   typeof value.signatureTotalSales === 'string' &&
-  validShape(value, false, true, true) &&
+  typeof value.signaturePrice === 'string' &&
+  typeof value.signatureUpgradePrice === 'string' &&
+  validShape(value, false, true, true, true) &&
   isSplitConfiguration(value.supportSplitByHours) &&
   isRateOverrides(value.supportRateOverrides);
 
@@ -106,11 +109,19 @@ const preserveSupportDistribution = (staff: SupportEmployee[]): Record<Role, boo
   };
 };
 
-/** Upgrade saved v1-v4 services, history and backups without losing prior entries. */
+/** Upgrade saved v1-v5 services, history and backups while retaining historical sales. */
 export const normalizeState = (value: unknown): ServiceState | null => {
   if (validState(value)) return value;
   if (!isRecord(value)) return null;
 
+  let oldV5: Record<string, unknown>;
+  if (value.version === 5 &&
+      typeof value.signatureTotalSales === 'string' &&
+      validShape(value, false, true, true) &&
+      isSplitConfiguration(value.supportSplitByHours) &&
+      isRateOverrides(value.supportRateOverrides)) {
+    oldV5 = value;
+  } else {
   let oldV4: Record<string, unknown>;
   if (value.version === 4 &&
       typeof value.signatureTotalSales === 'string' &&
@@ -167,7 +178,20 @@ export const normalizeState = (value: unknown): ServiceState | null => {
     };
   }
 
-  const upgraded = { ...oldV4, version: 5, supportRateOverrides: {} };
+    oldV5 = { ...oldV4, version: 5, supportRateOverrides: {} };
+  }
+
+  // Price fields must not be guessed; previous entered totals remain archived.
+  const upgraded = {
+    ...oldV5,
+    version: 6,
+    signaturePrice: '',
+    signatureUpgradePrice: '',
+    servers: (oldV5.servers as Array<Record<string, unknown>>).map(server => ({
+      ...server,
+      signatureUpgradeQty: '',
+    })),
+  };
   return validState(upgraded) ? upgraded : null;
 };
 
