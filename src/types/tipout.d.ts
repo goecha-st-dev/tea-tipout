@@ -29,13 +29,15 @@ interface SupportEmployee {
   override: string;
 }
 interface ServiceState {
-  version: 4;
+  version: 5;
   date: string;
   handoffTime: string;
   serverSplit: SplitMode;
   /** Total signature tea item sales entered on the final settlement page. */
   signatureTotalSales: string;
   supportSplitByHours: Record<Role, boolean>;
+  /** Missing or blank override uses the standard formula. */
+  supportRateOverrides: Partial<Record<Role, string>>;
   drinks: DrinkPreset[];
   servers: ServerReport[];
   support: SupportEmployee[];

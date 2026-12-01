@@ -43,10 +43,10 @@ export const REPORT_FIELDS: ReadonlyArray<{
 ];
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
-  busser: '(Number of bussers + 1)% of net sales, split equally.',
-  runner: '$0.30 per signature item plus 5% of cocktail food sales.',
-  bartender: '5% of eligible liquor sales, distributed across eligible bartenders.',
-  host: '1% of net sales. Split equally unless Divide by hours is enabled.',
+  busser: 'Default (number of bussers + 1)% of net sales. You can edit the percentage.',
+  runner: '$0.30 per signature item plus an adjustable percentage of cocktail food sales.',
+  bartender: 'Adjustable percentage of liquor sales after excluded cocktails.',
+  host: 'Adjustable percentage of net sales. Split equally unless Divide by hours is enabled.',
 };
 
 export const ADD_ROLE_LABELS: Record<Role, string> = {

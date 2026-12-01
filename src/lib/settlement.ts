@@ -1,4 +1,5 @@
-import { allocate, cents, hourUnits, numberOf, percent } from './money.ts';
+import { allocate, cents, hourUnits, numberOf } from './money.ts';
+import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
@@ -18,6 +19,15 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const readQuantity = (value: string, label: string) => {
     try { return numberOf(value, label); } catch (e) { return err((e as Error).message); }
   };
+  const rateBasisPoints = {} as Record<Role, number>;
+  for (const role of ROLES) {
+    try {
+      rateBasisPoints[role] = supportRateBasisPoints(activeSupportRate(state, role), `${role} tipout percentage`);
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : 'Invalid support percentage.');
+      rateBasisPoints[role] = 0;
+    }
+  }
   if (!state.servers.length) errors.push('Add at least one server.');
   if (state.servers.length > 50 || state.support.length > 100) errors.push('Too many rows for this MVP.');
 
@@ -53,7 +63,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       return legacy + byQuantity;
     }));
     if (rowExcluded > rowLiquor) errors.push(`${name}: excluded cocktail sales ($${(rowExcluded / 100).toFixed(2)}) exceed liquor sales ($${(rowLiquor / 100).toFixed(2)}). Check saved dollar exclusions and quantities.`);
-    barTipoutCents += percent(Math.max(0, rowLiquor - rowExcluded), 5);
+    barTipoutCents += percentageTipoutCents(Math.max(0, rowLiquor - rowExcluded), rateBasisPoints.bartender);
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
     signatureQty += rowSigQty; cocktailFoodQty += rowCocktailFoodQty; excluded += rowExcluded;
@@ -66,11 +76,11 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const eligibleLiquor = Math.max(0, liquor - excluded);
   const busserCount = state.support.filter(e => e.role === 'busser').length;
   const pools: Record<Role, number> = {
-    busser: busserCount ? percent(sales, busserCount + 1) : 0,
-    // Tea rule: $0.30 per signature item plus 5% of cocktail food sales.
-    runner: signatureQty * 30 + percent(food, 5),
+    busser: busserCount ? percentageTipoutCents(sales, rateBasisPoints.busser) : 0,
+    // Tea rule: $0.30 per signature item plus the selected percentage of cocktail food sales.
+    runner: signatureQty * 30 + percentageTipoutCents(food, rateBasisPoints.runner),
     bartender: barTipoutCents,
-    host: percent(sales, 1),
+    host: percentageTipoutCents(sales, rateBasisPoints.host),
   };
   const employees: CalculatedEmployee[] = [];
   const actualByRole: Record<Role, number> = { busser: 0, runner: 0, bartender: 0, host: 0 };

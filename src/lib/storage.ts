@@ -1,5 +1,6 @@
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
 import { cents } from './money.ts';
+import { activeSupportRate, formattedRate } from './support-rates.ts';
 import type { calculateSettlement } from './settlement.ts';
 
 type SettlementResult = ReturnType<typeof calculateSettlement>;
@@ -57,12 +58,17 @@ const isSplitConfiguration = (value: unknown): value is Record<Role, boolean> =>
   isRecord(value) &&
   ['busser', 'runner', 'bartender', 'host'].every(role => typeof value[role] === 'boolean');
 
+const isRateOverrides = (value: unknown): value is Partial<Record<Role, string>> =>
+  isRecord(value) && Object.entries(value).every(([role, rate]) =>
+    ['busser', 'runner', 'bartender', 'host'].includes(role) && typeof rate === 'string');
+
 export const validState = (value: unknown): value is ServiceState =>
   isRecord(value) &&
-  value.version === 4 &&
+  value.version === 5 &&
   typeof value.signatureTotalSales === 'string' &&
   validShape(value, false, true, true) &&
-  isSplitConfiguration(value.supportSplitByHours);
+  isSplitConfiguration(value.supportSplitByHours) &&
+  isRateOverrides(value.supportRateOverrides);
 
 /** Derive the old 5%-eligible food base without treating full food sales as cocktail food sales. */
 const legacyCocktailFoodSales = (server: Record<string, unknown>): string => {
@@ -100,17 +106,24 @@ const preserveSupportDistribution = (staff: SupportEmployee[]): Record<Role, boo
   };
 };
 
-/** Upgrade saved v1-v3 services, history and backups without losing prior entries. */
+/** Upgrade saved v1-v4 services, history and backups without losing prior entries. */
 export const normalizeState = (value: unknown): ServiceState | null => {
   if (validState(value)) return value;
   if (!isRecord(value)) return null;
 
-  let oldV3: Record<string, unknown>;
-  if (value.version === 3 &&
-      validShape(value, false, true) &&
+  let oldV4: Record<string, unknown>;
+  if (value.version === 4 &&
+      typeof value.signatureTotalSales === 'string' &&
+      validShape(value, false, true, true) &&
       isSplitConfiguration(value.supportSplitByHours)) {
-    oldV3 = value;
+    oldV4 = value;
   } else {
+    let oldV3: Record<string, unknown>;
+    if (value.version === 3 &&
+        validShape(value, false, true) &&
+        isSplitConfiguration(value.supportSplitByHours)) {
+      oldV3 = value;
+    } else {
     let oldV2: Record<string, unknown>;
     if (value.version === 1 && validShape(value, true)) {
       oldV2 = {
@@ -142,18 +155,21 @@ export const normalizeState = (value: unknown): ServiceState | null => {
     };
   }
 
-  const servers = oldV3.servers as Array<Record<string, unknown>>;
-  const upgraded = {
-    ...oldV3,
-    version: 4,
-    signatureTotalSales: legacySignatureSalesTotal(servers),
-    servers: servers.map(server => ({
-      ...server,
-      cocktailFoodQty: '',
-    })),
-  };
+    const servers = oldV3.servers as Array<Record<string, unknown>>;
+    oldV4 = {
+      ...oldV3,
+      version: 4,
+      signatureTotalSales: legacySignatureSalesTotal(servers),
+      servers: servers.map(server => ({
+        ...server,
+        cocktailFoodQty: '',
+      })),
+    };
+  }
 
-  return validState(upgraded) ? upgraded : null;
+  return validState({ ...oldV4, version: 5, supportRateOverrides: {} })
+    ? { ...oldV4, version: 5, supportRateOverrides: {} } as ServiceState
+    : null;
 };
 
 // Local storage
@@ -293,6 +309,8 @@ export const settlementCsv = (
   const totals = result.totals;
   const signatureRunnerCents = totals.signatureQty * 30;
   const cocktailRunnerCents = totals.runnerPoolCents - signatureRunnerCents;
+  const rates = Object.fromEntries((['busser', 'runner', 'bartender', 'host'] as Role[])
+    .map(role => [role, formattedRate(activeSupportRate(state, role))])) as Record<Role, string>;
   const roleCalculated: Record<Role, number> = {
     busser: totals.busserPoolCents,
     runner: totals.runnerPoolCents,
@@ -301,16 +319,18 @@ export const settlementCsv = (
   };
   const roles: Role[] = ['busser', 'runner', 'bartender', 'host'];
   const summaryRows: CsvRow[] = [
+    ...(['busser', 'runner', 'bartender', 'host'] as Role[]).map(role =>
+      [state.date, 'ALL SERVERS', `${role} tipout rate`, '', '', '', rates[role]] as CsvRow),
     [state.date, 'ALL SERVERS', 'Signature tea sales', '', formatCents(totals.signatureSalesCents), totals.signatureQty, '0.30 per item'],
     [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.signatureQty, '0.30 per item'],
-    [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), totals.cocktailFoodQty, '5%'],
-    [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), totals.cocktailFoodQty, '5%'],
+    [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), totals.cocktailFoodQty, rates.runner],
+    [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), totals.cocktailFoodQty, rates.runner],
     [state.date, 'ALL SERVERS', 'Combined food sales before runner tipout', '', formatCents(totals.signatureSalesCents + totals.foodCents)],
     [state.date, 'ALL SERVERS', 'Total food runner tipout', '', formatCents(totals.runnerPoolCents)],
     [state.date, 'ALL SERVERS', 'Excluded cocktail sales', '', formatCents(totals.excludedCents), totals.excludedQty],
     [state.date, 'ALL SERVERS', 'Total liquor sales', '', formatCents(totals.liquorCents)],
     [state.date, 'ALL SERVERS', 'Eligible liquor after exclusions', '', formatCents(totals.eligibleLiquorCents)],
-    [state.date, 'ALL SERVERS', 'Calculated bartender tipout', '', formatCents(totals.bartenderPoolCents), '', '5%'],
+    [state.date, 'ALL SERVERS', 'Calculated bartender tipout', '', formatCents(totals.bartenderPoolCents), '', rates.bartender],
     ...roles.flatMap((role): CsvRow[] => {
       const actual = result.employees.filter(employee => employee.role === role)
         .reduce((total, employee) => total + employee.actualCents, 0);
