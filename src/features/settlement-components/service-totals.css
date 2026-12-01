@@ -83,3 +83,23 @@
   .daily-footnote, .daily-support-role small { font-size: .84rem; }
   .daily-support-table > div > strong { font-size: .88rem; }
 }
+
+.daily-quantity-breakdown {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .6rem;
+  padding: .65rem 0 .85rem;
+  border-bottom: 1px solid var(--tea-outline);
+  margin-bottom: .85rem;
+}
+.daily-quantity-breakdown .daily-quantity strong { font-size: 1.4rem; }
+.daily-signature-prices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+  margin-bottom: 1rem;
+}
+@media (max-width: 500px) {
+  .daily-signature-prices { grid-template-columns: 1fr; }
+  .daily-quantity-breakdown .daily-quantity strong { font-size: 1.24rem; }
+}

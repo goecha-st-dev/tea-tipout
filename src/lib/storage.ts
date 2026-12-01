@@ -344,7 +344,9 @@ export const settlementCsv = (
   const summaryRows: CsvRow[] = [
     ...(['busser', 'runner', 'bartender', 'host'] as Role[]).map(role =>
       [state.date, 'ALL SERVERS', `${role} tipout rate`, '', '', '', rates[role]] as CsvRow),
-    [state.date, 'ALL SERVERS', 'Signature tea sales', '', formatCents(totals.signatureSalesCents), totals.signatureQty, '0.30 per item'],
+    [state.date, 'ALL SERVERS', 'Standard signature item sales', '', formatCents(totals.signatureStandardSalesCents), totals.signatureStandardQty, state.signaturePrice],
+    [state.date, 'ALL SERVERS', 'Upgraded signature item sales', '', formatCents(totals.signatureUpgradeSalesCents), totals.signatureUpgradeQty, state.signatureUpgradePrice],
+    [state.date, 'ALL SERVERS', 'Signature tea sales', '', formatCents(totals.signatureSalesCents), totals.signatureQty, 'Calculated from item quantities and prices'],
     [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.signatureQty, '0.30 per item'],
     [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), totals.cocktailFoodQty, rates.runner],
     [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), totals.cocktailFoodQty, rates.runner],

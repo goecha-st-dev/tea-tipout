@@ -132,7 +132,7 @@ test('old dollar exclusions survive migration without silently changing values',
   };
   const migrated = normalizeState(legacy);
   assert.ok(migrated);
-  assert.equal(migrated.version, 5);
+  assert.equal(migrated.version, 6);
   assert.equal(migrated.drinks.find(drink => drink.id === 'espresso').price, '18.00');
   assert.equal(calculateSettlement(migrated).totals.excludedCents, expected);
   assert.deepEqual(migrated.servers[0].excludedQuantities, {});
@@ -172,7 +172,7 @@ test('v2 food subtotal migrates without changing runner tipout or saved exclusio
   };
   const migrated = normalizeState(oldVersion);
   assert.ok(migrated);
-  assert.equal(migrated.version, 5);
+  assert.equal(migrated.version, 6);
   assert.deepEqual(migrated.servers.map(s => s.cocktailFoodSales), ['60.00', '80.00', '60.00']);
   assert.equal(calculateSettlement(migrated).totals.runnerPoolCents, original.totals.runnerPoolCents);
   assert.equal(calculateSettlement(migrated).totals.excludedCents, original.totals.excludedCents);
@@ -234,7 +234,7 @@ test('tip-to-sales ratio and signature quantity calculator handle zero sales', (
 
 test('new service defaults to host equal split and blank cocktail food sales', () => {
   const service = initialState();
-  assert.equal(service.version, 5);
+  assert.equal(service.version, 6);
   assert.equal(service.supportSplitByHours.host, false);
   assert.equal(service.supportSplitByHours.runner, false);
   assert.equal(service.supportSplitByHours.bartender, false);
@@ -351,6 +351,8 @@ test('final daily totals reconcile quantities and sales without changing support
   assert.equal(result.totals.signatureQty, 54);
   assert.equal(result.totals.cocktailFoodQty, 12);
   assert.equal(result.totals.signatureSalesCents, 108000);
+  assert.equal(result.totals.signatureUpgradeQty, 0);
+  assert.equal(result.totals.signatureStandardQty, 54);
   assert.equal(result.totals.foodCents, 20000);
   assert.equal(result.totals.runnerPoolCents, 2620);
   assert.equal(result.totals.excludedQty, 2);
@@ -365,7 +367,7 @@ test('v3 saved state migrates to v4 with signature item sales and no fabricated 
   const v3 = { ...without, version: 3, servers: state.servers.map(({ cocktailFoodQty, ...server }) => server) };
   const upgraded = normalizeState(v3);
   assert.ok(upgraded);
-  assert.equal(upgraded.version, 5);
+  assert.equal(upgraded.version, 6);
   assert.equal(upgraded.signatureTotalSales, '1080.00');
   assert.ok(upgraded.servers.every(server => server.cocktailFoodQty === ''));
   const oldTotal = calculateSettlement(state);
@@ -463,7 +465,7 @@ test('older v4 saved settlements preserve payouts and gain dynamic default rates
   const { supportRateOverrides, ...legacy } = state;
   const migrated = normalizeState({ ...legacy, version: 4 });
   assert.ok(migrated);
-  assert.equal(migrated.version, 5);
+  assert.equal(migrated.version, 6);
   assert.deepEqual(migrated.supportRateOverrides, {});
   assert.equal(migrated.servers.length, state.servers.length);
   assert.equal(migrated.signatureTotalSales, state.signatureTotalSales);
@@ -514,4 +516,75 @@ test('settlement transfers reconcile with no server receiving from multiple peop
       );
     }
   }
+});
+
+test('signature prices derive sales while runner tipout stays quantity-based', () => {
+  const state = demoState();
+  state.signaturePrice = '35.00';
+  state.signatureUpgradePrice = '48.00';
+  state.servers[0].signatureUpgradeQty = '3';
+  state.servers[1].signatureUpgradeQty = '1';
+
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.signatureQty, 54);
+  assert.equal(result.totals.signatureStandardQty, 50);
+  assert.equal(result.totals.signatureUpgradeQty, 4);
+  assert.equal(result.totals.signatureStandardSalesCents, 175000);
+  assert.equal(result.totals.signatureUpgradeSalesCents, 19200);
+  assert.equal(result.totals.signatureSalesCents, 194200);
+  assert.equal(result.totals.runnerPoolCents, 54 * 30 + 1000);
+
+  state.signaturePrice = '40.00';
+  const repriced = calculateSettlement(state);
+  assert.equal(repriced.totals.signatureSalesCents, 219200);
+  assert.equal(repriced.totals.runnerPoolCents, result.totals.runnerPoolCents);
+});
+
+test('upgraded quantities are a subset and require a full upgraded item price', () => {
+  const state = demoState();
+  state.servers[0].signatureUpgradeQty = '16';
+  let result = calculateSettlement(state);
+  assert.ok(result.errors.some(e => e.includes('upgraded signature quantity cannot exceed')));
+
+  state.servers[0].signatureUpgradeQty = '2';
+  state.signatureUpgradePrice = '';
+  result = calculateSettlement(state);
+  assert.ok(result.errors.some(e => e.includes('Enter the upgraded signature tea price')));
+  state.signatureUpgradePrice = '42.00';
+  result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+});
+
+test('migrating saved v5 service preserves archived sales without guessing prices or upgrades', () => {
+  const state = demoState();
+  const { signaturePrice, signatureUpgradePrice, ...prior } = state;
+  const v5 = {
+    ...prior,
+    version: 5,
+    signatureTotalSales: '1080.00',
+    servers: prior.servers.map(({ signatureUpgradeQty, ...server }) => server),
+  };
+  const migrated = normalizeState(v5);
+  assert.ok(migrated);
+  assert.equal(migrated.version, 6);
+  assert.equal(migrated.signatureTotalSales, '1080.00');
+  assert.equal(migrated.signaturePrice, '');
+  assert.equal(migrated.signatureUpgradePrice, '');
+  assert.ok(migrated.servers.every(server => server.signatureUpgradeQty === ''));
+  const calculation = calculateSettlement(migrated);
+  assert.ok(calculation.errors.some(e => e.includes('Enter the standard signature tea price')));
+  assert.equal(calculation.totals.runnerPoolCents, calculateSettlement(state).totals.runnerPoolCents);
+});
+
+test('signature item prices and upgraded quantities appear in exported daily totals', () => {
+  const state = demoState();
+  state.servers[0].signatureUpgradeQty = '2';
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  const csv = settlementCsv(state, result);
+  assert.match(csv, /"Standard signature item sales"/);
+  assert.match(csv, /"Upgraded signature item sales"/);
+  assert.match(csv, /"Signature tea sales"/);
+  assert.match(csv, /"0.30 per item"/);
 });
