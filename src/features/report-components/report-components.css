@@ -31,31 +31,50 @@
 }
 .cocktail-selected-subtotal { display: grid; align-self: center; gap: 0.35rem; text-align: right; }
 .cocktail-selected-subtotal output { color: var(--tea-ink); font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.cocktail-entered { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1rem; }
-.cocktail-entry-pill {
-  display: flex;
-  align-items: stretch;
-  gap: 0.15rem;
-  max-width: 100%;
-  border: 1px solid color-mix(in srgb, var(--tea-accent) 25%, var(--tea-outline));
-  border-radius: 0.65rem;
+.cocktail-entered {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--tea-outline);
+}
+.cocktail-entered h4 {
+  margin: 0;
+  color: var(--tea-muted);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+.cocktail-entry-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1.3fr) minmax(7rem, 0.7fr) minmax(6rem, 0.6fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem;
+  border: 1px solid var(--tea-outline);
+  border-radius: 0.75rem;
   background: var(--tea-panel);
 }
-.cocktail-entry-select {
+.cocktail-entry-name {
+  overflow-wrap: anywhere;
+  color: var(--tea-ink);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+.cocktail-entry-subtotal {
   display: grid;
   gap: 0.2rem;
-  max-width: 18rem;
-  padding: 0.55rem 0.65rem;
+  text-align: right;
+}
+.cocktail-entry-subtotal span {
+  color: var(--tea-muted);
+  font-size: 0.72rem;
+}
+.cocktail-entry-subtotal output {
   color: var(--tea-ink);
-  text-align: left;
-  cursor: pointer;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
-.cocktail-entry-select span { font-size: 0.8rem; font-weight: 750; }
-.cocktail-entry-select small { font-size: 0.72rem; color: var(--tea-muted); }
-.cocktail-entry-select:focus-visible, .cocktail-saved-legacy summary:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--tea-accent) 50%, transparent);
-  outline-offset: 2px;
-}
+.cocktail-entry-row > .ui-button { align-self: center; }
 .cocktail-saved-legacy {
   margin-top: 0.85rem;
   padding: 0.75rem 0.85rem;
@@ -86,16 +105,21 @@
   .server-tip-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
+  .cocktail-entry-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .cocktail-entry-name { grid-column: 1 / -1; }
   .cocktail-picker { grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.6fr); }
   .cocktail-selected-subtotal { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
   .cocktail-exclusions-total { text-align: left; }
 }
 @media (max-width: 420px) {
+  .cocktail-entry-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .cocktail-entry-row .field { grid-column: 1 / -1; }
+  .cocktail-entry-subtotal { text-align: left; }
   .preset-row { grid-template-columns: minmax(0, 1fr) minmax(5rem, 0.75fr) auto; }
   .server-tip-preview-grid { grid-template-columns: 1fr 1fr; }
   .server-tip-metric { padding: 0.55rem; }
 }
 @media print {
-  .cocktail-entry-pill { break-inside: avoid; }
+  .cocktail-entry-row { break-inside: avoid; }
   .server-tip-preview { break-inside: avoid; }
 }

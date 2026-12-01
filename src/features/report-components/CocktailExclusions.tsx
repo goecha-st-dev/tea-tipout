@@ -48,9 +48,11 @@ export const CocktailExclusions = ({
 }: CocktailExclusionsProps) => {
   const [selectedId, setSelectedId] = useState('');
   const selected = drinks.find(drink => drink.id === selectedId) ?? drinks[0];
+  // Keep the active quantity editor visible and show only other entered cocktails below.
+  // This avoids repeating the full price list (or the active cocktail) for each server.
   const enteredDrinks = drinks.filter(drink => {
     const quantity = (server.excludedQuantities[drink.id] ?? '').trim();
-    return quantity !== '' && quantity !== '0';
+    return drink.id !== selected?.id && quantity !== '' && quantity !== '0';
   });
   const savedEntries = drinks.filter(drink =>
     (server.excludedSales[drink.id] ?? '').trim() !== ''
@@ -83,11 +85,11 @@ export const CocktailExclusions = ({
           ))}
         </Choice>
         <Field
-          label="Quantity"
+          label="Total Qty"
           inputMode="numeric"
           placeholder="0"
           value={server.excludedQuantities[selected.id] ?? ''}
-          hint={selected.price ? `${selected.price} each` : 'Set a unit price above'}
+          hint={selected.price ? `Unit price: ${selected.price} each` : 'Set a unit price above'}
           onChange={event => onEdit(selected.id, event.target.value, 'excludedQuantities')}
         />
         <div className="cocktail-selected-subtotal">
@@ -98,20 +100,23 @@ export const CocktailExclusions = ({
         </div>
       </Form>
       {enteredDrinks.length > 0 && (
-        <div className="cocktail-entered" aria-label="Entered cocktails">
+        <div className="cocktail-entered" aria-label="Other entered cocktails">
+          <h4>Other cocktails entered</h4>
           {enteredDrinks.map(drink => (
-            <div key={drink.id} className="cocktail-entry-pill">
-              <button
-                type="button"
-                className="cocktail-entry-select"
-                onClick={() => setSelectedId(drink.id)}
-                aria-label={`Edit ${drink.name} quantity`}
-              >
-                <span>{drink.name}</span>
-                <small>
-                  Qty {server.excludedQuantities[drink.id]} · {formatSubtotal(server.excludedQuantities[drink.id] ?? '', drink)}
-                </small>
-              </button>
+            <div key={drink.id} className="cocktail-entry-row">
+              <div className="cocktail-entry-name">{drink.name || 'Unnamed cocktail'}</div>
+              <Field
+                label="Total Qty"
+                inputMode="numeric"
+                placeholder="0"
+                value={server.excludedQuantities[drink.id] ?? ''}
+                hint={drink.price ? `Unit price: $${drink.price} each` : 'Set a unit price above'}
+                onChange={event => onEdit(drink.id, event.target.value, 'excludedQuantities')}
+              />
+              <div className="cocktail-entry-subtotal">
+                <span>Subtotal</span>
+                <output aria-live="polite">{formatSubtotal(server.excludedQuantities[drink.id] ?? '', drink)}</output>
+              </div>
               <Button
                 size="sm"
                 variant="ghost"
