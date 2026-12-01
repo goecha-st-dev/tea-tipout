@@ -342,14 +342,11 @@ test('bar preview includes older saved exclusions and rejects exclusions over li
 test('final daily totals reconcile quantities and sales without changing support formula', () => {
   const state = demoState();
   state.signatureTotalSales = '1080.00';
-  state.servers[0].cocktailFoodQty = '3';
-  state.servers[1].cocktailFoodQty = '4';
-  state.servers[2].cocktailFoodQty = '5';
   state.servers[0].excludedQuantities.espresso = '2';
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
   assert.equal(result.totals.signatureQty, 54);
-  assert.equal(result.totals.cocktailFoodQty, 12);
+  assert.equal(result.totals.salesCents, 180000);
   assert.equal(result.totals.signatureUpgradeQty, 0);
   assert.equal(result.totals.signatureStandardQty, 54);
   assert.equal(result.totals.foodCents, 20000);
@@ -363,12 +360,12 @@ test('final daily totals reconcile quantities and sales without changing support
 test('v3 saved state migrates to v4 with signature item sales and no fabricated cocktail qty', () => {
   const state = demoState();
   const { signatureTotalSales, ...without } = state;
-  const v3 = { ...without, version: 3, servers: state.servers.map(({ cocktailFoodQty, ...server }) => server) };
+  const v3 = { ...without, version: 3, servers: state.servers.map(server => ({ ...server })) };
   const upgraded = normalizeState(v3);
   assert.ok(upgraded);
   assert.equal(upgraded.version, 6);
   assert.equal(upgraded.signatureTotalSales, '1080.00');
-  assert.ok(upgraded.servers.every(server => server.cocktailFoodQty === ''));
+  assert.ok(upgraded.servers.every(server => !('cocktailFoodQty' in server)));
   const oldTotal = calculateSettlement(state);
   assert.equal(calculateSettlement(upgraded).totals.runnerPoolCents, oldTotal.totals.runnerPoolCents);
 });
@@ -376,13 +373,14 @@ test('v3 saved state migrates to v4 with signature item sales and no fabricated 
 test('daily totals export contains quantity and support payout reconciliation columns', () => {
   const state = demoState();
   state.signatureTotalSales = '1080.00';
-  state.servers[0].cocktailFoodQty = '5';
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
   const csv = settlementCsv(state, result);
   assert.match(csv, /"Amount \(\$\)","Quantity","Rate"/);
   assert.match(csv, /"Signature tea quantity"/);
   assert.match(csv, /"Cocktail food sales"/);
+  assert.match(csv, /"Total net sales \(all servers\)"/);
+  assert.doesNotMatch(csv, /"Cocktail food item quantity"/);
   assert.match(csv, /"Excluded cocktail sales"/);
   assert.match(csv, /"Actual host support tipout"/);
   assert.match(csv, /"Server take-home after support"/);
@@ -582,4 +580,17 @@ test('new services require no signature price to settle', () => {
   delete state.signatureUpgradePrice;
   assert.deepEqual(calculateSettlement(state).errors, []);
   assert.ok(normalizeState(state));
+});
+
+test('unused legacy cocktail food quantities do not affect settlement or migrated v6 data', () => {
+  const state = demoState();
+  state.servers[0].cocktailFoodQty = 'not a number';
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.foodCents, 20000);
+  assert.equal(result.totals.runnerPoolCents, 2620);
+  assert.equal(normalizeState(state)?.date, state.date);
+  const csv = settlementCsv(state, result);
+  assert.match(csv, /"Total net sales \(all servers\)","","1800\.00"/);
+  assert.doesNotMatch(csv, /not a number/);
 });

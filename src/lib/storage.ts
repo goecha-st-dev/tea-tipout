@@ -67,7 +67,7 @@ export const validState = (value: unknown): value is ServiceState =>
   isRecord(value) &&
   value.version === 6 &&
   typeof value.signatureTotalSales === 'string' &&
-  validShape(value, false, true, true, true) &&
+  validShape(value, false, true, false, true) &&
   isSplitConfiguration(value.supportSplitByHours) &&
   isRateOverrides(value.supportRateOverrides);
 
@@ -169,10 +169,7 @@ export const normalizeState = (value: unknown): ServiceState | null => {
       ...oldV3,
       version: 4,
       signatureTotalSales: legacySignatureSalesTotal(servers),
-      servers: servers.map(server => ({
-        ...server,
-        cocktailFoodQty: '',
-      })),
+      servers,
     };
   }
 
@@ -346,8 +343,8 @@ export const settlementCsv = (
     [state.date, 'ALL SERVERS', 'Standard signature item quantity', '', '', totals.signatureStandardQty],
     [state.date, 'ALL SERVERS', 'Upgraded signature item quantity', '', '', totals.signatureUpgradeQty],
     [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.signatureQty, '0.30 per item'],
-    [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), totals.cocktailFoodQty, rates.runner],
-    [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), totals.cocktailFoodQty, rates.runner],
+    [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), '', rates.runner],
+    [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Total food runner tipout', '', formatCents(totals.runnerPoolCents)],
     [state.date, 'ALL SERVERS', 'Excluded cocktail sales', '', formatCents(totals.excludedCents), totals.excludedQty],
     [state.date, 'ALL SERVERS', 'Total liquor sales', '', formatCents(totals.liquorCents)],
@@ -361,6 +358,7 @@ export const settlementCsv = (
         [state.date, 'ALL SERVERS', `Actual ${role} support tipout`, '', formatCents(actual)],
       ];
     }),
+    [state.date, 'ALL SERVERS', 'Total net sales (all servers)', '', formatCents(totals.salesCents)],
     [state.date, 'ALL SERVERS', 'Total reported card tips before support tipout', '', formatCents(totals.tipsCents)],
     [state.date, 'ALL SERVERS', 'Actual support tipout', '', formatCents(totals.supportCents)],
     [state.date, 'ALL SERVERS', 'Server take-home after support', '', formatCents(totals.serverPoolCents)],

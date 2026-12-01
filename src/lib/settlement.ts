@@ -35,7 +35,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const parsed: ParsedServer[] = [];
   let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0;
   let signatureUpgradeQty = 0, signatureStandardQty = 0;
-  let cocktailFoodQty = 0, excludedQty = 0, excluded = 0, barTipoutCents = 0;
+  let excludedQty = 0, excluded = 0, barTipoutCents = 0;
   const names = new Set<string>();
   for (const [index, server] of state.servers.entries()) {
     const name = server.name.trim() || `Server ${index + 1}`;
@@ -46,7 +46,6 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const rowSales = readMoney(server.netSales, `${name} net sales`);
     const rowTips = readMoney(server.reportedTips, `${name} reported tips`);
     const rowFood = readMoney(server.cocktailFoodSales, `${name} cocktail food sales`);
-    const rowCocktailFoodQty = readQuantity(server.cocktailFoodQty, `${name} cocktail food quantity`);
     const rowLiquor = readMoney(server.liquorSales, `${name} liquor sales`);
     const rowSigQty = readQuantity(server.signatureQty, `${name} total signature quantity`);
     const rowUpgradeQty = readQuantity(server.signatureUpgradeQty, `${name} upgraded signature quantity`);
@@ -74,7 +73,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     barTipoutCents += percentageTipoutCents(Math.max(0, rowLiquor - rowExcluded), rateBasisPoints.bartender);
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
-    signatureQty += rowSigQty; cocktailFoodQty += rowCocktailFoodQty; excluded += rowExcluded;
+    signatureQty += rowSigQty; excluded += rowExcluded;
     parsed.push({ id: server.id, name, tips: rowTips, hours });
   }
   if (state.drinks.some(d => !d.name.trim())) errors.push('Give every excluded cocktail a name or remove it.');
@@ -159,7 +158,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     totals: {
       salesCents: sales, tipsCents: tips, foodCents: food, liquorCents: liquor,
       signatureQty, signatureUpgradeQty, signatureStandardQty,
-      cocktailFoodQty, excludedQty, excludedCents: excluded,
+      excludedQty, excludedCents: excluded,
       eligibleLiquorCents: eligibleLiquor, busserPoolCents: pools.busser,
       runnerPoolCents: pools.runner, bartenderPoolCents: pools.bartender,
       hostPoolCents: pools.host, supportCents, serverPoolCents,
