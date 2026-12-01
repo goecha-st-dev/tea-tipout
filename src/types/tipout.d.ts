@@ -83,3 +83,11 @@ interface Settlement {
   transfers: Transfer[];
   servers: ServerSettlement[];
 }
+
+type WorkflowTab = 'reports' | 'staff' | 'settlement' | 'history';
+
+interface SavedSettlement {
+  id: string;
+  at: string;
+  state: ServiceState;
+}
