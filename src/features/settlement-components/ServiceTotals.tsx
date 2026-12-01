@@ -4,6 +4,7 @@ import { Form } from '@/components/ui/form';
 import { supportToServerTipsRatio } from '@/lib/analytics';
 import { roleName, ROLE_ORDER } from '@/lib/defaults';
 import { usd } from '@/lib/money';
+import { activeSupportRate, formattedRate } from '@/lib/support-rates';
 
 interface ServiceTotalsProps {
   state: ServiceState;
@@ -16,6 +17,7 @@ const ratio = (part: number, whole: number): string =>
 
 export const ServiceTotals = ({ state, result, onChange }: ServiceTotalsProps) => {
   const t = result.totals;
+  const rate = (role: Role) => formattedRate(activeSupportRate(state, role));
   const signatureRunnerCents = t.signatureQty * 30;
   const cocktailRunnerCents = t.runnerPoolCents - signatureRunnerCents;
   const combinedFoodSales = t.signatureSalesCents + t.foodCents;
@@ -38,10 +40,10 @@ export const ServiceTotals = ({ state, result, onChange }: ServiceTotalsProps) =
 
   const busserCount = state.support.filter(person => person.role === 'busser').length;
   const roleFormula: Record<Role, string> = {
-    busser: `${busserCount + 1}% of net sales`,
-    runner: '$0.30 × signature qty + 5% of cocktail food sales',
-    bartender: '5% of liquor sales after cocktail exclusions',
-    host: '1% of net sales',
+    busser: `${rate('busser')} of net sales (default: ${busserCount + 1}%)`,
+    runner: `$0.30 × signature qty + ${rate('runner')} of cocktail food sales`,
+    bartender: `${rate('bartender')} of liquor sales after cocktail exclusions`,
+    host: `${rate('host')} of net sales`,
   };
 
   return (
@@ -99,8 +101,8 @@ export const ServiceTotals = ({ state, result, onChange }: ServiceTotalsProps) =
               <div className="daily-total-lines">
                 <div><span>Total cocktail food item quantity</span><strong>{t.cocktailFoodQty}</strong></div>
                 <div><span>Total cocktail food sales</span><strong>{usd(t.foodCents)}</strong></div>
-                <div><span>Food runner percentage</span><strong>5%</strong></div>
-                <div><span>Food runner · 5% of cocktail food sales</span><strong>{usd(cocktailRunnerCents)}</strong></div>
+                <div><span>Food runner percentage</span><strong>{rate('runner')}</strong></div>
+                <div><span>Food runner · {rate('runner')} of cocktail food sales</span><strong>{usd(cocktailRunnerCents)}</strong></div>
                 <div><span>Combined food sales before runner tipout</span><strong>{usd(combinedFoodSales)}</strong></div>
                 <div className="daily-total-emphasis">
                   <span>Total calculated food runner tipout</span>
@@ -116,7 +118,7 @@ export const ServiceTotals = ({ state, result, onChange }: ServiceTotalsProps) =
                 <div><span>Total excluded cocktail sales</span><strong>{usd(t.excludedCents)}</strong></div>
                 <div><span>Total liquor sales</span><strong>{usd(t.liquorCents)}</strong></div>
                 <div><span>Eligible liquor after exclusions</span><strong>{usd(t.eligibleLiquorCents)}</strong></div>
-                <div><span>Bar tipout percentage</span><strong>5%</strong></div>
+                <div><span>Bar tipout percentage</span><strong>{rate('bartender')}</strong></div>
                 <div className="daily-total-emphasis">
                   <span>Total calculated bartender tipout</span>
                   <strong>{usd(t.bartenderPoolCents)}</strong>

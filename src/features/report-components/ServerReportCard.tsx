@@ -13,6 +13,8 @@ interface ServerReportCardProps {
   drinks: DrinkPreset[];
   canRemove: boolean;
   splitByHours: boolean;
+  runnerRate: string;
+  bartenderRate: string;
   onRemove: () => void;
   onFieldChange: (field: ServerFieldKey, value: string) => void;
   onClearSavedExclusions: () => void;
@@ -29,6 +31,8 @@ export const ServerReportCard = ({
   drinks,
   canRemove,
   splitByHours,
+  runnerRate,
+  bartenderRate,
   onRemove,
   onFieldChange,
   onClearSavedExclusions,
@@ -69,6 +73,6 @@ export const ServerReportCard = ({
       onEdit={onExcludedChange}
       onClearSavedExclusions={onClearSavedExclusions}
     />
-    <ServerTipCalculator server={server} drinks={drinks} />
+    <ServerTipCalculator server={server} drinks={drinks} runnerRate={runnerRate} bartenderRate={bartenderRate} />
   </SectionCard>
 );

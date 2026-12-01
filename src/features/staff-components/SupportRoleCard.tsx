@@ -7,12 +7,20 @@ import { SectionCard } from '@/components/ui/section-card';
 import { ADD_ROLE_LABELS, ROLE_DESCRIPTIONS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
+import { formattedRate, supportRateBasisPoints } from '@/lib/support-rates';
 
 interface SupportRoleCardProps {
   role: Role;
   employees: SupportEmployee[];
   calculatedEmployees: CalculatedEmployee[];
   poolCents: number;
+  percentage: string;
+  defaultPercentage: string;
+  baseCents: number;
+  baseLabel: string;
+  hasOverride: boolean;
+  onPercentageChange: (percentage: string) => void;
+  onResetPercentage: () => void;
   divideByHours: boolean;
   onToggleHours: (enabled: boolean) => void;
   onEdit: (id: string, changes: Partial<SupportEmployee>) => void;
@@ -25,6 +33,13 @@ export const SupportRoleCard = ({
   employees,
   calculatedEmployees,
   poolCents,
+  percentage,
+  defaultPercentage,
+  baseCents,
+  baseLabel,
+  hasOverride,
+  onPercentageChange,
+  onResetPercentage,
   divideByHours,
   onToggleHours,
   onEdit,
@@ -41,6 +56,34 @@ export const SupportRoleCard = ({
       </div>
     }
   >
+    <Form className="support-rate-settings" aria-label={`${roleName[role]} tipout percentage`}>
+      <Field
+        label="Tipout percentage of sales"
+        adornment="%"
+        inputMode="decimal"
+        value={percentage}
+        placeholder={defaultPercentage}
+        hint={`Original rule: ${formattedRate(defaultPercentage)}${role === 'busser' ? ' (number of bussers + 1%)' : ''}.`}
+        onFocus={event => event.currentTarget.select()}
+        onChange={event => onPercentageChange(event.target.value)}
+        onBlur={event => {
+          if (!event.target.value.trim()) onResetPercentage();
+        }}
+        aria-invalid={(() => {
+          try { supportRateBasisPoints(percentage); return false; }
+          catch { return true; }
+        })()}
+      />
+      <div className="support-rate-context">
+        <span>${baseLabel}</span>
+        <strong>${usd(baseCents)}</strong>
+        {role === 'runner' && <small>Plus $0.30 per signature item (unchanged)</small>}
+        <small>Current percentage: ${formattedRate(percentage)}</small>
+      </div>
+      <Button variant="ghost" size="sm" onClick={onResetPercentage} disabled={!hasOverride}>
+        Reset to default
+      </Button>
+    </Form>
     <div className="support-split-settings">
       <CheckboxField
         label="Divide by hours"

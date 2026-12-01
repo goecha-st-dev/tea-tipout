@@ -1,21 +1,24 @@
 import { bartenderTipPreview, runnerTipPreview, tipToSalesRatio } from '@/lib/analytics';
 import { usd } from '@/lib/money';
+import { formattedRate } from '@/lib/support-rates';
 
 interface ServerTipCalculatorProps {
   server: ServerReport;
   drinks: DrinkPreset[];
+  runnerRate: string;
+  bartenderRate: string;
 }
 
-export const ServerTipCalculator = ({ server, drinks }: ServerTipCalculatorProps) => {
+export const ServerTipCalculator = ({ server, drinks, runnerRate, bartenderRate }: ServerTipCalculatorProps) => {
   let runner: ReturnType<typeof runnerTipPreview> | null = null;
   let bar: ReturnType<typeof bartenderTipPreview> | null = null;
   try {
-    runner = runnerTipPreview(server.signatureQty, server.cocktailFoodSales);
+    runner = runnerTipPreview(server.signatureQty, server.cocktailFoodSales, runnerRate);
   } catch {
     // Invalid inputs are reported by settlement validation.
   }
   try {
-    bar = bartenderTipPreview(server, drinks);
+    bar = bartenderTipPreview(server, drinks, bartenderRate);
   } catch {
     // Invalid inputs are reported by settlement validation.
   }
@@ -36,7 +39,7 @@ export const ServerTipCalculator = ({ server, drinks }: ServerTipCalculatorProps
           <strong>{runner ? usd(runner.signatureCents) : 'Check entry'}</strong>
         </div>
         <div className="server-tip-metric">
-          <span>Cocktail food sales × 5%</span>
+          <span>Cocktail food sales × {formattedRate(runnerRate)}</span>
           <strong>{runner ? usd(runner.cocktailFoodCents) : 'Check entry'}</strong>
         </div>
         <div className="server-tip-metric total">
@@ -44,7 +47,7 @@ export const ServerTipCalculator = ({ server, drinks }: ServerTipCalculatorProps
           <strong>{runner ? usd(runner.totalCents) : 'Check entry'}</strong>
         </div>
         <div className="server-tip-metric total">
-          <span>Bar tipout · 5%</span>
+          <span>Bar tipout · {formattedRate(bartenderRate)}</span>
           <strong>{bar ? usd(bar.tipoutCents) : 'Check entry'}</strong>
           <small>
             {bar

@@ -1,4 +1,5 @@
-import { cents, numberOf, percent } from './money.ts';
+import { cents, numberOf } from './money.ts';
+import { percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 
 /** Informational ratio only. Never used to allocate or round tipout payments. */
@@ -12,9 +13,9 @@ export const tipToSalesRatio = (reportedTips: string, netSales: string): string 
   }
 };
 
-export const runnerTipPreview = (signatureQty: string, cocktailFoodSales: string) => {
+export const runnerTipPreview = (signatureQty: string, cocktailFoodSales: string, rate = '5') => {
   const signatureCents = numberOf(signatureQty, 'Signature tea quantity') * 30;
-  const cocktailFoodCents = percent(cents(cocktailFoodSales, 'Cocktail food sales'), 5);
+  const cocktailFoodCents = percentageTipoutCents(cents(cocktailFoodSales, 'Cocktail food sales'), supportRateBasisPoints(rate));
   return { signatureCents, cocktailFoodCents, totalCents: signatureCents + cocktailFoodCents };
 };
 
@@ -27,7 +28,7 @@ export const supportToServerTipsRatio = (supportCents: number, tipsCents: number
 };
 
 // Use the same per-server rounding rule as the settlement bartender pool.
-export const bartenderTipPreview = (server: ServerReport, drinks: DrinkPreset[]) => {
+export const bartenderTipPreview = (server: ServerReport, drinks: DrinkPreset[], rate = '5') => {
   const liquorCents = cents(server.liquorSales, 'Liquor sales');
   const excludedCents = drinks.reduce((total, drink) => total
     + cocktailTotalCents(server.excludedQuantities[drink.id] ?? '0', drink.price, drink.name)
@@ -36,5 +37,5 @@ export const bartenderTipPreview = (server: ServerReport, drinks: DrinkPreset[])
   if (eligibleCents < 0) {
     throw new Error('Cocktail exclusions exceed liquor sales.');
   }
-  return { liquorCents, excludedCents, eligibleCents, tipoutCents: percent(eligibleCents, 5) };
+  return { liquorCents, excludedCents, eligibleCents, tipoutCents: percentageTipoutCents(eligibleCents, supportRateBasisPoints(rate)) };
 };

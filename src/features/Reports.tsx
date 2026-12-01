@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { newId, newServer } from '@/lib/defaults';
+import { activeSupportRate } from '@/lib/support-rates';
 import { CocktailCatalog, ServerReportCard } from './report-components';
 import './report-components/report-components.css';
 
@@ -75,6 +76,8 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
           drinks={state.drinks}
           canRemove={state.servers.length > 1}
           splitByHours={state.serverSplit === 'hours'}
+          runnerRate={activeSupportRate(state, 'runner')}
+          bartenderRate={activeSupportRate(state, 'bartender')}
           onRemove={() => onChange({
             ...state,
             servers: state.servers.filter(item => item.id !== server.id),

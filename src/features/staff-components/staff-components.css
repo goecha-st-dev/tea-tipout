@@ -15,3 +15,28 @@
 @media (max-width: 640px) {
   .support-split-settings { padding: 0.75rem; }
 }
+ 
+.support-rate-settings {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(9rem, .9fr) auto;
+  align-items: center;
+  gap: .75rem 1rem;
+  padding: .95rem 1rem;
+  margin-bottom: .75rem;
+  border: 1px solid color-mix(in srgb, var(--tea-accent) 24%, var(--tea-outline));
+  border-radius: .8rem;
+  background: var(--tea-accent-soft);
+}
+.support-rate-context { display: grid; gap: .18rem; }
+.support-rate-context span { font-size: .75rem; color: var(--tea-muted); }
+.support-rate-context strong { font-variant-numeric: tabular-nums; font-size: .96rem; }
+.support-rate-context small { color: var(--tea-muted); line-height: 1.35; font-size: .72rem; }
+.support-rate-settings .ui-button { justify-self: end; }
+@media (max-width: 700px) {
+  .support-rate-settings { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .support-rate-settings .ui-button { justify-self: start; }
+}
+@media (max-width: 470px) {
+  .support-rate-settings { grid-template-columns: 1fr; }
+  .support-rate-context { gap: .15rem; }
+}
