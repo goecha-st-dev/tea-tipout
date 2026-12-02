@@ -2,9 +2,9 @@ name: Verify
 
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, staging, main]
   push:
-    branches: [refactor/tea-tipout-cleanup, feat/cocktail-price-quantity]
+    branches: ['**']
 
 permissions:
   contents: read

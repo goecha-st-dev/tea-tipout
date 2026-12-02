@@ -1,25 +1,34 @@
 name: Deploy Tipout Studio to GitHub Pages
-
 on:
   push:
-    branches: [main]
+    branches: [main, develop, staging]
   workflow_dispatch:
-
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
 concurrency:
   group: github-pages
-  cancel-in-progress: true
-
+  cancel-in-progress: false
 jobs:
   build:
-    name: Build static website
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - branch: main
+            base: /tea-tipout/
+            artifact: production
+          - branch: develop
+            base: /tea-tipout/dev/
+            artifact: dev
+          - branch: staging
+            base: /tea-tipout/staging/
+            artifact: staging
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -27,19 +36,40 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build -- --base=/tea-tipout/
-      - uses: actions/upload-pages-artifact@v4
+      - run: npm run build -- --base=${{ matrix.base }}
+      - uses: actions/upload-artifact@v4
         with:
+          name: ${{ matrix.artifact }}
           path: dist
-
-  deploy:
-    name: Publish GitHub Pages
+          retention-days: 1
+  package:
     needs: build
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: production
+          path: site
+      - uses: actions/download-artifact@v4
+        with:
+          name: dev
+          path: site/dev
+      - uses: actions/download-artifact@v4
+        with:
+          name: staging
+          path: site/staging
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deployment
