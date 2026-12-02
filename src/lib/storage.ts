@@ -6,10 +6,10 @@ import type { calculateSettlement } from './settlement.ts';
 type SettlementResult = ReturnType<typeof calculateSettlement>;
 type CsvRow = Array<string | number>;
 
-const environment = typeof location === 'undefined' ? 'production' :
-  location.pathname.startsWith('/tea-tipout/dev/') ? 'development' :
-  location.pathname.startsWith('/tea-tipout/staging/') ? 'staging' : 'production';
-const STORAGE_KEY = environment === 'production' ? 'tea-tipout-mira-v1' : `tea-tipout-mira-v1-${environment}`;
+const environment = typeof window === 'undefined' ? '' : window.location.pathname.split('/')[2];
+const STORAGE_KEY = environment === 'dev' || environment === 'staging'
+  ? 'tea-tipout-mira-v1-' + environment
+  : 'tea-tipout-mira-v1';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
