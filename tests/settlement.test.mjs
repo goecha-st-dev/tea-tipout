@@ -38,8 +38,11 @@ test('sample: formulas, whole support payments and equal server take-home', () =
   assert.equal(r.servers[0].takeHomeCents, 11835);
   assert.ok(r.servers.every(s => s.takeHomeCents === 11835));
   assert.equal(total(r.assignments.map(a => a.cents)), r.totals.supportCents);
-  assert.equal(r.assignments.length, r.employees.length);
-  assert.equal(new Set(r.assignments.map(a => a.employeeId)).size, r.assignments.length);
+  for (const emp of r.employees) {
+    const payments = r.assignments.filter(a => a.employeeId === emp.id);
+    assert.ok(payments.length <= 2);
+    assert.equal(total(payments.map(a => a.cents)), emp.actualCents);
+  }
 });
 test('manual payout override changes the server remainder without redistributing support override', () => {
   const state = demoState();
@@ -60,14 +63,18 @@ test('hour-based server distribution produces distinct, correctly reconciled tak
   assert.ok(r.servers[1].takeHomeCents > r.servers[2].takeHomeCents);
   assert.equal(total(r.servers.map(s => s.takeHomeCents)), r.totals.serverPoolCents);
 });
-test('no splitting: transfers can fund one full support payout even when server tips are low', () => {
+test('support payouts reconcile with at most two payers even when server tips are low', () => {
   const s = demoState();
   s.servers[0].reportedTips = '2.00';
   s.servers[1].reportedTips = '198.00';
   s.servers[2].reportedTips = '250.00';
   const r = calculateSettlement(s);
   assert.deepEqual(r.errors, []);
-  for (const emp of r.employees.filter(x => x.actualCents > 0)) assert.equal(r.assignments.filter(x => x.employeeId === emp.id).length, 1);
+  for (const emp of r.employees) {
+    const payments = r.assignments.filter(x => x.employeeId === emp.id);
+    assert.ok(payments.length <= 2);
+    assert.equal(total(payments.map(x => x.cents)), emp.actualCents);
+  }
   assert.ok(r.servers.every(x => x.takeHomeCents === x.targetCents));
 });
 test('blocked when actual support tipout exceeds tips', () => {
@@ -593,4 +600,16 @@ test('unused legacy cocktail food quantities do not affect settlement or migrate
   const csv = settlementCsv(state, result);
   assert.match(csv, /"Total net sales \(all servers\)","","1800\.00"/);
   assert.doesNotMatch(csv, /not a number/);
+});
+
+ test('support payout splits across two available surpluses before server transfers', () => {
+  const state = demoState();
+  state.servers.forEach(s => { s.reportedTips = '100.00'; });
+  state.support.forEach(e => { e.override = '0'; });
+  state.support[0].override = '60.00';
+  const r = calculateSettlement(state);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.assignments.length, 2);
+  assert.equal(total(r.assignments.map(a => a.cents)), 6000);
+  assert.ok(r.servers.every(s => s.takeHomeCents === 8000));
 });
