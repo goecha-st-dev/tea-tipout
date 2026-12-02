@@ -49,7 +49,7 @@ export function Results({ state, result, onChange, onFinalize }: Props) {
       </div>{state.serverSplit === 'hours' && <p className="fineprint">Allocated using {server.hours} hours.</p>}</CardContent>
     </Card>)}</div>
     <Card><CardHeader><CardTitle>Support payout checklist</CardTitle></CardHeader><CardContent><div className="summary-lines">
-      {result.assignments.map(a => <div key={a.employeeId}><span>{a.employeeName} <small>({a.role}, paid by {a.serverName})</small></span><strong>{usd(a.cents)}</strong></div>)}
+      {result.assignments.map(a => <div key={`${a.employeeId}-${a.serverId}`}><span>{a.employeeName} <small>({a.role}, paid by {a.serverName})</small></span><strong>{usd(a.cents)}</strong></div>)}
       <div className="sum-emphasis"><span>Total support paid</span><strong>{usd(result.totals.supportCents)}</strong></div>
     </div></CardContent></Card>
     <ServiceTotals state={state} result={result} onChange={onChange} />
