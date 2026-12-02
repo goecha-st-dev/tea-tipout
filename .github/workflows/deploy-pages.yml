@@ -1,13 +1,17 @@
-name: Deploy Tipout Studio to GitHub Pages
+name: Deploy Tipout Studio environments
+
 on:
   push:
     branches: [main, develop, staging]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
   group: github-pages
   cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,13 +21,13 @@ jobs:
         include:
           - branch: main
             base: /tea-tipout/
-            artifact: production
+            folder: production
           - branch: develop
             base: /tea-tipout/dev/
-            artifact: dev
+            folder: dev
           - branch: staging
             base: /tea-tipout/staging/
-            artifact: staging
+            folder: staging
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,30 +43,31 @@ jobs:
       - run: npm run build -- --base=${{ matrix.base }}
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact }}
+          name: site-${{ matrix.folder }}
           path: dist
-          retention-days: 1
-  package:
+          include-hidden-files: true
+
+  assemble:
     needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: production
-          path: site
-      - uses: actions/download-artifact@v4
-        with:
-          name: dev
-          path: site/dev
-      - uses: actions/download-artifact@v4
-        with:
-          name: staging
-          path: site/staging
+          pattern: site-*
+          path: builds
+      - run: |
+          mkdir -p site
+          cp -a builds/site-production/. site/
+          mkdir -p site/dev site/staging
+          cp -a builds/site-dev/. site/dev/
+          cp -a builds/site-staging/. site/staging/
+          touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+
   deploy:
-    needs: package
+    needs: assemble
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -71,5 +76,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deployment
