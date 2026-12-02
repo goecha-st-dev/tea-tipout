@@ -1,4 +1,5 @@
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
+import { checkoutTotals } from './analytics.ts';
 import { cents } from './money.ts';
 import { activeSupportRate, formattedRate } from './support-rates.ts';
 import type { calculateSettlement } from './settlement.ts';
@@ -313,6 +314,9 @@ export const settlementCsv = (
         ...incoming,
         ...supportPayments,
         ...outgoing,
+        [state.date, server.name, 'Total support tipouts', '', formatCents(server.supportPaidCents)],
+        [state.date, server.name, 'Total outgoing tipouts', '', formatCents(checkoutTotals(server).outgoingCents)],
+        [state.date, server.name, 'Report take-home (excludes incoming)', '', formatCents(checkoutTotals(server).reportTakeHomeCents)],
         [
           state.date,
           server.name,

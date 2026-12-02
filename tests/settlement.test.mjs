@@ -6,7 +6,7 @@ import { demoState } from './fixtures.mjs';
 import { calculateSettlement } from '../src/lib/settlement.ts';
 import { normalizeState, settlementCsv } from '../src/lib/storage.ts';
 import { standardSupportRate, activeSupportRate, supportRateBasisPoints, percentageTipoutCents } from '../src/lib/support-rates.ts';
-import { tipToSalesRatio, runnerTipPreview, supportToServerTipsRatio, bartenderTipPreview } from '../src/lib/analytics.ts';
+import { checkoutTotals, tipToSalesRatio, runnerTipPreview, supportToServerTipsRatio, bartenderTipPreview } from '../src/lib/analytics.ts';
 import { newSupport } from '../src/lib/defaults.ts';
 import { chainTransfers } from '../src/lib/transfers.ts';
 
@@ -612,4 +612,28 @@ test('unused legacy cocktail food quantities do not affect settlement or migrate
   assert.equal(r.assignments.length, 2);
   assert.equal(total(r.assignments.map(a => a.cents)), 6000);
   assert.ok(r.servers.every(s => s.takeHomeCents === 8000));
+});
+
+test('checkout report excludes incoming transfers and preserves settlement take-home', () => {
+  const examples = [
+    { reportedCents: 40000, supportPaidCents: 5000, transferOutCents: 0, transferInCents: 0 },
+    { reportedCents: 45000, supportPaidCents: 5000, transferOutCents: 5000, transferInCents: 0 },
+    { reportedCents: 30000, supportPaidCents: 0, transferOutCents: 0, transferInCents: 5000 },
+  ];
+  assert.deepEqual(examples.map(s => checkoutTotals(s).outgoingCents), [5000, 10000, 0]);
+  assert.deepEqual(examples.map(s => checkoutTotals(s).reportTakeHomeCents), [35000, 35000, 30000]);
+  const state = demoState();
+  for (const override of ['', '27.13']) {
+    state.support[0].override = override;
+    const result = calculateSettlement(state);
+    assert.deepEqual(result.errors, []);
+    for (const server of result.servers) {
+      const checkout = checkoutTotals(server);
+      assert.equal(checkout.reportTakeHomeCents + server.transferInCents, server.takeHomeCents);
+    }
+    const csv = settlementCsv(state, result);
+    assert.match(csv, /"Total support tipouts"/);
+    assert.match(csv, /"Total outgoing tipouts"/);
+    assert.match(csv, /"Report take-home \(excludes incoming\)"/);
+  }
 });
