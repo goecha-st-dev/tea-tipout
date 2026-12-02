@@ -24,7 +24,7 @@ export function Results({ state, result, onChange, onFinalize }: Props) {
     );
   }
   return <div className="space-y-4">
-    <Card className="no-print"><CardHeader><div><CardTitle><CheckCircle2 className="inline-icon"/> Balanced settlement</CardTitle><p>Every support payout is assigned whole to one server. Transfers balance take-home amounts.</p></div></CardHeader>
+    <Card className="no-print"><CardHeader><div><CardTitle><CheckCircle2 className="inline-icon"/> Balanced settlement</CardTitle><p>Support payouts are assigned to at most two servers per recipient. Transfers balance take-home amounts.</p></div></CardHeader>
       <CardContent><div className="action-row"><Button onClick={onFinalize}>Save finalized settlement</Button>
         <Button variant="outline" onClick={() => window.print()}><Printer size={15}/> Print / PDF</Button>
         <Button variant="outline" onClick={() => downloadText(`tea-tipout-${state.date}.csv`, settlementCsv(state, result), 'text/csv')}><FileDown size={15}/> Export CSV</Button></div>
