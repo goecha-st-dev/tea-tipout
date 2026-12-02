@@ -6,7 +6,10 @@ import type { calculateSettlement } from './settlement.ts';
 type SettlementResult = ReturnType<typeof calculateSettlement>;
 type CsvRow = Array<string | number>;
 
-const STORAGE_KEY = 'tea-tipout-mira-v1';
+const environment = typeof window === 'undefined' ? '' : window.location.pathname.split('/')[2];
+const STORAGE_KEY = environment === 'dev' || environment === 'staging'
+  ? 'tea-tipout-mira-v1-' + environment
+  : 'tea-tipout-mira-v1';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
