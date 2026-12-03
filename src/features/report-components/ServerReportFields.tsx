@@ -26,10 +26,22 @@ export function ServerReportFields({
                   key={key}
                   className={key === 'name' ? 'report-field-name' : undefined}
                   label={label}
-                  value={server[key]}
+                  value={server[key] ?? ''}
                   inputMode={inputMode}
                   placeholder={placeholder}
                   adornment={adornment}
+                  money={adornment === '
+                  onChange={event => onFieldChange(key, event.target.value)}
+                />
+              ))}
+          </div>
+        </section>
+      ))}
+    </Form>
+  );
+}
+}
+                  onValueCommit={value => onFieldChange(key, value)}
                   onChange={event => onFieldChange(key, event.target.value)}
                 />
               ))}
