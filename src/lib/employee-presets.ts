@@ -3,7 +3,7 @@
 const PRESET_NAMES: Record<DirectoryRole, readonly string[]> = {
   server: ['Jocey', 'Hiwat', 'Chantal', 'Forrest', 'Desi', 'Scoops'],
   busser: ['Alem', 'Victor', 'Nelson', 'Asnaku'],
-  host: ['Lynne', 'Annie'],
+  host: ['Lynne', 'Annie', 'Desi'],
   runner: ['Ricky'],
   bartender: ['Christina', 'Caleb', 'Kyle', 'Ibrahima', 'Brooke', 'Chuck'],
 };
