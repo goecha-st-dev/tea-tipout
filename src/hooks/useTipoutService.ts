@@ -1,3 +1,4 @@
+import { carryEmployeeDirectory, restoreEmployeeDirectory } from '@/lib/employee-directory';
 import { useCallback, useEffect, useMemo, useReducer, useState, type Dispatch, type SetStateAction } from 'react';
 import { createDraftUndo, draftUndoReducer } from '@/lib/draft-undo';
 import { newServiceState } from '@/lib/defaults';
@@ -85,7 +86,7 @@ export const useTipoutService = () => {
 
   const replace = (next: ServiceState): boolean => {
     if (!window.confirm('Replace the current draft? Export a backup first if needed.')) return false;
-    resetDraft(current => carryOutlets(current, next));
+    resetDraft(current => carryEmployeeDirectory(current, carryOutlets(current, next)));
     return true;
   };
 
@@ -128,7 +129,7 @@ export const useTipoutService = () => {
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup is larger than 5 MB.');
       const backup = parseBackup(await file.text());
       if (!window.confirm(importPreview(backup, history.length))) return false;
-      const nextState = restoreOutletBackup(state, backup.state);
+      const nextState = restoreEmployeeDirectory(state, restoreOutletBackup(state, backup.state));
       const outcome = replaceBackupStorage(localStorage, storageKeys(), nextState, backup.history);
       if (outcome !== 'saved') {
         setStorageFailed(true);
