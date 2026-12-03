@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ArrowUp, Download } from 'lucide-react';
-import { Layout, MetricOverview, WorkflowHeader, WorkflowTabs } from '@/components';
+import { Layout, ServiceTotalsOverview, WorkflowHeader, WorkflowTabs } from '@/components';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
@@ -196,7 +196,7 @@ const App = () => {
         />
       }
     >
-      <MetricOverview result={result} />
+      <ServiceTotalsOverview totals={result.totals} />
 
       {draftLocked && (
         <div className="notice" role="alert">
