@@ -243,3 +243,15 @@
 .service-totals-grid .metric strong { font-size: clamp(1.28rem, 4.5vw, 1.75rem); font-weight: 800; }
 .service-totals-grid .metric-detail { font-size: .84rem; line-height: 1.3; color: var(--tea-ink); }
 .service-totals-grid > .metric.featured { background: color-mix(in srgb, var(--tea-accent) 6%, var(--tea-panel)); }
+
+@media screen {
+  .site-header .brand h1 { font-weight:800; }
+  .service-totals-overview { padding:0; overflow:hidden; box-shadow:var(--tea-shadow); }
+  .service-totals-grid > .metric,.service-totals-grid > .metric.featured { padding:.8rem .7rem; }
+  .service-totals-grid > .metric.featured { background:var(--tea-brand); }
+  .service-totals-grid .metric.featured :is(span,strong,.metric-detail) { color:var(--tea-on-brand); }
+  .service-totals-grid .metric.featured strong { color:var(--tea-champagne); }
+  .service-totals-grid > .metric.featured + .metric.featured { border-left-color:rgb(255 255 255 / 30%); }
+  .header-date-field input,.service-actions > summary { min-height:44px; }
+  .service-actions > summary { border-color:var(--tea-input-outline); }
+}

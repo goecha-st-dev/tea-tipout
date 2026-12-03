@@ -175,3 +175,17 @@
   .category-navigation .ui-button:disabled { opacity:.4; }
 }
 @media print { .category-navigation { display:none !important; } }
+
+@media screen {
+  .support-role-card { box-shadow:var(--tea-shadow); }
+  .support-card-heading { background:var(--tea-brand); color:var(--tea-on-brand); padding:.75rem; border-radius:.55rem; }
+  .support-card-heading .support-title,.support-card-heading .support-sales-base :is(span,strong) { color:var(--tea-on-brand); }
+  .support-card-heading .support-sales-base strong { color:var(--tea-champagne); }
+  .support-role-tab { border-color:var(--tea-input-outline); }
+  .support-role-tab.is-selected { color:var(--tea-on-brand); background:var(--tea-brand); border-color:var(--tea-brand); }
+  .support-role-tab.is-selected small { color:var(--tea-on-brand); }
+  .support-role-tab.is-selected strong { color:var(--tea-champagne); }
+  .support-payout-footer { border:0; padding:.65rem; border-radius:.5rem; background:var(--tea-accent-soft); }
+  .support-payout-footer strong { color:var(--tea-accent); }
+  .staff-grid-heading { padding:.4rem .15rem; background:var(--tea-canvas); border-radius:.35rem; }
+}

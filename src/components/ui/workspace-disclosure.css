@@ -34,3 +34,9 @@
   .workspace-disclosure-body[data-open="false"] { display: block !important; }
   .workspace-disclosure-body { padding: .5rem 0 !important; border-top: 0 !important; }
 }
+
+@media screen {
+  .workspace-disclosure-toggle { background:var(--tea-accent-soft); min-height:3.25rem; }
+  .workspace-disclosure-toggle strong { font-size:.96rem; }
+  .workspace-disclosure-toggle small { font-size:.8rem; }
+}

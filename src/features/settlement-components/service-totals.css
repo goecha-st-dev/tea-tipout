@@ -317,3 +317,10 @@
 .server-transfer-total { display:grid; gap:.3rem; padding:.55rem 0; border-bottom:1px solid var(--tea-outline); min-width:0; }
 .server-transfer-total > strong { font-size:.9rem; }
 .server-transfer-total .summary-lines { gap:.3rem; font-size:.8rem; }
+
+@media screen {
+  .settlement-server-card .ui-card-header { background:var(--tea-accent-soft); }
+  .settlement-server-identity .ui-card-title { font-weight:800; }
+  .settlement-server-details .sum-emphasis { padding:.65rem; background:var(--tea-accent-soft); border-radius:.4rem; border:0; }
+  .server-transfer-total { border-bottom:0; background:var(--tea-canvas); border-radius:.5rem; padding:.65rem; }
+}

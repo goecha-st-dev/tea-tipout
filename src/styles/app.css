@@ -1,20 +1,27 @@
 /* Tea Tipout presentation layer. Keep shadcn tokens in index.css. */
 :root {
-  /* Warm heritage palette with legible contrast on mobile. */
-  --tea-accent: #702a43;
-  --tea-accent-hover: #542036;
-  --tea-accent-soft: #f6eae9;
-  --tea-gold: #8b622f;
-  --tea-ink: #302329;
-  --tea-muted: #5c4e51;
-  --tea-canvas: #f8f4ec;
-  --tea-panel: #fffefa;
-  --tea-outline: #d4c5b2;
+  /* Modern hospitality palette. Brand oxblood stays consistent in either mode. */
+  --tea-brand: #541324;
+  --tea-brand-hover: #390c18;
+  --tea-on-brand: #ffffff;
+  --tea-champagne: #e9d2a5;
+  --tea-input-outline: #82777b;
+  --tea-success: #24634d;
+  --tea-accent: #541324;
+  --tea-accent-hover: #390c18;
+  --tea-accent-soft: #f2e5e8;
+  --tea-gold: #795b35;
+  --tea-ink: #242023;
+  --tea-muted: #595056;
+  --tea-canvas: #f2f0ed;
+  --tea-panel: #ffffff;
+  --tea-outline: #c9c1c3;
   --tea-shadow: 0 10px 28px rgb(61 36 37 / 8%);
-  --tea-heading-font: Georgia, 'Times New Roman', serif;
+  --tea-heading-font: 'Inter Variable', system-ui, sans-serif;
 }
 
-.dark {
+#root .dark, .dark {
+  --tea-input-outline: #ad9ca5;
   --tea-accent: #efb8c9;
   --tea-accent-hover: #f4c9d7;
   --tea-accent-soft: #442b36;
@@ -175,8 +182,8 @@ body {
 }
 .ui-button:disabled { opacity: 0.45; cursor: not-allowed; }
 .ui-button:not(:disabled):active { transform: translateY(1px); }
-.ui-button-default { color: #fff; background: #702a43; }
-.ui-button-default:not(:disabled):hover { background: #542036; }
+.ui-button-default { color: #fff; background: var(--tea-brand); }
+.ui-button-default:not(:disabled):hover { background: var(--tea-brand-hover); }
 .ui-button-outline {
   color: var(--tea-ink);
   background: var(--tea-panel);
@@ -211,10 +218,10 @@ body {
 .tabs .ui-button.selected,
 .tabs .ui-button[aria-current="step"] {
   color: #fff;
-  background: #702a43;
+  background: var(--tea-brand);
   box-shadow: 0 2px 7px rgb(71 28 44 / 17%);
 }
-.tabs .ui-button.selected:hover { color: #fff; background: #542036; }
+.tabs .ui-button.selected:hover { color: #fff; background: var(--tea-brand-hover); }
 
 .app-content { min-width: 0; }
 .app-content > :where(*) + * { margin-top: 1rem; }
@@ -262,7 +269,7 @@ body {
   width: 100%;
   min-height: 2.95rem;
   padding: 0.62rem 0.8rem;
-  border: 1px solid var(--tea-outline);
+  border: 1px solid var(--tea-input-outline);
   border-radius: 0.6rem;
   outline: 0;
   background: var(--tea-panel);
@@ -454,3 +461,20 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 .tabs .workflow-undo { color:var(--tea-accent); }
 .tabs .workflow-undo:disabled { opacity:.4; }
+
+/* Shared visual hierarchy; all workflows use these same primitives. */
+@media screen {
+  .ui-card-header { background:var(--tea-accent-soft); }
+  .ui-card-title { font-weight:780; letter-spacing:-.025em; }
+  .ui-button-outline { border-color:var(--tea-input-outline); }
+  .ui-button:focus-visible,.tabs button:focus-visible { outline:3px solid var(--tea-accent); }
+  .field :is(input,select):focus-visible { box-shadow:0 0 0 2px var(--tea-accent); }
+  .field :is(input,select)::placeholder { opacity:1; }
+  .ui-button-default:not(:disabled) { box-shadow:0 2px 5px rgb(45 9 20 / 15%); }
+  .ui-button-danger { background:#a32936; }
+  .ui-button-danger:not(:disabled):hover { background:#81202c; }
+  .tipout-home-actions .ui-button { min-height:3.4rem; }
+  .tipout-home h1 { font-weight:800; letter-spacing:-.045em; }
+  .settings-section-heading { padding:.55rem .65rem; border-radius:.5rem; background:var(--tea-accent-soft); }
+  .settings-section-heading h3 { color:var(--tea-ink); }
+}
