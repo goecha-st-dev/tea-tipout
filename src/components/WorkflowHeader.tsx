@@ -1,6 +1,5 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
 import { Download, Ellipsis, FileUp, RotateCcw } from 'lucide-react';
-import { BeeMotif } from '@/components/TeaMotif';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { APP_TEXT } from '@/config/ui';
@@ -13,11 +12,12 @@ interface WorkflowHeaderProps {
   onImport: () => void;
 }
 
-/** Compact service chrome. Rarely used actions live in one accessible disclosure. */
+/** Compact heritage branding and accessible, low-frequency service controls. */
 export const WorkflowHeader = ({
   serviceDate, onDateChange, onNewService, onBackup, onImport,
 }: WorkflowHeaderProps) => {
   const menuRef = useRef<HTMLDetailsElement>(null);
+
   useEffect(() => {
     const closeWhenOutside = (event: PointerEvent) => {
       if (menuRef.current?.open && !menuRef.current.contains(event.target as Node)) {
@@ -36,8 +36,34 @@ export const WorkflowHeader = ({
   return (
     <header className="site-header no-print">
       <div className="brand">
-        <h1>{APP_TEXT.title}</h1>
-        <BeeMotif className="brand-bee" />
+        <div className="brand-logo-frame">
+          <span className="brand-logo-fallback" aria-hidden="true">BP</span>
+          <img
+            className="brand-logo"
+            src="https://marriott.cdn.tambourine.com/the-brown-palace-hotel-and-spa/media/thebrownpalacehotelandspaautographcollectionmds-email-logo-01-68f63eebe9fda.png"
+            alt="The Brown Palace Hotel and Spa crest"
+            width={72}
+            height={88}
+            loading="eager"
+            decoding="async"
+            onError={event => { event.currentTarget.hidden = true; }}
+          />
+        </div>
+        <div className="brand-heading">
+          <span className="eyebrow">{APP_TEXT.eyebrow}</span>
+          <div className="brand-title">
+            <h1>{APP_TEXT.title}</h1>
+            <img
+              className="brand-favicon-bee"
+              src={`${import.meta.env.BASE_URL}bee.png`}
+              alt=""
+              aria-hidden="true"
+              width={22}
+              height={22}
+              decoding="async"
+            />
+          </div>
+        </div>
       </div>
       <div className="header-actions">
         <Field
