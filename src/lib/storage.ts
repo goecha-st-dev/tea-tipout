@@ -1,3 +1,4 @@
+import { normalizeOutlets, canonicalOutlet, outletKey } from './outlets.ts';
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
 import { checkoutTotals, effectiveSupportRate } from './analytics.ts';
 import { cents } from './money.ts';
@@ -126,6 +127,7 @@ export const validState = (value: unknown): value is ServiceState =>
   isSplitConfiguration(value.supportSplitByHours) &&
   isRateOverrides(value.supportRateOverrides) &&
   isKeepEqual(value.supportKeepEqual) &&
+  (value.bartenderOutlets === undefined || (Array.isArray(value.bartenderOutlets) && value.bartenderOutlets.every(item => typeof item === 'string' && !!item.trim()))) &&
   (value.runnerTeaSplitByHours === undefined || typeof value.runnerTeaSplitByHours === 'boolean');
 
 /** Derive the old 5%-eligible food base without treating full food sales as cocktail food sales. */
@@ -168,14 +170,14 @@ const preserveSupportDistribution = (staff: SupportEmployee[]): Record<Role, boo
 export const normalizeState = (value: unknown): ServiceState | null => {
   if (validState(value)) {
     const defaults = initialState(value.date).supportKeepEqual ?? {};
-    return {
+    return normalizeOutlets({
       ...value,
       supportKeepEqual: { ...defaults, ...value.supportKeepEqual },
       servers: value.servers.map(server => ({
         ...server,
         caviarQty: server.caviarQty ?? '',
       })),
-    };
+    });
   }
   if (!isRecord(value)) return null;
 
@@ -256,7 +258,7 @@ export const normalizeState = (value: unknown): ServiceState | null => {
       caviarQty: '',
     })),
   };
-  return validState(upgraded) ? upgraded : null;
+  return validState(upgraded) ? normalizeOutlets(upgraded) : null;
 };
 
 // Local storage
@@ -321,6 +323,7 @@ export const settlementCsv = (
     result.servers.map(server => [server.id, server.name])
   );
 
+  const employeeById = new Map(result.employees.map(employee => [employee.id, employee]));
   const rows: CsvRow[] = [
     ['Date', 'Server', 'Entry', 'Recipient', 'Amount ($)'],
 
@@ -342,7 +345,9 @@ export const settlementCsv = (
           server.name,
           'Pay support',
           assignment.employeeName,
-          formatCents(-assignment.cents),
+          formatCents(-assignment.cents), '', '',
+          employeeById.get(assignment.employeeId)?.role === 'bartender' ? canonicalOutlet(employeeById.get(assignment.employeeId)?.outlet ?? '') : '',
+          employeeById.get(assignment.employeeId)?.role === 'bartender' ? outletKey(employeeById.get(assignment.employeeId)?.outlet ?? '') : '',
         ]);
 
       const outgoing: CsvRow[] = result.transfers
@@ -425,14 +430,16 @@ export const settlementCsv = (
           effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.signatureQty)],
       ];
     }),
+    ...result.employees.filter(employee => employee.role === 'bartender').map(employee =>
+      [state.date, 'ALL SERVERS', 'Actual bartender payout', employee.name, formatCents(employee.actualCents), '', '', canonicalOutlet(employee.outlet), outletKey(employee.outlet)] as CsvRow),
     [state.date, 'ALL SERVERS', 'Total net sales (all servers)', '', formatCents(totals.salesCents)],
     [state.date, 'ALL SERVERS', 'Total reported card tips before support tipout', '', formatCents(totals.tipsCents)],
     [state.date, 'ALL SERVERS', 'Actual support tipout', '', formatCents(totals.supportCents)],
     [state.date, 'ALL SERVERS', 'Server take-home after support', '', formatCents(totals.serverPoolCents)],
   ];
-  rows[0] = ['Date', 'Server', 'Entry', 'Recipient', 'Amount ($)', 'Quantity', 'Rate'];
+  rows[0] = ['Date', 'Server', 'Entry', 'Recipient', 'Amount ($)', 'Quantity', 'Rate', 'Outlet', 'Outlet key'];
   rows.push(...summaryRows);
   return rows
-    .map(row => [...row, ...Array(Math.max(0, 7 - row.length)).fill('')].map(escapeCsvCell).join(','))
+    .map(row => [...row, ...Array(Math.max(0, 9 - row.length)).fill('')].map(escapeCsvCell).join(','))
     .join('\r\n');
 };

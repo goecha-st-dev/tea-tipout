@@ -379,3 +379,19 @@
 .money-sum-editor { grid-column: 1 / -1; display: grid; gap: .4rem; min-width: 0; }
 .money-sum-actions { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
 .money-sum-actions output { font-weight: 750; color: var(--tea-ink); }
+
+/* Compact attendance roster; names and outlet choices share the actual service rows. */
+.daily-roster { border: 1px solid var(--tea-outline); border-radius: .65rem; background: var(--tea-panel); padding: .65rem; min-width: 0; }
+.daily-roster summary { cursor: pointer; }
+.daily-roster summary small { display: block; margin: .2rem 0 0 1rem; color: var(--tea-muted); }
+.daily-roster-body { display: grid; gap: .35rem; margin-top: .55rem; }
+.daily-roster-header, .daily-roster-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr) minmax(0, 1fr); gap: .3rem; align-items: center; }
+.daily-roster-header { font-size: .8rem; font-weight: 750; }
+.daily-roster-row { font-size: .8rem; }
+.daily-roster .roster-field { min-width: 0; }
+.daily-roster .roster-field > label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.daily-roster .roster-field input, .daily-roster .roster-field select { width: 100%; min-width: 0; font-size: 16px; padding-inline: .35rem; min-height: 2.75rem; }
+.daily-roster-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .4rem; }
+.daily-roster-body > .ui-button { justify-self: start; }
+
+.roster-duplicate { grid-column: 1 / -1; font-size: .75rem; color: var(--tea-ink); padding: 0 .15rem .25rem; font-weight: 650; }

@@ -3,6 +3,7 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
+import { outletCatalog, selectOutlet } from '@/lib/outlets';
 import { effectiveSupportRate } from '@/lib/analytics';
 import { standardSupportRate, SIGNATURE_RUNNER_CENTS, signatureRunnerTipoutCents } from '@/lib/support-rates';
 import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, isApplicableSupportRate, runnerTeaByHours, runnerHasDifferentEligibility, withRunnerTeaHours, withRunnerTeaOnly } from '@/lib/service-updates';
@@ -31,6 +32,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
     onChange(current => updateSupportEmployee(current, id, changes));
   };
 
+  const outlets = outletCatalog(state);
   const busserCount = state.support.filter(employee => employee.role === 'busser').length;
 
   const baseByRole: Record<Role, { cents: number; label: string }> = {
@@ -118,6 +120,10 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
                 onChange(current => withoutSupportRate(current, role));
                 clearRateDraft(role);
               }}
+              bartenderOptions={role === 'bartender' ? {
+                outlets,
+                onSelectOutlet: (id, name) => onChange(current => selectOutlet(current, id, name)),
+              } : undefined}
               runnerOptions={role === 'runner' ? {
                 teaByHours: runnerTeaByHours(state),
                 equalDisabled: runnerHasDifferentEligibility(state),
@@ -134,7 +140,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
                 support: current.support.filter(person => person.id !== id),
               }))}
               onAdd={() => onChange(current => addSupportEmployee(
-                current, newSupport(role, '', role === 'bartender' ? 'Churchill' : '')
+                current, newSupport(role)
               ))}
             />
           </WorkspaceGridItem>

@@ -1,3 +1,4 @@
+import { duplicateDisplayNames } from './employee-names.ts';
 import { allocate, cents, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints, signatureRunnerTipoutCents } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
@@ -15,13 +16,31 @@ export function runnerShares(
   teaByHours: boolean, foodByHours: boolean,
   readHours: (value: string, label: string) => number, errors: string[],
 ): number[] {
-  const hours = staff.map(person => teaByHours || (foodByHours && !person.runnerTeaOnly)
-    ? readHours(person.eligibleHours, `${person.name || 'runner'} eligible hours`) : 0);
-  const teaWeights = staff.map((_, index) => teaByHours ? hours[index]! : 1);
-  const foodWeights = staff.map((person, index) => person.runnerTeaOnly ? 0 : foodByHours ? hours[index]! : 1);
-  const weightSum = (weights: number[]) => weights.reduce((total, weight) => total + weight, 0);
-  if (teaCents > 0 && !weightSum(teaWeights)) errors.push('Enter eligible hours for signature tea runners or turn off Tea by hours.');
-  if (foodCents > 0 && !weightSum(foodWeights)) errors.push('Add an eligible cocktail food runner or enter their hours, or set the food tipout rate to 0%.');
+  const hours = staff.map(person => {
+    if (!teaByHours && (!foodByHours || person.runnerTeaOnly)) return null;
+    if (!person.eligibleHours.trim()) return null;
+    const errorCount = errors.length;
+    const units = readHours(person.eligibleHours, `${person.name || 'runner'} eligible hours`);
+    return errors.length === errorCount ? units : null;
+  });
+  const weightsForPool = (poolCents: number, byHours: boolean, eligible: boolean[], pool: 'tea' | 'food'): number[] => {
+    const equalWeights = eligible.map(value => value ? 1 : 0);
+    if (poolCents === 0 || !byHours) return equalWeights;
+    const hourlyWeights = eligible.map((value, index) => value ? hours[index] ?? 0 : 0);
+    const incomplete = eligible.some((value, index) => value && hours[index] === null);
+    if (equalWeights.some(Boolean) && (incomplete || !hourlyWeights.some(Boolean))) {
+      errors.push(pool === 'tea'
+        ? 'Enter eligible hours for signature tea runners or turn off Tea by hours.'
+        : 'Enter eligible hours for cocktail food runners or turn off Food by hours.');
+      // A provisional equal split conserves the pool while finalization stays blocked.
+      return equalWeights;
+    }
+    return hourlyWeights;
+  };
+  const teaWeights = weightsForPool(teaCents, teaByHours, staff.map(() => true), 'tea');
+  const foodEligibility = staff.map(person => !person.runnerTeaOnly);
+  const foodWeights = weightsForPool(foodCents, foodByHours, foodEligibility, 'food');
+  if (foodCents > 0 && !foodEligibility.some(Boolean)) errors.push('Add an eligible cocktail food runner or set the food tipout rate to 0%.');
   if (teaWeights.every((weight, index) => weight === foodWeights[index])) return allocate(teaCents + foodCents, teaWeights);
   const tea = allocate(teaCents, teaWeights);
   const food = allocate(foodCents, foodWeights);
@@ -57,12 +76,10 @@ export function calculateSettlement(state: ServiceState): Settlement {
   let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0;
   let signatureUpgradeQty = 0, signatureStandardQty = 0, caviarQty = 0;
   let excludedQty = 0, excluded = 0, barTipoutCents = 0;
-  const names = new Set<string>();
+  const displayNames = duplicateDisplayNames(state);
   for (const [index, server] of state.servers.entries()) {
-    const name = server.name.trim() || `Server ${index + 1}`;
+    const name = displayNames.get(server.id) ?? (server.name.trim() || `Server ${index + 1}`);
     if (!server.name.trim()) errors.push(`Server ${index + 1}: enter a name.`);
-    if (names.has(name.toLowerCase())) errors.push(`Duplicate server name: ${name}.`);
-    names.add(name.toLowerCase());
     if (!server.reportedTips.trim()) errors.push(`${name}: enter reported credit-card tips (0 if none).`);
     const rowSales = readMoney(server.netSales, `${name} net sales`);
     const rowTips = readMoney(server.reportedTips, `${name} reported tips`);
@@ -135,7 +152,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       if (!employee.name.trim()) errors.push(`Enter a name for each ${role} recipient.`);
       const actual = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`);
       actualByRole[role] += actual;
-      employees.push({ ...employee, suggestedCents: shares[index]!, actualCents: actual });
+      employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual });
     }
   }
   const supportCents = sum(employees.map(e => e.actualCents));

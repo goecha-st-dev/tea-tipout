@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { initialState } from '@/lib/defaults';
+import { carryOutlets } from '@/lib/outlets';
 import { calculateSettlement } from '@/lib/settlement';
 import {
   downloadText, normalizeState, readPersisted, readSavedDraft,
@@ -76,7 +77,7 @@ export const useTipoutService = () => {
 
   const replace = (next: ServiceState): boolean => {
     if (!window.confirm('Replace the current draft? Export a backup first if needed.')) return false;
-    setState(next);
+    setState(current => carryOutlets(current, next));
     return true;
   };
 
@@ -136,11 +137,12 @@ export const useTipoutService = () => {
       if (!window.confirm('Replace your current draft and saved history with this backup? Download unreadable data first if needed.')) {
         return false;
       }
-      if (!saveState(importedState) || !writePersisted(storageKeys().history, importedHistory)) {
+      const nextState = carryOutlets(state, importedState);
+      if (!saveState(nextState) || !writePersisted(storageKeys().history, importedHistory)) {
         setStorageFailed(true);
         throw new Error('Could not fully save imported data. Keep the original backup file.');
       }
-      setState(importedState);
+      setState(nextState);
       setHistory(importedHistory as SavedSettlement[]);
       setDraftLocked(false);
       setHistoryLocked(false);
@@ -153,6 +155,7 @@ export const useTipoutService = () => {
 
   return {
     state, setState, result, history,
+    hasSavedDraft: draftRead.status === 'loaded',
     draftLocked, historyLocked, storageFailed,
     downloadDamaged, discardDamaged,
     replace, deleteHistory, finalize, importBackup,

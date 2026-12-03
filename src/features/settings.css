@@ -95,3 +95,7 @@
   .support-rate-settings--compact .ui-button { min-height: 2.5rem; }
 }
 @media print { .settings-workspace { display: none; } }
+
+.settings-outlet-list { display: grid; gap: .25rem; margin: 0 0 .65rem; padding: 0; list-style: none; }
+.settings-outlet-list li { padding: .4rem 0; border-bottom: 1px solid var(--tea-outline); font-weight: 650; }
+.settings-outlet-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .5rem; }

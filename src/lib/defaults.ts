@@ -1,3 +1,4 @@
+import { DEFAULT_OUTLETS } from './outlets.ts';
 export const roleName: Record<Role, string> = {
   busser: 'Bussers', runner: 'Food runners', bartender: 'Bartenders', host: 'Hosts',
 };
@@ -30,14 +31,15 @@ export function initialState(date = localDate()): ServiceState {
     supportRateOverrides: {},
     supportSplitByHours: { busser: false, runner: false, bartender: false, host: false },
     supportKeepEqual: { busser: false, runner: false, bartender: false, host: false },
+    bartenderOutlets: [...DEFAULT_OUTLETS],
     drinks: DEFAULT_DRINKS.map(x => ({ ...x })),
     servers: [],
     support: [
       newSupport('busser', 'Busser 1'),
       newSupport('runner', 'Food Runner AM'),
       newSupport('runner', 'Food Runner PM'),
-      newSupport('bartender', 'Tavern AM', 'Ship Tavern'),
-      newSupport('bartender', 'Churchill PM', 'Churchill'),
+      newSupport('bartender', 'Tavern AM', DEFAULT_OUTLETS[0]),
+      newSupport('bartender', 'Churchill PM', DEFAULT_OUTLETS[1]),
       newSupport('host', 'Host 1'),
     ],
   };

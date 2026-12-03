@@ -4,6 +4,7 @@ interface ServiceNoticesProps {
   draftLocked: boolean;
   historyLocked: boolean;
   storageFailed: boolean;
+  duplicateNames?: string[];
   errorCount: number;
   hasServers: boolean;
   onDownloadDamaged: (kind: 'draft' | 'history') => void;
@@ -13,7 +14,7 @@ interface ServiceNoticesProps {
 
 /** Shared data-integrity and validation messages; no storage logic here. */
 export const ServiceNotices = ({
-  draftLocked, historyLocked, storageFailed, errorCount, hasServers,
+  draftLocked, historyLocked, storageFailed, duplicateNames = [], errorCount, hasServers,
   onDownloadDamaged, onDiscardDamaged, onViewErrors,
 }: ServiceNoticesProps) => (
   <>
@@ -34,6 +35,12 @@ export const ServiceNotices = ({
     {storageFailed && (
       <div className="notice" role="alert">
         Browser storage failed or is unavailable. Export a backup before closing this page.
+      </div>
+    )}
+    {duplicateNames.length > 0 && (
+      <div className="notice no-print" role="status">
+        <strong>Possible duplicate {duplicateNames.length === 1 ? 'name' : 'names'}: {duplicateNames.join(', ')}.</strong>
+        {' '}Check the roster. Same-name employees are allowed.
       </div>
     )}
     {errorCount > 0 && hasServers && (

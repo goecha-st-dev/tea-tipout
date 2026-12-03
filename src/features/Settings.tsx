@@ -1,6 +1,8 @@
-import type { Dispatch, SetStateAction } from 'react';
-import { ArrowLeft, Info, SlidersHorizontal } from 'lucide-react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
+import { ArrowLeft, Info, SlidersHorizontal, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { addOutlet, outletCatalog, outletKey } from '@/lib/outlets';
 import { ROLE_ORDER, roleName } from '@/lib/defaults';
 import { activeSupportRate, standardSupportRate } from '@/lib/support-rates';
 import { withSupportRate, withoutSupportRate } from '@/lib/service-updates';
@@ -22,6 +24,9 @@ const RATE_DESCRIPTIONS: Record<Role, string> = {
 
 /** Service-scoped configuration and accurate local-first application information. */
 export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
+  const [newOutlet, setNewOutlet] = useState('');
+  const outlets = outletCatalog(state);
+  const canAddOutlet = !!newOutlet.trim() && newOutlet.trim().length <= 80 && outlets.length < 100 && !outlets.some(name => outletKey(name) === outletKey(newOutlet));
   const busserCount = state.support.filter(person => person.role === 'busser').length;
 
   const updateRate = (role: Role, value: string) => onChange(current => withSupportRate(current, role, value));
@@ -67,6 +72,25 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
               />
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="settings-section" aria-labelledby="outlet-settings-heading">
+        <div className="settings-section-heading">
+          <MapPin size={19} aria-hidden="true" />
+          <h3 id="outlet-settings-heading">Bartender outlets</h3>
+        </div>
+        <p className="settings-intro">Select from these names in Support. Names stay fixed for consistent history and carry forward to new services.</p>
+        <ul className="settings-outlet-list">
+          {outlets.map(name => <li key={outletKey(name)}>{name}</li>)}
+        </ul>
+        <div className="settings-outlet-add">
+          <Field label="New outlet" value={newOutlet} maxLength={80}
+            onChange={event => setNewOutlet(event.target.value)} placeholder="Outlet name" />
+          <Button size="sm" disabled={!canAddOutlet} onClick={() => {
+            onChange(current => addOutlet(current, newOutlet));
+            setNewOutlet('');
+          }}>Add outlet</Button>
         </div>
       </section>
 

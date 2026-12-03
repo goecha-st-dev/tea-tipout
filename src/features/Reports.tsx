@@ -1,15 +1,16 @@
-import { useState } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { ChevronDown, Martini, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { newId, newServer } from '@/lib/defaults';
 import { activeSupportRate } from '@/lib/support-rates';
 import { CocktailCatalog, ServerReportCard } from './report-components';
+import { EmployeesWorkedToday } from './report-components/EmployeesWorkedToday';
 import './report-components/report-components.css';
 
 interface ReportsProps {
   state: ServiceState;
-  onChange: (value: ServiceState) => void;
+  onChange: Dispatch<SetStateAction<ServiceState>>;
 }
 
 export const Reports = ({ state, onChange }: ReportsProps) => {
@@ -95,6 +96,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
 
   return (
     <div className="space-y-4">
+      <EmployeesWorkedToday state={state} onChange={onChange} onAddServer={addServer} />
       {state.servers.length > 0 && (
         <details className="cocktail-catalog-details">
           <summary>
