@@ -162,10 +162,7 @@ test('old dollar exclusions survive migration without silently changing values',
 test('new service has no example values and uses equal server split', () => {
   const state = initialState('2026-11-30');
   assert.equal(state.serverSplit, 'equal');
-  assert.equal(state.servers.length, 1);
-  assert.equal(state.servers[0].reportedTips, '');
-  assert.equal(state.servers[0].netSales, '');
-  assert.equal(state.servers[0].hours, '');
+  assert.equal(state.servers.length, 0);
   assert.ok(state.support.every(person => person.eligibleHours === ''));
   assert.deepEqual(DEFAULT_DRINKS.map(drink => drink.price), ['18.00', '18.00', '8.00', '15.00']);
 });
@@ -260,7 +257,7 @@ test('new service defaults to host equal split and blank cocktail food sales', (
   assert.equal(service.supportSplitByHours.runner, false);
   assert.equal(service.supportSplitByHours.bartender, false);
   assert.equal(service.serverSplit, 'equal');
-  assert.equal(service.servers[0].cocktailFoodSales, '');
+  assert.equal(service.servers.length, 0);
 });
 
 test('all support role hours stay off unless explicitly opted in on a new service', () => {
