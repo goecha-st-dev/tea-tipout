@@ -1,7 +1,7 @@
 /* Support: information-dense, single-surface role workspaces. */
 .support-workspace { display: grid; gap: .7rem; min-width: 0; }
-.support-role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; align-items: start; }
-.support-role-item { min-width: 0; }
+
+
 .support-role-tabs { display: none; }
 .support-role-card {
   display: grid;
@@ -147,15 +147,11 @@
     color: var(--tea-accent);
   }
   .support-role-tab:focus-visible { outline: 3px solid var(--tea-accent); outline-offset: 2px; }
-  .support-role-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .support-role-item[data-active="false"] { display: none; }
   .support-role-card { padding: .75rem; gap: .55rem; }
 }
 @media (max-width: 350px) {
   .support-role-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print {
-  .support-role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .support-role-item[data-active="false"] { display: block !important; }
   .support-role-card { break-inside: avoid; }
 }
