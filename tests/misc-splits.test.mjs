@@ -59,3 +59,43 @@ test('shared payouts reconcile in settlement and secure JSON, CSV and PDF detail
   assert.throws(()=>parseBackup(JSON.stringify(outletBackup(state,[]))));
   assert.ok(calculateSettlement(state).errors.some(e=>e.includes('inconsistent')));
 });
+
+test('waterfall follows visible role order independent of insertion order, including misc', () => {
+  const state=demoState();
+  // Existing six-server regression tip totals, with synthetic support amounts.
+  const tips=['1065.63','1550.02','1512.99','1129.40','676.30','1023.00'];
+  const labels=['Jocey','Hiwat','Chantal','Forrest','Desi','Scoops'];
+  state.servers=tips.map((reportedTips,i)=>({...state.servers[i%3],id:'server-'+i,name:labels[i],reportedTips,hours:String(6+i)}));
+  state.support=state.support.map((item,i)=>({...item,id:'support-'+i,override:String(40+i*15)}));
+  const scrambled=[...state.support];
+  state.miscTipouts=joinMiscSplit([
+    make('a','A',{description:'Setup',amount:'100.01'}),
+    make('b','B',{description:'Setup',amount:'100.01'}),
+    make('c','C',{mode:'percentage',percentage:'0.5'}),
+    make('d','D',{mode:'quantity',quantity:'3',unitAmount:'2.50'}),
+  ],'b','a','group-1');
+  const sum=values=>values.reduce((n,x)=>n+x,0);
+  const order=['busser','host','bartender','runner','misc'];
+  for(const mode of ['equal','hours']) {
+    state.serverSplit=mode;
+    state.support=scrambled;
+    const r=calculateSettlement(state);
+    assert.deepEqual(r.errors,[]);
+    assert.equal(r.totals.tipsCents,695734);
+    assert.equal(sum(r.assignments.map(a=>a.cents)),r.totals.supportCents);
+    assert.equal(sum(r.servers.map(s=>s.takeHomeCents)),r.totals.serverPoolCents);
+    assert.ok(r.servers.every(s=>s.takeHomeCents===s.targetCents));
+    assert.deepEqual(r.assignments.map(a=>order.indexOf(a.role)),r.assignments.map(a=>order.indexOf(a.role)).sort((a,b)=>a-b));
+    for(const e of r.employees) {
+      const payments=r.assignments.filter(a=>a.employeeId===e.id);
+      assert.ok(new Set(payments.map(a=>a.serverId)).size<=2);
+      assert.equal(sum(payments.map(a=>a.cents)),e.actualCents);
+    }
+    for(const s of r.servers) assert.ok(!(r.transfers.some(t=>t.fromId===s.id)&&r.transfers.some(t=>t.toId===s.id)));
+    // Reorder categories, preserving relative order within each category.
+    state.support=[...scrambled].sort((a,b)=>order.indexOf(a.role)-order.indexOf(b.role));
+    const reordered=calculateSettlement(state);
+    assert.deepEqual(reordered.assignments,r.assignments);
+    assert.deepEqual(reordered.transfers,r.transfers);
+  }
+});

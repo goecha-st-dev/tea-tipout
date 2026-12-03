@@ -13,3 +13,5 @@
 .misc-suggestions .ui-button,.misc-match-note .ui-button { white-space:normal; overflow-wrap:anywhere; text-align:left; height:auto; min-height:2.75rem; }
 .misc-match-note { display:grid; gap:.3rem; padding:.45rem; border:1px solid var(--tea-outline); border-radius:.5rem; font-size:.8rem; color:var(--tea-ink); }
 .misc-match-note small { color:var(--tea-muted); }
+
+.misc-match-note .checkbox-field label { min-height:2.75rem; display:flex; align-items:center; gap:.5rem; font-weight:750; }

@@ -1,7 +1,8 @@
-import { type Dispatch, type SetStateAction } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
+import { CheckboxField } from '@/components/ui/checkbox-field';
 import { Choice, Field } from '@/components/ui/field';
 import { MoneySumField } from '@/components/ui/money-sum-field';
 import { newId, newMiscTipout } from '@/lib/defaults';
@@ -13,6 +14,7 @@ import './misc-tipout-grid.css';
 export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
   state: ServiceState; onChange: Dispatch<SetStateAction<ServiceState>>; salesCents: number;
 }) => {
+  const [splitTargets, setSplitTargets] = useState<Record<string, string>>({});
   const labels = duplicateDisplayNames(state);
   const items = state.miscTipouts ?? [];
   const shares = miscShares(items, salesCents);
@@ -24,7 +26,7 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
       const share = shares.get(item.id);
       const total = !share || share.error ? '—' : usd(share.cents);
       const matches = items.filter(other => matchingMisc(item, other));
-      const targets = matches.filter(other => !item.splitGroupId);
+      const target = matches.find(other => other.id === splitTargets[item.id]) ?? matches[0];
       const grouped = !!item.splitGroupId;
       const roleSuggestions = miscSuggestions(items, item, 'roleLabel');
       const descriptionSuggestions = miscSuggestions(items, item, 'description');
@@ -47,30 +49,31 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
           value={item.description ?? ''} onChange={event => edit(item.id, { description: event.target.value })} />
         {descriptionSuggestions.length > 0 && <div className="misc-suggestions" aria-label="Existing descriptions">{descriptionSuggestions.map(value =>
           <Button key={value} size="sm" variant="outline" onClick={() => edit(item.id, { description: value })}>{value}</Button>)}</div>}
-        {matches.length > 0 && !grouped && <div className="misc-match-note">
-          <strong>Matching role or description</strong>
-          {targets.map(other => {
-            const otherShare = shares.get(other.id);
-            return <Button key={other.id} variant="outline" size="sm" onClick={() => {
+        {(matches.length > 0 || grouped) && <div className="misc-match-note">
+          {!grouped && matches.length > 1 && <Choice label="Matching recipient" value={target?.id ?? ''} onChange={event => setSplitTargets(current => ({ ...current, [item.id]: event.target.value }))}>
+            {matches.map(other => <option key={other.id} value={other.id}>{other.name || 'Unnamed recipient'}{other.roleLabel ? ' · ' + other.roleLabel : ''}</option>)}
+          </Choice>}
+          <CheckboxField label="Split matching payouts" checked={grouped} onChange={event => {
+            if (event.target.checked) {
+              if (!target) return;
+              const otherShare = shares.get(target.id);
               const pool = otherShare && !otherShare.error ? usd(otherShare.poolCents) : 'the existing amount';
-              if (!window.confirm(`Share ${other.name || 'this recipient'}'s ${pool} payout equally? This replaces this entry's own calculation, not adds another payout.`)) return;
+              if (!window.confirm(`Share ${target.name || 'this recipient'}'s ${pool} payout equally? This replaces this entry's own calculation with one shared pool.`)) return;
               const groupId = newId();
-              onChange(current => ({ ...current, miscTipouts: joinMiscSplit(current.miscTipouts ?? [], item.id, other.id, groupId) }));
-            }}>Split with {other.name || 'unnamed recipient'}{otherShare && !otherShare.error ? ` · ${usd(otherShare.poolCents)} pool` : ''}</Button>;
-          })}
-        </div>}
-        {grouped && <div className="misc-match-note">
-          <strong>Shared payout · {share?.count} recipients</strong>
-          <small>{share?.error ? 'Review shared calculation' : `${usd(share!.poolCents)} total · equal split`}. Editing the calculation updates the whole group.</small>
-          <Button variant="ghost" size="sm" onClick={() => {
-            if (!window.confirm('Leave this shared payout? Your independent amount will be cleared; the original pool stays with the remaining recipients.')) return;
-            onChange(current => ({ ...current, miscTipouts: leaveMiscSplit(current.miscTipouts ?? [], item.id) }));
-          }}>Separate payout</Button>
+              onChange(current => ({ ...current, miscTipouts: joinMiscSplit(current.miscTipouts ?? [], item.id, target.id, groupId) }));
+            } else {
+              if (!window.confirm('Stop sharing this payout? Enter an independent amount afterward. The original pool stays with the remaining recipients.')) return;
+              onChange(current => ({ ...current, miscTipouts: leaveMiscSplit(current.miscTipouts ?? [], item.id) }));
+            }
+          }} />
+          <small>{grouped
+            ? share?.error ? 'Review shared calculation.' : `${usd(share!.poolCents)} total · ${share!.count} recipients. Calculation edits apply to the group.`
+            : `Off: individual payout. On: share one pool with ${target?.name || 'the matching recipient'}.`}</small>
         </div>}
         <div className="misc-tipout-values">
-          {item.mode === 'fixed' && <MoneySumField label="Amount" value={item.amount} onValueChange={amount => edit(item.id, { amount })} />}
-          {item.mode === 'percentage' && <Field label="Tipout % of net sales" inputMode="decimal" value={item.percentage} onChange={event => edit(item.id, { percentage: event.target.value })} />}
-          {item.mode === 'quantity' && <><Field label="Quantity" inputMode="numeric" value={item.quantity} onChange={event => edit(item.id, { quantity: event.target.value })} /><MoneySumField label="Amount per item" value={item.unitAmount} onValueChange={unitAmount => edit(item.id, { unitAmount })} /></>}
+          {item.mode === 'fixed' && <MoneySumField label={grouped ? "Shared total amount" : "Amount"} value={item.amount} onValueChange={amount => edit(item.id, { amount })} />}
+          {item.mode === 'percentage' && <Field label={grouped ? "Shared tipout % of net sales" : "Tipout % of net sales"} inputMode="decimal" value={item.percentage} onChange={event => edit(item.id, { percentage: event.target.value })} />}
+          {item.mode === 'quantity' && <><Field label={grouped ? "Shared quantity" : "Quantity"} inputMode="numeric" value={item.quantity} onChange={event => edit(item.id, { quantity: event.target.value })} /><MoneySumField label="Amount per item" value={item.unitAmount} onValueChange={unitAmount => edit(item.id, { unitAmount })} /></>}
           <div className="misc-tipout-total"><small>{grouped ? 'Individual share' : 'Payout'}</small><strong>{total}</strong></div>
         </div>
       </div>;
