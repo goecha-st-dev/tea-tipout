@@ -311,3 +311,5 @@
 @media print {
   .settlement-server-summary { display: none !important; }
 }
+
+.misc-settlement-description { overflow-wrap:anywhere; white-space:normal; }

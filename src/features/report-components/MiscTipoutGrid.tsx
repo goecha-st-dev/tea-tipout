@@ -32,6 +32,8 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
           }}><Trash2 size={16} aria-hidden="true" /></Button>
         </div>
         {labels.has(item.id) && <small className="roster-duplicate">{labels.get(item.id)} · Possible duplicate</small>}
+        <Field className="misc-tipout-description" label="Description (optional)" placeholder="e.g. Extra setup assistance" maxLength={200}
+          value={item.description ?? ''} onChange={event => edit(item.id, { description: event.target.value })} />
         <div className="misc-tipout-values">
           {item.mode === 'fixed' && <MoneySumField label="Amount" value={item.amount} onValueChange={amount => edit(item.id, { amount })} />}
           {item.mode === 'percentage' && <Field label="Tipout % of net sales" inputMode="decimal" value={item.percentage} onChange={event => edit(item.id, { percentage: event.target.value })} />}

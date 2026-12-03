@@ -58,6 +58,8 @@ export const settlementDetailLines = (state: ServiceState, result: Settlement): 
 
   for (const person of result.employees.filter(employee => employee.role === 'misc')) {
     lines.push(`Miscellaneous · ${person.name}: ${usd(person.actualCents)}`);
+    const description = state.miscTipouts?.find(item => item.id === person.id)?.description?.trim();
+    if (description) lines.push(`  Description: ${description}`);
   }
   lines.push('', '## Server checkout instructions');
   for (const server of result.servers) {
