@@ -1,3 +1,4 @@
+import { newServer } from './defaults.ts';
 import { supportRateBasisPoints } from './support-rates.ts';
 
 /** Employee's actual dollars divided by the role's eligible sales base. */
@@ -139,3 +140,10 @@ export const addSupportEmployee = (state: ServiceState, employee: SupportEmploye
 };
 
 export const withRunnerPoolEmployee = (state: ServiceState, id: string, changes: Partial<SupportEmployee>): ServiceState => ({...state, supportKeepEqual:{...state.supportKeepEqual,runner:false}, support:clearRoleOverrides(state,'runner').map(person=>person.id===id?{...person,...changes}:person)});
+
+/** Reset only one report, retaining its employee identity and roster position. */
+export function clearServerReport(state: ServiceState, id: string): ServiceState {
+  if (!state.servers.some(server => server.id === id)) return state;
+  return { ...state, servers: state.servers.map(server =>
+    server.id === id ? newServer(server.name, server.id) : server) };
+}
