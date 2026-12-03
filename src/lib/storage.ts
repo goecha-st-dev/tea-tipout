@@ -1,3 +1,4 @@
+import { validEmployeeDirectory } from './employee-directory.ts';
 import { validMiscGroups } from './misc-tipouts.ts';
 import { roleAbsent } from './attendance.ts';
 import { normalizeOutlets, canonicalOutlet, outletKey } from './outlets.ts';
@@ -133,6 +134,7 @@ const isMiscTipout = (value: unknown): boolean => isRecord(value) &&
 export const validState = (value: unknown): value is ServiceState =>
   isRecord(value) &&
   value.version === 6 &&
+  (value.employeeDirectory === undefined || validEmployeeDirectory(value.employeeDirectory)) &&
   (value.tipoutAllocationVersion === undefined || value.tipoutAllocationVersion === 2) &&
   typeof value.signatureTotalSales === 'string' &&
   validShape(value, false, true, true) &&

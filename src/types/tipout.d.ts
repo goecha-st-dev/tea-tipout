@@ -40,7 +40,12 @@ interface SupportEmployee {
   /** Blank means calculated payout; a value including 0 means manual override. */
   override: string;
 }
+type DirectoryRole = 'server' | Role;
+interface DirectoryEntry { role: DirectoryRole; name: string }
+
 interface ServiceState {
+  /** Device-local saved names, independent of today's roster. */
+  employeeDirectory?: DirectoryEntry[];
   version: 6;
   /** Missing means legacy waterfall; version 2 opts into whole-payout packing. */
   tipoutAllocationVersion?: 2;

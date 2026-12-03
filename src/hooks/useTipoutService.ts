@@ -1,3 +1,5 @@
+import { defaultEmployeeDirectory } from '@/lib/employee-presets';
+import { carryEmployeeDirectory, restoreEmployeeDirectory } from '@/lib/employee-directory';
 import { useCallback, useEffect, useMemo, useReducer, useState, type Dispatch, type SetStateAction } from 'react';
 import { createDraftUndo, draftUndoReducer } from '@/lib/draft-undo';
 import { newServiceState } from '@/lib/defaults';
@@ -31,7 +33,7 @@ const readHistory = () => readPersisted(storageKeys().history, normalizeHistory)
 export const useTipoutService = () => {
   const [draftRead] = useState(readSavedDraft);
   const [historyRead] = useState(readHistory);
-  const [draft, dispatchDraft] = useReducer(draftUndoReducer, draftRead.value, value => createDraftUndo(value ?? newServiceState()));
+  const [draft, dispatchDraft] = useReducer(draftUndoReducer, draftRead.value, value => createDraftUndo(value ? { ...value, employeeDirectory: value.employeeDirectory ?? defaultEmployeeDirectory() } : newServiceState()));
   const state = draft.present;
   const setState: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'edit', update }), []);
   const resetDraft: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'replace', update }), []);
@@ -85,7 +87,7 @@ export const useTipoutService = () => {
 
   const replace = (next: ServiceState): boolean => {
     if (!window.confirm('Replace the current draft? Export a backup first if needed.')) return false;
-    resetDraft(current => carryOutlets(current, next));
+    resetDraft(current => carryEmployeeDirectory(current, carryOutlets(current, next)));
     return true;
   };
 
@@ -97,7 +99,9 @@ export const useTipoutService = () => {
 
   const finalize = (): boolean => {
     if (result.errors.length || draftLocked) return false;
-    if (history.some(item => JSON.stringify(item.state) === JSON.stringify(state))) {
+    // Directory edits are device preferences, not a new financial service.
+    const serviceKey = (value: ServiceState) => JSON.stringify({ ...value, employeeDirectory: undefined });
+    if (history.some(item => serviceKey(item.state) === serviceKey(state))) {
       window.alert('This service has already been saved.');
       return false;
     }
@@ -128,7 +132,7 @@ export const useTipoutService = () => {
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup is larger than 5 MB.');
       const backup = parseBackup(await file.text());
       if (!window.confirm(importPreview(backup, history.length))) return false;
-      const nextState = restoreOutletBackup(state, backup.state);
+      const nextState = restoreEmployeeDirectory(state, restoreOutletBackup(state, backup.state));
       const outcome = replaceBackupStorage(localStorage, storageKeys(), nextState, backup.history);
       if (outcome !== 'saved') {
         setStorageFailed(true);
