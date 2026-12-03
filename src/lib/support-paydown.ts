@@ -1,3 +1,5 @@
+import { directTransfers } from './transfers.ts';
+
 /**
  * Ordered support waterfall:
  * - Start at the first server in report order.
@@ -77,5 +79,103 @@ export function allocateSupportPaydown(
     index = second;
   }
 
-  return { paid, assignments };
+  return absorbResidualSurpluses(servers, targets, recipients, { paid, assignments });
+}
+
+type Paydown = { paid: number[]; assignments: SupportAssignment[] };
+
+/** Only adjust the ordered waterfall if the change actually eliminates a
+ * split server receipt. Move a support payment to a server with leftover
+ * surplus, freeing the other server to cover a receiver in one payment.
+ * Never create a new deficit or allow a third support payer. */
+function absorbResidualSurpluses(
+  servers: ReadonlyArray<{ id: string; name: string; tips: number }>,
+  targets: readonly number[],
+  recipients: ReadonlyArray<CalculatedEmployee>,
+  baseline: Paydown,
+): Paydown {
+  const indices = new Map(servers.map((server,index) => [server.id,index]));
+  const recipientOrder = new Map(recipients.map((person,index) => [person.id,index]));
+  const balancesFor = (plan: Paydown) => servers.map((server,index) => ({
+    id:server.id, balance:server.tips-targets[index]!-plan.paid[index]!,
+  }));
+  const splitCount = (ids: string[]): number => {
+    const counts = new Map<string,number>();
+    for (const id of ids) counts.set(id,(counts.get(id) ?? 0)+1);
+    return [...counts.values()].filter(count => count > 1).length;
+  };
+  const measure = (plan: Paydown, transfers: Transfer[]) => ({
+    serverSplits:splitCount(transfers.map(item => item.toId)),
+    supportSplits:splitCount(plan.assignments.map(item => item.employeeId)),
+    instructions:transfers.length+plan.assignments.length,
+  });
+  const preferable = (a: ReturnType<typeof measure>, b: ReturnType<typeof measure>) =>
+    a.serverSplits < b.serverSplits ||
+    (a.serverSplits === b.serverSplits && (a.supportSplits < b.supportSplits ||
+      (a.supportSplits === b.supportSplits && a.instructions < b.instructions)));
+  let current = baseline;
+  let transfers = directTransfers(balancesFor(current));
+  let currentScore = measure(current,transfers);
+  // Most shifts have no split server receipts. Avoid extra searches in that case.
+  if (!currentScore.serverSplits) return baseline;
+  let evaluations = 0;
+  const limit = 96;
+  for (let pass = 0; pass < 3 && evaluations < limit && currentScore.serverSplits; pass++) {
+    const balances = balancesFor(current);
+    let best = current;
+    let bestTransfers = transfers;
+    let bestScore = currentScore;
+    const receivers = [...new Set(transfers.map(item => item.toId))];
+    for (const receiver of receivers) {
+      const incoming = transfers.filter(item => item.toId === receiver);
+      if (incoming.length < 2) continue;
+      for (const keep of incoming) {
+        const from = indices.get(keep.fromId)!;
+        for (const absorb of incoming) {
+          if (absorb.fromId === keep.fromId) continue;
+          const to = indices.get(absorb.fromId)!;
+          const capacity = balances[to]!.balance;
+          if (capacity <= 0) continue;
+          // Work from the most recently assigned support payout backward.
+          // Full moves are considered first, partial moves only if they help.
+          for (const row of [...current.assignments].reverse()) {
+            if (row.serverId !== keep.fromId) continue;
+            const existing = current.assignments.find(item => item.employeeId === row.employeeId && item.serverId === absorb.fromId);
+            const payerCount = current.assignments.filter(item => item.employeeId === row.employeeId).length;
+            const amounts = [...new Set([row.cents, Math.min(row.cents,capacity), absorb.cents])];
+            for (const amount of amounts) {
+              if (evaluations >= limit) break;
+              if (amount <= 0 || amount > row.cents || amount > capacity) continue;
+              if (amount < row.cents && !existing && payerCount >= 2) continue;
+              const assignments = current.assignments.flatMap(item => {
+                if (item === row) return amount === row.cents ? [] : [{...item,cents:item.cents-amount}];
+                if (item === existing) return [{...item,cents:item.cents+amount}];
+                return [item];
+              });
+              if (!existing) assignments.push({...row,serverId:servers[to]!.id,serverName:servers[to]!.name,cents:amount});
+              assignments.sort((a,b) => recipientOrder.get(a.employeeId)!-recipientOrder.get(b.employeeId)! ||
+                indices.get(a.serverId)!-indices.get(b.serverId)!);
+              const paid = [...current.paid];
+              paid[from]! -= amount;
+              paid[to]! += amount;
+              const candidate = {paid,assignments};
+              evaluations++;
+              const candidateTransfers = directTransfers(balancesFor(candidate),500);
+              const candidateScore = measure(candidate,candidateTransfers);
+              if (candidateScore.serverSplits < currentScore.serverSplits && preferable(candidateScore,bestScore)) {
+                best = candidate;
+                bestTransfers = candidateTransfers;
+                bestScore = candidateScore;
+              }
+            }
+          }
+        }
+      }
+    }
+    if (best === current) break;
+    current = best;
+    transfers = bestTransfers;
+    currentScore = bestScore;
+  }
+  return current;
 }

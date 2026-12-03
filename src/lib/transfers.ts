@@ -6,6 +6,7 @@
  */
 export const directTransfers = (
   balances: ReadonlyArray<{ id: string; balance: number }>,
+  searchBudget = 25000,
 ): Transfer[] => {
   if (balances.some(item => !Number.isSafeInteger(item.balance))) return [];
   if (balances.reduce((sum, item) => sum + item.balance, 0) !== 0) return [];
@@ -78,7 +79,7 @@ export const directTransfers = (
       (bestScore.splits === 0 && bestScore.instructions === minimumInstructions)) return best;
 
   let attempts = 0;
-  const maxAttempts = 25000;
+  const maxAttempts = searchBudget;
   const walk = (paid: number[], owed: number[], counts: number[], splits: number, instructions: Transfer[]) => {
     if (++attempts > maxAttempts || splits > bestScore.splits) return;
     const sourceCount = paid.filter(amount => amount > 0).length;

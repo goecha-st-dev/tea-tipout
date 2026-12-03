@@ -80,7 +80,7 @@ test('reject malformed amounts rather than creating invalid payment instructions
   assert.throws(() => allocateSupportPaydown([server('A', -1)], [0], []));
 });
 
-test('real six-server scenario: ordered support waterfall and only two direct transfers', () => {
+test('real six-server scenario: support absorbs residual surplus for one direct server transfer', () => {
   const servers = [
     server('Jocey', 106563), server('Hiwat', 155002),
     server('Chantal', 151299), server('Forrest', 112940),
@@ -94,17 +94,17 @@ test('real six-server scenario: ordered support waterfall and only two direct tr
     employee('Annie', 18000),
   ];
   const result = check(servers, targets, recipients);
-  assert.deepEqual(result.paid, [21107, 69546, 65843, 26504, 0, 0]);
+  assert.deepEqual(result.paid, [21107, 69546, 65843, 9659, 0, 16845]);
   assert.deepEqual(result.assignments.slice(0, 3).map(a => [a.employeeId, a.serverId, a.cents]), [
     ['Alem', 'Jocey', 21107],
     ['Alem', 'Hiwat', 26893],
     ['Nelson', 'Hiwat', 42653],
   ]);
   assert.deepEqual(result.transfers, [
-    { fromId: 'Scoops', toId: 'Desi', cents: 16845 },
-    { fromId: 'Forrest', toId: 'Desi', cents: 980 },
+    { fromId: 'Forrest', toId: 'Desi', cents: 17825 },
   ]);
   assert.equal(sum(result.transfers.map(t => t.cents)), 17825);
+  assert.deepEqual(result.assignments.filter(a => a.employeeId === 'Annie').map(a => [a.serverId,a.cents]), [['Forrest',1155],['Scoops',16845]]);
 });
 
 test('direct transfer optimizer matches exact balances without unnecessary intermediary', () => {
@@ -115,4 +115,21 @@ test('direct transfer optimizer matches exact balances without unnecessary inter
   assert.equal(transfers.length, 2);
   assert.ok(transfers.every(t => t.fromId === 'A' || t.fromId === 'B'));
   assert.ok(transfers.every(t => t.toId === 'C' || t.toId === 'D'));
+});
+
+test('bounded adjustment preserves whole support payments when no single move helps', () => {
+  // A has $90 surplus, B $50, C $90 deficit; two $25 support payouts.
+  const r=check([server('A',19000),server('B',15000),server('C',1000)],[10000,10000,10000],[employee('one',2500),employee('two',2500)]);
+  // Moving both would need two steps; one $25 move leaves a split, so the
+  // bounded strictly-improving pass preserves the baseline here.
+  assert.ok(r.assignments.every(a=>a.cents===2500));
+});
+test('whole support reassignment avoids a split without adding support payers',()=>{
+  const r=check([server('A',19000),server('B',13000),server('C',4000)],[10000,10000,10000],[employee('one',3000),employee('two',3000)]);
+  assert.deepEqual(r.assignments.map(a=>[a.employeeId,a.serverId,a.cents]),[['one','A',3000],['two','B',3000]]);
+  assert.deepEqual(r.transfers,[{fromId:'A',toId:'C',cents:6000}]);
+});
+test('retain necessary split when no support payment can be moved',()=>{
+  const r=check([server('A',13000),server('B',12000),server('C',5000)],[10000,10000,10000],[]);
+  assert.equal(r.transfers.length,2);
 });
