@@ -1,0 +1,153 @@
+/* Compact, static totals panel. One surface and reusable metric rows. */
+.service-totals-overview {
+  min-width: 0;
+  overflow: hidden;
+  padding: 1rem 1.15rem .85rem;
+  border: 1px solid var(--tea-outline);
+  border-top: 3px solid var(--tea-gold);
+  border-radius: .9rem;
+  background: var(--tea-panel);
+}
+.service-totals-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .65rem;
+}
+.service-totals-eyebrow {
+  color: var(--tea-gold);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.service-totals-heading h2 {
+  margin: .18rem 0 0;
+  color: var(--tea-ink);
+  font-family: var(--tea-heading-font);
+  font-size: clamp(1.25rem, 2.1vw, 1.55rem);
+  line-height: 1.2;
+}
+.service-totals-teapot {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  color: var(--tea-gold);
+  opacity: .65;
+}
+.service-totals-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--tea-outline);
+}
+.service-totals-grid > .metric,
+.service-totals-grid > .metric.featured {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: .35rem;
+  padding: .8rem .7rem;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.service-totals-grid > .metric:nth-child(even) { border-left: 1px solid var(--tea-outline); }
+.service-totals-grid > .metric:nth-child(n + 3) { border-top: 1px solid var(--tea-outline); }
+.service-totals-grid .metric span {
+  color: var(--tea-muted);
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.service-totals-grid .metric strong {
+  color: var(--tea-ink);
+  font-size: clamp(1.05rem, 3.4vw, 1.6rem);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.service-totals-grid .metric.featured strong { color: var(--tea-accent); }
+.service-totals-footnote {
+  margin: .05rem 0 0;
+  padding-top: .6rem;
+  border-top: 1px solid var(--tea-outline);
+  color: var(--tea-muted);
+  font-size: .72rem;
+  line-height: 1.5;
+}
+
+/* Put the editable date in the header, not in a full-width form row. */
+.site-header .header-actions {
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: .55rem;
+  flex: 0 0 auto;
+}
+.header-date-field {
+  width: 10.25rem;
+  min-width: 0;
+  gap: .2rem;
+}
+.header-date-field > label {
+  color: var(--tea-muted);
+  font-size: .69rem;
+  font-weight: 750;
+}
+.header-date-field input {
+  min-width: 0;
+  min-height: 2.55rem;
+  padding: .35rem .5rem;
+  font-size: 16px;
+}
+.site-header .header-actions > .ui-button { min-height: 2.55rem; }
+.toolbar--backup { justify-content: flex-end; }
+.toolbar--backup .toolbar-right {
+  width: auto;
+  justify-content: flex-end;
+  gap: .45rem;
+}
+
+@media (min-width: 760px) {
+  .service-totals-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .service-totals-grid > .metric:nth-child(even) { border-left: 0; }
+  .service-totals-grid > .metric:nth-child(n + 2) { border-left: 1px solid var(--tea-outline); }
+  .service-totals-grid > .metric:nth-child(n + 3) { border-top: 0; }
+}
+@media (max-width: 640px) {
+  .site-header {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+  .site-header .brand { flex: 1 1 100%; }
+  .site-header .header-actions {
+    width: 100%;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+  .header-date-field { flex: 1 1 0; width: auto; }
+  .header-date-field input { min-height: 2.75rem; }
+  .site-header .header-actions > .ui-button {
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    align-self: flex-end;
+  }
+  .service-totals-overview { padding: .8rem .7rem .65rem; }
+  .service-totals-teapot { width: 2.1rem; height: 2.1rem; }
+  .service-totals-grid > .metric,
+  .service-totals-grid > .metric.featured { padding: .7rem .55rem; }
+  .service-totals-grid .metric span { font-size: .68rem; }
+  .toolbar--backup .toolbar-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .toolbar--backup .ui-button { flex: 0 0 auto; min-height: 2.45rem; }
+}
+@media (max-width: 350px) {
+  .service-totals-grid > .metric,
+  .service-totals-grid > .metric.featured { padding-inline: .38rem; }
+  .service-totals-grid .metric strong { font-size: 1.02rem; }
+}
