@@ -98,7 +98,9 @@ export const useTipoutService = () => {
 
   const finalize = (): boolean => {
     if (result.errors.length || draftLocked) return false;
-    if (history.some(item => JSON.stringify(item.state) === JSON.stringify(state))) {
+    // Directory edits are device preferences, not a new financial service.
+    const serviceKey = (value: ServiceState) => JSON.stringify({ ...value, employeeDirectory: undefined });
+    if (history.some(item => serviceKey(item.state) === serviceKey(state))) {
       window.alert('This service has already been saved.');
       return false;
     }
