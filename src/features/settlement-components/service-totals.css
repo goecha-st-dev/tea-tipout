@@ -313,3 +313,7 @@
 }
 
 .misc-settlement-description { overflow-wrap:anywhere; white-space:normal; }
+
+.server-transfer-total { display:grid; gap:.3rem; padding:.55rem 0; border-bottom:1px solid var(--tea-outline); min-width:0; }
+.server-transfer-total > strong { font-size:.9rem; }
+.server-transfer-total .summary-lines { gap:.3rem; font-size:.8rem; }

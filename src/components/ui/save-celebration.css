@@ -1,0 +1,10 @@
+.save-celebration { position:relative; isolation:isolate; display:flex; align-items:center; gap:.65rem; padding:.85rem; border:1px solid var(--tea-accent); border-radius:.75rem; background:var(--tea-panel); color:var(--tea-ink); }
+.save-celebration > svg { flex:none; color:var(--tea-accent); }
+.save-celebration > div:not(.save-celebration-confetti) { display:grid; gap:.2rem; }
+.save-celebration strong { font-size:1.15rem; }
+.save-celebration small { font-size:.82rem; color:var(--tea-muted); }
+.save-celebration-confetti { position:fixed; inset:0; z-index:50; pointer-events:none; overflow:hidden; }
+.save-celebration-confetti span { position:absolute; left:var(--piece-x); top:-20px; width:8px; height:13px; background:var(--piece-color); opacity:0; border-radius:2px; animation:save-confetti-fall 1.65s var(--piece-delay) ease-out both; }
+@keyframes save-confetti-fall { 0% { opacity:0; transform:translate(0,-15px) rotate(0); } 12% { opacity:1; } 82% { opacity:1; } 100% { opacity:0; transform:translate(var(--piece-drift),85dvh) rotate(var(--piece-turn)); } }
+@media(prefers-reduced-motion:reduce) { .save-celebration-confetti { display:none; } .save-celebration-confetti span { animation:none; } }
+@media print { .save-celebration { display:none !important; } }
