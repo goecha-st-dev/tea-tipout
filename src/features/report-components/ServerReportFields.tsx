@@ -18,7 +18,7 @@ export function ServerReportFields({
       {REPORT_FIELD_GROUPS.map(group => (
         <section key={group.id} className="report-field-section">
           <h3 className="report-section-title">{group.label}</h3>
-          <div className="report-fields-grid">
+          <div className="entry-form-grid report-fields-grid">
             {REPORT_FIELDS
               .filter(field => field.group === group.id && (field.key !== 'hours' || splitByHours))
               .map(({ key, label, inputMode, placeholder, adornment }) =>
