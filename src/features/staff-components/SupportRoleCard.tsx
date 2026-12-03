@@ -5,7 +5,6 @@ import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
-import { Metric } from '@/components/ui/metric';
 import { inputDollars, usd } from '@/lib/money';
 import { employeePayoutRate } from '@/lib/service-updates';
 import { SupportRateEditor } from './SupportRateEditor';
@@ -44,13 +43,14 @@ export const SupportRoleCard = ({
 
   return (
     <section className="support-role-card" aria-labelledby={`support-title-${role}`}>
-      <h2 className="support-title" id={`support-title-${role}`}>{roleName[role]}</h2>
-      <div className="support-summary" aria-live="polite" aria-atomic="true">
-        <Metric label={baseLabel} value={usd(baseCents)} />
-        <Metric label="Total payout" value={usd(actualCents)} featured />
-        <Metric label="Tipout %" value={effectivePercentage} featured />
+      <div className="support-card-heading">
+        <h2 className="support-title" id={`support-title-${role}`}>{roleName[role]}</h2>
+        <div className="support-sales-base">
+          <span>{baseLabel}</span>
+          <strong>{usd(baseCents)}</strong>
+        </div>
       </div>
-      {role === 'runner' && <small className="staff-rate-note">$0.30 per signature item is included in payouts, not the role percentage.</small>}
+      {role === 'runner' && <small className="staff-rate-note">Plus $0.30 per signature item</small>}
 
       <div className="support-role-controls">
         <SupportRateEditor
@@ -66,13 +66,12 @@ export const SupportRoleCard = ({
         />
         <div className="support-split-settings">
           <CheckboxField
-            label="Keep payouts equal"
+            label="Equal pay"
             checked={keepEqual}
             onChange={event => onToggleKeepEqual(event.target.checked)}
-            
           />
           <CheckboxField
-            label="Divide by hours"
+            label="By hours"
             checked={divideByHours}
             onChange={event => onToggleHours(event.target.checked)}
           />
@@ -81,7 +80,7 @@ export const SupportRoleCard = ({
 
       <div className="support-employee-list">
         <div className="staff-grid-heading" aria-hidden="true">
-          <span>Name</span><span>Total payout</span><span>% of sales</span>
+          <span>Name</span><span>Payout</span><span>% of sales</span>
         </div>
         {employees.map(employee => {
           const calculated = calculatedById.get(employee.id);
@@ -140,6 +139,14 @@ export const SupportRoleCard = ({
       <Button variant="outline" size="sm" className="support-add-button" onClick={onAdd}>
         <Plus size={16} aria-hidden="true" /> Add {ADD_ROLE_LABELS[role]}
       </Button>
+      <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
+        <span>Total payout</span>
+        <strong>{usd(actualCents)}</strong>
+        <div className="support-footer-rate">
+          <strong>{effectivePercentage}</strong>
+          {role === 'runner' && <small>Food sales rate</small>}
+        </div>
+      </div>
     </section>
   );
 };

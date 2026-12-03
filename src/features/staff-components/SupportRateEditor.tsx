@@ -35,7 +35,7 @@ export const SupportRateEditor = ({
     <Form className={compact ? 'support-rate-settings support-rate-settings--compact' : 'support-rate-settings'}
       aria-label={`${roleName[role]} tipout percentage`}>
       <Field
-        label={liveRate ? "Tipout percentage" : `${roleName[role]} configured rate`}
+        label={liveRate ? "Tipout %" : `${roleName[role]} configured rate`}
         adornment="%"
         inputMode="decimal"
         value={percentage}
@@ -59,11 +59,11 @@ export const SupportRateEditor = ({
       <div className="support-rate-actions">
         {onApplyPercentage && (
           <Button size="sm" disabled={invalid} onClick={() => onApplyPercentage(percentage)}>
-            Apply percentage
+            {liveRate ? "Apply %" : "Apply percentage"}
           </Button>
         )}
         <Button variant="ghost" size="sm" onClick={onResetPercentage} disabled={!hasOverride}>
-          Reset to default
+          {liveRate ? "Reset" : "Reset to default"}
         </Button>
       </div>
     </Form>
