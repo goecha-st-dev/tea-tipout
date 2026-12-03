@@ -38,6 +38,7 @@ export const settlementDetailLines = (state: ServiceState, result: Settlement): 
     '## Tea and sales breakdown',
     `Signature tea items: ${t.signatureQty} (standard: ${t.signatureStandardQty}, upgraded: ${t.signatureUpgradeQty})`,
     `Caviar services: ${t.caviarQty}`,
+    `Runner tea pool: ${t.runnerTeaQty} items × $0.30 = ${usd(t.runnerTeaPoolCents)}; cocktail food pool: ${usd(t.runnerFoodPoolCents)}`,
     `Cocktail food sales: ${usd(t.foodCents)}`,
     `Liquor sales: ${usd(t.liquorCents)}`,
     `Excluded cocktails: ${t.excludedQty} items / ${usd(t.excludedCents)}`,
@@ -51,7 +52,7 @@ export const settlementDetailLines = (state: ServiceState, result: Settlement): 
     const recipients = result.employees.filter(employee => employee.role === role);
     const actual = recipients.reduce((sum, person) => sum + person.actualCents, 0);
     lines.push(
-      `${roleName[role]}: actual ${usd(actual)}, effective ${effectiveSupportRate(role, actual, eligibleBase(role, result), t.signatureQty)}`,
+      `${roleName[role]}: actual ${usd(actual)}, effective ${effectiveSupportRate(role, actual, eligibleBase(role, result), t.runnerTeaQty)}`,
     );
     for (const employee of recipients) {
       lines.push(`  ${employee.name} (${employee.outlet || role}): ${usd(employee.actualCents)}`);

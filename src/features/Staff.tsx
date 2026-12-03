@@ -9,10 +9,11 @@ import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
 import { addAndSelectOutlet, outletCatalog, selectOutlet } from '@/lib/outlets';
 import { effectiveSupportRate } from '@/lib/analytics';
-import { standardSupportRate, SIGNATURE_RUNNER_CENTS, signatureRunnerTipoutCents } from '@/lib/support-rates';
-import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, isApplicableSupportRate, runnerTeaByHours, runnerHasDifferentEligibility, withRunnerTeaHours, withRunnerTeaOnly } from '@/lib/service-updates';
+import { standardSupportRate } from '@/lib/support-rates';
+import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, isApplicableSupportRate } from '@/lib/service-updates';
 import { roleAbsent, removeRosterSupport } from '@/lib/attendance';
 import { MiscTipoutGrid } from './report-components/MiscTipoutGrid';
+import { RunnerPoolCard } from './staff-components/RunnerPoolCard';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
 import './staff-components/staff-components.css';
 
@@ -71,7 +72,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
   const miscTotal = result.employees.filter(person => person.role === 'misc').reduce((sum, person) => sum + person.actualCents, 0);
 
   const effectiveByRole = Object.fromEntries(ROLE_ORDER.map(role => [
-    role, roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.signatureQty),
+    role, roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.runnerTeaQty),
   ])) as Record<Role, string>;
 
   const clearRateDraft = (role: Role) => setRateDrafts(current => {
@@ -119,7 +120,13 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
             mobileActive={activeRole === role}
             aria-label={roleName[role]}
           >
-            <SupportRoleCard
+            {role === 'runner' ? <RunnerPoolCard state={state} result={result} onChange={onChange}
+              percentage={rateDrafts[role] ?? displayedSupportRate(state,role,state.supportRateOverrides[role] ?? standardSupportRate(role,busserCount),effectiveByRole[role])}
+              hasOverride={rateDrafts[role] !== undefined || state.supportRateOverrides[role] !== undefined || state.support.some(person=>person.role===role&&person.override.trim()!=='')}
+              onPercentageChange={percentage=>setRateDrafts(current=>({...current,[role]:percentage}))}
+              onApplyPercentage={percentage=>{onChange(current=>applySupportRates(current,{[role]:percentage}));clearRateDraft(role);}}
+              onResetPercentage={()=>{onChange(current=>withoutSupportRate(current,role));clearRateDraft(role);}}
+              footerNavigation={categoryNavigation(role)}/>: <SupportRoleCard
               role={role}
               footerNavigation={categoryNavigation(role)}
               employees={state.support.filter(person => person.role === role)}
@@ -130,10 +137,6 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
               defaultPercentage={standardSupportRate(role, busserCount)}
               baseCents={baseByRole[role].cents}
               baseLabel={baseByRole[role].label}
-              fixedTipout={role === 'runner' && !roleAbsent(state, role) ? {
-                label: `${result.totals.signatureQty} signature items × ${usd(SIGNATURE_RUNNER_CENTS)}`,
-                cents: signatureRunnerTipoutCents(result.totals.signatureQty),
-              } : undefined}
               hasOverride={rateDrafts[role] !== undefined || state.supportRateOverrides[role] !== undefined || state.support.some(person => person.role === role && person.override.trim() !== '')}
               onPercentageChange={percentage => setRateDrafts(current => ({ ...current, [role]: percentage }))}
               onApplyPercentage={percentage => {
@@ -149,12 +152,6 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
                 onSelectOutlet: (id, name) => onChange(current => selectOutlet(current, id, name)),
                 onAddOutlet: (id, name) => onChange(current => addAndSelectOutlet(current, id, name)),
               } : undefined}
-              runnerOptions={role === 'runner' ? {
-                teaByHours: runnerTeaByHours(state),
-                equalDisabled: runnerHasDifferentEligibility(state),
-                onToggleTeaHours: enabled => onChange(current => withRunnerTeaHours(current, enabled)),
-                onToggleTeaOnly: (id, enabled) => onChange(current => withRunnerTeaOnly(current, id, enabled)),
-              } : undefined}
               divideByHours={state.supportSplitByHours[role]}
               onToggleHours={enabled => onChange(current => withSplitByHours(current, role, enabled))}
               keepEqual={state.supportKeepEqual?.[role] ?? false}
@@ -165,7 +162,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
                 const employee = newSupport(role);
                 addAndFocus(() => onChange(current => addSupportEmployee(current, employee)), entryId('support', employee.id));
               }}
-            />
+            />}
           </WorkspaceGridItem>
         ))}
         {miscCount > 0 && <WorkspaceGridItem id="support-panel-misc" className="support-role-item"

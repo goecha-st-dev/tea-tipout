@@ -33,6 +33,10 @@ interface SupportEmployee {
   eligibleHours: string;
   /** Food runners may receive the signature-item pool only. */
   runnerTeaOnly?: boolean;
+  runnerTeaEligible?: boolean;
+  runnerFoodEligible?: boolean;
+  runnerTeaHours?: string;
+  runnerFoodHours?: string;
   /** Blank means calculated payout; a value including 0 means manual override. */
   override: string;
 }
@@ -49,6 +53,8 @@ interface ServiceState {
   supportSplitByHours: Record<Role, boolean>;
   /** Separate tea distribution; absent in old services means use the legacy runner split. */
   runnerTeaSplitByHours?: boolean;
+  /** Explicit new policy: independent pools, including separately reported caviar. */
+  runnerPoolsV2?: boolean;
   /** Per-role option: synchronize manual support payouts, never a new rate. */
   supportKeepEqual?: Partial<Record<Role, boolean>>;
   /** Missing or blank override uses the standard formula. */
@@ -66,6 +72,8 @@ interface ServiceState {
 }
 interface CalculatedEmployee extends Omit<SupportEmployee, 'role'> {
   role: PayoutRole;
+  runnerTeaCents?: number;
+  runnerFoodCents?: number;
   suggestedCents: number;
   actualCents: number;
 }
@@ -112,6 +120,9 @@ interface Settlement {
     eligibleLiquorCents: number;
     busserPoolCents: number;
     runnerPoolCents: number;
+    runnerTeaQty: number;
+    runnerTeaPoolCents: number;
+    runnerFoodPoolCents: number;
     bartenderPoolCents: number;
     hostPoolCents: number;
     supportCents: number;

@@ -86,7 +86,9 @@ const isSupportEmployee = (value: unknown): boolean =>
   ['id', 'name', 'outlet', 'eligibleHours', 'override']
     .every(key => typeof value[key] === 'string') &&
   ['busser', 'runner', 'bartender', 'host'].includes(String(value.role)) &&
-  (value.runnerTeaOnly === undefined || (value.role === 'runner' && typeof value.runnerTeaOnly === 'boolean'));
+  (value.runnerTeaOnly === undefined || (value.role === 'runner' && typeof value.runnerTeaOnly === 'boolean')) &&
+  ['runnerTeaEligible','runnerFoodEligible'].every(key => value[key] === undefined || (value.role === 'runner' && typeof value[key] === 'boolean')) &&
+  ['runnerTeaHours','runnerFoodHours'].every(key => value[key] === undefined || (value.role === 'runner' && typeof value[key] === 'string'));
 
 const isDrinkPreset = (value: unknown, legacy: boolean): boolean =>
   isRecord(value) &&
@@ -141,7 +143,8 @@ export const validState = (value: unknown): value is ServiceState =>
   (value.bartenderOutletsManaged === undefined || typeof value.bartenderOutletsManaged === 'boolean') &&
   (value.bartenderOutletsManaged !== true || Array.isArray(value.bartenderOutlets)) &&
   (value.bartenderOutlets === undefined || (Array.isArray(value.bartenderOutlets) && value.bartenderOutlets.every(item => typeof item === 'string' && !!item.trim()))) &&
-  (value.runnerTeaSplitByHours === undefined || typeof value.runnerTeaSplitByHours === 'boolean');
+  (value.runnerTeaSplitByHours === undefined || typeof value.runnerTeaSplitByHours === 'boolean') &&
+  (value.runnerPoolsV2 === undefined || typeof value.runnerPoolsV2 === 'boolean');
 
 /** Derive the old 5%-eligible food base without treating full food sales as cocktail food sales. */
 const legacyCocktailFoodSales = (server: Record<string, unknown>): string => {
@@ -385,7 +388,7 @@ export const settlementCsv = (
   // Append the printable end-of-day support totals in the same CSV export.
   // Quantity and rate have dedicated columns to avoid treating counts as dollars.
   const totals = result.totals;
-  const signatureRunnerCents = state.absentRoles?.includes('runner') && !state.support.some(person => person.role === 'runner') ? 0 : totals.signatureQty * 30;
+  const signatureRunnerCents = totals.runnerTeaPoolCents;
   const cocktailRunnerCents = totals.runnerPoolCents - signatureRunnerCents;
   const rates = Object.fromEntries((['busser', 'runner', 'bartender', 'host'] as Role[])
     .map(role => [role, formattedRate(activeSupportRate(state, role))])) as Record<Role, string>;
@@ -409,7 +412,7 @@ export const settlementCsv = (
     [state.date, 'ALL SERVERS', 'Standard signature item quantity', '', '', totals.signatureStandardQty],
     [state.date, 'ALL SERVERS', 'Upgraded signature item quantity', '', '', totals.signatureUpgradeQty],
     [state.date, 'ALL SERVERS', 'Caviar service quantity', '', '', totals.caviarQty],
-    [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.signatureQty, '0.30 per item'],
+    [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.runnerTeaQty, '0.30 per item'],
     [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Total food runner tipout', '', formatCents(totals.runnerPoolCents)],
@@ -424,7 +427,7 @@ export const settlementCsv = (
         [state.date, 'ALL SERVERS', `Calculated ${role} support tipout`, '', formatCents(roleCalculated[role])],
         [state.date, 'ALL SERVERS', `Actual ${role} support tipout`, '', formatCents(actual)],
         [state.date, 'ALL SERVERS', `Effective ${role} percentage after overrides`, '', '', '',
-          roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.signatureQty)],
+          roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.runnerTeaQty)],
       ];
     }),
     ...result.employees.filter(employee => employee.role === 'bartender').map(employee =>

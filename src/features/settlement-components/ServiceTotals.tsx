@@ -14,7 +14,7 @@ interface ServiceTotalsProps {
 export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
   const t = result.totals;
   const rate = (role: Role) => formattedRate(activeSupportRate(state, role));
-  const signatureRunnerCents = roleAbsent(state, 'runner') ? 0 : t.signatureQty * 30;
+  const signatureRunnerCents = t.runnerTeaPoolCents;
   const miscEmployees = result.employees.filter(employee => employee.role === 'misc');
   const miscTotal = miscEmployees.reduce((sum, employee) => sum + employee.actualCents, 0);
   const cocktailRunnerCents = t.runnerPoolCents - signatureRunnerCents;
@@ -44,7 +44,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
   const busserCount = state.support.filter(person => person.role === 'busser').length;
   const roleFormula: Record<Role, string> = {
     busser: `${rate('busser')} of net sales (default: ${busserCount + 1}%)`,
-    runner: `$0.30 × signature qty + ${rate('runner')} of cocktail food sales`,
+    runner: `$0.30 × ${state.runnerPoolsV2 ? 'tea and caviar qty' : 'signature qty'} + ${rate('runner')} of cocktail food sales`,
     bartender: `${rate('bartender')} of liquor sales after cocktail exclusions`,
     host: `${rate('host')} of net sales`,
   };
@@ -71,7 +71,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
               </div>
               <div className="daily-total-lines">
                 <div className="daily-total-emphasis">
-                  <span>Food runner · {t.signatureQty} items × $0.30</span>
+                  <span>Food runner · {t.runnerTeaQty} items × $0.30</span>
                   <strong>{usd(signatureRunnerCents)}</strong>
                 </div>
               </div>
@@ -124,7 +124,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                     <div role="cell" className="daily-support-role">
                       <strong>{roleName[role]}</strong>
                       <small>{roleAbsent(state, role) ? 'Did not work today' : roleFormula[role]}</small>
-                      {!roleAbsent(state, role) && <small>Actual effective: {effectiveSupportRate(role, actualByRole[role], baseByRole[role], t.signatureQty)}</small>}
+                      {!roleAbsent(state, role) && <small>Actual effective: {effectiveSupportRate(role, actualByRole[role], baseByRole[role], t.runnerTeaQty)}</small>}
                     </div>
                     <strong role="cell">{usd(poolByRole[role])}</strong>
                     <strong role="cell">{usd(actualByRole[role])}</strong>
