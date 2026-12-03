@@ -19,7 +19,9 @@ interface StaffProps {
   result: Settlement;
 }
 
-const SHORT_ROLE: Record<Role, string> = {
+const SUPPORT_CATEGORIES: readonly PayoutRole[] = [...ROLE_ORDER, 'misc'];
+const SHORT_ROLE: Record<PayoutRole, string> = {
+  misc: 'Misc',
   busser: 'Bussers',
   runner: 'Runners',
   bartender: 'Bar',
@@ -27,8 +29,8 @@ const SHORT_ROLE: Record<Role, string> = {
 };
 
 export const Staff = ({ state, onChange, result }: StaffProps) => {
-  const [selectedRole, setSelectedRole] = useState<Role>(() =>
-    ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? 'busser'
+  const [selectedRole, setSelectedRole] = useState<PayoutRole>(() =>
+    ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? (state.miscTipouts?.length ? 'misc' : 'busser')
   );
   const [rateDrafts, setRateDrafts] = useState<Partial<Record<Role, string>>>({});
   const edit = (id: string, changes: Partial<SupportEmployee>) => {
@@ -49,6 +51,9 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
     role, result.employees.filter(employee => employee.role === role)
       .reduce((sum, employee) => sum + employee.actualCents, 0),
   ])) as Record<Role, number>;
+
+  const miscCount = state.miscTipouts?.length ?? 0;
+  const miscTotal = result.employees.filter(person => person.role === 'misc').reduce((sum, person) => sum + person.actualCents, 0);
 
   const effectiveByRole = Object.fromEntries(ROLE_ORDER.map(role => [
     role, roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.signatureQty),
@@ -75,7 +80,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
           onClick={applyAll}>Apply all</Button>
       </div>
       <nav className="support-role-tabs no-print" aria-label="Support categories">
-        {ROLE_ORDER.map(role => (
+        {SUPPORT_CATEGORIES.map(role => (
           <button
             key={role}
             type="button"
@@ -85,8 +90,8 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
             onClick={() => setSelectedRole(role)}
           >
             <span>{SHORT_ROLE[role]}</span>
-            <strong>{usd(actualByRole[role])}</strong>
-            <small>{effectiveByRole[role]}</small>
+            <strong>{usd(role === 'misc' ? miscTotal : actualByRole[role])}</strong>
+            <small>{role === 'misc' ? `${miscCount} ${miscCount === 1 ? 'recipient' : 'recipients'}` : effectiveByRole[role]}</small>
           </button>
         ))}
       </nav>
@@ -146,8 +151,21 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
             />
           </WorkspaceGridItem>
         ))}
+        <WorkspaceGridItem id="support-panel-misc" className="support-role-item"
+          mobileActive={selectedRole === 'misc'} aria-label="Miscellaneous" expanded>
+          <section className="support-role-card" aria-labelledby="support-title-misc">
+            <div className="support-card-heading">
+              <h2 className="support-title" id="support-title-misc">Miscellaneous</h2>
+              <div className="support-sales-base"><span>Net sales</span><strong>{usd(result.totals.salesCents)}</strong></div>
+            </div>
+            {!miscCount && <p className="misc-empty-note">No miscellaneous payouts yet.</p>}
+            <MiscTipoutGrid state={state} onChange={onChange} salesCents={result.totals.salesCents} />
+            <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
+              <span>Total payout</span><strong>{usd(miscTotal)}</strong>
+            </div>
+          </section>
+        </WorkspaceGridItem>
       </WorkspaceGrid>
-      {(state.miscTipouts?.length ?? 0) > 0 && <section className="support-role-card"><h3>Miscellaneous</h3><MiscTipoutGrid state={state} onChange={onChange} salesCents={result.totals.salesCents} /></section>}
     </div>
   );
 };

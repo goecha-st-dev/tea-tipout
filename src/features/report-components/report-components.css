@@ -410,10 +410,3 @@
 .roster-name-grid--bar .roster-person { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; }
 .roster-person .ui-button { padding-inline:.35rem; min-height:2.75rem; }
 .roster-person .field input,.roster-person .field select { min-width:0; width:100%; }
-.misc-tipout-grid { display:grid; gap:.4rem; min-width:0; }
-.misc-tipout-row { display:grid; gap:.4rem; padding:.45rem 0; border-bottom:1px solid var(--tea-outline); }
-.misc-tipout-identity { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:.3rem; align-items:end; }
-.misc-tipout-values { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr)); gap:.4rem; align-items:start; }
-.misc-tipout-total { display:grid; gap:.15rem; text-align:right; align-self:center; }
-.misc-tipout-total strong { font-size:1.1rem; color:var(--tea-accent); }
-.misc-tipout-total small { color:var(--tea-muted); font-size:.75rem; }
