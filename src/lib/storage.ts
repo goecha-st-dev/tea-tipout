@@ -1,4 +1,5 @@
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
+import { checkoutTotals } from './analytics.ts';
 import { cents } from './money.ts';
 import { activeSupportRate, formattedRate } from './support-rates.ts';
 import type { calculateSettlement } from './settlement.ts';
@@ -6,10 +7,55 @@ import type { calculateSettlement } from './settlement.ts';
 type SettlementResult = ReturnType<typeof calculateSettlement>;
 type CsvRow = Array<string | number>;
 
-const environment = typeof window === 'undefined' ? '' : window.location.pathname.split('/')[2];
-const STORAGE_KEY = environment === 'dev' || environment === 'staging'
-  ? 'tea-tipout-mira-v1-' + environment
-  : 'tea-tipout-mira-v1';
+export type StorageRead<T> =
+  | { status: 'loaded'; value: T; raw: string }
+  | { status: 'missing' | 'unavailable'; value: null; raw: null }
+  | { status: 'invalid'; value: null; raw: string };
+
+/** Keep the existing production keys unchanged while separating test environments. */
+export const storageKeys = (pathname = typeof window === 'undefined' ? '' : window.location.pathname) => {
+  const environment = pathname.split('/')[2];
+  const suffix = environment === 'dev' || environment === 'staging' ? '-' + environment : '';
+  return {
+    draft: 'tea-tipout-mira-v1' + suffix,
+    history: 'tea-tipout-mira-history-v1' + suffix,
+  };
+};
+
+/** Never treat a corrupt saved value as an empty value: callers must block autosave. */
+export const readPersisted = <T>(
+  key: string,
+  normalize: (value: unknown) => T | null,
+  storage: Pick<Storage, 'getItem'> = localStorage,
+): StorageRead<T> => {
+  let raw: string | null;
+  try {
+    raw = storage.getItem(key);
+  } catch {
+    return { status: 'unavailable', value: null, raw: null };
+  }
+  if (raw === null) return { status: 'missing', value: null, raw: null };
+  try {
+    const value = normalize(JSON.parse(raw) as unknown);
+    if (value !== null) return { status: 'loaded', value, raw };
+  } catch {
+    // Preserve the original raw bytes for recovery; do not write defaults over them.
+  }
+  return { status: 'invalid', value: null, raw };
+};
+
+export const writePersisted = (
+  key: string,
+  value: unknown,
+  storage: Pick<Storage, 'setItem'> = localStorage,
+): boolean => {
+  try {
+    storage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -193,32 +239,18 @@ export const normalizeState = (value: unknown): ServiceState | null => {
 };
 
 // Local storage
-export const loadState = (): ServiceState => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+export const readSavedDraft = (): StorageRead<ServiceState> =>
+  readPersisted(storageKeys().draft, normalizeState);
 
-    if (!saved) return initialState();
+/** Compatibility convenience; UI must use readSavedDraft to protect invalid saved values. */
+export const loadState = (): ServiceState => readSavedDraft().value ?? initialState();
 
-    const parsed: unknown = JSON.parse(saved);
-
-    return normalizeState(parsed) ?? initialState();
-  } catch {
-    return initialState();
-  }
-};
-
-export const saveState = (state: ServiceState): boolean => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    return true;
-  } catch {
-    return false;
-  }
-};
+export const saveState = (state: ServiceState): boolean =>
+  writePersisted(storageKeys().draft, state);
 
 export const clearState = (): void => {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(storageKeys().draft);
   } catch {
     // Storage may be unavailable.
   }
@@ -313,6 +345,9 @@ export const settlementCsv = (
         ...incoming,
         ...supportPayments,
         ...outgoing,
+        [state.date, server.name, 'Total support tipouts', '', formatCents(server.supportPaidCents)],
+        [state.date, server.name, 'Total outgoing tipouts', '', formatCents(checkoutTotals(server).outgoingCents)],
+        [state.date, server.name, 'Report take-home (excludes incoming)', '', formatCents(checkoutTotals(server).reportTakeHomeCents)],
         [
           state.date,
           server.name,

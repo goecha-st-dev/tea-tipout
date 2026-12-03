@@ -39,3 +39,9 @@ export const bartenderTipPreview = (server: ServerReport, drinks: DrinkPreset[],
   }
   return { liquorCents, excludedCents, eligibleCents, tipoutCents: percentageTipoutCents(eligibleCents, supportRateBasisPoints(rate)) };
 };
+
+/** Report-only amounts exclude incoming transfers; settlement balances remain unchanged. */
+export const checkoutTotals = (server: Pick<ServerSettlement, 'reportedCents' | 'supportPaidCents' | 'transferOutCents'>) => {
+  const outgoingCents = server.supportPaidCents + server.transferOutCents;
+  return { outgoingCents, reportTakeHomeCents: server.reportedCents - outgoingCents };
+};

@@ -120,18 +120,27 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const paid = parsed.map(() => 0);
   const assignments: SupportAssignment[] = [];
 
-  // Assign complete payouts, highest first, to the server with the most remaining surplus.
-  // When necessary, later server-to-server transfers fund that server before support is paid.
+  // Prefer full payouts from available surplus; otherwise use at most two payers.
+  // Existing server transfers fund any residual shortfall without changing take-home.
+  const capacity = (i: number) => parsed[i]!.tips - targets[i]! - paid[i]!;
   for (const employee of [...employees].sort((a, b) => b.actualCents - a.actualCents || a.name.localeCompare(b.name))) {
     if (!employee.actualCents || !parsed.length) continue;
-    let best = 0;
-    for (let i = 1; i < parsed.length; i++) {
-      const capacity = parsed[i]!.tips - targets[i]! - paid[i]!;
-      const bestCapacity = parsed[best]!.tips - targets[best]! - paid[best]!;
-      if (capacity > bestCapacity) best = i;
+    const order = parsed.map((_, i) => i).sort((a, b) => capacity(b) - capacity(a) || a - b);
+    const first = order[0]!;
+    const second = order[1];
+    const amount = employee.actualCents;
+    const assign = (i: number, cents: number) => {
+      if (cents <= 0) return;
+      paid[i] = paid[i]! + cents;
+      assignments.push({ employeeId: employee.id, employeeName: employee.name, role: employee.role, serverId: parsed[i]!.id, serverName: parsed[i]!.name, cents });
+    };
+    if (capacity(first) >= amount || second === undefined || capacity(second) <= 0 || capacity(first) <= 0) {
+      assign(first, amount);
+    } else {
+      const partial = Math.min(capacity(first), amount);
+      assign(first, partial);
+      assign(second, amount - partial);
     }
-    paid[best] = (paid[best] ?? 0) + employee.actualCents;
-    assignments.push({ employeeId: employee.id, employeeName: employee.name, role: employee.role, serverId: parsed[best]!.id, serverName: parsed[best]!.name, cents: employee.actualCents });
   }
 
   const balances = parsed.map((server, index) => ({
