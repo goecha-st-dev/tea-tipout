@@ -14,9 +14,9 @@ interface CocktailCatalogProps {
 export const CocktailCatalog = ({
   drinks, onEdit, onRemove, onAdd,
 }: CocktailCatalogProps) => (
-  <section className="cocktail-catalog" aria-label="Shared cocktail catalog">
-    <p className="catalog-intro">Set a name and unit price once. Each server enters quantities below.</p>
-    <Form className="preset-grid" aria-label="Cocktail names and shared prices">
+  <section className="cocktail-catalog" aria-label="Excluded cocktail definitions">
+    <p className="catalog-intro">Set excluded drink names and prices once. Enter quantities on each server report.</p>
+    <Form className="preset-grid" aria-label="Excluded cocktail names and unit prices">
       {drinks.map((drink, index) => (
         <div className="preset-row" key={drink.id}>
           <Field
