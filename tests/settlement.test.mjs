@@ -566,21 +566,45 @@ test('signature runner tipout is quantity based for standard and upgraded items'
   state.servers[1].signatureUpgradeQty = '1';
   const r = calculateSettlement(state);
   assert.deepEqual(r.errors, []);
-  assert.equal(r.totals.signatureQty, 54);
-  assert.equal(r.totals.signatureStandardQty, 50);
+  assert.equal(r.totals.signatureQty, 58);
+  assert.equal(r.totals.signatureStandardQty, 54);
   assert.equal(r.totals.signatureUpgradeQty, 4);
-  assert.equal(r.totals.runnerPoolCents, 54 * 30 + 1000);
+  assert.equal(r.totals.runnerPoolCents, 58 * 30 + 1000);
   state.signaturePrice = '99.00';
   state.signatureUpgradePrice = '150.00';
   assert.equal(calculateSettlement(state).totals.runnerPoolCents, r.totals.runnerPoolCents);
 });
 
-test('upgraded quantity cannot exceed total signature item quantity', () => {
+test('upgraded quantity is independent of standard quantity and contributes to the runner pool', () => {
   const state = demoState();
-  state.servers[0].signatureUpgradeQty = '16';
-  assert.ok(calculateSettlement(state).errors.some(e => e.includes('upgraded signature quantity cannot exceed')));
-  state.servers[0].signatureUpgradeQty = '2';
+  state.servers[0].signatureQty = '3';
+  state.servers[0].signatureUpgradeQty = '5';
+  state.servers[0].caviarQty = '2';
+  for (const server of state.servers.slice(1)) {
+    server.signatureQty = '0';
+    server.signatureUpgradeQty = '0';
+  }
+  const legacy = calculateSettlement(state);
+  assert.deepEqual(legacy.errors, []);
+  assert.equal(legacy.totals.signatureQty, 8);
+  assert.equal(legacy.totals.signatureStandardQty, 3);
+  assert.equal(legacy.totals.signatureUpgradeQty, 5);
+  assert.equal(legacy.totals.runnerTeaPoolCents, 240);
+  state.runnerPoolsV2 = true;
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.runnerTeaQty, 10);
+  assert.equal(result.totals.runnerTeaPoolCents, 300);
+  assert.equal(runnerTipPreview('3', '60.00', '5', '2', '5').signatureCents, 300);
+  assert.match(settlementCsv(state,result), /"Signature tea runner tipout","","3.00","10"/);
+  assert.equal(result.totals.supportCents + result.totals.serverPoolCents, result.totals.tipsCents);
+  state.servers[0].signatureQty = '0';
   assert.deepEqual(calculateSettlement(state).errors, []);
+  assert.equal(calculateSettlement(state).totals.signatureQty, 5);
+  for (const invalid of ['-1', '1.5']) {
+    state.servers[0].signatureUpgradeQty = invalid;
+    assert.ok(calculateSettlement(state).errors.some(e => e.includes('upgraded signature quantity') && e.includes('whole number')));
+  }
 });
 
 test('migrating saved v5 service preserves archived sales without guessing prices or upgrades', () => {

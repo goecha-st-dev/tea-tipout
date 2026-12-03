@@ -13,8 +13,8 @@ export const tipToSalesRatio = (reportedTips: string, netSales: string): string 
   }
 };
 
-export const runnerTipPreview = (signatureQty: string, cocktailFoodSales: string, rate = '5', caviarQty = '0') => {
-  const signatureCents = signatureRunnerTipoutCents(numberOf(signatureQty, 'Signature tea quantity') + numberOf(caviarQty,'Caviar service quantity'));
+export const runnerTipPreview = (signatureQty: string, cocktailFoodSales: string, rate = '5', caviarQty = '0', upgradeQty = '0') => {
+  const signatureCents = signatureRunnerTipoutCents(numberOf(signatureQty, 'Standard signature tea quantity') + numberOf(upgradeQty, 'Upgraded tea quantity') + numberOf(caviarQty,'Caviar service quantity'));
   const cocktailFoodCents = percentageTipoutCents(cents(cocktailFoodSales, 'Cocktail food sales'), supportRateBasisPoints(rate));
   return { signatureCents, cocktailFoodCents, totalCents: signatureCents + cocktailFoodCents };
 };
