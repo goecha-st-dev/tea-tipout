@@ -6,7 +6,7 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
-import { outletCatalog, selectOutlet } from '@/lib/outlets';
+import { addAndSelectOutlet, outletCatalog, selectOutlet } from '@/lib/outlets';
 import { effectiveSupportRate } from '@/lib/analytics';
 import { standardSupportRate, SIGNATURE_RUNNER_CENTS, signatureRunnerTipoutCents } from '@/lib/support-rates';
 import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, isApplicableSupportRate, runnerTeaByHours, runnerHasDifferentEligibility, withRunnerTeaHours, withRunnerTeaOnly } from '@/lib/service-updates';
@@ -144,6 +144,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
               bartenderOptions={role === 'bartender' ? {
                 outlets,
                 onSelectOutlet: (id, name) => onChange(current => selectOutlet(current, id, name)),
+                onAddOutlet: (id, name) => onChange(current => addAndSelectOutlet(current, id, name)),
               } : undefined}
               runnerOptions={role === 'runner' ? {
                 teaByHours: runnerTeaByHours(state),

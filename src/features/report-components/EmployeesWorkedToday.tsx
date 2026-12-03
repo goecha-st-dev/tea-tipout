@@ -9,7 +9,7 @@ import { CheckboxField } from '@/components/ui/checkbox-field';
 import { OutletField } from '@/components/ui/outlet-field';
 import { ROLE_ORDER, newSupport, newMiscTipout, roleName } from '@/lib/defaults';
 import { duplicateDisplayNames } from '@/lib/employee-names';
-import { outletCatalog, selectOutlet } from '@/lib/outlets';
+import { addAndSelectOutlet, outletCatalog, selectOutlet } from '@/lib/outlets';
 import { withRoleAttendance, removeRosterSupport } from '@/lib/attendance';
 import { addSupportEmployee, updateSupportEmployee } from '@/lib/service-updates';
 import { cents } from '@/lib/money';
@@ -95,7 +95,8 @@ export const EmployeesWorkedToday = ({ state, onChange, onAddServer }: Employees
                     else onChange(current => updateSupportEmployee(current, person.id, { name }));
                   }} />
                   {role === 'bartender' && 'outlet' in person && <OutletField name={person.name} value={person.outlet} outlets={outlets}
-                    onValueChange={name => onChange(current => selectOutlet(current, person.id, name))} />}
+                    onValueChange={name => onChange(current => selectOutlet(current, person.id, name))}
+                    onAddOutlet={name => onChange(current => addAndSelectOutlet(current, person.id, name))} />}
                   <Button size="sm" variant="ghost" aria-label={`Remove ${person.name || title(role)}`} onClick={() => {
                     if (!window.confirm('Remove this employee and their current service entries?')) return;
                     if (role === 'server') onChange(current => ({ ...current, servers: current.servers.filter(row => row.id !== person.id) }));

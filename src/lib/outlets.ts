@@ -33,10 +33,13 @@ export function mergeOutlets(...lists: readonly (readonly string[])[]): string[]
   }));
 }
 
+export const validOutletName = (raw: string): boolean =>
+  !!canonicalOutlet(raw) && canonicalOutlet(raw).length <= 80 && !/[\x00-\x1f\x7f]/.test(raw);
+
 export function addOutlet(state: ServiceState, raw: string): ServiceState {
   const name = canonicalOutlet(raw);
   const catalog = outletCatalog(state);
-  if (!name || name.length > 80 || catalog.length >= 100 || catalog.some(item => outletKey(item) === outletKey(name))) return state;
+  if (!validOutletName(raw) || catalog.length >= 100 || catalog.some(item => outletKey(item) === outletKey(name))) return state;
   return { ...state, bartenderOutletsManaged: true, bartenderOutlets: [...catalog, name] };
 }
 
@@ -88,4 +91,13 @@ export function selectOutlet(state: ServiceState, id: string, name: string): Ser
   if (name !== '' && canonical === undefined) return state;
   return { ...state, support: state.support.map(person =>
     person.id === id && person.role === 'bartender' ? { ...person, outlet: canonical ?? '' } : person) };
+}
+
+/** Add and assign in one state edit so Undo restores both together.
+ * Existing names are reused rather than creating another catalog entry. */
+export function addAndSelectOutlet(state: ServiceState, id: string, raw: string): ServiceState {
+  if (!validOutletName(raw) || !state.support.some(person => person.id === id && person.role === 'bartender')) return state;
+  const next = addOutlet(state, raw);
+  const canonical = outletCatalog(next).find(name => outletKey(name) === outletKey(raw));
+  return canonical === undefined ? state : selectOutlet(next, id, canonical);
 }
