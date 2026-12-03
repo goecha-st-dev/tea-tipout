@@ -42,3 +42,27 @@ test('misc fixed, percentage and quantity payouts reconcile and survive secure J
   state.miscTipouts[0].id = state.servers[0].id;
   assert.throws(() => parseBackup(JSON.stringify(outletBackup(state,[]))), /repeated record IDs/);
 });
+
+test('optional misc descriptions survive secure backups and detailed exports without changing amounts', () => {
+  const state = demoState();
+  const item = {...newMiscTipout(), name:'Extra A', amount:'10.00'};
+  state.miscTipouts = [item];
+  delete item.description;
+  const legacy = parseBackup(JSON.stringify(outletBackup(state,[])));
+  assert.equal(legacy.state.miscTipouts[0].description, undefined);
+  const baseline = calculateSettlement(state);
+  item.description = '=1+1';
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.totals, baseline.totals);
+  const restored = parseBackup(JSON.stringify(outletBackup(state,[{id:'old',at:'2026-11-30',state}])));
+  assert.equal(restored.state.miscTipouts[0].description, '=1+1');
+  assert.equal(restored.history[0].state.miscTipouts[0].description, '=1+1');
+  const csv = settlementCsv(state,result);
+  assert.ok(csv.includes('"Description"'));
+  assert.ok(csv.includes('"\'=1+1"'));
+  assert.ok(settlementDetailLines(state,result).includes('  Description: =1+1'));
+  item.description = 'x'.repeat(201);
+  assert.throws(() => parseBackup(JSON.stringify(outletBackup(state,[]))));
+  item.description = 123;
+  assert.throws(() => parseBackup(JSON.stringify(outletBackup(state,[]))));
+});

@@ -5,3 +5,6 @@
 .misc-tipout-total { display:grid; gap:.15rem; text-align:right; align-self:center; }
 .misc-tipout-total strong { font-size:1.1rem; color:var(--tea-accent); }
 .misc-tipout-total small { color:var(--tea-muted); font-size:.75rem; }
+
+.misc-tipout-description { min-width:0; }
+.misc-tipout-description input { width:100%; min-width:0; font-size:16px; }
