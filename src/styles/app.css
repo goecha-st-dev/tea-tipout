@@ -1,36 +1,51 @@
 /* Tea Tipout presentation layer. Keep shadcn tokens in index.css. */
 :root {
-  /* Modern hospitality palette. Brand oxblood stays consistent in either mode. */
-  --tea-brand: #541324;
-  --tea-brand-hover: #390c18;
+  /* Desert Port swatches, sampled from the supplied Display P3 image and converted to sRGB. */
+  --tea-brand: #77171a;
+  --tea-brand-hover: #591014;
+  --tea-petrol: #02212c;
+  --tea-teal: #005f72;
+  --tea-turquoise: #039395;
+  --tea-seafoam: #93d1bc;
+  --tea-ivory: #f1f3de;
+  --tea-amber: #ed9a01;
+  --tea-ochre: #ca6602;
+  --tea-rust: #ba3e01;
+  --tea-red: #ac2115;
   --tea-on-brand: #ffffff;
-  --tea-champagne: #e9d2a5;
-  --tea-input-outline: #82777b;
-  --tea-success: #24634d;
-  --tea-accent: #541324;
-  --tea-accent-hover: #390c18;
-  --tea-accent-soft: #f2e5e8;
-  --tea-gold: #795b35;
-  --tea-ink: #242023;
-  --tea-muted: #595056;
-  --tea-canvas: #f2f0ed;
+  --tea-champagne: #f1f3de;
+  --tea-input-outline: #557078;
+  --tea-success: #005f72;
+  --tea-danger: #ac2115;
+  --tea-selection: #93d1bc;
+  --tea-selection-ink: #02212c;
+  --tea-selection-outline: #005f72;
+  --tea-accent: #77171a;
+  --tea-accent-hover: #591014;
+  --tea-accent-soft: #f7e5e3;
+  --tea-gold: #795b20;
+  --tea-ink: #02212c;
+  --tea-muted: #45606a;
+  --tea-canvas: #f1f3de;
   --tea-panel: #ffffff;
-  --tea-outline: #c9c1c3;
-  --tea-shadow: 0 10px 28px rgb(61 36 37 / 8%);
+  --tea-outline: #c3d0cc;
+  --tea-shadow: 0 10px 28px rgb(2 33 44 / 8%);
   --tea-heading-font: 'Inter Variable', system-ui, sans-serif;
 }
 
-#root .dark, .dark {
-  --tea-input-outline: #ad9ca5;
-  --tea-accent: #efb8c9;
-  --tea-accent-hover: #f4c9d7;
-  --tea-accent-soft: #442b36;
-  --tea-gold: #e6bd7f;
-  --tea-ink: #fff5ed;
-  --tea-muted: #e4d1c8;
-  --tea-canvas: #251e21;
-  --tea-panel: #34282e;
-  --tea-outline: #715864;
+.dark {
+  --tea-input-outline: #93b7bb;
+  --tea-accent: #ffb9b7;
+  --tea-accent-hover: #ffd2ce;
+  --tea-accent-soft: #462c35;
+  --tea-gold: #ed9a01;
+  --tea-ink: #f1f3de;
+  --tea-muted: #c4d5d2;
+  --tea-canvas: #02212c;
+  --tea-panel: #113540;
+  --tea-outline: #52717a;
+  --tea-success: #93d1bc;
+  --tea-danger: #ffb9b7;
   --tea-shadow: 0 10px 28px rgb(0 0 0 / 20%);
 }
 
@@ -471,10 +486,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .field :is(input,select):focus-visible { box-shadow:0 0 0 2px var(--tea-accent); }
   .field :is(input,select)::placeholder { opacity:1; }
   .ui-button-default:not(:disabled) { box-shadow:0 2px 5px rgb(45 9 20 / 15%); }
-  .ui-button-danger { background:#a32936; }
-  .ui-button-danger:not(:disabled):hover { background:#81202c; }
+  .ui-button-danger { background:var(--tea-red); }
+  .ui-button-danger:not(:disabled):hover { background:var(--tea-brand-hover); }
   .tipout-home-actions .ui-button { min-height:3.4rem; }
   .tipout-home h1 { font-weight:800; letter-spacing:-.045em; }
   .settings-section-heading { padding:.55rem .65rem; border-radius:.5rem; background:var(--tea-accent-soft); }
   .settings-section-heading h3 { color:var(--tea-ink); }
+}
+
+@media screen {
+  .notice { border-color:var(--tea-amber); background:#fff3d7; color:#684200; }
+  .dark .notice { background:#423319; color:#ffe0a5; }
+  .ui-button-outline { color:var(--tea-success); }
+  .ui-button-outline:not(:disabled):hover { background:var(--tea-selection); color:var(--tea-selection-ink); border-color:var(--tea-selection-outline); }
+  input[type=checkbox] { accent-color:var(--tea-teal); }
+  .ui-button[aria-pressed=true]:not(.support-role-tab) { background:var(--tea-brand); color:var(--tea-on-brand); }
 }

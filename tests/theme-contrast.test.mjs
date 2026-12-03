@@ -7,6 +7,6 @@ const color=name=>{const found=root.match(new RegExp('--tea-'+name+':\\s*(#[0-9a
 const lum=hex=>{const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722};
 const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
 test('core light palette text meets AA and visible input borders exceed 3:1',()=>{
- for(const [a,b] of [['on-brand','brand'],['champagne','brand'],['ink','panel'],['muted','panel'],['muted','canvas'],['accent','accent-soft'],['success','panel']]) assert.ok(ratio(color(a),color(b))>=4.5,a+' on '+b);
+ for(const [a,b] of [['on-brand','brand'],['champagne','brand'],['ink','panel'],['muted','panel'],['muted','canvas'],['accent','accent-soft'],['success','panel'],['danger','panel'],['selection-ink','selection'],['on-brand','teal'],['seafoam','petrol'],['petrol','amber']]) assert.ok(ratio(color(a),color(b))>=4.5,a+' on '+b);
  assert.ok(ratio(color('input-outline'),color('panel'))>=3);
 });
