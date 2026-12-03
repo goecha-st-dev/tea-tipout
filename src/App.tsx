@@ -7,9 +7,7 @@ import { Form } from '@/components/ui/form';
 import { HistoryPanel, Reports, Results, Staff } from '@/features';
 import { initialState } from '@/lib/defaults';
 import { calculateSettlement } from '@/lib/settlement';
-import { downloadText, loadState, normalizeState, saveState } from '@/lib/storage';
-
-const HISTORY_KEY = 'tea-tipout-mira-history-v1';
+import { downloadText, normalizeState, readPersisted, readSavedDraft, saveState, storageKeys, writePersisted } from '@/lib/storage';
 
 const normalizeSavedSettlement = (item: unknown): SavedSettlement | null => {
   if (!item || typeof item !== 'object') return null;
@@ -20,38 +18,66 @@ const normalizeSavedSettlement = (item: unknown): SavedSettlement | null => {
     : null;
 };
 
-const loadHistory = (): SavedSettlement[] => {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
-    if (!Array.isArray(saved)) return [];
-    return saved
-      .map(normalizeSavedSettlement)
-      .filter((item): item is SavedSettlement => item !== null)
-      .slice(0, 50);
-  } catch {
-    return [];
-  }
+const normalizeHistory = (value: unknown): SavedSettlement[] | null => {
+  if (!Array.isArray(value)) return null;
+  const entries = value.map(normalizeSavedSettlement);
+  return entries.every((item): item is SavedSettlement => item !== null)
+    ? entries.slice(0, 50) : null;
 };
 
+const readHistory = () => readPersisted(storageKeys().history, normalizeHistory);
+
 const App = () => {
-  const [state, setState] = useState<ServiceState>(loadState);
-  const [history, setHistory] = useState<SavedSettlement[]>(loadHistory);
+  const [draftRead] = useState(readSavedDraft);
+  const [historyRead] = useState(readHistory);
+  const [state, setState] = useState<ServiceState>(() => draftRead.value ?? initialState());
+  const [history, setHistory] = useState<SavedSettlement[]>(() => historyRead.value ?? []);
+  const [draftLocked, setDraftLocked] = useState(draftRead.status === 'invalid');
+  const [historyLocked, setHistoryLocked] = useState(historyRead.status === 'invalid');
   const [tab, setTab] = useState<WorkflowTab>('reports');
-  const [storageFailed, setStorageFailed] = useState(false);
+  const [storageFailed, setStorageFailed] = useState(
+    draftRead.status === 'unavailable' || historyRead.status === 'unavailable'
+  );
   const importRef = useRef<HTMLInputElement>(null);
   const result = useMemo(() => calculateSettlement(state), [state]);
 
   useEffect(() => {
-    setStorageFailed(!saveState(state));
-  }, [state]);
+    if (!draftLocked) setStorageFailed(previous => !saveState(state) || previous);
+  }, [state, draftLocked]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-    } catch {
-      setStorageFailed(true);
+    if (!historyLocked) {
+      setStorageFailed(previous => !writePersisted(storageKeys().history, history) || previous);
     }
-  }, [history]);
+  }, [history, historyLocked]);
+
+  const downloadDamaged = (kind: 'draft' | 'history') => {
+    const raw = kind === 'draft' ? draftRead.raw : historyRead.raw;
+    if (raw === null) return;
+    downloadText(`tea-tipout-unreadable-${kind}.txt`, raw, 'text/plain');
+  };
+
+  const discardDamaged = (kind: 'draft' | 'history') => {
+    if (!window.confirm(`Replace the unreadable saved ${kind}? Download its raw data first if recovery may be needed.`)) return;
+    if (kind === 'draft') {
+      const empty = initialState();
+      if (!saveState(empty)) {
+        setStorageFailed(true);
+        window.alert('Could not replace the saved draft. The original data has not been overwritten.');
+        return;
+      }
+      setState(empty);
+      setDraftLocked(false);
+    } else {
+      if (!writePersisted(storageKeys().history, [])) {
+        setStorageFailed(true);
+        window.alert('Could not replace saved history. The original data has not been overwritten.');
+        return;
+      }
+      setHistory([]);
+      setHistoryLocked(false);
+    }
+  };
 
   const scrollToTop = () => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -73,11 +99,21 @@ const App = () => {
     if (result.errors.length) return;
     if (!window.confirm(`Save the finalized ${state.date} settlement to this browser?`)) return;
 
-    setHistory((items) => [
-      { id: crypto.randomUUID(), at: new Date().toISOString(), state: structuredClone(state) },
-      ...items,
-    ].slice(0, 50));
+    if (historyLocked) {
+      window.alert('Saved history is unreadable. Download or resolve it before finalizing.');
+      return;
+    }
 
+    const nextHistory = [
+      { id: crypto.randomUUID(), at: new Date().toISOString(), state: structuredClone(state) },
+      ...history,
+    ].slice(0, 50);
+    if (!writePersisted(storageKeys().history, nextHistory)) {
+      setStorageFailed(true);
+      window.alert('The settlement was NOT saved. Export a backup before leaving this page.');
+      return;
+    }
+    setHistory(nextHistory);
     window.alert('Settlement saved to browser history. Export a backup if you need a portable copy.');
   };
 
@@ -122,9 +158,16 @@ const App = () => {
         throw new Error('Unsupported backup file.');
       }
 
-      if (window.confirm('Replace your current draft and saved history with this backup?')) {
+      if (window.confirm('Replace your current draft and saved history with this backup? Download unreadable data first if needed.')) {
+        // Explicit import is a user-approved replacement. Do not claim success if saving fails.
+        if (!saveState(importedState) || !writePersisted(storageKeys().history, importedHistory)) {
+          setStorageFailed(true);
+          throw new Error('Could not fully save imported data. Keep the original backup file.');
+        }
         setState(importedState);
         setHistory(importedHistory as SavedSettlement[]);
+        setDraftLocked(false);
+        setHistoryLocked(false);
         setTab('reports');
       }
     } catch (error) {
@@ -151,9 +194,23 @@ const App = () => {
     >
       <MetricOverview result={result} />
 
+      {draftLocked && (
+        <div className="notice" role="alert">
+          <p>Saved draft could not be read. Its original data is preserved and autosave is paused.</p>
+          <Button variant="outline" size="sm" onClick={() => downloadDamaged('draft')}>Download unreadable draft</Button>
+          <Button variant="ghost" size="sm" onClick={() => discardDamaged('draft')}>Start a new draft</Button>
+        </div>
+      )}
+      {historyLocked && (
+        <div className="notice" role="alert">
+          <p>Saved settlement history could not be read. It has not been overwritten.</p>
+          <Button variant="outline" size="sm" onClick={() => downloadDamaged('history')}>Download unreadable history</Button>
+          <Button variant="ghost" size="sm" onClick={() => discardDamaged('history')}>Reset saved history</Button>
+        </div>
+      )}
       {storageFailed && (
         <div className="notice" role="alert">
-          Browser storage is unavailable. Export a backup before closing this page.
+          Browser storage failed or is unavailable. Export a backup before closing this page.
         </div>
       )}
       {result.errors.length > 0 && (
