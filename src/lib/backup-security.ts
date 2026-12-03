@@ -52,10 +52,10 @@ function cleanService(state: ServiceState): ServiceState {
       (state.signatureUpgradePrice !== undefined && typeof state.signatureUpgradePrice !== 'string')) {
     fail('Backup contains an invalid historical pricing field.');
   }
-  const { version, date, handoffTime, serverSplit, signatureTotalSales, signaturePrice, signatureUpgradePrice,
+  const { version, tipoutAllocationVersion, date, handoffTime, serverSplit, signatureTotalSales, signaturePrice, signatureUpgradePrice,
     supportSplitByHours, supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, runnerPoolsV2, bartenderOutlets, bartenderOutletsManaged } = state;
   return {
-    version, date, handoffTime, serverSplit, signatureTotalSales, signaturePrice, signatureUpgradePrice,
+    version, tipoutAllocationVersion, date, handoffTime, serverSplit, signatureTotalSales, signaturePrice, signatureUpgradePrice,
     supportSplitByHours: {
       busser: supportSplitByHours.busser, runner: supportSplitByHours.runner,
       bartender: supportSplitByHours.bartender, host: supportSplitByHours.host,
