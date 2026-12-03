@@ -1,5 +1,0 @@
-.entry-navigation { position: fixed; z-index: 100; left: 0; right: 0; display: none; align-items: center; justify-content: space-between; gap: .25rem; padding: .2rem max(.5rem, env(safe-area-inset-right)) .2rem max(.5rem, env(safe-area-inset-left)); background: var(--tea-panel); border-top: 1px solid var(--tea-outline); box-shadow: 0 -2px 10px #0002; }
-.entry-navigation button { display:flex; align-items:center; justify-content:center; gap:.25rem; min-height:44px; padding:0 .5rem; color:var(--tea-ink); font-size:.82rem; font-weight:650; }
-.entry-navigation button:disabled { opacity:.35; }
-@media (pointer: coarse) { .entry-navigation { display:flex; } }
-@media print { .entry-navigation { display:none !important; } }
