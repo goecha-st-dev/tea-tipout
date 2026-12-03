@@ -2,6 +2,7 @@ import { allocate, cents, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 import { chainTransfers } from './transfers.ts';
+import { allocateSupportPaydown } from './support-paydown.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -117,30 +118,15 @@ export function calculateSettlement(state: ServiceState): Settlement {
   if (serverPoolCents < 0) errors.push('Actual support tipouts exceed reported server tips.');
   if (state.serverSplit === 'hours' && parsed.length && sum(parsed.map(s => s.hours)) === 0) errors.push('Enter server hours to use hourly distribution.');
   const targets = serverPoolCents >= 0 ? allocate(serverPoolCents, state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours)) : parsed.map(() => 0);
-  const paid = parsed.map(() => 0);
-  const assignments: SupportAssignment[] = [];
-
-  // Prefer full payouts from available surplus; otherwise use at most two payers.
-  // Existing server transfers fund any residual shortfall without changing take-home.
-  const capacity = (i: number) => parsed[i]!.tips - targets[i]! - paid[i]!;
-  for (const employee of [...employees].sort((a, b) => b.actualCents - a.actualCents || a.name.localeCompare(b.name))) {
-    if (!employee.actualCents || !parsed.length) continue;
-    const order = parsed.map((_, i) => i).sort((a, b) => capacity(b) - capacity(a) || a - b);
-    const first = order[0]!;
-    const second = order[1];
-    const amount = employee.actualCents;
-    const assign = (i: number, cents: number) => {
-      if (cents <= 0) return;
-      paid[i] = paid[i]! + cents;
-      assignments.push({ employeeId: employee.id, employeeName: employee.name, role: employee.role, serverId: parsed[i]!.id, serverName: parsed[i]!.name, cents });
-    };
-    if (capacity(first) >= amount || second === undefined || capacity(second) <= 0 || capacity(first) <= 0) {
-      assign(first, amount);
-    } else {
-      const partial = Math.min(capacity(first), amount);
-      assign(first, partial);
-      assign(second, amount - partial);
-    }
+  // Pay support down from each server's surplus over their final take-home target.
+  // Only the net difference is then settled through server-to-server transfers.
+  const { paid, assignments } = allocateSupportPaydown(parsed, targets, employees);
+  if (sum(paid) !== supportCents ||
+      sum(assignments.map(payment => payment.cents)) !== supportCents ||
+      employees.some(person =>
+        sum(assignments.filter(payment => payment.employeeId === person.id).map(payment => payment.cents)) !== person.actualCents
+      )) {
+    errors.push('Support payments failed reconciliation.');
   }
 
   const balances = parsed.map((server, index) => ({
