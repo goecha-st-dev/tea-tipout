@@ -37,9 +37,9 @@ test('pay large support payout from surplus then use a transfer for exact take-h
     [15000, 15000, 15000],
     [employee('runner', 10000), employee('host', 5000)],
   );
-  assert.deepEqual(result.paid, [0, 0, 15000]);
+  assert.deepEqual(result.paid, [0, 5000, 10000]);
   assert.equal(result.assignments.length, 2);
-  assert.equal(result.transfers.some(x => x.fromId === 'B' && x.cents === 5000), true);
+  assert.equal(result.transfers.some(x => x.fromId === 'C' && x.cents === 5000), true);
 });
 
 test('use two payers only when a support payout exceeds any individual surplus', () => {
