@@ -42,12 +42,16 @@ const App = () => {
   const result = useMemo(() => calculateSettlement(state), [state]);
 
   useEffect(() => {
-    if (!draftLocked) setStorageFailed(previous => !saveState(state) || previous);
+    if (!draftLocked) {
+      const saved = saveState(state);
+      if (!saved) setStorageFailed(true);
+    }
   }, [state, draftLocked]);
 
   useEffect(() => {
     if (!historyLocked) {
-      setStorageFailed(previous => !writePersisted(storageKeys().history, history) || previous);
+      const saved = writePersisted(storageKeys().history, history);
+      if (!saved) setStorageFailed(true);
     }
   }, [history, historyLocked]);
 
