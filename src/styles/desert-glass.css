@@ -82,7 +82,7 @@
     }
   }
 
-  .site-header { padding: .65rem .8rem; }
+  .site-header { position: relative; z-index: 30; padding: .65rem .8rem; }
   .site-header .brand .eyebrow { color: var(--tea-gold); }
   .site-header .brand h1 { letter-spacing: -.04em; }
   .site-header .brand-logo-frame { border-radius: .7rem; }
@@ -132,6 +132,7 @@
   .tabs { padding: .45rem; }
   .tabs .ui-button { border-radius: .85rem; }
   .settlement-workspace > .settlement-checkouts { border-color: transparent; }
+  .server-board-item.is-active .ui-card { border-color: var(--tea-accent); box-shadow: var(--tea-shadow); }
   .settlement-workspace > .settlement-checkouts > .workspace-disclosure-toggle { border-radius: 1rem; border: 1px solid var(--tea-glass-edge); }
   .settlement-workspace > .settlement-checkouts > .workspace-disclosure-body { padding: .65rem 0 0; border-top: 0; }
   .settlement-server-grid { gap: 1rem; }
@@ -139,7 +140,9 @@
   .support-card-heading, .support-payout-footer, .staff-grid-heading { background: var(--tea-glass-inset); }
   .support-role-tab:not(.is-selected) { background: var(--tea-glass-control); }
   .settings-section-heading, .daily-roster-heading { box-shadow: none; }
-  .settlement-grid-heading, .settlement-section-controls { text-shadow: 0 1px 3px #1b100e; }
+  .settlement-grid-heading, .settlement-section-controls, .server-board-heading { text-shadow: 0 1px 3px #1b100e; }
+  .settlement-instruction, .settlement-grid-heading small, .server-board-heading p, .app-footer { color: var(--tea-ink); }
+  .settlement-status { color: var(--tea-success); }
   .settlement-workspace > .workspace-disclosure > .workspace-disclosure-toggle { min-height: 3.5rem; }
   .ui-button-default, .tabs .ui-button.selected { border: 1px solid var(--tea-metric-outline); }
   .ui-button-outline, .field :is(input, select), .header-date-field input,
@@ -158,7 +161,7 @@
   .tipout-home .eyebrow { color: var(--tea-gold); }
   .notice { color: #ffe0a5; background: #423319; }
   .ui-button-danger { background: var(--tea-red); color: var(--tea-on-brand); }
-  .app-footer { color: var(--tea-muted); }
+  .app-footer { color: var(--tea-ink); }
   @media (max-width: 640px) {
     .site-header { padding: .6rem; gap: .4rem; }
     .site-header .header-actions { gap: .35rem; }
