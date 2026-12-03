@@ -108,6 +108,11 @@ const isSplitConfiguration = (value: unknown): value is Record<Role, boolean> =>
   isRecord(value) &&
   ['busser', 'runner', 'bartender', 'host'].every(role => typeof value[role] === 'boolean');
 
+const isKeepEqual = (value: unknown): boolean =>
+  value === undefined || (isRecord(value) &&
+    Object.entries(value).every(([role, enabled]) =>
+      ['busser', 'runner', 'bartender', 'host'].includes(role) && typeof enabled === 'boolean'));
+
 const isRateOverrides = (value: unknown): value is Partial<Record<Role, string>> =>
   isRecord(value) && Object.entries(value).every(([role, rate]) =>
     ['busser', 'runner', 'bartender', 'host'].includes(role) && typeof rate === 'string');
@@ -118,7 +123,8 @@ export const validState = (value: unknown): value is ServiceState =>
   typeof value.signatureTotalSales === 'string' &&
   validShape(value, false, true, true) &&
   isSplitConfiguration(value.supportSplitByHours) &&
-  isRateOverrides(value.supportRateOverrides);
+  isRateOverrides(value.supportRateOverrides) &&
+  isKeepEqual(value.supportKeepEqual);
 
 /** Derive the old 5%-eligible food base without treating full food sales as cocktail food sales. */
 const legacyCocktailFoodSales = (server: Record<string, unknown>): string => {
@@ -159,10 +165,15 @@ const preserveSupportDistribution = (staff: SupportEmployee[]): Record<Role, boo
 /** Upgrade saved v1-v5 services, history and backups while retaining historical sales. */
 export const normalizeState = (value: unknown): ServiceState | null => {
   if (validState(value)) {
-    // Older version-6 drafts/history predate caviar; upgrade the field in place.
-    return value.servers.every(server => server.caviarQty !== undefined)
-      ? value
-      : { ...value, servers: value.servers.map(server => ({ ...server, caviarQty: server.caviarQty ?? '' })) };
+    const defaults = initialState(value.date).supportKeepEqual ?? {};
+    return {
+      ...value,
+      supportKeepEqual: { ...defaults, ...value.supportKeepEqual },
+      servers: value.servers.map(server => ({
+        ...server,
+        caviarQty: server.caviarQty ?? '',
+      })),
+    };
   }
   if (!isRecord(value)) return null;
 
@@ -234,6 +245,7 @@ export const normalizeState = (value: unknown): ServiceState | null => {
   const upgraded = {
     ...oldV5,
     version: 6,
+    supportKeepEqual: { busser: false, runner: false, bartender: false, host: false },
     signaturePrice: '',
     signatureUpgradePrice: '',
     servers: (oldV5.servers as Array<Record<string, unknown>>).map(server => ({
