@@ -1,3 +1,4 @@
+import { defaultEmployeeDirectory } from './employee-presets.ts';
 import { DEFAULT_OUTLETS } from './outlets.ts';
 export const roleName: Record<Role, string> = {
   busser: 'Bussers', runner: 'Food runners', bartender: 'Bartenders', host: 'Hosts',
@@ -48,7 +49,7 @@ export function initialState(date = localDate()): ServiceState {
 /** New services use an explicit attendance roster, never placeholder recipients.
  * initialState remains available for legacy migration and existing fixtures. */
 export const newServiceState = (date?: string): ServiceState => ({
-  ...initialState(date), tipoutAllocationVersion: 2, runnerPoolsV2: true, support: [], absentRoles: [...ROLE_ORDER], miscTipouts: [],
+  ...initialState(date), employeeDirectory: defaultEmployeeDirectory(), tipoutAllocationVersion: 2, runnerPoolsV2: true, support: [], absentRoles: [...ROLE_ORDER], miscTipouts: [],
 });
 export const newMiscTipout = (): MiscTipout => ({
   id: newId(), name: '', description: '', roleLabel: '', mode: 'fixed', percentage: '', amount: '', quantity: '', unitAmount: '',
