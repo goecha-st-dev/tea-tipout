@@ -110,6 +110,7 @@ export const importPreview = (backup: ReturnType<typeof parseBackup>, existingHi
     `Sales: ${usd(result.totals.salesCents)} | Card tips: ${usd(result.totals.tipsCents)}`,
     `Support: ${usd(result.totals.supportCents)} | Server take-home: ${usd(result.totals.serverPoolCents)}`,
     `Replaces ${existingHistory} saved services with ${history.length} from this file.`,
+    'Employee directory: keeps built-in defaults and merges saved names from both devices.',
     state.bartenderOutletsManaged ? 'Restores the active bartender outlet list from this backup.' : 'Legacy backup: retains your current managed outlet choices.',
     result.errors.length ? `WARNING: ${result.errors.length} calculation/input issues. Draft requires review before settlement.` : 'Current service balances under the current rules.',
     historyWithIssues ? `WARNING: ${historyWithIssues} historical services need review.` : '',
