@@ -129,6 +129,7 @@ export const addSupportEmployee = (state: ServiceState, employee: SupportEmploye
     : '';
   return {
     ...state,
+    absentRoles: state.absentRoles?.filter(role => role !== employee.role),
     support: [...state.support, { ...employee, override: shared }],
   };
 };

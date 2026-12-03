@@ -1,3 +1,4 @@
+import { roleAbsent } from '@/lib/attendance';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { effectiveSupportRate, supportToServerTipsRatio } from '@/lib/analytics';
 import { roleName, ROLE_ORDER } from '@/lib/defaults';
@@ -13,7 +14,9 @@ interface ServiceTotalsProps {
 export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
   const t = result.totals;
   const rate = (role: Role) => formattedRate(activeSupportRate(state, role));
-  const signatureRunnerCents = t.signatureQty * 30;
+  const signatureRunnerCents = roleAbsent(state, 'runner') ? 0 : t.signatureQty * 30;
+  const miscEmployees = result.employees.filter(employee => employee.role === 'misc');
+  const miscTotal = miscEmployees.reduce((sum, employee) => sum + employee.actualCents, 0);
   const cocktailRunnerCents = t.runnerPoolCents - signatureRunnerCents;
   const hasOldExclusions = state.servers.some(server =>
     state.drinks.some(drink => (server.excludedSales[drink.id] ?? '').trim() !== '')
@@ -120,16 +123,19 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                   <div role="row" key={role}>
                     <div role="cell" className="daily-support-role">
                       <strong>{roleName[role]}</strong>
-                      <small>{roleFormula[role]}</small>
+                      <small>{roleAbsent(state, role) ? 'Did not work today' : roleFormula[role]}</small>
                       <small>Actual effective: {effectiveSupportRate(role, actualByRole[role], baseByRole[role], t.signatureQty)}</small>
                     </div>
                     <strong role="cell">{usd(poolByRole[role])}</strong>
                     <strong role="cell">{usd(actualByRole[role])}</strong>
                   </div>
                 ))}
+                {miscEmployees.map(person => (
+                  <div role="row" key={person.id}><div role="cell" className="daily-support-role"><strong>{person.name}</strong><small>Miscellaneous</small></div><strong role="cell">{usd(person.suggestedCents)}</strong><strong role="cell">{usd(person.actualCents)}</strong></div>
+                ))}
                 <div role="row" className="daily-support-footer">
                   <strong role="cell">Total support payouts</strong>
-                  <strong role="cell">{usd(Object.values(poolByRole).reduce((sum, value) => sum + value, 0))}</strong>
+                  <strong role="cell">{usd(Object.values(poolByRole).reduce((sum, value) => sum + value, miscTotal))}</strong>
                   <strong role="cell">{usd(t.supportCents)}</strong>
                 </div>
               </div>

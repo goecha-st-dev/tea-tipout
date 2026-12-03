@@ -2,7 +2,7 @@ import { DEFAULT_OUTLETS } from './outlets.ts';
 export const roleName: Record<Role, string> = {
   busser: 'Bussers', runner: 'Food runners', bartender: 'Bartenders', host: 'Hosts',
 };
-export const ROLE_ORDER: Role[] = ['busser', 'runner', 'bartender', 'host'];
+export const ROLE_ORDER: Role[] = ['busser', 'host', 'bartender', 'runner'];
 export const DEFAULT_DRINKS: DrinkPreset[] = [
   { id: 'kir', name: 'Kir Royale', price: '18.00' },
   { id: 'espresso', name: 'Espresso Martini', price: '18.00' },
@@ -44,3 +44,12 @@ export function initialState(date = localDate()): ServiceState {
     ],
   };
 }
+
+/** New services use an explicit attendance roster, never placeholder recipients.
+ * initialState remains available for legacy migration and existing fixtures. */
+export const newServiceState = (date?: string): ServiceState => ({
+  ...initialState(date), support: [], absentRoles: [...ROLE_ORDER], miscTipouts: [],
+});
+export const newMiscTipout = (): MiscTipout => ({
+  id: newId(), name: '', mode: 'fixed', percentage: '', amount: '', quantity: '', unitAmount: '',
+});

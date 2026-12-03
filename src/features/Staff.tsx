@@ -7,6 +7,7 @@ import { outletCatalog, selectOutlet } from '@/lib/outlets';
 import { effectiveSupportRate } from '@/lib/analytics';
 import { standardSupportRate, SIGNATURE_RUNNER_CENTS, signatureRunnerTipoutCents } from '@/lib/support-rates';
 import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, isApplicableSupportRate, runnerTeaByHours, runnerHasDifferentEligibility, withRunnerTeaHours, withRunnerTeaOnly } from '@/lib/service-updates';
+import { MiscTipoutGrid } from './report-components/MiscTipoutGrid';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
 import './staff-components/staff-components.css';
 
@@ -146,6 +147,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
           </WorkspaceGridItem>
         ))}
       </WorkspaceGrid>
+      {(state.miscTipouts?.length ?? 0) > 0 && <section className="support-role-card"><h3>Miscellaneous</h3><MiscTipoutGrid state={state} onChange={onChange} salesCents={result.totals.salesCents} /></section>}
     </div>
   );
 };

@@ -91,7 +91,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
   const addServer = () => {
     const server = newServer();
     setSelectedServerId(server.id);
-    onChange({ ...state, servers: [...state.servers, server] });
+    onChange(current => ({ ...current, servers: [...current.servers, server] }));
   };
 
   return (
