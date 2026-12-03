@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Printer, FileDown, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { usd } from '@/lib/money';
 import { Button } from '@/components/ui/button';
+import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { downloadText, settlementCsv } from '@/lib/storage';
 import { ServiceTotals } from './settlement-components/ServiceTotals';
@@ -87,12 +88,11 @@ export function Results({ state, result, onChange, onFinalize }: Props) {
           <h2>Server checkouts</h2>
           <small>Tap a server for itemized payments</small>
         </div>
-        <div className="settlement-server-grid">
+        <WorkspaceGrid columns="three" className="settlement-server-grid">
           {result.servers.map(server => (
-            <div
-              className={selectedServerId === server.id
-                ? 'settlement-server-item is-active'
-                : 'settlement-server-item'}
+            <WorkspaceGridItem
+              className="settlement-server-item"
+              expanded={selectedServerId === server.id}
               key={server.id}
             >
               <ServerSettlementCard
@@ -105,9 +105,9 @@ export function Results({ state, result, onChange, onFinalize }: Props) {
                 expanded={selectedServerId === server.id}
                 onToggle={() => setSelectedServerId(current => current === server.id ? null : server.id)}
               />
-            </div>
+            </WorkspaceGridItem>
           ))}
-        </div>
+        </WorkspaceGrid>
       </section>
 
       <SettlementDisclosure
