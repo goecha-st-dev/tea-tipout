@@ -88,12 +88,10 @@
 @media (min-width: 641px) {
   .workflow-label-mobile { display: none; }
   .workflow-label-desktop { display: inline; }
-  .server-card-toggle { display: none; }
-  .server-card-body { display: block !important; }
 }
 
 @media (max-width: 370px) {
-  .brand-logo-frame { width: 2.4rem; height: 2.7rem; }
+  .brand-logo-frame { width: 2.4rem; height: 2.4rem; }
   .preset-row { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) auto; gap: .25rem; }
   .preset-row .ui-button { padding: .35rem; }
 }
