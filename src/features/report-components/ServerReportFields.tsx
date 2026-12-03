@@ -21,13 +21,15 @@ export function ServerReportFields({
           <div className="report-fields-grid">
             {REPORT_FIELDS
               .filter(field => field.group === group.id && (field.key !== 'hours' || splitByHours))
-              .map(({ key, label, group: _group, ...fieldProps }) => (
+              .map(({ key, label, inputMode, placeholder, adornment }) => (
                 <Field
                   key={key}
                   className={key === 'name' ? 'report-field-name' : undefined}
                   label={label}
                   value={server[key]}
-                  {...fieldProps}
+                  inputMode={inputMode}
+                  placeholder={placeholder}
+                  adornment={adornment}
                   onChange={event => onFieldChange(key, event.target.value)}
                 />
               ))}
