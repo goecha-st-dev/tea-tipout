@@ -106,14 +106,6 @@ export const useTipoutService = () => {
     window.alert('Settlement saved to browser history. Export a backup if you need a portable copy.');
   };
 
-  const exportBackup = () => {
-    const backup = { format: 'tea-tipout-mira', version: 6, state, history };
-    downloadText(
-      `tea-tipout-backup-${state.date}.json`,
-      JSON.stringify(backup, null, 2),
-      'application/json'
-    );
-  };
 
   const importBackup = async (file?: File): Promise<boolean> => {
     if (!file) return false;
@@ -163,6 +155,6 @@ export const useTipoutService = () => {
     state, setState, result, history,
     draftLocked, historyLocked, storageFailed,
     downloadDamaged, discardDamaged,
-    replace, deleteHistory, finalize, exportBackup, importBackup,
+    replace, deleteHistory, finalize, importBackup,
   };
 };
