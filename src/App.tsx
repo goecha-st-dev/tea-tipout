@@ -13,6 +13,7 @@ const App = () => {
   const service = useTipoutService();
   const [tab, setTab] = useState<WorkflowTab>('reports');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
 
   const scrollToTop = () => {
@@ -21,6 +22,7 @@ const App = () => {
   };
   const advanceTo = (next: WorkflowTab) => {
     setSettingsOpen(false);
+    setExportOpen(false);
     setTab(next);
     window.requestAnimationFrame(scrollToTop);
   };
@@ -28,6 +30,7 @@ const App = () => {
     if (service.replace(next)) {
       setTab('reports');
       setSettingsOpen(false);
+      setExportOpen(false);
     }
   };
   const importBackup = async (file?: File) => {
@@ -46,9 +49,14 @@ const App = () => {
           serviceDate={service.state.date}
           onDateChange={date => service.setState(current => ({ ...current, date }))}
           onNewService={() => replaceService(initialState())}
-          onBackup={service.exportBackup}
+          onExport={() => {
+            setSettingsOpen(false);
+            setExportOpen(true);
+            window.requestAnimationFrame(scrollToTop);
+          }}
           onImport={() => importRef.current?.click()}
           onSettings={() => {
+            setExportOpen(false);
             setSettingsOpen(true);
             window.requestAnimationFrame(scrollToTop);
           }}
@@ -82,22 +90,30 @@ const App = () => {
         onChange={event => { void importBackup(event.target.files?.[0]); }}
       />
       <WorkflowTabs
-        selected={settingsOpen ? undefined : tab}
+        selected={settingsOpen || exportOpen ? undefined : tab}
         onSelect={next => {
           setSettingsOpen(false);
+          setExportOpen(false);
           setTab(next);
         }}
       />
-      <section className="app-content" aria-label={settingsOpen ? 'Settings' : 'Workflow content'}>
+      <section className="app-content" aria-label={exportOpen ? 'Share and export' : settingsOpen ? 'Settings' : 'Workflow content'}>
         <WorkflowContent
           tab={tab}
           settingsOpen={settingsOpen}
+          exportOpen={exportOpen}
           state={service.state}
           result={service.result}
           history={service.history}
           onChange={service.setState}
           onAdvance={advanceTo}
           onCloseSettings={() => setSettingsOpen(false)}
+          onCloseExport={() => setExportOpen(false)}
+          onOpenExport={() => {
+            setSettingsOpen(false);
+            setExportOpen(true);
+            window.requestAnimationFrame(scrollToTop);
+          }}
           onFinalize={service.finalize}
           onOpenHistory={next => replaceService(structuredClone(next))}
           onDeleteHistory={service.deleteHistory}
