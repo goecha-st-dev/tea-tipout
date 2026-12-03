@@ -1,4 +1,6 @@
-import { ROLE_ORDER, newSupport } from '@/lib/defaults';
+import { useState } from 'react';
+import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
+import { usd } from '@/lib/money';
 import { standardSupportRate } from '@/lib/support-rates';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
 import './staff-components/staff-components.css';
@@ -9,7 +11,17 @@ interface StaffProps {
   result: Settlement;
 }
 
+const SHORT_ROLE: Record<Role, string> = {
+  busser: 'Bussers',
+  runner: 'Runners',
+  bartender: 'Bar',
+  host: 'Hosts',
+};
+
 export const Staff = ({ state, onChange, result }: StaffProps) => {
+  const [selectedRole, setSelectedRole] = useState<Role>(() =>
+    ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? 'busser'
+  );
   const edit = (id: string, changes: Partial<SupportEmployee>) => {
     onChange({
       ...state,
@@ -36,10 +48,33 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="support-workspace">
+      <nav className="support-role-tabs no-print" aria-label="Support categories">
+        {ROLE_ORDER.map(role => (
+          <button
+            key={role}
+            type="button"
+            className={selectedRole === role ? 'support-role-tab is-selected' : 'support-role-tab'}
+            aria-pressed={selectedRole === role}
+            aria-controls={`support-panel-${role}`}
+            onClick={() => setSelectedRole(role)}
+          >
+            <span>{SHORT_ROLE[role]}</span>
+            <strong>{usd(poolByRole[role])}</strong>
+            <small>{state.support.filter(person => person.role === role).length} staff</small>
+          </button>
+        ))}
+      </nav>
+      <div className="support-role-grid">
       {ROLE_ORDER.map(role => (
-        <SupportRoleCard
+        <div
           key={role}
+          id={`support-panel-${role}`}
+          className="support-role-item"
+          data-active={selectedRole === role}
+          aria-label={roleName[role]}
+        >
+        <SupportRoleCard
           role={role}
           employees={state.support.filter(person => person.role === role)}
           calculatedEmployees={result.employees}
@@ -73,7 +108,9 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
             support: [...state.support, newSupport(role, '', role === 'bartender' ? 'Churchill' : '')],
           })}
         />
+        </div>
       ))}
+      </div>
     </div>
   );
 };
