@@ -5,6 +5,7 @@ import { withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqu
 import { newSupport } from '../src/lib/defaults.ts';
 import { normalizeState } from '../src/lib/storage.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
+import { effectiveSupportRate } from '../src/lib/analytics.ts';
 import { demoState } from './fixtures.mjs';
 
 test('changing a service support rate does not mutate original data', () => {
@@ -74,4 +75,18 @@ test('saved v6 data without equal booleans imports safely with disabled defaults
   assert.ok(restored.servers.every(server => server.caviarQty === ''));
   const kept = normalizeState(withKeepEqual(restored, 'bartender', true));
   assert.equal(kept.supportKeepEqual.bartender, true);
+});
+
+test('effective percentage changes as matching manual payouts change', () => {
+  const state = demoState();
+  const runners = state.support.filter(person => person.role === 'runner');
+  const changed = updateSupportEmployee(withKeepEqual(state, 'runner', true), runners[0].id, { override: '15.00' });
+  const result = calculateSettlement(changed);
+  assert.deepEqual(result.errors, []);
+  const actualRunner = result.employees.filter(person => person.role === 'runner')
+    .reduce((sum, person) => sum + person.actualCents, 0);
+  assert.equal(actualRunner, 3000);
+  assert.equal(effectiveSupportRate('runner', actualRunner, result.totals.foodCents, result.totals.signatureQty), '6.90%');
+  assert.equal(effectiveSupportRate('bartender', 500, 0), '—');
+  assert.equal(effectiveSupportRate('host', 0, 0), '0.0%');
 });
