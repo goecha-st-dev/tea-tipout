@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, Download, FileJson, FileSpreadsheet, FileText, Image, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { settlementCsv } from '@/lib/storage';
+import { outletBackup } from '@/lib/outlets';
 import { settlementPdf } from '@/lib/pdf-export';
 import { settlementPng } from '@/lib/image-export';
 import { settlementSummaryLines } from '@/lib/settlement-report';
@@ -44,7 +45,7 @@ export const ExportPanel = ({ state, result, history, onClose }: ExportPanelProp
       icon: FileJson,
       run: () => shareFile(
         `${basename}-backup.json`,
-        JSON.stringify({ format: 'tea-tipout-mira', version: 6, state, history }, null, 2),
+        JSON.stringify(outletBackup(state, history), null, 2),
         'application/json',
       ),
     },

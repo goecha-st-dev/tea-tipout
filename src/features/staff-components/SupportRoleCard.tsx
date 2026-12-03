@@ -1,8 +1,9 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
-import { Choice, Field, MoneyField } from '@/components/ui/field';
+import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
+import { OutletField } from '@/components/ui/outlet-field';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
 import { hourUnits, inputDollars, usd } from '@/lib/money';
@@ -135,16 +136,9 @@ export const SupportRoleCard = ({
                   </Button>
                 </div>
                 {bartenderOptions && (
-                  <Choice className="staff-main-field bartender-outlet"
-                    label={`Outlet for ${employee.name || 'bartender'}`}
-                    value={employee.outlet}
-                    onChange={event => bartenderOptions.onSelectOutlet(employee.id, event.target.value)}>
-                    <option value="">Select</option>
-                    {employee.outlet && !bartenderOptions.outlets.includes(employee.outlet) && (
-                      <option value={employee.outlet}>{employee.outlet}</option>
-                    )}
-                    {bartenderOptions.outlets.map(name => <option key={name} value={name}>{name}</option>)}
-                  </Choice>
+                  <OutletField className="staff-main-field bartender-outlet"
+                    name={employee.name} value={employee.outlet} outlets={bartenderOptions.outlets}
+                    onValueChange={name => bartenderOptions.onSelectOutlet(employee.id, name)} />
                 )}
                 <MoneyField
                   className="staff-main-field"

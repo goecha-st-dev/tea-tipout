@@ -1,6 +1,20 @@
 /** Outlet names are immutable catalog labels; normalized keys are stable across services. */
 export const DEFAULT_OUTLETS = ['Ship Tavern', 'Churchill'] as const;
-export const outletKey = (name: string): string => name.trim().replace(/\s+/g, ' ').toLowerCase();
+const cleanOutlet = (name: string): string => name.trim().replace(/\s+/g, ' ');
+export const canonicalOutlet = (name: string): string => {
+  const cleaned = cleanOutlet(name);
+  switch (cleaned.toLowerCase()) {
+    case 'tavern':
+    case 'ship tavern':
+      return 'Ship Tavern';
+    case 'church hill':
+    case 'churchill':
+      return 'Churchill';
+    default:
+      return cleaned;
+  }
+};
+export const outletKey = (name: string): string => canonicalOutlet(name).toLowerCase();
 
 export const outletCatalog = (state: Pick<ServiceState, 'bartenderOutlets' | 'support'>): string[] =>
   mergeOutlets(DEFAULT_OUTLETS, state.bartenderOutlets ?? [],
@@ -9,7 +23,7 @@ export const outletCatalog = (state: Pick<ServiceState, 'bartenderOutlets' | 'su
 export function mergeOutlets(...lists: readonly (readonly string[])[]): string[] {
   const seen = new Set<string>();
   return lists.flatMap(list => list.flatMap(raw => {
-    const name = raw.trim().replace(/\s+/g, ' ');
+    const name = canonicalOutlet(raw);
     const key = outletKey(name);
     if (!key || seen.has(key)) return [];
     seen.add(key);
@@ -18,20 +32,37 @@ export function mergeOutlets(...lists: readonly (readonly string[])[]): string[]
 }
 
 export function addOutlet(state: ServiceState, raw: string): ServiceState {
-  const name = raw.trim().replace(/\s+/g, ' ');
+  const name = canonicalOutlet(raw);
   const catalog = outletCatalog(state);
   if (!name || name.length > 80 || catalog.length >= 100 || catalog.some(item => outletKey(item) === outletKey(name))) return state;
   return { ...state, bartenderOutlets: [...catalog, name] };
 }
 
-/** Opening a service never rewrites its staff outlet snapshots. */
-export const carryOutlets = (current: ServiceState, next: ServiceState): ServiceState => ({
-  ...next,
-  bartenderOutlets: mergeOutlets(outletCatalog(current), outletCatalog(next)),
+/** Normalize known aliases only; do not infer an outlet from an employee name. */
+export const normalizeOutlets = (state: ServiceState): ServiceState => {
+  const bartenderOutlets = outletCatalog(state);
+  return {
+    ...state,
+    bartenderOutlets,
+    support: state.support.map(person => person.role === 'bartender' ? {
+      ...person,
+      outlet: bartenderOutlets.find(name => outletKey(name) === outletKey(person.outlet)) ?? canonicalOutlet(person.outlet),
+    } : person),
+  };
+};
+
+export const outletBackup = (state: ServiceState, history: SavedSettlement[]) => ({
+  format: 'tea-tipout-mira', version: 6,
+  state: normalizeOutlets(state),
+  history: history.map(item => ({ ...item, state: normalizeOutlets(item.state) })),
 });
 
+/** Carry configured choices forward without changing financial records. */
+export const carryOutlets = (current: ServiceState, next: ServiceState): ServiceState =>
+  normalizeOutlets({ ...next, bartenderOutlets: mergeOutlets(outletCatalog(current), outletCatalog(next)) });
+
 export function selectOutlet(state: ServiceState, id: string, name: string): ServiceState {
-  const canonical = outletCatalog(state).find(item => item === name);
+  const canonical = outletCatalog(state).find(item => outletKey(item) === outletKey(name));
   if (name !== '' && canonical === undefined) return state;
   return { ...state, support: state.support.map(person =>
     person.id === id && person.role === 'bartender' ? { ...person, outlet: canonical ?? '' } : person) };

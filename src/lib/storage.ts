@@ -1,4 +1,4 @@
-import { outletCatalog, outletKey } from './outlets.ts';
+import { normalizeOutlets, canonicalOutlet, outletKey } from './outlets.ts';
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
 import { checkoutTotals, effectiveSupportRate } from './analytics.ts';
 import { cents } from './money.ts';
@@ -170,15 +170,14 @@ const preserveSupportDistribution = (staff: SupportEmployee[]): Record<Role, boo
 export const normalizeState = (value: unknown): ServiceState | null => {
   if (validState(value)) {
     const defaults = initialState(value.date).supportKeepEqual ?? {};
-    return {
+    return normalizeOutlets({
       ...value,
       supportKeepEqual: { ...defaults, ...value.supportKeepEqual },
-      bartenderOutlets: outletCatalog(value),
       servers: value.servers.map(server => ({
         ...server,
         caviarQty: server.caviarQty ?? '',
       })),
-    };
+    });
   }
   if (!isRecord(value)) return null;
 
@@ -259,7 +258,7 @@ export const normalizeState = (value: unknown): ServiceState | null => {
       caviarQty: '',
     })),
   };
-  return validState(upgraded) ? { ...upgraded, bartenderOutlets: outletCatalog(upgraded) } : null;
+  return validState(upgraded) ? normalizeOutlets(upgraded) : null;
 };
 
 // Local storage
@@ -347,7 +346,7 @@ export const settlementCsv = (
           'Pay support',
           assignment.employeeName,
           formatCents(-assignment.cents), '', '',
-          employeeById.get(assignment.employeeId)?.role === 'bartender' ? employeeById.get(assignment.employeeId)?.outlet ?? '' : '',
+          employeeById.get(assignment.employeeId)?.role === 'bartender' ? canonicalOutlet(employeeById.get(assignment.employeeId)?.outlet ?? '') : '',
           employeeById.get(assignment.employeeId)?.role === 'bartender' ? outletKey(employeeById.get(assignment.employeeId)?.outlet ?? '') : '',
         ]);
 
@@ -432,7 +431,7 @@ export const settlementCsv = (
       ];
     }),
     ...result.employees.filter(employee => employee.role === 'bartender').map(employee =>
-      [state.date, 'ALL SERVERS', 'Actual bartender payout', employee.name, formatCents(employee.actualCents), '', '', employee.outlet, outletKey(employee.outlet)] as CsvRow),
+      [state.date, 'ALL SERVERS', 'Actual bartender payout', employee.name, formatCents(employee.actualCents), '', '', canonicalOutlet(employee.outlet), outletKey(employee.outlet)] as CsvRow),
     [state.date, 'ALL SERVERS', 'Total net sales (all servers)', '', formatCents(totals.salesCents)],
     [state.date, 'ALL SERVERS', 'Total reported card tips before support tipout', '', formatCents(totals.tipsCents)],
     [state.date, 'ALL SERVERS', 'Actual support tipout', '', formatCents(totals.supportCents)],
