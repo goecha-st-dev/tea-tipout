@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState } from '../src/lib/defaults.ts';
-import { withSupportRate, withoutSupportRate } from '../src/lib/service-updates.ts';
+import { withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee } from '../src/lib/service-updates.ts';
+import { newSupport } from '../src/lib/defaults.ts';
+import { normalizeState } from '../src/lib/storage.ts';
+import { calculateSettlement } from '../src/lib/settlement.ts';
+import { demoState } from './fixtures.mjs';
 
 test('changing a service support rate does not mutate original data', () => {
   const original = initialState('2026-12-02');
@@ -18,4 +22,56 @@ test('resetting one support role keeps other overrides and the original unchange
   assert.equal(updated.supportRateOverrides.busser, undefined);
   assert.equal(updated.supportRateOverrides.runner, '5');
   assert.equal(original.supportRateOverrides.busser, '4');
+});
+
+test('Keep payouts equal is scoped to each role and changes both manual overrides', () => {
+  const original = demoState();
+  const runners = original.support.filter(person => person.role === 'runner');
+  const bartender = original.support.find(person => person.role === 'bartender');
+  const equal = withKeepEqual(original, 'runner', true);
+  const changed = updateSupportEmployee(equal, runners[0].id, { override: '11.22' });
+  assert.equal(equal.supportKeepEqual.runner, true);
+  assert.ok(changed.support.filter(person => person.role === 'runner').every(person => person.override === '11.22'));
+  assert.equal(changed.support.find(person => person.id === bartender.id).override, '');
+  assert.ok(original.support.every(person => person.override === ''));
+  const result = calculateSettlement(changed);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0), 2244);
+});
+
+test('switching keep equal off preserves independent edits; blank clears both when on', () => {
+  const original = demoState();
+  const runners = original.support.filter(person => person.role === 'runner');
+  const equal = updateSupportEmployee(withKeepEqual(original, 'runner', true), runners[0].id, { override: '4.50' });
+  const cleared = updateSupportEmployee(equal, runners[1].id, { override: '' });
+  assert.ok(cleared.support.filter(person => person.role === 'runner').every(person => person.override === ''));
+  const independent = updateSupportEmployee(withKeepEqual(equal, 'runner', false), runners[0].id, { override: '9.20' });
+  assert.equal(independent.support.find(person => person.id === runners[1].id).override, '4.50');
+});
+
+test('equal tips and hour weighting are mutually exclusive and new staff inherit shared override', () => {
+  const original = demoState();
+  const byHours = withSplitByHours(original, 'runner', true);
+  const equal = withKeepEqual(byHours, 'runner', true);
+  assert.equal(equal.supportSplitByHours.runner, false);
+  const reweighted = withSplitByHours(equal, 'runner', true);
+  assert.equal(reweighted.supportKeepEqual.runner, false);
+  const runners = equal.support.filter(person => person.role === 'runner');
+  const withManual = updateSupportEmployee(equal, runners[0].id, { override: '13.42' });
+  const added = addSupportEmployee(withManual, newSupport('runner', 'Runner C'));
+  assert.equal(added.support.at(-1).override, '13.42');
+  assert.equal(withManual.support.length + 1, added.support.length);
+});
+
+test('saved v6 data without equal booleans imports safely with disabled defaults', () => {
+  const original = demoState();
+  delete original.supportKeepEqual;
+  original.servers.forEach(server => delete server.caviarQty);
+  const restored = normalizeState(original);
+  assert.ok(restored);
+  assert.equal(restored.supportKeepEqual.runner, false);
+  assert.equal(restored.supportKeepEqual.bartender, false);
+  assert.ok(restored.servers.every(server => server.caviarQty === ''));
+  const kept = normalizeState(withKeepEqual(restored, 'bartender', true));
+  assert.equal(kept.supportKeepEqual.bartender, true);
 });
