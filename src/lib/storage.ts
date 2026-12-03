@@ -1,3 +1,4 @@
+import { roleAbsent } from './attendance.ts';
 import { normalizeOutlets, canonicalOutlet, outletKey } from './outlets.ts';
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
 import { checkoutTotals, effectiveSupportRate } from './analytics.ts';
@@ -119,6 +120,10 @@ const isRateOverrides = (value: unknown): value is Partial<Record<Role, string>>
   isRecord(value) && Object.entries(value).every(([role, rate]) =>
     ['busser', 'runner', 'bartender', 'host'].includes(role) && typeof rate === 'string');
 
+const isMiscTipout = (value: unknown): boolean => isRecord(value) &&
+  ['id', 'name', 'percentage', 'amount', 'quantity', 'unitAmount'].every(key => typeof value[key] === 'string') &&
+  ['percentage', 'fixed', 'quantity'].includes(String(value.mode));
+
 export const validState = (value: unknown): value is ServiceState =>
   isRecord(value) &&
   value.version === 6 &&
@@ -127,6 +132,8 @@ export const validState = (value: unknown): value is ServiceState =>
   isSplitConfiguration(value.supportSplitByHours) &&
   isRateOverrides(value.supportRateOverrides) &&
   isKeepEqual(value.supportKeepEqual) &&
+  (value.absentRoles === undefined || (Array.isArray(value.absentRoles) && value.absentRoles.length <= 4 && value.absentRoles.every(role => ['busser', 'host', 'bartender', 'runner'].includes(String(role))))) &&
+  (value.miscTipouts === undefined || (Array.isArray(value.miscTipouts) && value.miscTipouts.length <= 50 && value.miscTipouts.every(isMiscTipout))) &&
   (value.bartenderOutlets === undefined || (Array.isArray(value.bartenderOutlets) && value.bartenderOutlets.every(item => typeof item === 'string' && !!item.trim()))) &&
   (value.runnerTeaSplitByHours === undefined || typeof value.runnerTeaSplitByHours === 'boolean');
 
@@ -388,7 +395,7 @@ export const settlementCsv = (
   // Append the printable end-of-day support totals in the same CSV export.
   // Quantity and rate have dedicated columns to avoid treating counts as dollars.
   const totals = result.totals;
-  const signatureRunnerCents = totals.signatureQty * 30;
+  const signatureRunnerCents = state.absentRoles?.includes('runner') && !state.support.some(person => person.role === 'runner') ? 0 : totals.signatureQty * 30;
   const cocktailRunnerCents = totals.runnerPoolCents - signatureRunnerCents;
   const rates = Object.fromEntries((['busser', 'runner', 'bartender', 'host'] as Role[])
     .map(role => [role, formattedRate(activeSupportRate(state, role))])) as Record<Role, string>;
@@ -427,11 +434,16 @@ export const settlementCsv = (
         [state.date, 'ALL SERVERS', `Calculated ${role} support tipout`, '', formatCents(roleCalculated[role])],
         [state.date, 'ALL SERVERS', `Actual ${role} support tipout`, '', formatCents(actual)],
         [state.date, 'ALL SERVERS', `Effective ${role} percentage after overrides`, '', '', '',
-          effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.signatureQty)],
+          roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.signatureQty)],
       ];
     }),
     ...result.employees.filter(employee => employee.role === 'bartender').map(employee =>
       [state.date, 'ALL SERVERS', 'Actual bartender payout', employee.name, formatCents(employee.actualCents), '', '', canonicalOutlet(employee.outlet), outletKey(employee.outlet)] as CsvRow),
+    ...result.employees.filter(employee => employee.role === 'misc').map(employee => {
+      const item = state.miscTipouts?.find(row => row.id === employee.id);
+      return [state.date, 'ALL SERVERS', 'Actual miscellaneous payout', employee.name, formatCents(employee.actualCents),
+        item?.mode === 'quantity' ? item.quantity : '', item?.mode === 'percentage' ? item.percentage + '%' : item?.mode === 'quantity' ? item.unitAmount + ' per item' : 'fixed'] as CsvRow;
+    }),
     [state.date, 'ALL SERVERS', 'Total net sales (all servers)', '', formatCents(totals.salesCents)],
     [state.date, 'ALL SERVERS', 'Total reported card tips before support tipout', '', formatCents(totals.tipsCents)],
     [state.date, 'ALL SERVERS', 'Actual support tipout', '', formatCents(totals.supportCents)],

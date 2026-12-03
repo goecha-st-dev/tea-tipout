@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { initialState } from '@/lib/defaults';
+import { newServiceState } from '@/lib/defaults';
 import { carryOutlets } from '@/lib/outlets';
 import { MAX_BACKUP_BYTES, parseBackup, importPreview, replaceBackupStorage } from '@/lib/backup-security';
 import { calculateSettlement } from '@/lib/settlement';
@@ -30,7 +30,7 @@ const readHistory = () => readPersisted(storageKeys().history, normalizeHistory)
 export const useTipoutService = () => {
   const [draftRead] = useState(readSavedDraft);
   const [historyRead] = useState(readHistory);
-  const [state, setState] = useState<ServiceState>(() => draftRead.value ?? initialState());
+  const [state, setState] = useState<ServiceState>(() => draftRead.value ?? newServiceState());
   const [history, setHistory] = useState<SavedSettlement[]>(() => historyRead.value ?? []);
   const [draftLocked, setDraftLocked] = useState(draftRead.status === 'invalid');
   const [historyLocked, setHistoryLocked] = useState(historyRead.status === 'invalid');
@@ -57,7 +57,7 @@ export const useTipoutService = () => {
   const discardDamaged = (kind: 'draft' | 'history') => {
     if (!window.confirm(`Replace the unreadable saved ${kind}? Download its raw data first if recovery may be needed.`)) return;
     if (kind === 'draft') {
-      const empty = initialState();
+      const empty = newServiceState();
       if (!saveState(empty)) {
         setStorageFailed(true);
         window.alert('Could not replace the saved draft. The original data has not been overwritten.');

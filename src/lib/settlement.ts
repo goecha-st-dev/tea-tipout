@@ -1,3 +1,5 @@
+import { roleAbsent } from './attendance.ts';
+import { miscTipoutCents } from './misc-tipouts.ts';
 import { duplicateDisplayNames } from './employee-names.ts';
 import { allocate, cents, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints, signatureRunnerTipoutCents } from './support-rates.ts';
@@ -125,9 +127,9 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const pools: Record<Role, number> = {
     busser: busserCount ? percentageTipoutCents(sales, rateBasisPoints.busser) : 0,
     // Tea rule: $0.30 per signature item plus the selected percentage of cocktail food sales.
-    runner: signatureRunnerTipoutCents(signatureQty) + percentageTipoutCents(food, rateBasisPoints.runner),
-    bartender: barTipoutCents,
-    host: percentageTipoutCents(sales, rateBasisPoints.host),
+    runner: roleAbsent(state, 'runner') ? 0 : signatureRunnerTipoutCents(signatureQty) + percentageTipoutCents(food, rateBasisPoints.runner),
+    bartender: roleAbsent(state, 'bartender') ? 0 : barTipoutCents,
+    host: roleAbsent(state, 'host') ? 0 : percentageTipoutCents(sales, rateBasisPoints.host),
   };
   const employees: CalculatedEmployee[] = [];
   const actualByRole: Record<Role, number> = { busser: 0, runner: 0, bartender: 0, host: 0 };
@@ -155,6 +157,14 @@ export function calculateSettlement(state: ServiceState): Settlement {
       employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual });
     }
   }
+  for (const item of state.miscTipouts ?? []) {
+    if (!item.name.trim()) errors.push('Enter a name for each miscellaneous recipient.');
+    let amount = 0;
+    try { amount = miscTipoutCents(item, sales); }
+    catch (error) { errors.push((error as Error).message); }
+    employees.push({ id: item.id, role: 'misc', name: displayNames.get(item.id) ?? item.name,
+      outlet: '', eligibleHours: '', override: '', suggestedCents: amount, actualCents: amount });
+  }
   const supportCents = sum(employees.map(e => e.actualCents));
   const serverPoolCents = tips - supportCents;
   if (serverPoolCents < 0) errors.push('Actual support tipouts exceed reported server tips.');
@@ -164,7 +174,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
   // Only the net difference is then settled through server-to-server transfers.
   // Follow the visible support-staff order while walking servers in report order.
   const employeeById = new Map(employees.map(employee => [employee.id, employee]));
-  const orderedRecipients = state.support
+  const orderedRecipients = [...state.support, ...(state.miscTipouts ?? [])]
     .map(staff => employeeById.get(staff.id))
     .filter((employee): employee is CalculatedEmployee => employee !== undefined);
   const { paid, assignments } = allocateSupportPaydown(parsed, targets, orderedRecipients);

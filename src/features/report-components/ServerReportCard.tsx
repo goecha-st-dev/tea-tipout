@@ -15,6 +15,8 @@ interface ServerReportCardProps {
   onToggle: () => void;
   onNext?: () => void;
   splitByHours: boolean;
+  runnerAbsent?: boolean;
+  bartenderAbsent?: boolean;
   runnerRate: string;
   bartenderRate: string;
   onRemove: () => void;
@@ -46,6 +48,8 @@ export const ServerReportCard = ({
   splitByHours,
   runnerRate,
   bartenderRate,
+  runnerAbsent,
+  bartenderAbsent,
   onRemove,
   onFieldChange,
   onClearSavedExclusions,
@@ -112,6 +116,8 @@ export const ServerReportCard = ({
         <ServerTipCalculator
           server={server}
           drinks={drinks}
+          runnerAbsent={runnerAbsent}
+          bartenderAbsent={bartenderAbsent}
           runnerRate={runnerRate}
           bartenderRate={bartenderRate}
         />

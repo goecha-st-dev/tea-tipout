@@ -6,7 +6,7 @@ import {
 } from '@/components';
 import { Button } from '@/components/ui/button';
 import { useTipoutService } from '@/hooks/useTipoutService';
-import { initialState } from '@/lib/defaults';
+import { newServiceState } from '@/lib/defaults';
 import { duplicateEmployeeGroups } from '@/lib/employee-names';
 import { HomeScreen } from '@/features/HomeScreen';
 
@@ -85,8 +85,8 @@ const App = () => {
         onResume={() => resume()}
         onNewService={() => {
           if (service.draftLocked) { window.alert('Resolve the unreadable draft above first.'); return; }
-          if (canResume) replaceService(initialState());
-          else { service.setState(initialState()); resume(); }
+          if (canResume) replaceService(newServiceState());
+          else { service.setState(newServiceState()); resume(); }
         }}
         onImport={() => importRef.current?.click()}
         onHistory={() => resume('history')}
@@ -99,7 +99,7 @@ const App = () => {
         <WorkflowHeader
           serviceDate={service.state.date}
           onDateChange={date => service.setState(current => ({ ...current, date }))}
-          onNewService={() => replaceService(initialState())}
+          onNewService={() => replaceService(newServiceState())}
           onHome={() => { setHome(true); setUtilityView(null); scrollToTop(); }}
           onExport={() => {
             setUtilityView('export');

@@ -3,6 +3,7 @@ import { ChevronDown, Martini, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { newId, newServer } from '@/lib/defaults';
+import { roleAbsent } from '@/lib/attendance';
 import { activeSupportRate } from '@/lib/support-rates';
 import { CocktailCatalog, ServerReportCard } from './report-components';
 import { EmployeesWorkedToday } from './report-components/EmployeesWorkedToday';
@@ -91,7 +92,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
   const addServer = () => {
     const server = newServer();
     setSelectedServerId(server.id);
-    onChange({ ...state, servers: [...state.servers, server] });
+    onChange(current => ({ ...current, servers: [...current.servers, server] }));
   };
 
   return (
@@ -163,6 +164,8 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
                   ? () => advanceServer(state.servers[index + 1]!.id)
                   : undefined}
                 splitByHours={state.serverSplit === 'hours'}
+                runnerAbsent={roleAbsent(state, 'runner')}
+                bartenderAbsent={roleAbsent(state, 'bartender')}
                 runnerRate={activeSupportRate(state, 'runner')}
                 bartenderRate={activeSupportRate(state, 'bartender')}
                 onRemove={() => removeServer(server.id)}

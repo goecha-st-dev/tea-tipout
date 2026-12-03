@@ -44,7 +44,7 @@ function cleanService(state: ServiceState): ServiceState {
   if (!dateValid(state.date) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(state.handoffTime)) {
     fail('Backup contains an invalid service date or handoff time.');
   }
-  if (!uniqueIds([...state.servers, ...state.support]) || !uniqueIds(state.drinks)) {
+  if (!uniqueIds([...state.servers, ...state.support, ...(state.miscTipouts ?? [])]) || !uniqueIds(state.drinks)) {
     fail('Backup contains missing or repeated record IDs. Employee names may still match.');
   }
   if ((state.bartenderOutlets?.length ?? 0) > 200) fail('Backup contains too many outlets.');
@@ -61,6 +61,8 @@ function cleanService(state: ServiceState): ServiceState {
       bartender: supportSplitByHours.bartender, host: supportSplitByHours.host,
     },
     supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, bartenderOutlets,
+    absentRoles: state.absentRoles,
+    miscTipouts: state.miscTipouts?.map(({ id, name, mode, percentage, amount, quantity, unitAmount }) => ({ id, name, mode, percentage, amount, quantity, unitAmount })),
     drinks: state.drinks.map(({ id, name, price }) => ({ id, name, price })),
     servers: state.servers.map(({ id, name, netSales, reportedTips, foodSales, cocktailFoodSales, liquorSales,
       signatureQty, signatureUpgradeQty, caviarQty, signatureSales, hours, excludedSales, excludedQuantities }) => ({
@@ -103,7 +105,7 @@ export const importPreview = (backup: ReturnType<typeof parseBackup>, existingHi
   const { state, result, history, historyWithIssues } = backup;
   return [
     'Review JSON backup before replacing your data:',
-    `Service: ${state.date} | ${state.servers.length} servers | ${state.support.length} support`,
+    `Service: ${state.date} | ${state.servers.length} servers | ${state.support.length + (state.miscTipouts?.length ?? 0)} support`,
     `Sales: ${usd(result.totals.salesCents)} | Card tips: ${usd(result.totals.tipsCents)}`,
     `Support: ${usd(result.totals.supportCents)} | Server take-home: ${usd(result.totals.serverPoolCents)}`,
     `Replaces ${existingHistory} saved services with ${history.length} from this file.`,

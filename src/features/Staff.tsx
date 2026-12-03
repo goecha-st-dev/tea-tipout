@@ -7,6 +7,8 @@ import { outletCatalog, selectOutlet } from '@/lib/outlets';
 import { effectiveSupportRate } from '@/lib/analytics';
 import { standardSupportRate, SIGNATURE_RUNNER_CENTS, signatureRunnerTipoutCents } from '@/lib/support-rates';
 import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, isApplicableSupportRate, runnerTeaByHours, runnerHasDifferentEligibility, withRunnerTeaHours, withRunnerTeaOnly } from '@/lib/service-updates';
+import { roleAbsent, removeRosterSupport } from '@/lib/attendance';
+import { MiscTipoutGrid } from './report-components/MiscTipoutGrid';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
 import './staff-components/staff-components.css';
 
@@ -48,7 +50,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
   ])) as Record<Role, number>;
 
   const effectiveByRole = Object.fromEntries(ROLE_ORDER.map(role => [
-    role, effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.signatureQty),
+    role, roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.signatureQty),
   ])) as Record<Role, string>;
 
   const clearRateDraft = (role: Role) => setRateDrafts(current => {
@@ -106,7 +108,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
               defaultPercentage={standardSupportRate(role, busserCount)}
               baseCents={baseByRole[role].cents}
               baseLabel={baseByRole[role].label}
-              fixedTipout={role === 'runner' ? {
+              fixedTipout={role === 'runner' && !roleAbsent(state, role) ? {
                 label: `${result.totals.signatureQty} signature items × ${usd(SIGNATURE_RUNNER_CENTS)}`,
                 cents: signatureRunnerTipoutCents(result.totals.signatureQty),
               } : undefined}
@@ -135,10 +137,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
               keepEqual={state.supportKeepEqual?.[role] ?? false}
               onToggleKeepEqual={enabled => onChange(current => withKeepEqual(current, role, enabled))}
               onEdit={edit}
-              onRemove={id => onChange(current => ({
-                ...current,
-                support: current.support.filter(person => person.id !== id),
-              }))}
+              onRemove={id => onChange(current => removeRosterSupport(current, id))}
               onAdd={() => onChange(current => addSupportEmployee(
                 current, newSupport(role)
               ))}
@@ -146,6 +145,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
           </WorkspaceGridItem>
         ))}
       </WorkspaceGrid>
+      {(state.miscTipouts?.length ?? 0) > 0 && <section className="support-role-card"><h3>Miscellaneous</h3><MiscTipoutGrid state={state} onChange={onChange} salesCents={result.totals.salesCents} /></section>}
     </div>
   );
 };

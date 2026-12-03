@@ -1,4 +1,7 @@
 type Role = 'busser' | 'runner' | 'bartender' | 'host';
+type PayoutRole = Role | 'misc';
+type MiscTipoutMode = 'percentage' | 'fixed' | 'quantity';
+interface MiscTipout { id: string; name: string; mode: MiscTipoutMode; percentage: string; amount: string; quantity: string; unitAmount: string }
 type SplitMode = 'equal' | 'hours';
 
 interface DrinkPreset { id: string; name: string; price: string }
@@ -55,15 +58,19 @@ interface ServiceState {
   drinks: DrinkPreset[];
   servers: ServerReport[];
   support: SupportEmployee[];
+  /** Explicitly absent support roles; omitted in legacy services. */
+  absentRoles?: Role[];
+  miscTipouts?: MiscTipout[];
 }
-interface CalculatedEmployee extends SupportEmployee {
+interface CalculatedEmployee extends Omit<SupportEmployee, 'role'> {
+  role: PayoutRole;
   suggestedCents: number;
   actualCents: number;
 }
 interface SupportAssignment {
   employeeId: string;
   employeeName: string;
-  role: Role;
+  role: PayoutRole;
   serverId: string;
   serverName: string;
   cents: number;
