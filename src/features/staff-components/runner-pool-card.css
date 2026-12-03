@@ -32,3 +32,12 @@
   .runner-pool-method>div { flex-wrap:wrap; }
   .runner-pool-work .checkbox-field label { min-height:44px; }
 }
+
+@media screen {
+  .runner-pool-card > .support-title { background:var(--tea-petrol); }
+  .runner-pool-summary .runner-pool-total { background:var(--tea-teal); }
+  .runner-pool-summary .runner-pool-total strong { color:var(--tea-ivory); }
+  .runner-pool-work:has(input[type=checkbox]:checked) { background:var(--tea-selection); border-color:var(--tea-selection-outline); color:var(--tea-selection-ink); }
+  .runner-pool-work:has(input[type=checkbox]:checked) :is(strong,label) { color:var(--tea-selection-ink); }
+  .runner-pool-card .support-payout-footer>strong:last-child { color:var(--tea-selection-ink); }
+}

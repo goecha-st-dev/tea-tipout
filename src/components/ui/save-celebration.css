@@ -1,7 +1,7 @@
-.save-celebration {position:relative;isolation:isolate;display:flex;align-items:center;gap:.85rem;padding:1rem;border:1px solid #b38d52;border-radius:.85rem;background:var(--tea-brand);color:var(--tea-on-brand);overflow:hidden}
+.save-celebration {position:relative;isolation:isolate;display:flex;align-items:center;gap:.85rem;padding:1rem;border:1px solid var(--tea-amber);border-radius:.85rem;background:var(--tea-brand);color:var(--tea-on-brand);overflow:hidden}
 .save-celebration::after {content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgb(255 236 179 / 19%) 50%,transparent 70%);transform:translateX(-120%);animation:save-shimmer 1.5s .25s ease-out both}
-.save-medallion {position:relative;display:grid;place-items:center;width:50px;height:50px;flex:none;border-radius:50%;background:#f3dfb6;color:#541324}
-.save-medallion-star {position:absolute;right:-5px;top:-5px;color:#f9dc95;filter:drop-shadow(0 0 3px #541324)}
+.save-medallion {position:relative;display:grid;place-items:center;width:50px;height:50px;flex:none;border-radius:50%;background:#f3dfb6;color:var(--tea-brand)}
+.save-medallion-star {position:absolute;right:-5px;top:-5px;color:#f9dc95;filter:drop-shadow(0 0 3px var(--tea-brand))}
 .save-celebration-copy {display:grid;gap:.25rem;min-width:0}
 .save-celebration strong {font-size:1.25rem;font-weight:800;color:#fff}
 .save-celebration small {font-size:.83rem;line-height:1.4;color:#f4e6df}

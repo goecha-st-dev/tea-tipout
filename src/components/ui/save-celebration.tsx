@@ -3,7 +3,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import './save-celebration.css';
 
-const shades = ['#f5d48b','#c99a43','#fff2cc','#b98239','#ffffff','#dca7b7'];
+const shades = ['#ed9a01','#ffd475','#fff2cc','#ca6602','#ffffff','#93d1bc'];
 const particles = Array.from({length:84},(_,index)=>{
   const burst=index<42?0:1;
   const i=index%42;

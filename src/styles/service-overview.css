@@ -255,3 +255,9 @@
   .header-date-field input,.service-actions > summary { min-height:44px; }
   .service-actions > summary { border-color:var(--tea-input-outline); }
 }
+
+@media screen {
+  .service-totals-grid > .metric.featured:nth-child(3) { background:var(--tea-teal); }
+  .service-totals-grid > .metric.featured:nth-child(4) { background:var(--tea-brand); }
+  .service-totals-grid > .metric.featured strong { color:var(--tea-ivory); }
+}
