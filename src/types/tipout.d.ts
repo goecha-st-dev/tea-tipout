@@ -14,6 +14,8 @@ interface ServerReport {
   signatureQty: string;
   /** Upgraded item count, a subset of signatureQty, not an additional count. */
   signatureUpgradeQty: string;
+  /** Caviar service count; optional for historical v6 reports and backups. */
+  caviarQty?: string;
   signatureSales: string;
   hours: string;
   /** Older entered dollar exclusions, preserved during migration. */
@@ -83,6 +85,7 @@ interface Settlement {
     liquorCents: number;
     signatureQty: number;
     signatureUpgradeQty: number;
+    caviarQty: number;
     signatureStandardQty: number;
     excludedQty: number;
     excludedCents: number;
