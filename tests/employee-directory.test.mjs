@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { defaultEmployeeDirectory } from '../src/lib/employee-presets.ts';
 import { newServiceState } from '../src/lib/defaults.ts';
 import { availableNames, directoryNames, saveEmployeeName, removeEmployeeName, addDirectoryEmployee,
   carryEmployeeDirectory, restoreEmployeeDirectory, saveWorkingNames, validEmployeeDirectory } from '../src/lib/employee-directory.ts';
@@ -21,7 +22,7 @@ test('save names by role without adding people to the service or changing calcul
 });
 
 test('add saved or new employees to today with fresh records and attendance', () => {
-  let state = saveEmployeeName(newServiceState('2026-12-03'),'server','Alex');
+  let state = saveEmployeeName({...newServiceState('2026-12-03'),employeeDirectory:[]},'server','Alex');
   state = addDirectoryEmployee(state,'server','alex');
   assert.equal(state.servers[0].name,'Alex');
   assert.equal(state.servers[0].reportedTips,'');
@@ -37,7 +38,7 @@ test('add saved or new employees to today with fresh records and attendance', ()
 });
 
 test('directory survives service replacement and legacy backups; explicit backup restores choices', () => {
-  const state = saveEmployeeName(newServiceState('2026-12-03'),'runner','Sam');
+  const state = saveEmployeeName({...newServiceState('2026-12-03'),employeeDirectory:[]},'runner','Sam');
   const next = carryEmployeeDirectory(state,newServiceState('2026-12-04'));
   assert.deepEqual(directoryNames(next,'runner'),['Sam']);
   assert.deepEqual(next.support,[]);
@@ -57,4 +58,19 @@ test('save existing roster names explicitly; reject malformed directory', () => 
   assert.equal(validEmployeeDirectory([{role:'unknown',name:'Alex'}]),false);
   assert.equal(validEmployeeDirectory([{role:'server',name:'Alex'},{role:'server',name:'alex'}]),false);
   assert.equal(normalizeState({...state,employeeDirectory:[{role:'server',name:42}]}),null);
+});
+
+test('new service restores built-in employee names without adding attendance', () => {
+  const state = newServiceState('2026-12-03');
+  assert.equal(state.employeeDirectory.length,19);
+  assert.equal(validEmployeeDirectory(state.employeeDirectory),true);
+  assert.ok(directoryNames(state,'busser').includes('Asnaku'));
+  assert.deepEqual(directoryNames(state,'runner'),['Ricky']);
+  assert.deepEqual(directoryNames(state,'bartender'),['Brooke','Caleb','Christina','Chuck','Ibrahima','Kyle']);
+  assert.deepEqual(state.servers,[]);
+  assert.deepEqual(state.support,[]);
+  assert.deepEqual(defaultEmployeeDirectory(),state.employeeDirectory);
+  assert.notEqual(defaultEmployeeDirectory(),state.employeeDirectory);
+  assert.deepEqual(carryEmployeeDirectory({...state,employeeDirectory:[]},newServiceState()).employeeDirectory,[]);
+  assert.deepEqual(carryEmployeeDirectory(demoState(),newServiceState()).employeeDirectory,state.employeeDirectory);
 });
