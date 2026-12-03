@@ -1,0 +1,8 @@
+.phone-calculator-dialog { width:min(calc(100% - 2rem),28rem); max-height:85dvh; overflow:auto; margin:auto; padding:1rem; border:1px solid var(--tea-outline); border-radius:1rem; color:var(--tea-ink); background:var(--tea-panel); box-shadow:0 12px 40px #0003; }
+.phone-calculator-dialog::backdrop { background:#0007; }
+.phone-calculator-heading { display:flex; align-items:center; gap:.5rem; }
+.phone-calculator-heading h2 { flex:1; font-size:1.15rem; }
+.phone-calculator-dialog h3 { font-size:1rem; margin:.9rem 0 .35rem; }
+.phone-calculator-dialog p,.phone-calculator-dialog li { font-size:.92rem; line-height:1.5; }
+.phone-calculator-dialog summary { cursor:pointer; min-height:44px; padding:.6rem 0; }
+.phone-calculator-link { display:flex; min-height:44px; justify-content:center; text-decoration:none; }

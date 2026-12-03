@@ -342,16 +342,6 @@ export const settlementCsv = (
     ['Date', 'Server', 'Entry', 'Recipient', 'Amount ($)'],
 
     ...result.servers.flatMap((server): CsvRow[] => {
-      const incoming: CsvRow[] = result.transfers
-        .filter(transfer => transfer.toId === server.id)
-        .map(transfer => [
-          state.date,
-          server.name,
-          'Transfer in',
-          serverNames.get(transfer.fromId) ?? '',
-          formatCents(transfer.cents),
-        ]);
-
       const supportPayments: CsvRow[] = result.assignments
         .filter(assignment => assignment.serverId === server.id)
         .map(assignment => [
@@ -383,19 +373,11 @@ export const settlementCsv = (
           '',
           formatCents(server.reportedCents),
         ],
-        ...incoming,
         ...supportPayments,
         ...outgoing,
         [state.date, server.name, 'Total support tipouts', '', formatCents(server.supportPaidCents)],
         [state.date, server.name, 'Total outgoing tipouts', '', formatCents(checkoutTotals(server).outgoingCents)],
         [state.date, server.name, 'Report take-home (excludes incoming)', '', formatCents(checkoutTotals(server).reportTakeHomeCents)],
-        [
-          state.date,
-          server.name,
-          'FINAL TAKE HOME',
-          '',
-          formatCents(server.takeHomeCents),
-        ],
       ];
     }),
   ];
@@ -459,6 +441,13 @@ export const settlementCsv = (
   ];
   rows[0] = ['Date', 'Server', 'Entry', 'Recipient', 'Amount ($)', 'Quantity', 'Rate', 'Outlet', 'Outlet key', 'Description', 'Misc role', 'Misc split group'];
   rows.push(...summaryRows);
+  // Separate settlement summary: never treat incoming amounts as report tips.
+  for (const server of result.servers) {
+    for (const transfer of result.transfers.filter(item => item.toId === server.id)) {
+      rows.push([state.date, server.name, 'Server totals: incoming transfer', serverNames.get(transfer.fromId) ?? '', formatCents(transfer.cents)]);
+    }
+    rows.push([state.date, server.name, 'Server totals: actual settlement', '', formatCents(server.takeHomeCents)]);
+  }
   return rows
     .map(row => [...row, ...Array(Math.max(0, 12 - row.length)).fill('')].map(escapeCsvCell).join(','))
     .join('\r\n');

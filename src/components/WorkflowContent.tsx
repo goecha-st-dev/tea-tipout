@@ -16,7 +16,7 @@ interface WorkflowContentProps {
   onCloseSettings: () => void;
   onCloseExport: () => void;
   onOpenExport: () => void;
-  onFinalize: () => void;
+  onFinalize: () => boolean;
   onOpenHistory: (selected: ServiceState) => void;
   onDeleteHistory: (id: string) => void;
 }

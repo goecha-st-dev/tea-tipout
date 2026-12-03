@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { ArrowDownLeft, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { checkoutTotals } from '@/lib/analytics';
@@ -9,7 +9,6 @@ import { SettlementLine } from './SettlementLine';
 interface ServerSettlementCardProps {
   server: ServerSettlement;
   assignments: ReadonlyArray<SupportAssignment>;
-  incoming: ReadonlyArray<Transfer>;
   outgoing: ReadonlyArray<Transfer>;
   nameFor: (id: string) => string;
   showHours: boolean;
@@ -19,7 +18,7 @@ interface ServerSettlementCardProps {
 
 /** Compact server checkout summary with full print-safe, itemized receipt. */
 export function ServerSettlementCard({
-  server, assignments, incoming, outgoing, nameFor, showHours, expanded, onToggle,
+  server, assignments, outgoing, nameFor, showHours, expanded, onToggle,
 }: ServerSettlementCardProps) {
   const totals = checkoutTotals(server);
   const detailsId = useId();
@@ -35,7 +34,7 @@ export function ServerSettlementCard({
           </div>
         </div>
         <div className="settlement-server-summary">
-          <div><small>Final take-home</small><strong>{usd(server.takeHomeCents)}</strong></div>
+          <div><small>Report take-home</small><strong>{usd(totals.reportTakeHomeCents)}</strong></div>
           <Button
             variant="outline"
             size="sm"
@@ -52,14 +51,6 @@ export function ServerSettlementCard({
       <CardContent id={detailsId} className="settlement-server-details" data-open={expanded}>
         <div className="summary-lines">
           <SettlementLine label="Reported credit-card tips" amountCents={server.reportedCents} />
-          {incoming.map(transfer => (
-            <SettlementLine
-              key={`in-${transfer.fromId}-${transfer.toId}`}
-              label={<><ArrowDownLeft size={15} aria-hidden="true" /> Receive from {nameFor(transfer.fromId)}</>}
-              amountCents={transfer.cents}
-              prefix="+"
-            />
-          ))}
           {assignments.map(assignment => (
             <SettlementLine
               key={assignment.employeeId}
@@ -78,8 +69,7 @@ export function ServerSettlementCard({
           ))}
           <SettlementLine label="Total support tipouts" amountCents={server.supportPaidCents} />
           <SettlementLine label="Total outgoing tipouts" amountCents={totals.outgoingCents} />
-          <SettlementLine label="Report take-home (excludes incoming)" amountCents={totals.reportTakeHomeCents} />
-          <SettlementLine label="Final take-home" amountCents={server.takeHomeCents} emphasis />
+          <SettlementLine label="Report take-home (excludes incoming)" amountCents={totals.reportTakeHomeCents} emphasis />
         </div>
         {showHours && <p className="fineprint">Allocated using {server.hours} hours.</p>}
       </CardContent>

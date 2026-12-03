@@ -2,7 +2,7 @@ import { miscShares } from './misc-tipouts.ts';
 import { roleAbsent } from './attendance.ts';
 import { usd } from './money.ts';
 import { ROLE_ORDER, roleName } from './defaults.ts';
-import { effectiveSupportRate, supportToServerTipsRatio } from './analytics.ts';
+import { checkoutTotals, effectiveSupportRate, supportToServerTipsRatio } from './analytics.ts';
 
 /** Shared snapshot, printable PDF and message use the same financial source. */
 export const settlementSummaryLines = (state: ServiceState, result: Settlement): string[] => {
@@ -17,7 +17,8 @@ export const settlementSummaryLines = (state: ServiceState, result: Settlement):
     `Actual support paid: ${usd(t.supportCents)} (${supportToServerTipsRatio(t.supportCents, t.tipsCents)} of card tips)`,
     `Server take-home pool: ${usd(t.serverPoolCents)}`,
     '',
-    ...result.servers.map(server => `${server.name}: ${usd(server.takeHomeCents)} final take-home`),
+    'Server totals (actual settlement, includes incoming):',
+    ...result.servers.map(server => `${server.name}: ${usd(server.takeHomeCents)} actual settlement`),
   ];
 };
 
@@ -74,12 +75,8 @@ export const settlementDetailLines = (state: ServiceState, result: Settlement): 
       `### ${server.name}`,
       `  Reported card tips: ${usd(server.reportedCents)}`,
     );
-    const incoming = result.transfers.filter(transfer => transfer.toId === server.id);
     const outgoing = result.transfers.filter(transfer => transfer.fromId === server.id);
     const assigned = result.assignments.filter(assignment => assignment.serverId === server.id);
-    for (const transfer of incoming) {
-      lines.push(`  Receive ${usd(transfer.cents)} from ${result.servers.find(person => person.id === transfer.fromId)?.name ?? 'server'}`);
-    }
     for (const assignment of assigned) {
       lines.push(`  Pay ${assignment.employeeName} (${assignment.role}) ${usd(assignment.cents)}`);
     }
@@ -87,8 +84,18 @@ export const settlementDetailLines = (state: ServiceState, result: Settlement): 
       lines.push(`  Transfer ${usd(transfer.cents)} to ${result.servers.find(person => person.id === transfer.toId)?.name ?? 'server'}`);
     }
     lines.push(`  Total support paid: ${usd(server.supportPaidCents)}`);
-    lines.push(`  Final take-home: ${usd(server.takeHomeCents)}`);
+    lines.push(`  Total outgoing tipouts: ${usd(checkoutTotals(server).outgoingCents)}`);
+    lines.push(`  Report take-home: ${usd(checkoutTotals(server).reportTakeHomeCents)}`);
   }
+  lines.push('', '## Server totals and incoming transfers (not checkout paperwork)');
+  for (const server of result.servers) {
+    lines.push(`### ${server.name}`, `  Report take-home: ${usd(checkoutTotals(server).reportTakeHomeCents)}`);
+    for (const transfer of result.transfers.filter(item => item.toId === server.id)) {
+      lines.push(`  Receive ${usd(transfer.cents)} from ${result.servers.find(person => person.id === transfer.fromId)?.name ?? 'server'}`);
+    }
+    lines.push(`  Actual settlement: ${usd(server.takeHomeCents)}`);
+  }
+  lines.push(`Total actual server settlement: ${usd(t.serverPoolCents)}`);
   lines.push('', 'Tipout Studio records settlement instructions. It does not transfer funds.');
   return lines;
 };

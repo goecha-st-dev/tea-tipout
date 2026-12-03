@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
-import { Share2, Ellipsis, FileUp, RotateCcw, Settings2, Home } from 'lucide-react';
+import { Share2, Ellipsis, FileUp, RotateCcw, Settings2, Home, Calculator } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { PhoneCalculator } from './ui/phone-calculator';
 import { Field } from '@/components/ui/field';
 import { APP_TEXT } from '@/config/ui';
 
@@ -19,6 +20,7 @@ export const WorkflowHeader = ({
   serviceDate, onDateChange, onNewService, onHome, onExport, onImport, onSettings,
 }: WorkflowHeaderProps) => {
   const menuRef = useRef<HTMLDetailsElement>(null);
+  const calculatorRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const closeWhenOutside = (event: PointerEvent) => {
@@ -71,6 +73,9 @@ export const WorkflowHeader = ({
             <Button type="button" variant="ghost" onClick={runAction(onHome)}>
               <Home size={16} aria-hidden="true" /> Home
             </Button>
+            <Button type="button" variant="ghost" onClick={runAction(() => calculatorRef.current?.showModal())}>
+              <Calculator size={16} aria-hidden="true" /> Phone calculator
+            </Button>
             <Button type="button" variant="ghost" onClick={runAction(onSettings)}>
               <Settings2 size={16} aria-hidden="true" /> Settings & About
             </Button>
@@ -86,6 +91,7 @@ export const WorkflowHeader = ({
           </div>
         </details>
       </div>
+      <PhoneCalculator dialogRef={calculatorRef} />
     </header>
   );
 };

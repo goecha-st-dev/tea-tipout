@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Printer, Share2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { checkoutTotals } from '@/lib/analytics';
+import { SaveCelebration } from '@/components/ui/save-celebration';
 import { usd } from '@/lib/money';
 import { allDisclosuresExpanded, toggleDisclosure } from '@/lib/disclosure-state';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
@@ -16,7 +18,7 @@ interface Props {
   state: ServiceState;
   result: Settlement;
   onChange: (state: ServiceState) => void;
-  onFinalize: () => void;
+  onFinalize: () => boolean;
   onExport: () => void;
 }
 
@@ -24,6 +26,8 @@ interface Props {
 export function Results({ state, result, onChange, onFinalize, onExport }: Props) {
   const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
   const [showPayouts, setShowPayouts] = useState(false);
+  const [showServerTotals, setShowServerTotals] = useState(true);
+  const [saved, setSaved] = useState<{ state: ServiceState; sequence: number } | null>(null);
   const [showDailyReport, setShowDailyReport] = useState(false);
 
   const dailyReport = (
@@ -73,7 +77,7 @@ export function Results({ state, result, onChange, onFinalize, onExport }: Props
           </div>
         </div>
         <div className="settlement-actions">
-          <Button onClick={onFinalize}>Save settlement</Button>
+          <Button onClick={() => { if (onFinalize()) setSaved(current => ({ state, sequence: (current?.sequence ?? 0) + 1 })); }}>Save settlement</Button>
           <Button variant="outline" onClick={() => window.print()}>
             <Printer size={16} aria-hidden="true" /> Print / PDF
           </Button>
@@ -82,6 +86,7 @@ export function Results({ state, result, onChange, onFinalize, onExport }: Props
           </Button>
         </div>
       </div>
+      {saved?.state === state && <SaveCelebration key={saved.sequence} />}
       <p className="settlement-instruction no-print">
         Complete incoming transfers before assigned support payments if a server needs the funds. The app does not move money.
       </p>
@@ -110,7 +115,6 @@ export function Results({ state, result, onChange, onFinalize, onExport }: Props
               <ServerSettlementCard
                 server={server}
                 assignments={byServer(result.assignments, server.id)}
-                incoming={result.transfers.filter(transfer => transfer.toId === server.id)}
                 outgoing={result.transfers.filter(transfer => transfer.fromId === server.id)}
                 nameFor={nameFor}
                 showHours={state.serverSplit === 'hours'}
@@ -121,6 +125,29 @@ export function Results({ state, result, onChange, onFinalize, onExport }: Props
           ))}
         </WorkspaceGrid>
       </section>
+
+      <WorkspaceDisclosure
+        title="Server totals & transfers"
+        description="Incoming payments and actual settlement balances · separate from checkout paperwork"
+        open={showServerTotals}
+        onToggle={() => setShowServerTotals(open => !open)}
+      >
+        <div className="settlement-payout-grid server-transfer-summary">
+          {result.servers.map(server => (
+            <div className="server-transfer-total" key={server.id}>
+              <strong>{server.name}</strong>
+              <div className="summary-lines">
+                <SettlementLine label="Report take-home" amountCents={checkoutTotals(server).reportTakeHomeCents} />
+                {result.transfers.filter(transfer => transfer.toId === server.id).map(transfer => (
+                  <SettlementLine key={transfer.fromId} label={`Receive from ${nameFor(transfer.fromId)}`} amountCents={transfer.cents} prefix="+" />
+                ))}
+                <SettlementLine label="Actual settlement" amountCents={server.takeHomeCents} emphasis />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="summary-lines"><SettlementLine label="Total actual server settlement" amountCents={result.totals.serverPoolCents} emphasis /></div>
+      </WorkspaceDisclosure>
 
       <WorkspaceDisclosure
         title="Support payout checklist"

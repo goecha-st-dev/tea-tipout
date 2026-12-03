@@ -95,12 +95,16 @@ export const useTipoutService = () => {
     }
   };
 
-  const finalize = () => {
-    if (result.errors.length) return;
-    if (!window.confirm(`Save the finalized ${state.date} settlement to this browser?`)) return;
+  const finalize = (): boolean => {
+    if (result.errors.length || draftLocked) return false;
+    if (history.some(item => JSON.stringify(item.state) === JSON.stringify(state))) {
+      window.alert('This service has already been saved.');
+      return false;
+    }
+    if (!window.confirm(`Save the finalized ${state.date} settlement to this browser?`)) return false;
     if (historyLocked) {
       window.alert('Saved history is unreadable. Download or resolve it before finalizing.');
-      return;
+      return false;
     }
     const nextHistory = [
       { id: crypto.randomUUID(), at: new Date().toISOString(), state: structuredClone(state) },
@@ -109,11 +113,11 @@ export const useTipoutService = () => {
     if (!writePersisted(storageKeys().history, nextHistory)) {
       setStorageFailed(true);
       window.alert('The settlement was NOT saved. Export a backup before leaving this page.');
-      return;
+      return false;
     }
     setHistory(nextHistory);
     dispatchDraft({ type: 'clear' });
-    window.alert('Settlement saved to browser history. Export a backup if you need a portable copy.');
+    return true;
   };
 
 
