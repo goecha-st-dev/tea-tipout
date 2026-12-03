@@ -3,6 +3,7 @@ import { Plus, Trash2, UsersRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Choice, Field } from '@/components/ui/field';
 import { roleName } from '@/lib/defaults';
+import { defaultEmployeeDirectory } from '@/lib/employee-presets';
 import { DIRECTORY_ROLES, DIRECTORY_LIMIT, availableNames, directoryNames, employeeNameKey,
   validEmployeeName, saveEmployeeName, removeEmployeeName, addDirectoryEmployee, workingNames, unsavedWorkingNames, saveWorkingNames } from '@/lib/employee-directory';
 
@@ -17,6 +18,7 @@ export function EmployeeDirectory({ state, onChange, mode, onAdded }: Props) {
   const [role, setRole] = useState<DirectoryRole>('server');
   const [name, setName] = useState('');
   const [selected, setSelected] = useState('');
+  const [showNew, setShowNew] = useState(false);
   const manage = mode === 'manage';
   const names = directoryNames(state, role);
   const available = availableNames(state, role);
@@ -35,6 +37,7 @@ export function EmployeeDirectory({ state, onChange, mode, onAdded }: Props) {
     }
     setName('');
     setSelected('');
+    setShowNew(false);
   };
   return (
     <section className={manage ? 'settings-section employee-directory' : 'employee-directory roster-section'} aria-label={manage ? 'Employee directory' : 'Add from employee directory'}>
@@ -42,9 +45,9 @@ export function EmployeeDirectory({ state, onChange, mode, onAdded }: Props) {
         <UsersRound size={19} aria-hidden="true" />
         <h3>{manage ? 'Employee directory' : 'Add from employee directory'}</h3>
       </div>
-      <p className="settings-intro">{manage ? 'Save names by role for future services. Removing a saved name does not change existing reports.' : 'Select a saved name or save a new name and add it to today’s team.'}</p>
+      <p className="settings-intro">{manage ? 'Saved names carry forward. Defaults return if browser data is cleared.' : 'Choose a name to add to today’s team.'}</p>
       <div className="grid gap-2 sm:grid-cols-2">
-        <Choice label="Role" value={role} onChange={event => { setRole(event.target.value as DirectoryRole); setSelected(''); setName(''); }}>
+        <Choice label="Role" value={role} onChange={event => { setRole(event.target.value as DirectoryRole); setSelected(''); setName(''); setShowNew(false); }}>
           {DIRECTORY_ROLES.map(item => <option key={item} value={item}>{item === 'server' ? 'Servers' : roleName[item]}</option>)}
         </Choice>
         {!manage && <div className="flex items-end gap-2 min-w-0">
@@ -65,12 +68,20 @@ export function EmployeeDirectory({ state, onChange, mode, onAdded }: Props) {
           }}><Trash2 size={16} aria-hidden="true" /></Button>
         </li>)}
       </ul>}
-      <div className="flex items-end gap-2 min-w-0 mt-2">
+      {!manage && !showNew && <Button size="sm" variant="ghost" onClick={() => setShowNew(true)}><Plus size={16} aria-hidden="true" /> New name</Button>}
+      {(manage || showNew) && <div className="flex items-end gap-2 min-w-0 mt-2">
         <div className="flex-1 min-w-0">
           <Field label="New name" value={name} maxLength={80} onChange={event => setName(event.target.value)} />
         </div>
         <Button size="sm" disabled={!canSave} onClick={() => add(name)}><Plus size={16} aria-hidden="true" /> {manage ? 'Save name' : 'Save & add'}</Button>
-      </div>
+      </div>}
+      {manage && <div className="mt-2">
+        <Button size="sm" variant="outline" onClick={() => {
+          if (window.confirm('Restore default employee names? Custom saved names will be replaced. Today’s roster and saved reports will not change.')) {
+            onChange(current => ({ ...current, employeeDirectory: defaultEmployeeDirectory() }));
+          }
+        }}>Restore defaults</Button>
+      </div>}
       {!manage && unsaved.length > 0 && <div className="mt-2">
         <Button size="sm" variant="outline" disabled={!canSaveWorking} onClick={() => onChange(current => saveWorkingNames(current, role))}>
           Save {unsaved.length} unsaved {unsaved.length === 1 ? 'name' : 'names'} from today
