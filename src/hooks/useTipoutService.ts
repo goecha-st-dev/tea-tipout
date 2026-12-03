@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useState, type Dispatch, type SetStateAction } from 'react';
+import { createDraftUndo, draftUndoReducer } from '@/lib/draft-undo';
 import { newServiceState } from '@/lib/defaults';
 import { carryOutlets, restoreOutletBackup } from '@/lib/outlets';
 import { MAX_BACKUP_BYTES, parseBackup, importPreview, replaceBackupStorage } from '@/lib/backup-security';
@@ -30,7 +31,13 @@ const readHistory = () => readPersisted(storageKeys().history, normalizeHistory)
 export const useTipoutService = () => {
   const [draftRead] = useState(readSavedDraft);
   const [historyRead] = useState(readHistory);
-  const [state, setState] = useState<ServiceState>(() => draftRead.value ?? newServiceState());
+  const [draft, dispatchDraft] = useReducer(draftUndoReducer, draftRead.value, value => createDraftUndo(value ?? newServiceState()));
+  const state = draft.present;
+  const setState: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'edit', update }), []);
+  const resetDraft: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'replace', update }), []);
+  const undo = () => {
+    if (!draftLocked) dispatchDraft({ type: 'undo' });
+  };
   const [history, setHistory] = useState<SavedSettlement[]>(() => historyRead.value ?? []);
   const [draftLocked, setDraftLocked] = useState(draftRead.status === 'invalid');
   const [historyLocked, setHistoryLocked] = useState(historyRead.status === 'invalid');
@@ -63,7 +70,7 @@ export const useTipoutService = () => {
         window.alert('Could not replace the saved draft. The original data has not been overwritten.');
         return;
       }
-      setState(empty);
+      resetDraft(empty);
       setDraftLocked(false);
     } else {
       if (!writePersisted(storageKeys().history, [])) {
@@ -78,7 +85,7 @@ export const useTipoutService = () => {
 
   const replace = (next: ServiceState): boolean => {
     if (!window.confirm('Replace the current draft? Export a backup first if needed.')) return false;
-    setState(current => carryOutlets(current, next));
+    resetDraft(current => carryOutlets(current, next));
     return true;
   };
 
@@ -105,6 +112,7 @@ export const useTipoutService = () => {
       return;
     }
     setHistory(nextHistory);
+    dispatchDraft({ type: 'clear' });
     window.alert('Settlement saved to browser history. Export a backup if you need a portable copy.');
   };
 
@@ -127,7 +135,7 @@ export const useTipoutService = () => {
         }
         throw new Error('Could not save the imported backup. Previous data was retained.');
       }
-      setState(nextState);
+      resetDraft(nextState);
       setHistory(backup.history);
       setDraftLocked(false);
       setHistoryLocked(false);
@@ -139,7 +147,7 @@ export const useTipoutService = () => {
   };
 
   return {
-    state, setState, result, history,
+    state, setState, resetDraft, undo, canUndo: !draftLocked && draft.past.length > 0, result, history,
     hasSavedDraft: draftRead.status === 'loaded',
     draftLocked, historyLocked, storageFailed,
     downloadDamaged, discardDamaged,

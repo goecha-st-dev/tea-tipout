@@ -451,3 +451,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   clip-path: inset(0 round 22%);
   background: transparent;
 }
+
+.tabs .workflow-undo { color:var(--tea-accent); }
+.tabs .workflow-undo:disabled { opacity:.4; }
