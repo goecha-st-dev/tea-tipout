@@ -7,7 +7,7 @@ import { SectionCard } from '@/components/ui/section-card';
 import { ADD_ROLE_LABELS, ROLE_DESCRIPTIONS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
-import { formattedRate, supportRateBasisPoints } from '@/lib/support-rates';
+import { SupportRateEditor } from './SupportRateEditor';
 
 interface SupportRoleCardProps {
   role: Role;
@@ -56,34 +56,16 @@ export const SupportRoleCard = ({
       </div>
     }
   >
-    <Form className="support-rate-settings" aria-label={`${roleName[role]} tipout percentage`}>
-      <Field
-        label="Tipout percentage of sales"
-        adornment="%"
-        inputMode="decimal"
-        value={percentage}
-        placeholder={defaultPercentage}
-        hint={`Original rule: ${formattedRate(defaultPercentage)}${role === 'busser' ? ' (number of bussers + 1%)' : ''}.`}
-        onFocus={event => event.currentTarget.select()}
-        onChange={event => onPercentageChange(event.target.value)}
-        onBlur={event => {
-          if (!event.target.value.trim()) onResetPercentage();
-        }}
-        aria-invalid={(() => {
-          try { supportRateBasisPoints(percentage); return false; }
-          catch { return true; }
-        })()}
-      />
-      <div className="support-rate-context">
-        <span>{baseLabel}</span>
-        <strong>{usd(baseCents)}</strong>
-        {role === 'runner' && <small>Plus $0.30 per signature item (unchanged)</small>}
-        <small>Current percentage: {formattedRate(percentage)}</small>
-      </div>
-      <Button variant="ghost" size="sm" onClick={onResetPercentage} disabled={!hasOverride}>
-        Reset to default
-      </Button>
-    </Form>
+    <SupportRateEditor
+      role={role}
+      percentage={percentage}
+      defaultPercentage={defaultPercentage}
+      hasOverride={hasOverride}
+      baseCents={baseCents}
+      baseLabel={baseLabel}
+      onPercentageChange={onPercentageChange}
+      onResetPercentage={onResetPercentage}
+    />
     <div className="support-split-settings">
       <CheckboxField
         label="Divide by hours"
