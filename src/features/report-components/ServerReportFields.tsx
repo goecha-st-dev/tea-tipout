@@ -1,3 +1,4 @@
+import { entryId } from '@/components/ui/entry-focus';
 import { REPORT_FIELDS, REPORT_FIELD_GROUPS } from '@/config/ui';
 import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
@@ -36,6 +37,7 @@ export function ServerReportFields({
                 ) : (
                   <Field
                     key={key}
+                    id={key === 'name' ? entryId('report', server.id) : undefined}
                     className={key === 'name' ? 'report-field-name' : undefined}
                     label={label}
                     value={server[key] ?? ''}

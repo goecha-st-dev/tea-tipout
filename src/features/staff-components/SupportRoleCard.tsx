@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react';
+import { entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { Field, MoneyField } from '@/components/ui/field';
@@ -120,6 +121,7 @@ export const SupportRoleCard = ({
               <Form className="entry-form-grid staff-fields" aria-label={`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}>
                 <div className="staff-name-cell">
                   <Field
+                    id={entryId('support', employee.id)}
                     className="staff-main-field"
                     label={`Name for ${employee.name || ADD_ROLE_LABELS[role]}`}
                     value={employee.name}

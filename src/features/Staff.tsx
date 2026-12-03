@@ -1,3 +1,4 @@
+import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
@@ -138,9 +139,10 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
               onToggleKeepEqual={enabled => onChange(current => withKeepEqual(current, role, enabled))}
               onEdit={edit}
               onRemove={id => onChange(current => removeRosterSupport(current, id))}
-              onAdd={() => onChange(current => addSupportEmployee(
-                current, newSupport(role)
-              ))}
+              onAdd={() => {
+                const employee = newSupport(role);
+                addAndFocus(() => onChange(current => addSupportEmployee(current, employee)), entryId('support', employee.id));
+              }}
             />
           </WorkspaceGridItem>
         ))}

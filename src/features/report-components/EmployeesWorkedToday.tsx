@@ -1,5 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Plus, ChevronDown, Trash2 } from 'lucide-react';
+import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { CheckboxField } from '@/components/ui/checkbox-field';
@@ -36,10 +37,10 @@ export const EmployeesWorkedToday = ({ state, onChange, onAddServer }: Employees
     if (role === 'server') onAddServer();
     else if (role === 'misc') {
       const item = newMiscTipout();
-      onChange(current => ({ ...current, miscTipouts: [...(current.miscTipouts ?? []), item] }));
+      addAndFocus(() => onChange(current => ({ ...current, miscTipouts: [...(current.miscTipouts ?? []), item] })), entryId('misc', item.id));
     } else {
       const employee = newSupport(role);
-      onChange(current => addSupportEmployee(current, employee));
+      addAndFocus(() => onChange(current => addSupportEmployee(current, employee)), entryId('roster', employee.id));
     }
   };
   const toggle = (role: RosterRole, checked: boolean) => {
@@ -73,7 +74,7 @@ export const EmployeesWorkedToday = ({ state, onChange, onAddServer }: Employees
             {isOpen && (role === 'misc' ? <MiscTipoutGrid state={state} onChange={onChange} salesCents={salesCents} /> :
               <div className={`roster-name-grid${role === 'bartender' ? ' roster-name-grid--bar' : ''}`}>
                 {rows.map(person => <div key={person.id} className="roster-person">
-                  <Field label="Name" value={person.name} onChange={event => {
+                  <Field id={entryId('roster', person.id)} label="Name" value={person.name} onChange={event => {
                     const name = event.target.value;
                     if (role === 'server') onChange(current => ({ ...current, servers: current.servers.map(row => row.id === person.id ? { ...row, name } : row) }));
                     else onChange(current => updateSupportEmployee(current, person.id, { name }));
