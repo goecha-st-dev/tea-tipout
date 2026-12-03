@@ -442,3 +442,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 350px) {
   .brand-logo-frame { width: 3.3rem; height: 3.9rem; }
 }
+
+/* The original bee PNG is opaque, including its black outer corners.
+ * Clip the on-page emblem to its rounded silhouette; keep the app icon file intact. */
+.bee-emblem {
+  aspect-ratio: 1 / 1;
+  border-radius: 22%;
+  clip-path: inset(0 round 22%);
+  background: transparent;
+}
