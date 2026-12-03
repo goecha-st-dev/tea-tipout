@@ -260,6 +260,7 @@
 }
 @media (min-width: 641px) {
   .server-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .server-board-item .server-card-toggle { display: none; }
   .server-board-item.is-active { grid-column: auto; }
   .server-card-glance, .server-next-button { display: none; }
   .server-board-item .server-card-body { display: block !important; }
