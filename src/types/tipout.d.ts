@@ -42,6 +42,8 @@ interface SupportEmployee {
 }
 interface ServiceState {
   version: 6;
+  /** Missing means legacy waterfall; version 2 opts into whole-payout packing. */
+  tipoutAllocationVersion?: 2;
   date: string;
   handoffTime: string;
   serverSplit: SplitMode;
