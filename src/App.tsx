@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ArrowUp, Download } from 'lucide-react';
+import { ArrowRight, ArrowUp } from 'lucide-react';
 import { Layout, ServiceTotalsOverview, WorkflowHeader, WorkflowTabs } from '@/components';
 import { Button } from '@/components/ui/button';
 import { HistoryPanel, Reports, Results, Staff } from '@/features';
@@ -193,6 +193,8 @@ const App = () => {
           serviceDate={state.date}
           onDateChange={date => setState(current => ({ ...current, date }))}
           onNewService={() => replace(initialState())}
+          onBackup={exportBackup}
+          onImport={() => importRef.current?.click()}
         />
       }
     >
@@ -226,24 +228,14 @@ const App = () => {
         </div>
       )}
 
-      <div className="toolbar toolbar--backup no-print" role="group" aria-label="Backup and import">
-        <div className="toolbar-right">
-          <Button variant="ghost" size="sm" onClick={exportBackup}>
-            <Download size={15} aria-hidden="true" /> Backup
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => importRef.current?.click()}>
-            Import
-          </Button>
-          <input
-            ref={importRef}
-            type="file"
-            className="sr-only"
-            aria-label="Import JSON backup"
-            accept="application/json,.json"
-            onChange={(event) => { void importBackup(event.target.files?.[0]); }}
-          />
-        </div>
-      </div>
+      <input
+        ref={importRef}
+        type="file"
+        className="sr-only"
+        aria-label="Import JSON backup"
+        accept="application/json,.json"
+        onChange={(event) => { void importBackup(event.target.files?.[0]); }}
+      />
 
       <WorkflowTabs selected={tab} onSelect={setTab} />
 
