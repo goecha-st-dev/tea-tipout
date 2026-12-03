@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
+import { effectiveSupportRate } from '@/lib/analytics';
 import { standardSupportRate } from '@/lib/support-rates';
 import { withSupportRate, withoutSupportRate } from '@/lib/service-updates';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
@@ -42,6 +43,11 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
     host: { cents: result.totals.salesCents, label: 'Net sales' },
   };
 
+  const actualByRole = Object.fromEntries(ROLE_ORDER.map(role => [
+    role, result.employees.filter(employee => employee.role === role)
+      .reduce((sum, employee) => sum + employee.actualCents, 0),
+  ])) as Record<Role, number>;
+
   const poolByRole: Record<Role, number> = {
     busser: result.totals.busserPoolCents,
     runner: result.totals.runnerPoolCents,
@@ -62,8 +68,8 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
             onClick={() => setSelectedRole(role)}
           >
             <span>{SHORT_ROLE[role]}</span>
-            <strong>{usd(poolByRole[role])}</strong>
-            <small>{state.support.filter(person => person.role === role).length} staff</small>
+            <strong>{usd(actualByRole[role])}</strong>
+            <small>{effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.signatureQty)} effective</small>
           </button>
         ))}
       </nav>
@@ -81,6 +87,8 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
               employees={state.support.filter(person => person.role === role)}
               calculatedEmployees={result.employees}
               poolCents={poolByRole[role]}
+              actualCents={actualByRole[role]}
+              effectivePercentage={effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.signatureQty)}
               percentage={state.supportRateOverrides[role] ?? standardSupportRate(role, busserCount)}
               defaultPercentage={standardSupportRate(role, busserCount)}
               baseCents={baseByRole[role].cents}
