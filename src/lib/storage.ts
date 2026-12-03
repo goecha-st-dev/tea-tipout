@@ -74,7 +74,8 @@ const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: bo
     isStringMap(value.excludedSales) &&
     (legacy || isStringMap(value.excludedQuantities)) &&
     (!requireCocktailFood || typeof value.cocktailFoodSales === 'string') &&
-    (!requireSignatureUpgrade || typeof value.signatureUpgradeQty === 'string');
+    (!requireSignatureUpgrade || typeof value.signatureUpgradeQty === 'string') &&
+    (value.caviarQty === undefined || typeof value.caviarQty === 'string');
 };
 
 const isSupportEmployee = (value: unknown): boolean =>
@@ -157,7 +158,12 @@ const preserveSupportDistribution = (staff: SupportEmployee[]): Record<Role, boo
 
 /** Upgrade saved v1-v5 services, history and backups while retaining historical sales. */
 export const normalizeState = (value: unknown): ServiceState | null => {
-  if (validState(value)) return value;
+  if (validState(value)) {
+    // Older version-6 drafts/history predate caviar; upgrade the field in place.
+    return value.servers.every(server => server.caviarQty !== undefined)
+      ? value
+      : { ...value, servers: value.servers.map(server => ({ ...server, caviarQty: server.caviarQty ?? '' })) };
+  }
   if (!isRecord(value)) return null;
 
   let oldV5: Record<string, unknown>;
@@ -233,6 +239,7 @@ export const normalizeState = (value: unknown): ServiceState | null => {
     servers: (oldV5.servers as Array<Record<string, unknown>>).map(server => ({
       ...server,
       signatureUpgradeQty: '',
+      caviarQty: '',
     })),
   };
   return validState(upgraded) ? upgraded : null;
@@ -379,6 +386,7 @@ export const settlementCsv = (
     [state.date, 'ALL SERVERS', 'Signature tea quantity', '', '', totals.signatureQty],
     [state.date, 'ALL SERVERS', 'Standard signature item quantity', '', '', totals.signatureStandardQty],
     [state.date, 'ALL SERVERS', 'Upgraded signature item quantity', '', '', totals.signatureUpgradeQty],
+    [state.date, 'ALL SERVERS', 'Caviar service quantity', '', '', totals.caviarQty],
     [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.signatureQty, '0.30 per item'],
     [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), '', rates.runner],
