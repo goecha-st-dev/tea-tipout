@@ -8,11 +8,12 @@ interface Props {
   message: string;
   confirmLabel: string;
   onConfirm: () => void;
+  intent?: 'destructive' | 'normal';
   onCancel: () => void;
 }
 
 /** Persistent, toast-shaped confirmation. The safe action receives focus first. */
-export function ConfirmationToast({ title, message, confirmLabel, onConfirm, onCancel }: Props) {
+export function ConfirmationToast({ title, message, confirmLabel, onConfirm, onCancel, intent = 'destructive' }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const messageId = useId();
@@ -38,7 +39,7 @@ export function ConfirmationToast({ title, message, confirmLabel, onConfirm, onC
       </div>
       <div className="confirmation-toast-actions">
         <div ref={cancel}><Button size="sm" variant="outline" onClick={onCancel}>Cancel</Button></div>
-        <Button size="sm" variant="danger" onClick={onConfirm}>{confirmLabel}</Button>
+        <Button size="sm" variant={intent === 'destructive' ? 'danger' : 'default'} onClick={() => { dialog.current?.close(); onConfirm(); }}>{confirmLabel}</Button>
       </div>
     </dialog>
   );

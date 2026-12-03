@@ -19,3 +19,15 @@
 .confirmation-toast-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
 .confirmation-toast-actions button { min-height: 2.75rem; }
 @media print { .confirmation-toast { display: none !important; } }
+
+@media screen {
+  .confirmation-toast {
+    inset: auto 0 max(5.8rem, calc(env(safe-area-inset-bottom) + 5rem)) 0;
+    border-radius: 1.2rem;
+    border-color: var(--tea-glass-edge, var(--tea-outline));
+    background: var(--tea-glass-sheen, none), var(--tea-panel);
+    box-shadow: 0 16px 48px rgb(0 0 0 / 22%), inset 0 1px 1px rgb(255 255 255 / 55%);
+  }
+  .confirmation-toast-actions button { min-height: 44px; }
+  .confirmation-toast-copy p { white-space: pre-line; }
+}
