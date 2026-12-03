@@ -40,7 +40,7 @@ export const WorkflowHeader = ({
       <div className="brand">
         <div className="brand-logo-frame">
           <img
-            className="brand-logo"
+            className="brand-logo bee-emblem"
             src={`${import.meta.env.BASE_URL}bee.png`}
             alt="Tipout Studio bee emblem"
             width={72}

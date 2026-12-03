@@ -13,7 +13,7 @@ interface HomeScreenProps {
 }
 export const HomeScreen = ({ date, canResume, canOpenHistory, onResume, onNewService, onImport, onHistory }: HomeScreenProps) => (
   <section className="tipout-home" aria-labelledby="get-started">
-    <img className="tipout-home-logo" src={`${import.meta.env.BASE_URL}bee.png`} width={144} height={144} alt="Tipout Studio bee emblem" loading="eager" decoding="async" />
+    <img className="tipout-home-logo bee-emblem" src={`${import.meta.env.BASE_URL}bee.png`} width={144} height={144} alt="Tipout Studio bee emblem" loading="eager" decoding="async" />
     <span className="eyebrow">{APP_TEXT.title}</span>
     <h1 id="get-started">Get started</h1>
     <div className="tipout-home-actions">
