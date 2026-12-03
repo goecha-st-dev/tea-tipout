@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/confirmation';
 import { miscFieldId } from '@/lib/validation-targets';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
@@ -36,8 +37,8 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
           <Choice label="Calculation" value={item.mode} onChange={event => edit(item.id, { mode: event.target.value as MiscTipoutMode })}>
             <option value="fixed">Fixed amount</option><option value="percentage">% of net sales</option><option value="quantity">Qty × amount</option>
           </Choice>
-          <Button variant="ghost" size="sm" aria-label="Remove miscellaneous recipient" onClick={() => {
-            if (window.confirm(grouped ? 'Remove this recipient? The shared payout will be divided among the remaining recipients.' : 'Remove this miscellaneous payout?')) onChange(current => ({ ...current, miscTipouts: removeMiscTipout(current.miscTipouts ?? [], item.id) }));
+          <Button variant="ghost" size="sm" aria-label="Remove miscellaneous recipient" onClick={async () => {
+            if (await confirmAction(grouped ? 'Remove this recipient? The shared payout will be divided among the remaining recipients.' : 'Remove this miscellaneous payout?')) onChange(current => ({ ...current, miscTipouts: removeMiscTipout(current.miscTipouts ?? [], item.id) }));
           }}><Trash2 size={16} aria-hidden="true" /></Button>
         </div>
         {labels.has(item.id) && <small className="roster-duplicate">{labels.get(item.id)} · Possible duplicate</small>}
@@ -53,16 +54,16 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
           {!grouped && matches.length > 1 && <Choice label="Matching recipient" value={target?.id ?? ''} onChange={event => setSplitTargets(current => ({ ...current, [item.id]: event.target.value }))}>
             {matches.map(other => <option key={other.id} value={other.id}>{other.name || 'Unnamed recipient'}{other.roleLabel ? ' · ' + other.roleLabel : ''}</option>)}
           </Choice>}
-          <CheckboxField label="Split matching payouts" checked={grouped} onChange={event => {
+          <CheckboxField label="Split matching payouts" checked={grouped} onChange={async event => {
             if (event.target.checked) {
               if (!target) return;
               const otherShare = shares.get(target.id);
               const pool = otherShare && !otherShare.error ? usd(otherShare.poolCents) : 'the existing amount';
-              if (!window.confirm(`Share ${target.name || 'this recipient'}'s ${pool} payout equally? This replaces this entry's own calculation with one shared pool.`)) return;
+              if (!await confirmAction(`Share ${target.name || 'this recipient'}'s ${pool} payout equally? This replaces this entry's own calculation with one shared pool.`)) return;
               const groupId = newId();
               onChange(current => ({ ...current, miscTipouts: joinMiscSplit(current.miscTipouts ?? [], item.id, target.id, groupId) }));
             } else {
-              if (!window.confirm('Stop sharing this payout? Enter an independent amount afterward. The original pool stays with the remaining recipients.')) return;
+              if (!await confirmAction('Stop sharing this payout? Enter an independent amount afterward. The original pool stays with the remaining recipients.')) return;
               onChange(current => ({ ...current, miscTipouts: leaveMiscSplit(current.miscTipouts ?? [], item.id) }));
             }
           }} />

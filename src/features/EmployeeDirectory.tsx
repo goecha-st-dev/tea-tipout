@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/confirmation';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Plus, Trash2, UsersRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -63,8 +64,8 @@ export function EmployeeDirectory({ state, onChange, mode, onAdded }: Props) {
       {manage && <ul className="settings-outlet-list">
         {names.map(n => <li key={n} className="flex items-center justify-between gap-2">
           <span>{n}</span>
-          <Button variant="ghost" size="sm" aria-label={`Remove saved name ${n}`} onClick={() => {
-            if (window.confirm(`Remove ${n} from saved names? Existing service entries will not change.`)) onChange(current => removeEmployeeName(current, role, n));
+          <Button variant="ghost" size="sm" aria-label={`Remove saved name ${n}`} onClick={async () => {
+            if (await confirmAction(`Remove ${n} from saved names? Existing service entries will not change.`)) onChange(current => removeEmployeeName(current, role, n));
           }}><Trash2 size={16} aria-hidden="true" /></Button>
         </li>)}
       </ul>}
@@ -76,8 +77,8 @@ export function EmployeeDirectory({ state, onChange, mode, onAdded }: Props) {
         <Button size="sm" disabled={!canSave} onClick={() => add(name)}><Plus size={16} aria-hidden="true" /> {manage ? 'Save name' : 'Save & add'}</Button>
       </div>}
       {manage && <div className="mt-2">
-        <Button size="sm" variant="outline" onClick={() => {
-          if (window.confirm('Restore default employee names? Custom saved names will be replaced. Today’s roster and saved reports will not change.')) {
+        <Button size="sm" variant="outline" onClick={async () => {
+          if (await confirmAction('Restore default employee names? Custom saved names will be replaced. Today’s roster and saved reports will not change.')) {
             onChange(current => ({ ...current, employeeDirectory: defaultEmployeeDirectory() }));
           }
         }}>Restore defaults</Button>

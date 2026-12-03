@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/confirmation';
 import type { Dispatch, SetStateAction, ReactNode } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -48,7 +49,7 @@ export function RunnerPoolCard({state,result,onChange,percentage,hasOverride,onP
     {people.map(person=>{
       const calculated=result.employees.find(item=>item.id===person.id);
       return <div className="runner-pool-person" key={person.id}>
-        <div className="runner-pool-name"><Field id={entryId('support',person.id)} label="Name" value={person.name} onChange={event=>onChange(current=>updateSupportEmployee(current,person.id,{name:event.target.value}))}/><Button size="sm" variant="ghost" aria-label={'Remove '+(person.name||'runner')} onClick={()=>{if(window.confirm('Remove this runner?')) onChange(current=>removeRosterSupport(current,person.id));}}><Trash2 size={18}/></Button></div>
+        <div className="runner-pool-name"><Field id={entryId('support',person.id)} label="Name" value={person.name} onChange={event=>onChange(current=>updateSupportEmployee(current,person.id,{name:event.target.value}))}/><Button size="sm" variant="ghost" aria-label={'Remove '+(person.name||'runner')} onClick={async()=>{if(await confirmAction('Remove this runner?', { title: 'Remove runner?', confirmLabel: 'Remove runner' })) onChange(current=>removeRosterSupport(current,person.id));}}><Trash2 size={18}/></Button></div>
         <div id={supportFieldId(person.id,'eligibility')} tabIndex={-1} className="runner-pool-eligibility">
           {(['tea','food'] as const).map(pool=>{
             const checked=runnerEligibility(person,pool);
