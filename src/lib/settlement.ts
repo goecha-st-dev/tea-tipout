@@ -6,7 +6,7 @@ import { duplicateDisplayNames } from './employee-names.ts';
 import { allocate, cents, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints, signatureRunnerTipoutCents } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
-import { directTransfers } from './transfers.ts';
+import { rebalanceWaterfall } from './waterfall-rebalance.ts';
 import { allocateSupportPaydown } from './support-paydown.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
@@ -205,7 +205,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const orderedRecipients = [...ROLE_ORDER.flatMap(role => state.support.filter(person => person.role === role)), ...(state.miscTipouts ?? [])]
     .map(staff => employeeById.get(staff.id))
     .filter((employee): employee is CalculatedEmployee => employee !== undefined);
-  const { paid, assignments } = allocateSupportPaydown(parsed, targets, orderedRecipients);
+  const initialWaterfall = allocateSupportPaydown(parsed, targets, orderedRecipients);
+  const { paid, assignments, transfers } = rebalanceWaterfall(parsed, targets, initialWaterfall);
   if (sum(paid) !== supportCents ||
       sum(assignments.map(payment => payment.cents)) !== supportCents ||
       employees.some(person => {
@@ -216,12 +217,6 @@ export function calculateSettlement(state: ServiceState): Settlement {
     addIssue('Support payments failed reconciliation.');
   }
 
-  const balances = parsed.map((server, index) => ({
-    id: server.id,
-    balance: server.tips - paid[index]! - targets[index]!,
-  }));
-  // Direct transfers only: no pass-through servers and no unnecessary relays.
-  const transfers = directTransfers(balances);
   const serverSettlements: ServerSettlement[] = parsed.map((server, i) => {
     const transferInCents = sum(transfers.filter(t => t.toId === server.id).map(t => t.cents));
     const transferOutCents = sum(transfers.filter(t => t.fromId === server.id).map(t => t.cents));
