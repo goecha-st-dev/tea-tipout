@@ -3,6 +3,7 @@ import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid
 import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
 import { standardSupportRate } from '@/lib/support-rates';
+import { withSupportRate, withoutSupportRate } from '@/lib/service-updates';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
 import './staff-components/staff-components.css';
 
@@ -85,15 +86,8 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
           baseCents={baseByRole[role].cents}
           baseLabel={baseByRole[role].label}
           hasOverride={state.supportRateOverrides[role] !== undefined}
-          onPercentageChange={percentage => onChange({
-            ...state,
-            supportRateOverrides: { ...state.supportRateOverrides, [role]: percentage },
-          })}
-          onResetPercentage={() => {
-            const next = { ...state.supportRateOverrides };
-            delete next[role];
-            onChange({ ...state, supportRateOverrides: next });
-          }}
+          onPercentageChange={percentage => onChange(withSupportRate(state, role, percentage))}
+          onResetPercentage={() => onChange(withoutSupportRate(state, role))}
           divideByHours={state.supportSplitByHours[role]}
           onToggleHours={enabled => onChange({
             ...state,
