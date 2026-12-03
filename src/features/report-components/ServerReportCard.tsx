@@ -11,7 +11,6 @@ interface ServerReportCardProps {
   server: ServerReport;
   index: number;
   drinks: DrinkPreset[];
-  canRemove: boolean;
   expanded: boolean;
   onToggle: () => void;
   onNext?: () => void;
@@ -41,7 +40,6 @@ export const ServerReportCard = ({
   server,
   index,
   drinks,
-  canRemove,
   expanded,
   onToggle,
   onNext,
@@ -57,7 +55,7 @@ export const ServerReportCard = ({
 
   return (
     <SectionCard
-      title={server.name.trim() || `Server ${index + 1} report`}
+      title={server.name.trim() || `Server ${index + 1}`}
 
       icon={ReceiptText}
       action={
@@ -80,7 +78,6 @@ export const ServerReportCard = ({
           <Button
             variant="ghost"
             aria-label={`Remove ${server.name || `Server ${index + 1}`}`}
-            disabled={!canRemove}
             onClick={onRemove}
           >
             <Trash2 size={17} aria-hidden="true" />
