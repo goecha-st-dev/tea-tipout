@@ -64,16 +64,15 @@ export function allocateSupportPaydown(
     }
 
     const firstAmount = capacity(first);
-    assign(first, employee, firstAmount);
-
     const second = nextAvailable(first + 1);
     if (second < 0) {
-      // No later server has surplus. Incoming transfers will fund this
-      // remainder, rather than splitting a payout across three servers.
-      assign(first, employee, amount - firstAmount);
+      // Keep one instruction when no later server has surplus.
+      // A direct incoming transfer covers any resulting shortfall.
+      assign(first, employee, amount);
       continue;
     }
 
+    assign(first, employee, firstAmount);
     assign(second, employee, amount - firstAmount);
     index = second;
   }
