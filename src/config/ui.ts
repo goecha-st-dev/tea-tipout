@@ -50,7 +50,7 @@ export const REPORT_FIELDS: ReadonlyArray<{
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   busser: 'Default (number of bussers + 1)% of net sales. You can edit the percentage.',
-  runner: '$0.30 per standard and upgraded tea item (plus caviar under new runner rules), and an adjustable percentage of cocktail food sales.',
+  runner: '$0.30 per standard and upgraded tea item and caviar, and an adjustable percentage of cocktail food sales.',
   bartender: 'Adjustable percentage of liquor sales after excluded cocktails.',
   host: 'Adjustable percentage of net sales. Split equally unless Divide by hours is enabled.',
 };

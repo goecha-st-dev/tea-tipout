@@ -5,7 +5,7 @@ import { roleAbsent } from './attendance.ts';
 import { miscShares } from './misc-tipouts.ts';
 import { duplicateDisplayNames } from './employee-names.ts';
 import { allocate, cents, hourUnits, numberOf } from './money.ts';
-import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints, signatureRunnerTipoutCents } from './support-rates.ts';
+import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 import { rebalanceWaterfall } from './waterfall-rebalance.ts';
 import { allocateSupportPaydown } from './support-paydown.ts';
@@ -13,44 +13,6 @@ import { allocateSupportPaydown } from './support-paydown.ts';
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const ROLES = ROLE_ORDER;
-
-/** Tea and cocktail food pools use independent weights. Keep legacy penny allocation
- * when both pools have identical eligibility and weighting. */
-export function runnerShares(
-  staff: SupportEmployee[], teaCents: number, foodCents: number,
-  teaByHours: boolean, foodByHours: boolean,
-  readHours: (value: string, label: string, person: SupportEmployee) => number, errors: string[],
-): number[] {
-  const hours = staff.map(person => {
-    if (!teaByHours && (!foodByHours || person.runnerTeaOnly)) return null;
-    if (!person.eligibleHours.trim()) return null;
-    const errorCount = errors.length;
-    const units = readHours(person.eligibleHours, `${person.name || 'runner'} eligible hours`, person);
-    return errors.length === errorCount ? units : null;
-  });
-  const weightsForPool = (poolCents: number, byHours: boolean, eligible: boolean[], pool: 'tea' | 'food'): number[] => {
-    const equalWeights = eligible.map(value => value ? 1 : 0);
-    if (poolCents === 0 || !byHours) return equalWeights;
-    const hourlyWeights = eligible.map((value, index) => value ? hours[index] ?? 0 : 0);
-    const incomplete = eligible.some((value, index) => value && hours[index] === null);
-    if (equalWeights.some(Boolean) && (incomplete || !hourlyWeights.some(Boolean))) {
-      errors.push(pool === 'tea'
-        ? 'Enter eligible hours for signature tea runners or turn off Tea by hours.'
-        : 'Enter eligible hours for cocktail food runners or turn off Food by hours.');
-      // A provisional equal split conserves the pool while finalization stays blocked.
-      return equalWeights;
-    }
-    return hourlyWeights;
-  };
-  const teaWeights = weightsForPool(teaCents, teaByHours, staff.map(() => true), 'tea');
-  const foodEligibility = staff.map(person => !person.runnerTeaOnly);
-  const foodWeights = weightsForPool(foodCents, foodByHours, foodEligibility, 'food');
-  if (foodCents > 0 && !foodEligibility.some(Boolean)) errors.push('Add an eligible cocktail food runner or set the food tipout rate to 0%.');
-  if (teaWeights.every((weight, index) => weight === foodWeights[index])) return allocate(teaCents + foodCents, teaWeights);
-  const tea = allocate(teaCents, teaWeights);
-  const food = allocate(foodCents, foodWeights);
-  return tea.map((amount, index) => amount + food[index]!);
-}
 
 /** Pure calculation: never saves data, makes network calls, or moves money. */
 export function calculateSettlement(state: ServiceState): Settlement {
@@ -130,8 +92,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
   }
   const eligibleLiquor = Math.max(0, liquor - excluded);
   const busserCount = state.support.filter(e => e.role === 'busser').length;
-  const runnerTeaQty = runnerTeaQuantity(state,signatureQty,caviarQty);
-  const runnerTeaPoolCents = roleAbsent(state,'runner') ? 0 : runnerTeaPool(state,signatureQty,caviarQty);
+  const runnerTeaQty = runnerTeaQuantity(signatureQty,caviarQty);
+  const runnerTeaPoolCents = roleAbsent(state,'runner') ? 0 : runnerTeaPool(signatureQty,caviarQty);
   const runnerFoodPoolCents = roleAbsent(state,'runner') ? 0 : percentageTipoutCents(food,rateBasisPoints.runner);
   const pools: Record<Role, number> = {
     busser: busserCount ? percentageTipoutCents(sales, rateBasisPoints.busser) : 0,
@@ -156,24 +118,15 @@ export function calculateSettlement(state: ServiceState): Settlement {
     if (role !== 'runner' && divideByHours && pools[role] > 0 && sum(weights) === 0) {
       addIssue(`Enter eligible hours for ${role} recipients or turn off Divide by hours.`, employeeLoc(staff[0]!,'hours','Eligible hours'));
     }
-    const runnerErrors: string[] = [];
-    const runnerLocations = new Map<number, ValidationLocation>();
-    const independent = role === 'runner' && state.runnerPoolsV2 ? independentRunnerShares(staff,runnerTeaPoolCents,runnerFoodPoolCents,state.runnerTeaSplitByHours ?? divideByHours,divideByHours,(message,person,field) => addIssue(message,person && field ? employeeLoc(person,field,field === 'teaHours' ? 'Tea hours' : field === 'foodHours' ? 'Cocktail food hours' : 'Eligibility') : supportLocation(role,'Food runners · Eligibility'))) : undefined;
-    const shares = independent ? independent.tea.map((value,index)=>value+independent.food[index]!) : role === 'runner'
-      ? runnerShares(staff, signatureRunnerTipoutCents(signatureQty), percentageTipoutCents(food, rateBasisPoints.runner),
-          state.runnerTeaSplitByHours ?? divideByHours, divideByHours, (value,label,person) => {
-            try { return hourUnits(value,label); } catch (error) {
-              runnerLocations.set(runnerErrors.length,employeeLoc(person,'hours','Eligible hours'));
-              runnerErrors.push((error as Error).message); return 0;
-            }
-          }, runnerErrors)
+    const independent = role === 'runner'
+      ? independentRunnerShares(staff, runnerTeaPoolCents, runnerFoodPoolCents, state.runnerTeaSplitByHours ?? divideByHours, divideByHours,
+          (message, person, field) => addIssue(message, person && field
+            ? employeeLoc(person, field, field === 'teaHours' ? 'Tea hours' : field === 'foodHours' ? 'Cocktail food hours' : 'Eligibility')
+            : supportLocation(role, 'Food runners · Eligibility')))
+      : undefined;
+    const shares = independent
+      ? independent.tea.map((value, index) => value + independent.food[index]!)
       : allocate(pools[role], weights);
-    for (const [index,message] of runnerErrors.entries()) {
-      const location = runnerLocations.get(index);
-      const eligible = staff.filter(person => message.includes('signature tea') || !person.runnerTeaOnly);
-      const missing = eligible.find(person => !person.eligibleHours.trim());
-      addIssue(message, location ?? (missing && message.startsWith('Enter eligible hours') ? employeeLoc(missing,'hours','Eligible hours') : supportLocation(role,'Food runners · Tipout and eligibility')));
-    }
     for (const [index, employee] of staff.entries()) {
       if (!employee.name.trim()) addIssue(`Enter a name for each ${role} recipient.`, employeeLoc(employee,'name','Name'));
       const actual = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`, employeeLoc(employee,'payout','Payout'));

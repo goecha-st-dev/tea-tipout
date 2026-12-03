@@ -47,7 +47,7 @@ test('sample: formulas, whole support payments and equal server take-home', () =
     assert.equal(total(payments.map(a => a.cents)), emp.actualCents);
   }
 });
-test('caviar service quantities accumulate without inventing a tipout rate', () => {
+test('caviar service quantities contribute 30 cents per item', () => {
   const state = demoState();
   const baseline = calculateSettlement(state);
   state.servers[0].caviarQty = '2';
@@ -55,8 +55,11 @@ test('caviar service quantities accumulate without inventing a tipout rate', () 
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
   assert.equal(result.totals.caviarQty, 5);
-  assert.equal(result.totals.runnerPoolCents, baseline.totals.runnerPoolCents);
-  assert.equal(result.totals.supportCents, baseline.totals.supportCents);
+  assert.equal(result.totals.runnerPoolCents, baseline.totals.runnerPoolCents + 150);
+  assert.equal(result.totals.supportCents, baseline.totals.supportCents + 150);
+  assert.equal(result.totals.serverPoolCents, baseline.totals.serverPoolCents - 150);
+  assert.equal(result.totals.runnerFoodPoolCents, baseline.totals.runnerFoodPoolCents);
+  assert.equal(result.totals.supportCents + result.totals.serverPoolCents, result.totals.tipsCents);
   assert.ok(settlementCsv(state, result).includes('Caviar service quantity'));
   state.servers[0].caviarQty = '1.5';
   assert.ok(calculateSettlement(state).errors.some(error => error.includes('caviar service quantity') && error.includes('whole number')));
@@ -589,7 +592,7 @@ test('upgraded quantity is independent of standard quantity and contributes to t
   assert.equal(legacy.totals.signatureQty, 8);
   assert.equal(legacy.totals.signatureStandardQty, 3);
   assert.equal(legacy.totals.signatureUpgradeQty, 5);
-  assert.equal(legacy.totals.runnerTeaPoolCents, 240);
+  assert.equal(legacy.totals.runnerTeaPoolCents, 300);
   state.runnerPoolsV2 = true;
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);

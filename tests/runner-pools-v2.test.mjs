@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { demoState } from './fixtures.mjs';
 import { calculateSettlement } from '../src/lib/settlement.ts';
-import { upgradeRunnerPools } from '../src/lib/runner-pools.ts';
 import { normalizeState, settlementCsv } from '../src/lib/storage.ts';
 import { parseBackup } from '../src/lib/backup-security.ts';
 import { outletBackup } from '../src/lib/outlets.ts';
@@ -10,7 +9,7 @@ import { outletBackup } from '../src/lib/outlets.ts';
 test('independent runner pools with tea-only and both, distinct hours and caviar',()=>{
  const old=demoState(); old.servers[0].caviarQty='1';
  const legacy=calculateSettlement(old);
- const state=upgradeRunnerPools(old);
+ const state=structuredClone(old);
  state.runnerTeaSplitByHours=true;
  state.supportSplitByHours.runner=false;
  const runners=state.support.filter(p=>p.role==='runner');
@@ -21,7 +20,7 @@ test('independent runner pools with tea-only and both, distinct hours and caviar
  assert.equal(r.totals.runnerTeaQty,55);
  assert.equal(r.totals.runnerTeaPoolCents,1650);
  assert.equal(r.totals.runnerFoodPoolCents,1000);
- assert.equal(r.totals.runnerPoolCents,legacy.totals.runnerPoolCents+30);
+ assert.equal(r.totals.runnerPoolCents,legacy.totals.runnerPoolCents);
  const shares=r.employees.filter(p=>p.role==='runner');
  assert.deepEqual(shares.map(p=>[p.runnerTeaCents,p.runnerFoodCents]),[[1238,0],[412,1000]]);
  assert.equal(shares.reduce((s,p)=>s+p.actualCents,0),2650);
@@ -35,4 +34,19 @@ test('independent runner pools with tea-only and both, distinct hours and caviar
  assert.deepEqual(next.employees.filter(p=>p.role==='runner').map(p=>[p.runnerTeaCents,p.runnerFoodCents]),[[0,200],[1650,800]]);
  runners[1].runnerTeaHours='';
  assert.ok(calculateSettlement(state).issues.some(i=>i.location?.fieldId==='support-'+runners[1].id+'-teaHours'));
+});
+
+test('cocktail food percentage is independent of tea items and old rule flag',()=>{
+ const state=demoState();
+ state.runnerPoolsV2=false;
+ const before=calculateSettlement(state);
+ state.servers[0].signatureUpgradeQty='5';
+ state.servers[0].caviarQty='2';
+ const after=calculateSettlement(state);
+ assert.deepEqual(after.errors,[]);
+ assert.equal(after.totals.runnerFoodPoolCents,before.totals.runnerFoodPoolCents);
+ assert.equal(after.totals.runnerTeaPoolCents,before.totals.runnerTeaPoolCents+210);
+ assert.equal(after.totals.runnerPoolCents,after.totals.runnerTeaPoolCents+after.totals.runnerFoodPoolCents);
+ state.runnerPoolsV2=true;
+ assert.deepEqual(calculateSettlement(state),after);
 });

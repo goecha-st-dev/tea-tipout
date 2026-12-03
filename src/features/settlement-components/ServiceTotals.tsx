@@ -44,7 +44,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
   const busserCount = state.support.filter(person => person.role === 'busser').length;
   const roleFormula: Record<Role, string> = {
     busser: `${rate('busser')} of net sales (default: ${busserCount + 1}%)`,
-    runner: `$0.30 × ${state.runnerPoolsV2 ? 'tea and caviar qty' : 'signature qty'} + ${rate('runner')} of cocktail food sales`,
+    runner: `$0.30 × tea and caviar qty + ${rate('runner')} of cocktail food sales`,
     bartender: `${rate('bartender')} of liquor sales after cocktail exclusions`,
     host: `${rate('host')} of net sales`,
   };
