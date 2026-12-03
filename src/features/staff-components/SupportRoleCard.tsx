@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { LocationErrors } from '@/components/ui/validation';
+import { supportFieldId } from '@/lib/validation-targets';
 import { entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
@@ -69,6 +71,7 @@ export const SupportRoleCard = ({
           <strong>{usd(baseCents)}</strong>
         </div>
       </div>
+      <LocationErrors id={`support-title-${role}`} />
       {fixedTipout && (
         <div className="support-fixed-tipout">
           <span>{fixedTipout.label}</span>
@@ -146,6 +149,7 @@ export const SupportRoleCard = ({
                     onAddOutlet={name => bartenderOptions.onAddOutlet(employee.id, name)} />
                 )}
                 <MoneyField
+                  id={supportFieldId(employee.id,'payout')}
                   className="staff-main-field"
                   label={`Total payout for ${employee.name || ADD_ROLE_LABELS[role]}`}
                   value={employee.override}
@@ -164,6 +168,7 @@ export const SupportRoleCard = ({
                 )}
                 {requiresHours(employee) && (
                   <Field
+                    id={supportFieldId(employee.id,'hours')}
                     className={runnerOptions ? "runner-hours-field" : bartenderOptions ? "staff-main-field bartender-hours" : undefined}
                     label={runnerOptions ? "Hours" : bartenderOptions ? `Hours for ${employee.name || "bartender"}` : "Eligible hours"}
                     value={employee.eligibleHours}

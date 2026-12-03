@@ -17,6 +17,8 @@ interface WorkflowContentProps {
   onCloseExport: () => void;
   onOpenExport: () => void;
   onFinalize: () => boolean;
+  validationRequest: ValidationLocation | null;
+  onFix: (location: ValidationLocation) => void;
   onOpenHistory: (selected: ServiceState) => void;
   onDeleteHistory: (id: string) => void;
 }
@@ -25,7 +27,7 @@ interface WorkflowContentProps {
 export const WorkflowContent = ({
   tab, settingsOpen, exportOpen, state, result, history,
   onChange, onAdvance, onCloseSettings, onCloseExport, onOpenExport, onFinalize,
-  onOpenHistory, onDeleteHistory,
+  onOpenHistory, onDeleteHistory, validationRequest, onFix,
 }: WorkflowContentProps) => {
   if (exportOpen) {
     return <ExportPanel state={state} result={result} history={history} onClose={onCloseExport} />;
@@ -38,7 +40,7 @@ export const WorkflowContent = ({
     case 'reports':
       return (
         <>
-          <Reports state={state} onChange={onChange} />
+          <Reports state={state} onChange={onChange} validationRequest={validationRequest} />
           {state.servers.length > 0 && (
             <div className="next-row">
               <Button onClick={() => onAdvance('staff')}>
@@ -51,7 +53,7 @@ export const WorkflowContent = ({
     case 'staff':
       return (
         <>
-          <Staff state={state} onChange={onChange} result={result} />
+          <Staff state={state} onChange={onChange} result={result} validationRequest={validationRequest} />
           <div className="next-row">
             <Button onClick={() => onAdvance('settlement')}>
               View settlement <ArrowRight size={16} aria-hidden="true" />
@@ -60,7 +62,7 @@ export const WorkflowContent = ({
         </>
       );
     case 'settlement':
-      return <Results state={state} result={result} onChange={onChange} onFinalize={onFinalize} onExport={onOpenExport} />;
+      return <Results state={state} result={result} onChange={onChange} onFinalize={onFinalize} onExport={onOpenExport} onFix={onFix} />;
     case 'history':
       return <HistoryPanel items={history} onOpen={onOpenHistory} onDelete={onDeleteHistory} />;
   }

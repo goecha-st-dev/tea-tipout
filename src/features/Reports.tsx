@@ -2,6 +2,7 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 import { ChevronDown, Martini, Plus } from 'lucide-react';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { toggleDisclosure } from '@/lib/disclosure-state';
+import { LocationErrors, useValidationJump } from '@/components/ui/validation';
 import { Button } from '@/components/ui/button';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
@@ -15,10 +16,15 @@ import './report-components/report-components.css';
 interface ReportsProps {
   state: ServiceState;
   onChange: Dispatch<SetStateAction<ServiceState>>;
+  validationRequest?: ValidationLocation | null;
 }
 
-export const Reports = ({ state, onChange }: ReportsProps) => {
+export const Reports = ({ state, onChange, validationRequest }: ReportsProps) => {
   const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
+  useValidationJump(validationRequest,'reports',location => {
+    if (location.serverId) setExpandedServerIds(current => new Set([...current,location.serverId!]));
+    if (location.catalog) { const catalog = document.getElementById('cocktail-catalog'); if (catalog instanceof HTMLDetailsElement) catalog.open = true; }
+  });
   const serverIds = state.servers.map(server => server.id);
 
   const editCocktail = (id: string, values: Partial<Pick<DrinkPreset, 'name' | 'price'>>) => {
@@ -92,7 +98,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
     <div className="space-y-4">
       <EmployeesWorkedToday state={state} onChange={onChange} onAddServer={() => addServer('roster')} />
       {state.servers.length > 0 && (
-        <details className="cocktail-catalog-details">
+        <details id="cocktail-catalog" className="cocktail-catalog-details">
           <summary>
             <span>
               <strong className="cocktail-section-title">
@@ -115,7 +121,8 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
         </details>
       )}
 
-      <section aria-label="Server reports">
+      <section id="server-report-list" tabIndex={-1} aria-label="Server reports">
+        <LocationErrors id="server-report-list" />
         <div className="server-board-heading">
           <div>
             <h2>Server reports</h2>

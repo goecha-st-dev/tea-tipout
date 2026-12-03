@@ -1,6 +1,7 @@
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { flushSync } from 'react-dom';
 import { CategoryNavigation } from '@/components/ui/category-navigation';
+import { useValidationJump } from '@/components/ui/validation';
 import { Button } from '@/components/ui/button';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
@@ -19,6 +20,7 @@ interface StaffProps {
   state: ServiceState;
   onChange: Dispatch<SetStateAction<ServiceState>>;
   result: Settlement;
+  validationRequest?: ValidationLocation | null;
 }
 
 const SHORT_ROLE: Record<PayoutRole, string> = {
@@ -29,10 +31,11 @@ const SHORT_ROLE: Record<PayoutRole, string> = {
   host: 'Hosts',
 };
 
-export const Staff = ({ state, onChange, result }: StaffProps) => {
+export const Staff = ({ state, onChange, result, validationRequest }: StaffProps) => {
   const [selectedRole, setSelectedRole] = useState<PayoutRole>(() =>
     ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? (state.miscTipouts?.length ? 'misc' : 'busser')
   );
+  useValidationJump(validationRequest,'staff',location => { if (location.role) setSelectedRole(location.role); });
   const [rateDrafts, setRateDrafts] = useState<Partial<Record<Role, string>>>({});
   const edit = (id: string, changes: Partial<SupportEmployee>) => {
     onChange(current => updateSupportEmployee(current, id, changes));
