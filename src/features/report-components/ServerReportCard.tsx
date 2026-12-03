@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, ReceiptText, Trash2 } from 'lucide-react';
+import { ArrowRight, ChevronDown, ReceiptText, RotateCcw, Trash2 } from 'lucide-react';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { SectionCard } from '@/components/ui/section-card';
@@ -21,6 +21,7 @@ interface ServerReportCardProps {
   includeCaviar?: boolean;
   bartenderRate: string;
   onRemove: () => void;
+  onClearReport: () => void;
   onFieldChange: (field: ServerFieldKey, value: string) => void;
   onClearSavedExclusions: () => void;
   onExcludedChange: (
@@ -53,6 +54,7 @@ export const ServerReportCard = ({
   runnerAbsent,
   bartenderAbsent,
   onRemove,
+  onClearReport,
   onFieldChange,
   onClearSavedExclusions,
   onExcludedChange,
@@ -124,6 +126,9 @@ export const ServerReportCard = ({
           includeCaviar={includeCaviar}
           bartenderRate={bartenderRate}
         />
+        <Button variant="outline" size="sm" className="no-print" onClick={onClearReport}>
+          <RotateCcw size={16} aria-hidden="true" /> Clear report
+        </Button>
         {onNext && (
           <Button className="server-next-button" onClick={onNext}>
             Next server <ArrowRight size={16} aria-hidden="true" />
