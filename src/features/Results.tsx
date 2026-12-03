@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Printer, Share2, AlertCircle, CheckCircle2, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
+import { Printer, Share2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { usd } from '@/lib/money';
 import { allDisclosuresExpanded, toggleDisclosure } from '@/lib/disclosure-state';
+import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { Button } from '@/components/ui/button';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -60,7 +61,6 @@ export function Results({ state, result, onChange, onFinalize, onExport }: Props
 
   const serverIds = result.servers.map(server => server.id);
   const allExpanded = allDisclosuresExpanded(serverIds, expandedServerIds);
-  const noneExpanded = serverIds.every(id => !expandedServerIds.has(id));
 
   return (
     <div className="settlement-workspace">
@@ -92,24 +92,9 @@ export function Results({ state, result, onChange, onFinalize, onExport }: Props
             <h2>Server checkouts</h2>
             <small>Tap Details on any server to view its full receipt</small>
           </div>
-          <div className="settlement-grid-controls no-print" role="group" aria-label="Server checkout details">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={allExpanded}
-              onClick={() => setExpandedServerIds(new Set(serverIds))}
-            >
-              <ChevronsUpDown size={16} aria-hidden="true" /> Expand all
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={noneExpanded}
-              onClick={() => setExpandedServerIds(new Set())}
-            >
-              <ChevronsDownUp size={16} aria-hidden="true" /> Close all
-            </Button>
-          </div>
+          <BulkDisclosureActions label="Server checkout details" ids={serverIds} expanded={expandedServerIds}
+            onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
+            onCloseAll={() => setExpandedServerIds(new Set())} />
         </div>
         <WorkspaceGrid
           columns={allExpanded ? 'two' : 'three'}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toggleDisclosure, allDisclosuresExpanded } from '../src/lib/disclosure-state.ts';
+import { toggleDisclosure, allDisclosuresExpanded, anyDisclosureExpanded } from '../src/lib/disclosure-state.ts';
 
 test('expand all makes every checkout visible and close all returns to collapsed view', () => {
   const ids = ['server-a', 'server-b', 'server-c'];
@@ -27,4 +27,15 @@ test('expanding all responds to changed server roster without preserving phantom
   const current = new Set(['server-a', 'server-b']);
   assert.equal(allDisclosuresExpanded(['server-a', 'server-b', 'server-c'], current), false);
   assert.equal(allDisclosuresExpanded(['server-b'], current), true);
+});
+
+test('roster and report expansion states stay independent and ignore removed sections', () => {
+  const roster = new Set(['server','busser','bartender']);
+  const reports = new Set(['a','b']);
+  const closedRole = toggleDisclosure(roster,'bartender');
+  assert.equal(allDisclosuresExpanded(['server','busser'],closedRole),true);
+  assert.equal(anyDisclosureExpanded(['bartender'],closedRole),false);
+  assert.equal(allDisclosuresExpanded(['a','b'],reports),true);
+  assert.equal(anyDisclosureExpanded([],roster),false);
+  assert.equal(anyDisclosureExpanded(['host'],roster),false);
 });
