@@ -1,3 +1,5 @@
+import { LocationErrors } from '@/components/ui/validation';
+import { exclusionFieldId } from '@/lib/validation-targets';
 import { Field } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 import { cocktailTotalCents } from '@/lib/cocktails';
@@ -73,6 +75,7 @@ export const CocktailExclusions = ({
                 {drink.name || 'Unnamed cocktail'}
               </span>
               <Field
+                id={exclusionFieldId(server.id,drink.id)}
                 label="Qty"
                 aria-label={`${drink.name || 'Unnamed cocktail'} quantity`}
                 inputMode="numeric"
@@ -96,7 +99,8 @@ export const CocktailExclusions = ({
       </Form>
 
       {savedEntries.length > 0 && (
-        <div className="cocktail-legacy-note" role="note">
+        <div className="cocktail-legacy-note" role="note" id={`legacy-exclusions-${server.id}`} tabIndex={-1}>
+          <LocationErrors id={`legacy-exclusions-${server.id}`} />
           <span>Older dollar exclusions are included in the total.</span>
           <button
             type="button"

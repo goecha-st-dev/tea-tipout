@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Printer, Share2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ValidationList } from '@/components/ui/validation';
 import { checkoutTotals } from '@/lib/analytics';
 import { SaveCelebration } from '@/components/ui/save-celebration';
 import { usd } from '@/lib/money';
@@ -20,10 +21,11 @@ interface Props {
   onChange: (state: ServiceState) => void;
   onFinalize: () => boolean;
   onExport: () => void;
+  onFix: (location: ValidationLocation) => void;
 }
 
 /** The screen starts with compact actionable summaries; full detail is always printable. */
-export function Results({ state, result, onChange, onFinalize, onExport }: Props) {
+export function Results({ state, result, onChange, onFinalize, onExport, onFix }: Props) {
   const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
   const [showPayouts, setShowPayouts] = useState(false);
   const [showServerTotals, setShowServerTotals] = useState(true);
@@ -43,7 +45,7 @@ export function Results({ state, result, onChange, onFinalize, onExport }: Props
           <CardHeader><CardTitle><AlertCircle className="inline-icon" /> Resolve report errors</CardTitle></CardHeader>
           <CardContent>
             <p>Fix these entries before finalizing or exporting.</p>
-            <ul className="errors">{result.errors.map((error, index) => <li key={index}>{error}</li>)}</ul>
+            <ValidationList issues={result.issues} onFix={onFix} />
           </CardContent>
         </Card>
         <WorkspaceDisclosure

@@ -93,8 +93,11 @@ interface ServerSettlement {
   takeHomeCents: number;
   targetCents: number;
 }
+interface ValidationLocation { tab: 'reports' | 'staff'; label: string; fieldId: string; serverId?: string; role?: PayoutRole; catalog?: boolean }
+interface ValidationIssue { message: string; location?: ValidationLocation }
 interface Settlement {
   errors: string[];
+  issues: ValidationIssue[];
   totals: {
     salesCents: number;
     tipsCents: number;

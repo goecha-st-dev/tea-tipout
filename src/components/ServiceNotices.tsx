@@ -1,3 +1,4 @@
+import { ValidationList } from '@/components/ui/validation';
 import { Button } from '@/components/ui/button';
 
 interface ServiceNoticesProps {
@@ -5,17 +6,17 @@ interface ServiceNoticesProps {
   historyLocked: boolean;
   storageFailed: boolean;
   duplicateNames?: string[];
-  errorCount: number;
+  issues: readonly ValidationIssue[];
   hasServers: boolean;
   onDownloadDamaged: (kind: 'draft' | 'history') => void;
   onDiscardDamaged: (kind: 'draft' | 'history') => void;
-  onViewErrors: () => void;
+  onFix: (location: ValidationLocation) => void;
 }
 
 /** Shared data-integrity and validation messages; no storage logic here. */
 export const ServiceNotices = ({
-  draftLocked, historyLocked, storageFailed, duplicateNames = [], errorCount, hasServers,
-  onDownloadDamaged, onDiscardDamaged, onViewErrors,
+  draftLocked, historyLocked, storageFailed, duplicateNames = [], issues, hasServers,
+  onDownloadDamaged, onDiscardDamaged, onFix,
 }: ServiceNoticesProps) => (
   <>
     {draftLocked && (
@@ -43,12 +44,11 @@ export const ServiceNotices = ({
         {' '}Check the roster. Same-name employees are allowed.
       </div>
     )}
-    {errorCount > 0 && hasServers && (
-      <div className="notice no-print" role="status">
-        {errorCount} input issue{errorCount === 1 ? '' : 's'} to resolve before settlement.
-        <Button variant="ghost" size="sm" className="text-button" onClick={onViewErrors}>
-          View details
-        </Button>
+    {issues.length > 0 && hasServers && (
+      <div className="notice no-print">
+        <strong role="status">{issues.length} input issue{issues.length === 1 ? '' : 's'} to fix</strong>
+        <ValidationList issues={issues.slice(0,1)} onFix={onFix} />
+        {issues.length > 1 && <details><summary>Show {issues.length - 1} more</summary><ValidationList issues={issues.slice(1)} onFix={onFix} /></details>}
       </div>
     )}
   </>

@@ -4,6 +4,7 @@ import {
   Layout, ServiceNotices, ServiceTotalsOverview,
   WorkflowContent, WorkflowHeader, WorkflowTabs,
 } from '@/components';
+import { ValidationContext } from '@/components/ui/validation';
 import { Button } from '@/components/ui/button';
 import { useTipoutService } from '@/hooks/useTipoutService';
 import { newServiceState } from '@/lib/defaults';
@@ -17,6 +18,8 @@ const App = () => {
   const [hasStarted, setHasStarted] = useState(false);
   const [tab, setTab] = useState<WorkflowTab>('reports');
   const [utilityView, setUtilityView] = useState<'settings' | 'export' | null>(null);
+  const [validationRequest, setValidationRequest] = useState<ValidationLocation | null>(null);
+  const fixIssue = (location: ValidationLocation) => { setUtilityView(null); setTab(location.tab); setValidationRequest({ ...location }); };
   const importRef = useRef<HTMLInputElement>(null);
 
   const scrollToTop = () => {
@@ -25,6 +28,7 @@ const App = () => {
   };
   const advanceTo = (next: WorkflowTab) => {
     setUtilityView(null);
+    setValidationRequest(null);
     setTab(next);
     window.requestAnimationFrame(scrollToTop);
   };
@@ -63,11 +67,11 @@ const App = () => {
       historyLocked={service.historyLocked}
       storageFailed={service.storageFailed}
       duplicateNames={home ? [] : duplicateEmployeeGroups(service.state).map(group => group[0]!.name)}
-      errorCount={home ? 0 : service.result.errors.length}
+      issues={home ? [] : service.result.issues}
       hasServers={service.state.servers.length > 0}
       onDownloadDamaged={service.downloadDamaged}
       onDiscardDamaged={service.discardDamaged}
-      onViewErrors={() => advanceTo('settlement')}
+      onFix={fixIssue}
     />
   );
   const canResume = !service.draftLocked && (service.hasSavedDraft || hasStarted);
@@ -129,10 +133,12 @@ const App = () => {
         onUndo={service.undo}
         onSelect={next => {
           setUtilityView(null);
+          setValidationRequest(null);
           setTab(next);
         }}
       />
       <section className="app-content" aria-label={utilityView === 'export' ? 'Share and export' : utilityView === 'settings' ? 'Settings' : 'Workflow content'}>
+        <ValidationContext.Provider value={service.result.issues}>
         <WorkflowContent
           tab={tab}
           settingsOpen={utilityView === 'settings'}
@@ -148,10 +154,13 @@ const App = () => {
             setUtilityView('export');
             window.requestAnimationFrame(scrollToTop);
           }}
+          validationRequest={validationRequest}
+          onFix={fixIssue}
           onFinalize={service.finalize}
           onOpenHistory={next => replaceService(structuredClone(next))}
           onDeleteHistory={service.deleteHistory}
         />
+        </ValidationContext.Provider>
       </section>
     </Layout>
   );

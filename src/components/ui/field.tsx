@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { backspaceMoney, moneyFromDigits, moneyInputDisplayValue } from '@/lib/money';
+import { useFieldValidation } from './validation';
 import { cn } from '@/lib/utils';
 
 interface FieldFrameProps {
@@ -27,6 +28,8 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
 export const Field = ({ id, label, hint, className, adornment, ...props }: FieldProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  const issue = useFieldValidation(inputId);
+  hint = [hint,issue].filter(Boolean).join(' ') || undefined;
   const describedBy = [props['aria-describedby'], hint ? `${inputId}-hint` : undefined]
     .filter(Boolean)
     .join(' ') || undefined;
@@ -35,7 +38,7 @@ export const Field = ({ id, label, hint, className, adornment, ...props }: Field
     <FieldFrame id={inputId} label={label} hint={hint} className={className}>
       <div className="field-control">
         {adornment && <span className="field-adornment" aria-hidden="true">{adornment}</span>}
-        <input enterKeyHint="next" {...props} data-entry-field={!['checkbox', 'radio', 'file', 'hidden', 'button', 'submit', 'reset'].includes(props.type ?? 'text') ? 'true' : undefined} id={inputId} aria-describedby={describedBy} />
+        <input enterKeyHint="next" {...props} data-entry-field={!['checkbox', 'radio', 'file', 'hidden', 'button', 'submit', 'reset'].includes(props.type ?? 'text') ? 'true' : undefined} id={inputId} aria-invalid={issue ? true : props['aria-invalid']} aria-describedby={describedBy} />
       </div>
     </FieldFrame>
   );
@@ -56,6 +59,8 @@ export const MoneyField = ({
 }: MoneyFieldProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  const issue = useFieldValidation(inputId);
+  hint = [hint,issue].filter(Boolean).join(' ') || undefined;
   const inputRef = useRef<HTMLInputElement>(null);
   const [cleared, setCleared] = useState(false);
   const displayValue = moneyInputDisplayValue(value, calculatedValue, cleared);
@@ -109,6 +114,7 @@ export const MoneyField = ({
           inputMode="numeric"
           autoComplete="off"
           aria-describedby={describedBy}
+          aria-invalid={issue ? true : props['aria-invalid']}
           placeholder={props.placeholder ?? '0.00'}
           value={displayValue}
           onFocus={event => {

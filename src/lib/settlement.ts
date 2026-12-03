@@ -1,3 +1,4 @@
+import { serverLocation, supportLocation, supportFieldId, miscFieldId, cocktailLocation, exclusionFieldId } from './validation-targets.ts';
 import { ROLE_ORDER } from './defaults.ts';
 import { roleAbsent } from './attendance.ts';
 import { miscShares } from './misc-tipouts.ts';
@@ -53,27 +54,29 @@ export function runnerShares(
 /** Pure calculation: never saves data, makes network calls, or moves money. */
 export function calculateSettlement(state: ServiceState): Settlement {
   const errors: string[] = [];
-  const err = (message: string) => { errors.push(message); return 0; };
-  const readMoney = (value: string, label: string) => {
-    try { return cents(value, label); } catch (e) { return err((e as Error).message); }
+  const issues: ValidationIssue[] = [];
+  const addIssue = (message: string, location?: ValidationLocation) => { errors.push(message); issues.push({ message, location }); };
+  const err = (message: string, location?: ValidationLocation) => { addIssue(message, location); return 0; };
+  const readMoney = (value: string, label: string, location?: ValidationLocation) => {
+    try { return cents(value, label); } catch (e) { return err((e as Error).message, location); }
   };
-  const readHours = (value: string, label: string) => {
-    try { return hourUnits(value, label); } catch (e) { return err((e as Error).message); }
+  const readHours = (value: string, label: string, location?: ValidationLocation) => {
+    try { return hourUnits(value, label); } catch (e) { return err((e as Error).message, location); }
   };
-  const readQuantity = (value: string, label: string) => {
-    try { return numberOf(value, label); } catch (e) { return err((e as Error).message); }
+  const readQuantity = (value: string, label: string, location?: ValidationLocation) => {
+    try { return numberOf(value, label); } catch (e) { return err((e as Error).message, location); }
   };
   const rateBasisPoints = {} as Record<Role, number>;
   for (const role of ROLES) {
     try {
       rateBasisPoints[role] = supportRateBasisPoints(activeSupportRate(state, role), `${role} tipout percentage`);
     } catch (error) {
-      errors.push(error instanceof Error ? error.message : 'Invalid support percentage.');
+      addIssue(error instanceof Error ? error.message : 'Invalid support percentage.', supportLocation(role, role + ' · Tipout %', 'support-rate-' + role));
       rateBasisPoints[role] = 0;
     }
   }
-  if (!state.servers.length) errors.push('Add at least one server.');
-  if (state.servers.length > 50 || state.support.length > 100) errors.push('Too many report or support rows.');
+  if (!state.servers.length) addIssue('Add at least one server.', { tab:'reports', fieldId:'server-report-list', label:'Reports · Add server' });
+  if (state.servers.length > 50 || state.support.length > 100) addIssue('Too many report or support rows.', { tab:'reports', fieldId:'server-report-list', label:'Reports · Employee count' });
 
   const parsed: ParsedServer[] = [];
   let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0;
@@ -82,23 +85,25 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const displayNames = duplicateDisplayNames(state);
   for (const [index, server] of state.servers.entries()) {
     const name = displayNames.get(server.id) ?? (server.name.trim() || `Server ${index + 1}`);
-    if (!server.name.trim()) errors.push(`Server ${index + 1}: enter a name.`);
-    if (!server.reportedTips.trim()) errors.push(`${name}: enter reported credit-card tips (0 if none).`);
-    const rowSales = readMoney(server.netSales, `${name} net sales`);
-    const rowTips = readMoney(server.reportedTips, `${name} reported tips`);
-    const rowFood = readMoney(server.cocktailFoodSales, `${name} cocktail food sales`);
-    const rowLiquor = readMoney(server.liquorSales, `${name} liquor sales`);
-    const rowSigQty = readQuantity(server.signatureQty, `${name} total signature quantity`);
-    const rowUpgradeQty = readQuantity(server.signatureUpgradeQty, `${name} upgraded signature quantity`);
-    const rowCaviarQty = readQuantity(server.caviarQty ?? '', `${name} caviar service quantity`);
+    const loc = (field: string, label: string) => serverLocation(server.id, name, field, label);
+    if (!server.name.trim()) addIssue(`Server ${index + 1}: enter a name.`, loc('name','Server name'));
+    if (!server.reportedTips.trim()) addIssue(`${name}: enter reported credit-card tips (0 if none).`, loc('reportedTips','Card tips'));
+    const rowSales = readMoney(server.netSales, `${name} net sales`, loc('netSales','Net sales'));
+    const rowTips = readMoney(server.reportedTips, `${name} reported tips`, loc('reportedTips','Card tips'));
+    const rowFood = readMoney(server.cocktailFoodSales, `${name} cocktail food sales`, loc('cocktailFoodSales','Cocktail food'));
+    const rowLiquor = readMoney(server.liquorSales, `${name} liquor sales`, loc('liquorSales','Liquor sales'));
+    const rowSigQty = readQuantity(server.signatureQty, `${name} total signature quantity`, loc('signatureQty','Signature tea qty'));
+    const rowUpgradeQty = readQuantity(server.signatureUpgradeQty, `${name} upgraded signature quantity`, loc('signatureUpgradeQty','Upgraded tea qty'));
+    const rowCaviarQty = readQuantity(server.caviarQty ?? '', `${name} caviar service quantity`, loc('caviarQty','Caviar service qty'));
     if (rowUpgradeQty > rowSigQty) {
-      errors.push(`${name}: upgraded signature quantity cannot exceed total signature quantity.`);
+      addIssue(`${name}: upgraded signature quantity cannot exceed total signature quantity.`, loc('signatureUpgradeQty','Upgraded tea qty'));
     }
     signatureStandardQty += Math.max(0, rowSigQty - rowUpgradeQty);
     signatureUpgradeQty += rowUpgradeQty;
     caviarQty += rowCaviarQty;
     const rowExcluded = sum(state.drinks.map(drink => {
-      const legacy = readMoney(server.excludedSales[drink.id] ?? '', `${name} saved ${drink.name} amount`);
+      const exclusionLocation: ValidationLocation = { tab:'reports', serverId:server.id, fieldId:exclusionFieldId(server.id,drink.id), label:name + ' · ' + (drink.name || 'Excluded cocktail') + ' quantity' };
+      const legacy = readMoney(server.excludedSales[drink.id] ?? '', `${name} saved ${drink.name} amount`, { ...exclusionLocation, fieldId:'legacy-exclusions-' + server.id, label:name + ' · Saved cocktail amounts' });
       try { excludedQty += numberOf(server.excludedQuantities[drink.id] ?? '0', `${name} ${drink.name} quantity`); } catch { /* Reported by the cocktail price calculation below. */ }
       let byQuantity = 0;
       try {
@@ -108,20 +113,21 @@ export function calculateSettlement(state: ServiceState): Settlement {
           `${name} ${drink.name}`
         );
       } catch (error) {
-        errors.push(error instanceof Error ? error.message : 'Invalid excluded cocktail entry.');
+        const message = error instanceof Error ? error.message : 'Invalid excluded cocktail entry.';
+        addIssue(message, message.includes('unit price') ? cocktailLocation(drink.id, drink.name || 'Unnamed cocktail','price') : exclusionLocation);
       }
       return legacy + byQuantity;
     }));
-    if (rowExcluded > rowLiquor) errors.push(`${name}: excluded cocktail sales ($${(rowExcluded / 100).toFixed(2)}) exceed liquor sales ($${(rowLiquor / 100).toFixed(2)}). Check saved dollar exclusions and quantities.`);
+    if (rowExcluded > rowLiquor) addIssue(`${name}: excluded cocktail sales ($${(rowExcluded / 100).toFixed(2)}) exceed liquor sales ($${(rowLiquor / 100).toFixed(2)}). Check saved dollar exclusions and quantities.`, loc('liquorSales','Liquor sales and exclusions'));
     barTipoutCents += percentageTipoutCents(Math.max(0, rowLiquor - rowExcluded), rateBasisPoints.bartender);
-    const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`) : 0;
+    const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`, loc('hours','Shift hours')) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
     signatureQty += rowSigQty; excluded += rowExcluded;
     parsed.push({ id: server.id, name, tips: rowTips, hours });
   }
-  if (state.drinks.some(d => !d.name.trim())) errors.push('Give every excluded cocktail a name or remove it.');
   for (const drink of state.drinks) {
-    if (drink.price.trim()) readMoney(drink.price, `${drink.name} unit price`);
+    if (!drink.name.trim()) addIssue('Give every excluded cocktail a name or remove it.', cocktailLocation(drink.id,'Unnamed cocktail','name'));
+    if (drink.price.trim()) readMoney(drink.price, `${drink.name} unit price`, cocktailLocation(drink.id,drink.name,'price'));
   }
   const eligibleLiquor = Math.max(0, liquor - excluded);
   const busserCount = state.support.filter(e => e.role === 'busser').length;
@@ -137,40 +143,54 @@ export function calculateSettlement(state: ServiceState): Settlement {
   for (const role of ROLES) {
     const staff = state.support.filter(e => e.role === role);
     if (!staff.length) {
-      if (pools[role] > 0) errors.push(`Add a ${role} recipient or review the ${role} tipout rule.`);
+      if (pools[role] > 0) addIssue(`Add a ${role} recipient or review the ${role} tipout rule.`, supportLocation(role, role + ' · Add recipient'));
       continue;
     }
     const divideByHours = state.supportSplitByHours[role];
+    const employeeLoc = (person: SupportEmployee, field: string, label: string) => supportLocation(role, (displayNames.get(person.id) ?? (person.name || role)) + ' · ' + label, supportFieldId(person.id,field));
     const weights = role !== 'runner' && divideByHours
-      ? staff.map(e => readHours(e.eligibleHours, `${e.name || role} eligible hours`))
+      ? staff.map(e => readHours(e.eligibleHours, `${e.name || role} eligible hours`, employeeLoc(e,'hours','Eligible hours')))
       : staff.map(() => 1);
     if (role !== 'runner' && divideByHours && pools[role] > 0 && sum(weights) === 0) {
-      errors.push(`Enter eligible hours for ${role} recipients or turn off Divide by hours.`);
+      addIssue(`Enter eligible hours for ${role} recipients or turn off Divide by hours.`, employeeLoc(staff[0]!,'hours','Eligible hours'));
     }
+    const runnerErrors: string[] = [];
     const shares = role === 'runner'
       ? runnerShares(staff, signatureRunnerTipoutCents(signatureQty), percentageTipoutCents(food, rateBasisPoints.runner),
-          state.runnerTeaSplitByHours ?? divideByHours, divideByHours, readHours, errors)
+          state.runnerTeaSplitByHours ?? divideByHours, divideByHours, (value,label) => {
+            try { return hourUnits(value,label); } catch (error) { runnerErrors.push((error as Error).message); return 0; }
+          }, runnerErrors)
       : allocate(pools[role], weights);
+    for (const message of runnerErrors) {
+      const eligible = staff.filter(person => (state.runnerTeaSplitByHours ?? divideByHours) || (divideByHours && !person.runnerTeaOnly));
+      const invalid = eligible.find(person => { try { return !person.eligibleHours.trim() || hourUnits(person.eligibleHours,'Hours') === 0; } catch { return true; } });
+      addIssue(message, invalid && message.includes('hours') ? employeeLoc(invalid,'hours','Eligible hours') : supportLocation(role,'Food runners · Tipout and eligibility'));
+    }
     for (const [index, employee] of staff.entries()) {
-      if (!employee.name.trim()) errors.push(`Enter a name for each ${role} recipient.`);
-      const actual = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`);
+      if (!employee.name.trim()) addIssue(`Enter a name for each ${role} recipient.`, employeeLoc(employee,'name','Name'));
+      const actual = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`, employeeLoc(employee,'payout','Payout'));
       actualByRole[role] += actual;
       employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual });
     }
   }
   const miscAmounts = miscShares(state.miscTipouts ?? [], sales);
   for (const item of state.miscTipouts ?? []) {
-    if (!item.name.trim()) errors.push('Enter a name for each miscellaneous recipient.');
+    const miscLoc = (field: string, label: string) => supportLocation('misc', (displayNames.get(item.id) ?? (item.name || 'Miscellaneous recipient')) + ' · ' + label, miscFieldId(item.id,field));
+    if (!item.name.trim()) addIssue('Enter a name for each miscellaneous recipient.', miscLoc('name','Name'));
     const share = miscAmounts.get(item.id);
     const amount = share?.cents ?? 0;
-    if (share?.error && !errors.includes(share.error)) errors.push(share.error);
+    if (share?.error && !errors.includes(share.error)) {
+      let field = item.mode === 'percentage' ? 'percentage' : item.mode === 'quantity' ? 'quantity' : 'amount';
+      if (item.mode === 'quantity' && item.quantity.trim()) { try { numberOf(item.quantity,'Quantity'); field = 'unitAmount'; } catch { /* Quantity needs correction. */ } }
+      addIssue(share.error, miscLoc(field, field === 'unitAmount' ? 'Amount per item' : field === 'percentage' ? 'Tipout %' : field === 'quantity' ? 'Quantity' : 'Amount'));
+    }
     employees.push({ id: item.id, role: 'misc', name: displayNames.get(item.id) ?? item.name,
       outlet: '', eligibleHours: '', override: '', suggestedCents: amount, actualCents: amount });
   }
   const supportCents = sum(employees.map(e => e.actualCents));
   const serverPoolCents = tips - supportCents;
-  if (serverPoolCents < 0) errors.push('Actual support tipouts exceed reported server tips.');
-  if (state.serverSplit === 'hours' && parsed.length && sum(parsed.map(s => s.hours)) === 0) errors.push('Enter server hours to use hourly distribution.');
+  if (serverPoolCents < 0) addIssue('Actual support tipouts exceed reported server tips. Review support payouts and reported card tips.');
+  if (state.serverSplit === 'hours' && parsed.length && sum(parsed.map(s => s.hours)) === 0) addIssue('Enter server hours to use hourly distribution.', serverLocation(parsed[0]!.id,parsed[0]!.name,'hours','Shift hours'));
   const targets = serverPoolCents >= 0 ? allocate(serverPoolCents, state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours)) : parsed.map(() => 0);
   // Pay support down from each server's surplus over their final take-home target.
   // Only the net difference is then settled through server-to-server transfers.
@@ -188,7 +208,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
         return new Set(payments.map(payment => payment.serverId)).size > 2 ||
           sum(payments.map(payment => payment.cents)) !== person.actualCents;
       })) {
-    errors.push('Support payments failed reconciliation.');
+    addIssue('Support payments failed reconciliation.');
   }
 
   const balances = parsed.map((server, index) => ({
@@ -208,9 +228,9 @@ export function calculateSettlement(state: ServiceState): Settlement {
     };
   });
   if (sum(serverSettlements.map(x => x.takeHomeCents)) !== serverPoolCents ||
-      serverSettlements.some(x => x.takeHomeCents !== x.targetCents)) errors.push('Settlement failed reconciliation.');
+      serverSettlements.some(x => x.takeHomeCents !== x.targetCents)) addIssue('Settlement failed reconciliation.');
   return {
-    errors,
+    errors, issues,
     totals: {
       salesCents: sales, tipsCents: tips, foodCents: food, liquorCents: liquor,
       signatureQty, signatureUpgradeQty, signatureStandardQty, caviarQty,

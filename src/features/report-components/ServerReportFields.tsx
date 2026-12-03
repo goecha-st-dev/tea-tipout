@@ -1,4 +1,4 @@
-import { entryId } from '@/components/ui/entry-focus';
+import { reportFieldId } from '@/lib/validation-targets';
 import { REPORT_FIELDS, REPORT_FIELD_GROUPS } from '@/config/ui';
 import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
@@ -26,6 +26,7 @@ export function ServerReportFields({
                 adornment === '$' ? (
                   <MoneyField
                     key={key}
+                    id={reportFieldId(server.id,key)}
                     className="report-money-field"
                     label={label}
                     value={server[key] ?? ''}
@@ -34,7 +35,7 @@ export function ServerReportFields({
                 ) : (
                   <Field
                     key={key}
-                    id={key === 'name' ? entryId('report', server.id) : undefined}
+                    id={reportFieldId(server.id,key)}
                     className={key === 'name' ? 'report-field-name' : undefined}
                     label={label}
                     value={server[key] ?? ''}

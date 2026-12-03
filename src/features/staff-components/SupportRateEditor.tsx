@@ -36,6 +36,7 @@ export const SupportRateEditor = ({
     <Form className={compact ? 'support-rate-settings support-rate-settings--compact' : 'support-rate-settings'}
       aria-label={`${roleName[role]} tipout percentage`}>
       <Field
+        id={liveRate ? `support-rate-${role}` : undefined}
         label={liveRate ? "Tipout %" : `${roleName[role]} configured rate`}
         adornment="%"
         inputMode="decimal"

@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react';
-import { entryId } from '@/components/ui/entry-focus';
+import { cocktailFieldId } from '@/lib/validation-targets';
 import { Button } from '@/components/ui/button';
 import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
@@ -21,12 +21,13 @@ export const CocktailCatalog = ({
       {drinks.map((drink, index) => (
         <div className="preset-row" key={drink.id}>
           <Field
-            id={entryId('cocktail', drink.id)}
+            id={cocktailFieldId(drink.id,'name')}
             label={`Drink ${index + 1}`}
             value={drink.name}
             onChange={event => onEdit(drink.id, { name: event.target.value })}
           />
           <MoneyField
+            id={cocktailFieldId(drink.id,'price')}
             label="Unit price"
             value={drink.price}
             onValueChange={value => onEdit(drink.id, { price: value })}

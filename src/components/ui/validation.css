@@ -1,0 +1,9 @@
+.validation-list { display:grid; gap:.35rem; }
+.validation-item { display:flex; align-items:center; gap:.5rem; padding:.4rem 0; border-bottom:1px solid var(--tea-outline); }
+.validation-item:last-child { border-bottom:0; }
+.validation-item > div { flex:1; display:grid; gap:.15rem; min-width:0; overflow-wrap:anywhere; font-size:.85rem; }
+.validation-item > div strong { color:var(--tea-ink); }
+.validation-item .ui-button { flex:none; min-height:44px; }
+.validation-field-error { color:#a32936; font-size:.78rem; font-weight:650; line-height:1.35; overflow-wrap:anywhere; margin:.15rem 0; }
+.field:has([aria-invalid="true"]) .field-control, .field select[aria-invalid="true"] { outline:2px solid #a32936; outline-offset:1px; }
+@media print { .validation-list { display:none; } }
