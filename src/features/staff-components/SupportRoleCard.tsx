@@ -1,7 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
-import { Field } from '@/components/ui/field';
+import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
@@ -102,15 +102,12 @@ export const SupportRoleCard = ({
                     onChange={event => onEdit(employee.id, { eligibleHours: event.target.value })}
                   />
                 )}
-                <Field
-                  label="Manual payout ($)"
+                <MoneyField
+                  label="Manual payout"
                   value={employee.override}
-                  inputMode="decimal"
-                  money
-                  onValueCommit={value => onEdit(employee.id, { override: value })}
                   placeholder={calculated ? (calculated.suggestedCents / 100).toFixed(2) : '0.00'}
                   hint="Blank = calculated"
-                  onChange={event => onEdit(employee.id, { override: event.target.value })}
+                  onValueChange={value => onEdit(employee.id, { override: value })}
                 />
               </Form>
               <div className="staff-total">
