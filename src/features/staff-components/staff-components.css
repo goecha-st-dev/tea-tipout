@@ -84,15 +84,22 @@
   padding: .7rem 0;
   border-top: 1px solid var(--tea-outline);
 }
-.support-role-card .staff-fields {
+.support-role-card .staff-fields .field small { font-size: .68rem; line-height: 1.2; }
+.support-role-card .support-split-settings {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .48rem .6rem;
-  min-width: 0;
+  gap: .45rem .8rem;
+  align-items: start;
 }
-.support-role-card .staff-fields .field label { color: var(--tea-muted); font-size: .72rem; }
-.support-role-card .staff-fields .field input { min-height: 2.6rem; font-size: 16px; }
-.support-role-card .staff-fields .field small { font-size: .68rem; line-height: 1.2; }
+.support-role-card .support-split-settings .checkbox-field small {
+  margin-left: 0;
+  line-height: 1.35;
+}
+.support-role-card .support-role-pool small {
+  font-size: .7rem;
+  line-height: 1.3;
+  color: var(--tea-muted);
+}
 .support-role-card .staff-total {
   display: flex;
   justify-content: flex-end;
@@ -154,4 +161,10 @@
 }
 @media print {
   .support-role-card { break-inside: avoid; }
+}
+
+@media (max-width: 450px) {
+  .support-role-card .support-split-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
