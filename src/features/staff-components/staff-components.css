@@ -59,3 +59,47 @@
 .runner-eligibility { min-width: 0; }
 .runner-eligibility .checkbox-field label { font-size: .85rem; font-weight: 650; color: var(--tea-ink); }
 .support-role-card .support-split-settings .checkbox-field small { font-size: .72rem; white-space: normal; max-width: 8rem; }
+
+/* A runner card has more controls: never let their intrinsic width shrink the rate input. */
+.support-role-card .runner-controls {
+  grid-template-columns: minmax(0, 1fr);
+  gap: .65rem;
+}
+.support-role-card .runner-controls .support-rate-settings {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+}
+.support-role-card .runner-controls .support-rate-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.support-role-card .runner-controls .support-rate-settings .field label { white-space: nowrap; }
+.support-role-card .runner-controls .support-split-settings {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: .25rem .6rem;
+}
+.support-role-card .checkbox-field { display: grid; min-width: 0; }
+.support-role-card .checkbox-field label {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  white-space: normal;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.support-role-card .checkbox-field input[type="checkbox"] {
+  flex: 0 0 1.1rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--tea-accent);
+}
+.support-role-card .checkbox-field input:disabled + span { color: var(--tea-muted); }
+.runner-control-note { color: var(--tea-muted); font-size: .78rem; line-height: 1.35; }
+.runner-hours-note { margin: 0; color: var(--tea-ink); font-size: .82rem; line-height: 1.4; }
+@media (max-width: 350px) {
+  .support-role-card .runner-controls .support-rate-actions { flex-direction: column; align-items: stretch; }
+}

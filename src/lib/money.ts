@@ -26,11 +26,15 @@ export function numberOf(value: string, label: string): number {
 export function hourUnits(value: string, label: string): number {
   const trimmed = value.trim();
   if (!trimmed) return 0;
-  const n = Number(trimmed);
-  if (!Number.isFinite(n) || n < 0 || n > 24 || Math.round(n * 100) !== n * 100) {
+  if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) {
     throw new Error(`${label} must be between 0 and 24 in 0.01-hour steps.`);
   }
-  return Math.round(n * 100);
+  const [whole = '0', fraction = ''] = trimmed.split('.');
+  const units = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  if (!Number.isSafeInteger(units) || units > 2400) {
+    throw new Error(`${label} must be between 0 and 24 in 0.01-hour steps.`);
+  }
+  return units;
 }
 
 export function percent(valueCents: number, rate: number): number {

@@ -15,13 +15,31 @@ export function runnerShares(
   teaByHours: boolean, foodByHours: boolean,
   readHours: (value: string, label: string) => number, errors: string[],
 ): number[] {
-  const hours = staff.map(person => teaByHours || (foodByHours && !person.runnerTeaOnly)
-    ? readHours(person.eligibleHours, `${person.name || 'runner'} eligible hours`) : 0);
-  const teaWeights = staff.map((_, index) => teaByHours ? hours[index]! : 1);
-  const foodWeights = staff.map((person, index) => person.runnerTeaOnly ? 0 : foodByHours ? hours[index]! : 1);
-  const weightSum = (weights: number[]) => weights.reduce((total, weight) => total + weight, 0);
-  if (teaCents > 0 && !weightSum(teaWeights)) errors.push('Enter eligible hours for signature tea runners or turn off Tea by hours.');
-  if (foodCents > 0 && !weightSum(foodWeights)) errors.push('Add an eligible cocktail food runner or enter their hours, or set the food tipout rate to 0%.');
+  const hours = staff.map(person => {
+    if (!teaByHours && (!foodByHours || person.runnerTeaOnly)) return null;
+    if (!person.eligibleHours.trim()) return null;
+    const errorCount = errors.length;
+    const units = readHours(person.eligibleHours, `${person.name || 'runner'} eligible hours`);
+    return errors.length === errorCount ? units : null;
+  });
+  const weightsForPool = (poolCents: number, byHours: boolean, eligible: boolean[], pool: 'tea' | 'food'): number[] => {
+    const equalWeights = eligible.map(value => value ? 1 : 0);
+    if (poolCents === 0 || !byHours) return equalWeights;
+    const hourlyWeights = eligible.map((value, index) => value ? hours[index] ?? 0 : 0);
+    const incomplete = eligible.some((value, index) => value && hours[index] === null);
+    if (equalWeights.some(Boolean) && (incomplete || !hourlyWeights.some(Boolean))) {
+      errors.push(pool === 'tea'
+        ? 'Enter eligible hours for signature tea runners or turn off Tea by hours.'
+        : 'Enter eligible hours for cocktail food runners or turn off Food by hours.');
+      // A provisional equal split conserves the pool while finalization stays blocked.
+      return equalWeights;
+    }
+    return hourlyWeights;
+  };
+  const teaWeights = weightsForPool(teaCents, teaByHours, staff.map(() => true), 'tea');
+  const foodEligibility = staff.map(person => !person.runnerTeaOnly);
+  const foodWeights = weightsForPool(foodCents, foodByHours, foodEligibility, 'food');
+  if (foodCents > 0 && !foodEligibility.some(Boolean)) errors.push('Add an eligible cocktail food runner or set the food tipout rate to 0%.');
   if (teaWeights.every((weight, index) => weight === foodWeights[index])) return allocate(teaCents + foodCents, teaWeights);
   const tea = allocate(teaCents, teaWeights);
   const food = allocate(foodCents, foodWeights);

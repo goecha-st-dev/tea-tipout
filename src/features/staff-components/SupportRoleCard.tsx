@@ -5,7 +5,7 @@ import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
-import { inputDollars, usd } from '@/lib/money';
+import { hourUnits, inputDollars, usd } from '@/lib/money';
 import { SupportRateEditor } from './SupportRateEditor';
 
 interface SupportRoleCardProps {
@@ -47,6 +47,14 @@ export const SupportRoleCard = ({
 }: SupportRoleCardProps) => {
   const calculatedById = new Map(calculatedEmployees.map(employee => [employee.id, employee]));
 
+  const requiresHours = (employee: SupportEmployee) => runnerOptions
+    ? runnerOptions.teaByHours || (divideByHours && !employee.runnerTeaOnly)
+    : divideByHours;
+  const missingRunnerHours = !!runnerOptions && employees.some(employee => requiresHours(employee) && !employee.eligibleHours.trim());
+  const invalidHours = (value: string) => {
+    try { hourUnits(value, 'Hours'); return false; } catch { return true; }
+  };
+
   return (
     <section className="support-role-card" aria-labelledby={`support-title-${role}`}>
       <div className="support-card-heading">
@@ -63,7 +71,7 @@ export const SupportRoleCard = ({
         </div>
       )}
 
-      <div className="support-role-controls">
+      <div className={runnerOptions ? "support-role-controls runner-controls" : "support-role-controls"}>
         <SupportRateEditor
           role={role}
           percentage={percentage}
@@ -80,7 +88,6 @@ export const SupportRoleCard = ({
             label="Equal pay"
             checked={keepEqual && !runnerOptions?.equalDisabled}
             disabled={runnerOptions?.equalDisabled}
-            hint={runnerOptions?.equalDisabled ? 'Unavailable with tea-only runners' : undefined}
             onChange={event => onToggleKeepEqual(event.target.checked)}
           />
           <CheckboxField
@@ -96,6 +103,8 @@ export const SupportRoleCard = ({
             />
           )}
         </div>
+        {runnerOptions?.equalDisabled && <small className="runner-control-note">Equal pay is off when a runner receives tea only.</small>}
+        {missingRunnerHours && <p className="runner-hours-note" role="status">Enter hours for each eligible runner. Equal split shown until hours are entered.</p>}
       </div>
 
       <div className="support-employee-list">
@@ -149,10 +158,12 @@ export const SupportRoleCard = ({
                     />
                   </div>
                 )}
-                {(divideByHours || runnerOptions?.teaByHours) && (
+                {requiresHours(employee) && (
                   <Field
-                    label="Eligible hours"
+                    label={runnerOptions ? "Hours worked" : "Eligible hours"}
                     value={employee.eligibleHours}
+                    aria-invalid={invalidHours(employee.eligibleHours) || (!!runnerOptions && !employee.eligibleHours.trim())}
+                    hint={invalidHours(employee.eligibleHours) ? 'Enter hours from 0 to 24 (up to 2 decimals).' : undefined}
                     inputMode="decimal"
                     placeholder="0.00"
                     onChange={event => onEdit(employee.id, { eligibleHours: event.target.value })}

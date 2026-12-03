@@ -255,3 +255,41 @@ test('tea-only hourly split does not affect equal cocktail food shares for eligi
   assert.ok(calculateSettlement(noFoodRecipient).errors.some(error => error.includes('eligible cocktail food runner')));
   assert.deepEqual(calculateSettlement(applySupportRates(noFoodRecipient, { runner: '0' })).errors, []);
 });
+
+test('runner hours remain provisional until all eligible hours are entered and preserve the complete pool', () => {
+  let state = demoState();
+  const [am, pm] = state.support.filter(person => person.role === 'runner');
+  state = withRunnerTeaOnly(state, am.id, true);
+  state = updateSupportEmployee(state, am.id, { eligibleHours: '' });
+  state = updateSupportEmployee(state, pm.id, { eligibleHours: '' });
+  state = withRunnerTeaHours(state, true);
+  let result = calculateSettlement(state);
+  const payouts = () => result.employees.filter(person => person.role === 'runner').map(person => person.actualCents);
+  assert.ok(result.errors.some(error => error.includes('eligible hours for signature tea')));
+  assert.deepEqual(payouts(), [810, 1810]);
+  state = updateSupportEmployee(state, am.id, { eligibleHours: '4' });
+  result = calculateSettlement(state);
+  assert.ok(result.errors.some(error => error.includes('eligible hours for signature tea')));
+  assert.deepEqual(payouts(), [810, 1810]);
+  state = updateSupportEmployee(state, pm.id, { eligibleHours: '8' });
+  result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(payouts(), [540, 2080]);
+  assert.equal(result.totals.runnerPoolCents, 2620);
+  state = updateSupportEmployee(state, am.id, { eligibleHours: '0' });
+  result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(payouts(), [0, 2620]);
+});
+
+test('food hours never require hours from a tea-only runner', () => {
+  let state = demoState();
+  const [am, pm] = state.support.filter(person => person.role === 'runner');
+  state = withRunnerTeaOnly(state, am.id, true);
+  state = updateSupportEmployee(state, am.id, { eligibleHours: '' });
+  state = updateSupportEmployee(state, pm.id, { eligibleHours: '8' });
+  state = withSplitByHours(state, 'runner', true);
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.employees.filter(person => person.role === 'runner').map(person => person.actualCents), [810, 1810]);
+});

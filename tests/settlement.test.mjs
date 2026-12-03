@@ -18,6 +18,9 @@ test('exact money parsing and hour validation', () => {
   assert.throws(() => cents('1.999'));
   assert.equal(hourUnits('4.25', 'Hours'), 425);
   assert.equal(hourUnits('4.17', 'Hours'), 417);
+  assert.equal(hourUnits('1.13', 'Hours'), 113);
+  assert.equal(hourUnits('8.03', 'Hours'), 803);
+  assert.throws(() => hourUnits('1e1', 'Hours'));
   assert.throws(() => hourUnits('4.123', 'Hours'));
 });
 test('largest remainder never loses pennies', () => {
