@@ -62,7 +62,20 @@ export const WorkflowContent = ({
         </>
       );
     case 'settlement':
-      return <Results state={state} result={result} onChange={onChange} onFinalize={onFinalize} onExport={onOpenExport} onFix={onFix} />;
+      return (
+        <>
+          {state.tipoutAllocationVersion !== 2 && state.servers.length > 0 && (
+            <div className="next-row print:hidden">
+              <Button variant="outline" onClick={() => {
+                if (window.confirm('Optimize these tipout sheets? Payers may change, but payout amounts stay the same. Only continue if this service has not been paid.')) {
+                  onChange(current => ({ ...current, tipoutAllocationVersion: 2 }));
+                }
+              }}>Optimize tipout sheets</Button>
+            </div>
+          )}
+          <Results state={state} result={result} onChange={onChange} onFinalize={onFinalize} onExport={onOpenExport} onFix={onFix} />
+        </>
+      );
     case 'history':
       return <HistoryPanel items={history} onOpen={onOpenHistory} onDelete={onDeleteHistory} />;
   }
