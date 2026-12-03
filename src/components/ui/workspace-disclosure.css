@@ -23,6 +23,7 @@
 .workspace-disclosure-toggle strong { font-size: .85rem; font-weight: 800; }
 .workspace-disclosure-toggle small { color: var(--tea-muted); font-size: .71rem; line-height: 1.3; }
 .workspace-disclosure-toggle:focus-visible { outline: 3px solid var(--tea-accent); outline-offset: -3px; }
+.workspace-disclosure-body[data-open="false"] { display: none; }
 .workspace-disclosure-body[data-open="true"] { display: block; padding: .3rem .8rem .9rem; border-top: 1px solid var(--tea-outline); }
 
 .workspace-chevron { flex: 0 0 auto; transition: transform 150ms ease; }
