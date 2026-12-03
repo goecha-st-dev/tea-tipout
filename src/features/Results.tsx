@@ -101,11 +101,14 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
           onExpandAll={() => { setExpandedSections(new Set(sectionIds)); setExpandedServerIds(new Set(serverIds)); }}
           onCloseAll={() => { setExpandedSections(new Set()); setExpandedServerIds(new Set()); }} />
       </div>
-      <WorkspaceDisclosure title="Server checkouts" description={`${result.servers.length} server receipts`}
+      <WorkspaceDisclosure title="Support tipout breakdown" description={`${result.servers.length} servers · ${usd(result.totals.supportCents)} total support tipout`}
         className="settlement-checkouts" open={expandedSections.has('checkouts')} onToggle={() => toggleSection('checkouts')}>
         <div className="settlement-grid-heading">
-          <small>Tap Details to expand a receipt.</small>
-          <BulkDisclosureActions label="Server checkout details" ids={serverIds} expanded={expandedServerIds}
+          <div className="settlement-grid-title">
+            <h2>Tipouts by server</h2>
+            <small>See who each server pays and how much.</small>
+          </div>
+          <BulkDisclosureActions label="Support tipout breakdown by server" ids={serverIds} expanded={expandedServerIds}
             onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
             onCloseAll={() => setExpandedServerIds(new Set())} />
         </div>

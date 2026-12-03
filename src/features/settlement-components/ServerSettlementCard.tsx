@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { checkoutTotals } from '@/lib/analytics';
@@ -37,9 +37,9 @@ export function ServerSettlementCard({
               <ChevronDown size={15} className={expanded ? 'settlement-chevron is-open' : 'settlement-chevron'} aria-hidden="true" />
             </Button>
           </div>
-          <div className="settlement-server-figures" aria-label="Reported tips and support paid">
+          <div className="settlement-server-figures" aria-label="Reported tips and support tipout">
             <span><small>Card tips</small><strong>{usd(server.reportedCents)}</strong></span>
-            <span><small>Support paid</small><strong>{usd(server.supportPaidCents)}</strong></span>
+            <span><small>Support tipout</small><strong>{usd(server.supportPaidCents)}</strong></span>
           </div>
         </div>
         <div className="settlement-server-summary">
@@ -49,23 +49,39 @@ export function ServerSettlementCard({
       <CardContent id={detailsId} className="settlement-server-details" data-open={expanded}>
         <div className="summary-lines">
           <SettlementLine label="Reported credit-card tips" amountCents={server.reportedCents} />
-          {assignments.map(assignment => (
-            <SettlementLine
-              key={assignment.employeeId}
-              label={<>Pay {assignment.employeeName} <small>({assignment.role})</small></>}
-              amountCents={assignment.cents}
-              prefix="−"
-            />
-          ))}
-          {outgoing.map(transfer => (
-            <SettlementLine
-              key={`out-${transfer.fromId}-${transfer.toId}`}
-              label={<><ArrowUpRight size={15} aria-hidden="true" /> Transfer to {nameFor(transfer.toId)}</>}
-              amountCents={transfer.cents}
-              prefix="−"
-            />
-          ))}
-          <SettlementLine label="Total support tipouts" amountCents={server.supportPaidCents} />
+          <section className="settlement-receipt-group" aria-label="Support tipout breakdown">
+            <h4><Users size={16} aria-hidden="true" /> Support tipout breakdown</h4>
+            <div className="summary-lines settlement-receipt-payments">
+              {assignments.length === 0 && <p className="settlement-receipt-empty">No support payments assigned.</p>}
+              {assignments.map(assignment => (
+                <SettlementLine
+                  key={assignment.employeeId}
+                  label={<>Pay {assignment.employeeName} <small>({assignment.role})</small></>}
+                  amountCents={assignment.cents}
+                  prefix="−"
+                />
+              ))}
+              <div className="settlement-receipt-subtotal">
+                <span>Total support tipouts</span>
+                <strong>{usd(server.supportPaidCents)}</strong>
+              </div>
+            </div>
+          </section>
+          {outgoing.length > 0 && (
+            <section className="settlement-receipt-group settlement-transfer-group" aria-label="Server-to-server transfers">
+              <h4><ArrowUpRight size={16} aria-hidden="true" /> Server transfers</h4>
+              <div className="summary-lines settlement-receipt-payments">
+                {outgoing.map(transfer => (
+                  <SettlementLine
+                    key={`out-${transfer.fromId}-${transfer.toId}`}
+                    label={`Transfer to ${nameFor(transfer.toId)}`}
+                    amountCents={transfer.cents}
+                    prefix="−"
+                  />
+                ))}
+              </div>
+            </section>
+          )}
           <SettlementLine label="Total outgoing tipouts" amountCents={totals.outgoingCents} />
           <SettlementLine label="Report take-home (excludes incoming)" amountCents={totals.reportTakeHomeCents} emphasis />
         </div>
