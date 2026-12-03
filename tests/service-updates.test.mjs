@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState } from '../src/lib/defaults.ts';
-import { withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, employeePayoutRate, withRunnerTeaOnly, withRunnerTeaHours, runnerTeaByHours } from '../src/lib/service-updates.ts';
+import { resetSupportRates, withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, employeePayoutRate, withRunnerTeaOnly, withRunnerTeaHours, runnerTeaByHours } from '../src/lib/service-updates.ts';
 import { newSupport } from '../src/lib/defaults.ts';
 import { normalizeState } from '../src/lib/storage.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
@@ -292,4 +292,21 @@ test('food hours never require hours from a tea-only runner', () => {
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.employees.filter(person => person.role === 'runner').map(person => person.actualCents), [810, 1810]);
+});
+
+test('settings rate reset restores selected defaults without changing other payouts or original data', () => {
+  const original = demoState();
+  const host = original.support.find(person => person.role === 'host');
+  const runner = original.support.find(person => person.role === 'runner');
+  const applied = applySupportRates(original, { busser:'4.5', runner:'7.25', host:'2' });
+  const manual = updateSupportEmployee(updateSupportEmployee(applied, host.id, { override:'15.00' }), runner.id, { override:'12.00' });
+  const restored = resetSupportRates(manual, ['busser','runner']);
+  assert.equal(activeSupportRate(restored, 'runner'), '5');
+  assert.equal(restored.supportRateOverrides.busser, undefined);
+  assert.equal(restored.supportRateOverrides.host, '2');
+  assert.equal(restored.support.find(person => person.id === runner.id).override, '');
+  assert.equal(restored.support.find(person => person.id === host.id).override, '15.00');
+  assert.equal(manual.support.find(person => person.id === runner.id).override, '12.00');
+  assert.equal(calculateSettlement(restored).totals.runnerPoolCents, 2620);
+  assert.deepEqual(resetSupportRates(restored, ['busser','host','bartender','runner']).supportRateOverrides, {});
 });

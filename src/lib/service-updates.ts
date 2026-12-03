@@ -47,6 +47,10 @@ export const withoutSupportRate = (state: ServiceState, role: Role): ServiceStat
   return { ...state, supportRateOverrides, support: clearRoleOverrides(state, role) };
 };
 
+/** Explicit reset affects only selected roles; untouched manual payouts remain intact. */
+export const resetSupportRates = (state: ServiceState, roles: readonly Role[]): ServiceState =>
+  [...new Set(roles)].reduce((current, role) => withoutSupportRate(current, role), state);
+
 /** Matching manual payouts are replicated inside a role, never across roles. */
 export const updateSupportEmployee = (
   state: ServiceState, id: string, changes: Partial<SupportEmployee>,

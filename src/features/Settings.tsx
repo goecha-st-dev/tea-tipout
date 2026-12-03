@@ -6,7 +6,7 @@ import { Field } from '@/components/ui/field';
 import { addOutlet, outletCatalog, outletKey } from '@/lib/outlets';
 import { ROLE_ORDER, roleName } from '@/lib/defaults';
 import { activeSupportRate, standardSupportRate } from '@/lib/support-rates';
-import { withSupportRate, withoutSupportRate } from '@/lib/service-updates';
+import { applySupportRates, isApplicableSupportRate, resetSupportRates } from '@/lib/service-updates';
 import { SupportRateEditor } from './staff-components/SupportRateEditor';
 import './settings.css';
 
@@ -26,12 +26,41 @@ const RATE_DESCRIPTIONS: Record<Role, string> = {
 /** Service-scoped configuration and accurate local-first application information. */
 export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
   const [newOutlet, setNewOutlet] = useState('');
+  const [rateDrafts, setRateDrafts] = useState<Partial<Record<Role, string>>>({});
+  const [rateStatus, setRateStatus] = useState('');
   const outlets = outletCatalog(state);
   const canAddOutlet = !!newOutlet.trim() && newOutlet.trim().length <= 80 && outlets.length < 100 && !outlets.some(name => outletKey(name) === outletKey(newOutlet));
   const busserCount = state.support.filter(person => person.role === 'busser').length;
 
-  const updateRate = (role: Role, value: string) => onChange(current => withSupportRate(current, role, value));
-  const resetRate = (role: Role) => onChange(current => withoutSupportRate(current, role));
+  const hasManual = (role: Role) => state.support.some(person => person.role === role && person.override.trim() !== '');
+  const pendingRoles = ROLE_ORDER.filter(role => rateDrafts[role] !== undefined);
+  const resettableRoles = ROLE_ORDER.filter(role =>
+    rateDrafts[role] !== undefined || state.supportRateOverrides[role] !== undefined || hasManual(role));
+  const canApplyAll = pendingRoles.length > 0 && pendingRoles.every(role => isApplicableSupportRate(rateDrafts[role]!));
+  const clearDrafts = (roles: Role[]) => setRateDrafts(current => {
+    const next = { ...current };
+    for (const role of roles) delete next[role];
+    return next;
+  });
+  const confirmManual = (roles: Role[]) => {
+    const affected = roles.filter(hasManual);
+    return !affected.length || window.confirm(
+      `This replaces manually entered payouts for ${affected.map(role => roleName[role]).join(', ')} with calculated payouts. Continue?`
+    );
+  };
+  const applyRates = (rates: Partial<Record<Role, string>>) => {
+    const roles = ROLE_ORDER.filter(role => rates[role] !== undefined);
+    if (!roles.length || !roles.every(role => isApplicableSupportRate(rates[role]!)) || !confirmManual(roles)) return;
+    onChange(current => applySupportRates(current, rates));
+    clearDrafts(roles);
+    setRateStatus(roles.length === 1 ? `${roleName[roles[0]!]} rate applied.` : 'All pending rates applied.');
+  };
+  const resetRates = (roles: Role[]) => {
+    if (!roles.length || !confirmManual(roles)) return;
+    onChange(current => resetSupportRates(current, roles));
+    clearDrafts(roles);
+    setRateStatus(roles.length === 1 ? `${roleName[roles[0]!]} reset to default.` : 'All rates reset to defaults.');
+  };
 
   return (
     <div className="settings-workspace">
@@ -51,10 +80,14 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
           <h3 id="tipout-config-heading">Tipout configuration</h3>
         </div>
         <p className="settings-intro">
-          Adjust percentages for this service. Editing or resetting a rate returns that role to calculated payouts. Totals and final settlement recalculate immediately.
-          These settings are saved with this service and included in backups. New Service restores the standard rates.
+          Adjust the rates for this service, then tap Apply %. Reset restores the standard formula. Totals recalculate after applying or resetting.
+          Rates are saved in this service and its JSON backup. New Service uses standard defaults.
         </p>
 
+        <div className="settings-rate-toolbar">
+          <Button size="sm" disabled={!canApplyAll} onClick={() => applyRates(rateDrafts)}>Apply all</Button>
+          <Button size="sm" variant="outline" disabled={!resettableRoles.length} onClick={() => resetRates(resettableRoles)}>Reset all</Button>
+        </div>
         <div className="settings-rate-grid">
           {ROLE_ORDER.map(role => (
             <div className="settings-rate-item" key={role}>
@@ -65,15 +98,21 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
               <SupportRateEditor
                 compact
                 role={role}
-                percentage={activeSupportRate(state, role)}
+                percentage={rateDrafts[role] ?? activeSupportRate(state, role)}
                 defaultPercentage={standardSupportRate(role, busserCount)}
-                hasOverride={state.supportRateOverrides[role] !== undefined}
-                onPercentageChange={value => updateRate(role, value)}
-                onResetPercentage={() => resetRate(role)}
+                hasOverride={resettableRoles.includes(role)}
+                onPercentageChange={value => {
+                  setRateStatus('');
+                  setRateDrafts(current => ({ ...current, [role]: value }));
+                }}
+                onApplyPercentage={value => applyRates({ [role]: value })}
+                applyDisabled={rateDrafts[role] === undefined}
+                onResetPercentage={() => resetRates([role])}
               />
             </div>
           ))}
         </div>
+        <p className="settings-rate-status" role="status">{rateStatus}</p>
       </section>
 
       <section className="settings-section" aria-labelledby="outlet-settings-heading">

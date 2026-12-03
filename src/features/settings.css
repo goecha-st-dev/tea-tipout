@@ -99,3 +99,13 @@
 .settings-outlet-list { display: grid; gap: .25rem; margin: 0 0 .65rem; padding: 0; list-style: none; }
 .settings-outlet-list li { padding: .4rem 0; border-bottom: 1px solid var(--tea-outline); font-weight: 650; }
 .settings-outlet-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .5rem; }
+
+/* Keep the rate editor and explicit actions together on small phones. */
+.settings-rate-toolbar { display:flex; justify-content:flex-end; gap:.4rem; margin-bottom:.45rem; }
+.settings-rate-item .support-rate-settings--compact { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.35rem; }
+.settings-rate-item .support-rate-actions { display:flex; gap:.25rem; align-items:center; flex-wrap:nowrap; }
+.settings-rate-item .support-rate-actions .ui-button { min-height:2.75rem; padding-inline:.5rem; }
+.settings-rate-item .field input { font-size:16px; }
+.settings-rate-status { font-size:.8rem; color:var(--tea-muted); margin:0; }
+.settings-rate-status:empty { display:none; }
+@media (max-width:340px) { .settings-rate-item .support-rate-settings--compact { grid-template-columns:minmax(0,1fr); } }
