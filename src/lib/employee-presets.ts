@@ -11,3 +11,15 @@ const PRESET_NAMES: Record<DirectoryRole, readonly string[]> = {
 export const defaultEmployeeDirectory = (): DirectoryEntry[] =>
   (Object.keys(PRESET_NAMES) as DirectoryRole[]).flatMap(role =>
     PRESET_NAMES[role].map(name => ({ role, name })));
+
+/** Keep the current built-in roster on backup round trips, deduplicated per role.
+ * Imported custom names cannot silently displace current saved names. */
+export function mergeEmployeeDirectories(...lists: readonly (readonly DirectoryEntry[])[]): DirectoryEntry[] {
+  const entries = new Map<string, DirectoryEntry>();
+  for (const item of [...defaultEmployeeDirectory(), ...lists.flat()]) {
+    const key = item.role + ':' + item.name.trim().replace(/\s+/g, ' ').toLowerCase();
+    if (!entries.has(key)) entries.set(key, { role: item.role, name: item.name });
+  }
+  if (entries.size > 200) throw new Error('Combined employee directory exceeds 200 names. Remove unused custom names before importing.');
+  return [...entries.values()];
+}
