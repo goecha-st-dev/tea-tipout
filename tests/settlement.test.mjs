@@ -44,6 +44,20 @@ test('sample: formulas, whole support payments and equal server take-home', () =
     assert.equal(total(payments.map(a => a.cents)), emp.actualCents);
   }
 });
+test('top service totals use summed POS net sales without double-counting sales categories', () => {
+  const state = demoState();
+  const original = calculateSettlement(state);
+  assert.equal(original.totals.salesCents, 180000);
+  assert.equal(original.totals.tipsCents, 45000);
+  assert.equal(original.totals.serverPoolCents, original.totals.tipsCents - original.totals.supportCents);
+
+  state.servers[0].netSales = '481.23';
+  const updated = calculateSettlement(state);
+  assert.equal(updated.totals.salesCents, 180123);
+  assert.equal(updated.totals.tipsCents, 45000);
+  assert.equal(updated.totals.salesCents - original.totals.salesCents, 123);
+});
+
 test('manual payout override changes the server remainder without redistributing support override', () => {
   const state = demoState();
   const host = state.support.find(s => s.role === 'host');
