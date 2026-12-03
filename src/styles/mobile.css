@@ -74,7 +74,7 @@
   .preset-row { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) auto; }
   .preset-row .field { min-width: 0; }
   .preset-row .ui-button { min-width: 2.75rem; }
-  .cocktail-quantity-grid { grid-template-columns: minmax(0, 1fr); }
+
   .summary-lines > div { gap: .35rem .8rem; }
   .summary-lines strong { white-space: nowrap; }
   .action-row > .ui-button { flex: 1 1 100%; }
