@@ -38,7 +38,9 @@ test('pay large support payout from surplus then use a transfer for exact take-h
     [employee('runner', 10000), employee('host', 5000)],
   );
   assert.deepEqual(result.paid, [0, 5000, 10000]);
-  assert.equal(result.assignments.length, 2);
+  assert.deepEqual(result.assignments.map(a => [a.employeeId, a.serverId, a.cents]), [
+    ['runner', 'B', 5000], ['runner', 'C', 5000], ['host', 'C', 5000],
+  ]);
   assert.equal(result.transfers.some(x => x.fromId === 'C' && x.cents === 5000), true);
 });
 
@@ -76,4 +78,41 @@ test('paydown handles cents and hourly targets without losing a penny', () => {
 test('reject malformed amounts rather than creating invalid payment instructions', () => {
   assert.throws(() => allocateSupportPaydown([server('A', 100)], [], []));
   assert.throws(() => allocateSupportPaydown([server('A', -1)], [0], []));
+});
+
+test('real six-server scenario: ordered support waterfall and only two direct transfers', () => {
+  const servers = [
+    server('Jocey', 106563), server('Hiwat', 155002),
+    server('Chantal', 151299), server('Forrest', 112940),
+    server('Desi', 67630), server('Scoops', 102300),
+  ];
+  const targets = [85456, 85456, 85456, 85456, 85455, 85455];
+  const recipients = [
+    employee('Alem', 48000), employee('Nelson', 48000),
+    employee('Victor', 48000), employee('Margaret', 2000),
+    employee('Tavern AM', 1000), employee('Lynne', 18000),
+    employee('Annie', 18000),
+  ];
+  const result = check(servers, targets, recipients);
+  assert.deepEqual(result.paid, [21107, 69546, 65843, 26504, 0, 0]);
+  assert.deepEqual(result.assignments.slice(0, 3).map(a => [a.employeeId, a.serverId, a.cents]), [
+    ['Alem', 'Jocey', 21107],
+    ['Alem', 'Hiwat', 26893],
+    ['Nelson', 'Hiwat', 42653],
+  ]);
+  assert.deepEqual(result.transfers, [
+    { fromId: 'Scoops', toId: 'Desi', cents: 16845 },
+    { fromId: 'Forrest', toId: 'Desi', cents: 980 },
+  ]);
+  assert.equal(sum(result.transfers.map(t => t.cents)), 17825);
+});
+
+test('direct transfer optimizer matches exact balances without unnecessary intermediary', () => {
+  const transfers = chainTransfers([
+    { id: 'A', balance: 5000 }, { id: 'B', balance: 2000 },
+    { id: 'C', balance: -2000 }, { id: 'D', balance: -5000 },
+  ]);
+  assert.equal(transfers.length, 2);
+  assert.ok(transfers.every(t => t.fromId === 'A' || t.fromId === 'B'));
+  assert.ok(transfers.every(t => t.toId === 'C' || t.toId === 'D'));
 });
