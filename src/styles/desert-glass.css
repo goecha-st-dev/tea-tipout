@@ -16,15 +16,16 @@
     --tea-metric-outline: #99704e;
     --tea-success: #205b45;
     --tea-danger: #922c23;
-    --tea-glass: rgb(255 241 222 / 70%);
-    --tea-glass-sheen: linear-gradient(145deg, rgb(255 255 255 / 32%), transparent 38%, rgb(255 221 178 / 12%));
-    --tea-glass-reflection: inset 0 2px 3px rgb(255 255 255 / 90%), inset 2px 0 5px rgb(255 250 236 / 62%), inset 0 -2px 3px rgb(81 48 25 / 17%);
-    --tea-glass-header: rgb(250 219 184 / 76%);
-    --tea-glass-selected: linear-gradient(145deg, #81464a, #481c20 60%, #31171a);
-    --tea-glass-inset: rgb(255 247 232 / 46%);
+    --tea-glass: rgb(255 239 216 / 76%);
+    --tea-glass-sheen: linear-gradient(145deg, rgb(255 255 255 / 48%), transparent 38%, rgb(255 221 178 / 12%));
+    --tea-glass-liquid: radial-gradient(ellipse at 14% 0%, rgb(255 251 229 / 54%), transparent 43%), radial-gradient(ellipse at 95% 80%, rgb(160 87 32 / 15%), transparent 56%), linear-gradient(165deg, transparent 26%, rgb(192 119 45 / 10%) 68%, rgb(107 32 30 / 14%));
+    --tea-glass-reflection: inset 0 2px 3px rgb(255 255 255 / 92%), inset 3px 1px 7px rgb(255 245 217 / 68%), inset -2px -3px 5px rgb(91 37 17 / 25%), inset 0 -12px 22px rgb(125 63 24 / 9%);
+    --tea-glass-header: rgb(250 222 187 / 82%);
+    --tea-glass-selected: radial-gradient(ellipse at 16% 0%, rgb(255 223 177 / 19%), transparent 52%), radial-gradient(ellipse at 90% 100%, rgb(27 9 12 / 45%), transparent 65%), linear-gradient(155deg, #78352e, #581f23 52%, #351419);
+    --tea-glass-inset: rgb(255 247 232 / 64%);
     --tea-glass-control: rgb(255 250 241 / 86%);
     --tea-glass-edge: rgb(255 249 235 / 82%);
-    --tea-glass-rim: conic-gradient(from 12deg, rgb(255 255 255 / 95%), rgb(255 242 220 / 10%) 65deg, rgb(255 255 255 / 8%) 105deg, rgb(112 68 40 / 30%) 155deg, rgb(255 255 255 / 80%) 205deg, rgb(255 242 220 / 12%) 255deg, rgb(255 255 255 / 95%) 330deg, rgb(255 255 255 / 95%));
+    --tea-glass-rim: conic-gradient(from 18deg, #fff7d9 0deg, #d79b55 34deg, rgb(130 51 37 / 78%) 74deg, #e9ba79 110deg, #fff8e5 146deg, #af692c 187deg, #693024 226deg, #f8cf91 267deg, #fffbeb 312deg, #fff7d9 360deg);
     --tea-shadow: 0 12px 30px rgb(59 34 17 / 22%), 0 2px 5px rgb(59 34 17 / 14%), var(--tea-glass-reflection);
     --primary: var(--tea-brand);
     --primary-foreground: var(--tea-on-brand);
@@ -53,7 +54,7 @@
   .settings-workspace {
     background: var(--tea-panel);
     border: 1px solid var(--tea-glass-edge);
-    border-radius: 1.4rem;
+    border-radius: 1.55rem;
     box-shadow: var(--tea-shadow);
   }
 
@@ -64,11 +65,11 @@
     .cocktail-catalog-details, .settlement-toolbar,
     .workspace-disclosure, .settlement-workspace > .workspace-disclosure,
     .settings-workspace {
-      background: var(--tea-glass-sheen), var(--tea-glass);
-      -webkit-backdrop-filter: blur(16px) saturate(155%);
-      backdrop-filter: blur(16px) saturate(155%);
+      background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass);
+      -webkit-backdrop-filter: blur(16px) saturate(185%);
+      backdrop-filter: blur(16px) saturate(185%);
     }
-    .service-totals-grid > .metric.featured { background: var(--tea-glass-sheen), var(--tea-glass-header); }
+    .service-totals-grid > .metric.featured { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-header); }
     /* No outer opaque layer or double blur around the individual receipts. */
     .settlement-workspace > .settlement-checkouts {
       background: transparent;
@@ -77,7 +78,7 @@
       box-shadow: none;
     }
     .settlement-workspace > .settlement-checkouts > .workspace-disclosure-toggle {
-      background: var(--tea-glass-sheen), var(--tea-glass-header);
+      background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-header);
       -webkit-backdrop-filter: blur(16px);
       backdrop-filter: blur(16px);
     }
@@ -108,8 +109,8 @@
   .settlement-workspace > .settlement-checkouts > .workspace-disclosure-body,
   .settlement-server-details[data-open="true"] { background: transparent; }
   .settlement-workspace > .settlement-checkouts[data-open="false"] { background: var(--tea-glass); }
-  .settlement-workspace > .settlement-checkouts[data-open="false"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass); }
-  .settlement-workspace > .settlement-checkouts[data-open="true"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass-header); }
+  .settlement-workspace > .settlement-checkouts[data-open="false"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass); }
+  .settlement-workspace > .settlement-checkouts[data-open="true"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-header); }
   .settlement-server-card { border-color: var(--tea-glass-edge); }
   .settlement-server-card .ui-card-header { background: transparent; }
   .settlement-server-summary, .settlement-server-details .sum-emphasis,
@@ -127,7 +128,9 @@
     background: transparent; border-bottom: 1px solid var(--tea-outline);
     border-radius: 0; color: var(--tea-accent); padding-inline: 0;
   }
-  .ui-button { border-radius: .95rem; }
+  .ui-button { border-radius: 1.15rem; }
+  .tabs .ui-button:not(.selected) { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-control); }
+  .ui-button-outline, .support-role-tab:not(.is-selected) { box-shadow: var(--tea-glass-reflection); }
   .ui-button-default, .tabs .ui-button.selected, .support-role-tab.is-selected {
     background: var(--tea-glass-selected); color: var(--tea-on-brand);
     box-shadow: var(--tea-glass-reflection);
@@ -145,10 +148,10 @@
   .settings-section-heading, .daily-roster-heading { box-shadow: none; }
   .settlement-grid-heading, .settlement-section-controls, .server-board-heading,
   .settlement-instruction, .support-apply-all, .app-footer, .server-report-bulk {
-    background: var(--tea-panel); background: var(--tea-glass-sheen), var(--tea-glass);
+    background: var(--tea-panel); background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass);
     border-radius: 1rem; padding: .65rem .8rem; box-shadow: var(--tea-shadow);
   }
-  .tipout-home { background: var(--tea-glass-sheen), var(--tea-glass); border-radius: 1.6rem; box-shadow: var(--tea-shadow); }
+  .tipout-home { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass); border-radius: 1.6rem; box-shadow: var(--tea-shadow); }
   .tipout-home-actions .ui-button-ghost { background: var(--tea-glass-control); color: var(--tea-ink); }
   .settlement-instruction, .settlement-grid-heading small, .server-board-heading p, .app-footer { color: var(--tea-ink); }
   .settlement-status { color: var(--tea-success); }
@@ -176,12 +179,12 @@
      Mask only the 2px rim; never obscure text, trap taps, or affect layout. */
   :is(.site-header, .service-totals-grid > .metric, .ui-card, .support-role-card,
     .daily-roster, .cocktail-catalog-details, .settlement-toolbar, .workspace-disclosure,
-    .settings-workspace, .tipout-home, .ui-button-default) { position: relative; }
+    .settings-workspace, .tipout-home, .ui-button-default, .ui-button-outline, .support-role-tab, .tabs .ui-button, .settlement-checkouts > .workspace-disclosure-toggle) { position: relative; }
   .tabs { position: relative; }
   @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
     :is(.site-header, .tabs, .service-totals-grid > .metric, .ui-card, .support-role-card,
       .daily-roster, .cocktail-catalog-details, .settlement-toolbar, .workspace-disclosure,
-      .settings-workspace, .tipout-home, .ui-button-default)::after {
+      .settings-workspace, .tipout-home, .ui-button-default, .ui-button-outline, .support-role-tab, .tabs .ui-button, .settlement-checkouts > .workspace-disclosure-toggle)::after {
       content: '';
       position: absolute;
       inset: 0;
@@ -195,16 +198,18 @@
       pointer-events: none;
     }
     .settlement-checkouts::after, .settlement-detail-report .ui-card::after { display: none; }
+    :is(.ui-button, .support-role-tab)::after { opacity: .85; }
+    :is(.ui-button, .support-role-tab):disabled::after { opacity: .35; }
   }
   @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
     :is(.settlement-grid-heading, .settlement-section-controls, .server-board-heading,
       .settlement-instruction, .support-apply-all, .app-footer, .server-report-bulk, .tipout-home) {
-      -webkit-backdrop-filter: blur(16px) saturate(155%);
-      backdrop-filter: blur(16px) saturate(155%);
+      -webkit-backdrop-filter: blur(16px) saturate(185%);
+      backdrop-filter: blur(16px) saturate(185%);
     }
   }
   @media (prefers-contrast: more) {
-    :root, .dark { --tea-glass: rgb(255 241 222 / 94%); --tea-glass-header: rgb(250 219 184 / 96%); }
+    :root, .dark { --tea-glass: rgb(255 241 222 / 94%); --tea-glass-header: rgb(250 219 184 / 96%); --tea-glass-liquid: none; }
   }
   @media (max-width: 640px) {
     .site-header { padding: .6rem; gap: .4rem; }
