@@ -1,5 +1,5 @@
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
-import { checkoutTotals } from './analytics.ts';
+import { checkoutTotals, effectiveSupportRate } from './analytics.ts';
 import { cents } from './money.ts';
 import { activeSupportRate, formattedRate } from './support-rates.ts';
 import type { calculateSettlement } from './settlement.ts';
@@ -392,6 +392,12 @@ export const settlementCsv = (
     host: totals.hostPoolCents,
   };
   const roles: Role[] = ['busser', 'runner', 'bartender', 'host'];
+  const eligibleSalesByRole: Record<Role, number> = {
+    busser: totals.salesCents,
+    runner: totals.foodCents,
+    bartender: totals.eligibleLiquorCents,
+    host: totals.salesCents,
+  };
   const summaryRows: CsvRow[] = [
     ...(['busser', 'runner', 'bartender', 'host'] as Role[]).map(role =>
       [state.date, 'ALL SERVERS', `${role} tipout rate`, '', '', '', rates[role]] as CsvRow),
@@ -413,6 +419,8 @@ export const settlementCsv = (
       return [
         [state.date, 'ALL SERVERS', `Calculated ${role} support tipout`, '', formatCents(roleCalculated[role])],
         [state.date, 'ALL SERVERS', `Actual ${role} support tipout`, '', formatCents(actual)],
+        [state.date, 'ALL SERVERS', `Effective ${role} percentage after overrides`, '', '', '',
+          effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.signatureQty)],
       ];
     }),
     [state.date, 'ALL SERVERS', 'Total net sales (all servers)', '', formatCents(totals.salesCents)],
