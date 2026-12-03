@@ -16,13 +16,14 @@ interface SupportRateEditorProps {
   liveRate?: boolean;
   onPercentageChange: (percentage: string) => void;
   onApplyPercentage?: (percentage: string) => void;
+  applyDisabled?: boolean;
   onResetPercentage: () => void;
 }
 
 /** Single validated rate editor shared by Support and Settings. */
 export const SupportRateEditor = ({
   role, percentage, defaultPercentage, hasOverride,
-  baseCents, baseLabel, compact = false, liveRate = false, onPercentageChange, onApplyPercentage, onResetPercentage,
+  baseCents, baseLabel, compact = false, liveRate = false, onPercentageChange, onApplyPercentage, applyDisabled = false, onResetPercentage,
 }: SupportRateEditorProps) => {
   let invalid = false;
   try {
@@ -58,12 +59,12 @@ export const SupportRateEditor = ({
       )}
       <div className="support-rate-actions">
         {onApplyPercentage && (
-          <Button size="sm" disabled={invalid} onClick={() => onApplyPercentage(percentage)}>
-            {liveRate ? "Apply %" : "Apply percentage"}
+          <Button size="sm" disabled={invalid || applyDisabled} onClick={() => onApplyPercentage(percentage)}>
+            {compact ? "Apply %" : "Apply percentage"}
           </Button>
         )}
-        <Button variant="ghost" size="sm" onClick={onResetPercentage} disabled={!hasOverride}>
-          {liveRate ? "Reset" : "Reset to default"}
+        <Button variant="ghost" size="sm" aria-label={`Reset ${roleName[role]} to default`} onClick={onResetPercentage} disabled={!hasOverride}>
+          {compact ? "Reset" : "Reset to default"}
         </Button>
       </div>
     </Form>
