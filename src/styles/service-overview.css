@@ -148,6 +148,14 @@
   overflow-wrap: anywhere;
 }
 .service-totals-grid .metric.featured strong { color: var(--tea-accent); }
+.service-totals-grid .metric-detail {
+  display: block;
+  color: var(--tea-accent);
+  font-size: .69rem;
+  line-height: 1.25;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
 
 @media (min-width: 740px) {
   .service-totals-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
