@@ -111,6 +111,28 @@
   .settlement-workspace > .settlement-checkouts[data-open="false"] { background: var(--tea-glass); }
   .settlement-workspace > .settlement-checkouts[data-open="false"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass); }
   .settlement-workspace > .settlement-checkouts[data-open="true"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-header); }
+  .cocktail-catalog-details > summary {
+    border-radius: inherit;
+    background: transparent;
+    padding: .65rem;
+  }
+  .cocktail-catalog-summary-heading {
+    padding: .75rem;
+    border: 1px solid var(--tea-glass-edge);
+    border-radius: 1rem;
+    background: var(--tea-glass-selected);
+    color: var(--tea-on-brand);
+    box-shadow: var(--tea-glass-reflection);
+  }
+  .cocktail-catalog-details > summary .cocktail-catalog-summary-heading :is(strong, small, svg) {
+    color: var(--tea-on-brand);
+  }
+  .cocktail-catalog-preview {
+    background: var(--tea-glass-inset);
+    border: 1px solid var(--tea-outline);
+    border-radius: .85rem;
+    padding: .65rem;
+  }
   .settlement-server-card { border-color: var(--tea-glass-edge); }
   .settlement-server-card .ui-card-header { background: transparent; }
   .settlement-server-summary, .settlement-server-details .sum-emphasis,

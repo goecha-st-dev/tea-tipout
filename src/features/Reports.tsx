@@ -12,6 +12,7 @@ import { newId, newServer } from '@/lib/defaults';
 import { roleAbsent } from '@/lib/attendance';
 import { activeSupportRate } from '@/lib/support-rates';
 import { CocktailCatalog, ServerReportCard } from './report-components';
+import { CocktailCatalogSummary } from './report-components/CocktailCatalog';
 import { EmployeesWorkedToday } from './report-components/EmployeesWorkedToday';
 import './report-components/report-components.css';
 
@@ -104,14 +105,21 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
       {state.servers.length > 0 && (
         <details id="cocktail-catalog" className="cocktail-catalog-details">
           <summary>
-            <span>
-              <strong className="cocktail-section-title">
-                <Martini size={24} strokeWidth={1.65} aria-hidden="true" />
-                Excluded cocktails
-              </strong>
-              <small>{state.drinks.length} drinks. Edit names and unit prices.</small>
-            </span>
-            <ChevronDown size={18} aria-hidden="true" />
+            <div className="cocktail-catalog-summary-heading">
+              <div className="cocktail-catalog-summary-title">
+                <Martini size={23} strokeWidth={1.8} aria-hidden="true" />
+                <div>
+                  <strong>Excluded cocktails</strong>
+                  <small>Shared drink list · {state.drinks.length} {state.drinks.length === 1 ? 'drink' : 'drinks'}</small>
+                </div>
+              </div>
+              <span className="cocktail-catalog-edit">
+                <span className="cocktail-edit-closed">Edit</span>
+                <span className="cocktail-edit-open">Close</span>
+                <ChevronDown size={18} aria-hidden="true" />
+              </span>
+            </div>
+            <CocktailCatalogSummary drinks={state.drinks} />
           </summary>
           <CocktailCatalog
             drinks={state.drinks}

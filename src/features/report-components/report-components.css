@@ -476,3 +476,41 @@
   .report-section-title { font-size:.85rem; letter-spacing:.02em; text-transform:none; padding:.42rem .55rem; border-radius:.35rem; background:var(--tea-accent-soft); }
   .cocktail-catalog-details > summary { background:var(--tea-accent-soft); border-radius:.75rem; }
 }
+
+/* The shared cocktail list is readable even when the editor is collapsed. */
+.cocktail-catalog-details > summary {
+  display: grid;
+  gap: .65rem;
+  padding: .65rem;
+}
+.cocktail-catalog-summary-heading,
+.cocktail-catalog-summary-title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+}
+.cocktail-catalog-summary-heading { justify-content: space-between; }
+.cocktail-catalog-summary-title > svg { flex: 0 0 auto; }
+.cocktail-catalog-summary-title > div { display: grid; gap: .18rem; min-width: 0; }
+.cocktail-catalog-details > summary .cocktail-catalog-summary-title strong { font-size: 1rem; }
+.cocktail-catalog-details > summary .cocktail-catalog-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  flex: 0 0 auto;
+  font-weight: 750;
+  font-size: .86rem;
+}
+.cocktail-catalog-edit > svg { transition: transform 150ms ease; }
+.cocktail-catalog-details:not([open]) .cocktail-edit-open,
+.cocktail-catalog-details[open] .cocktail-edit-closed,
+.cocktail-catalog-details[open] .cocktail-catalog-preview { display: none; }
+.cocktail-catalog-details[open] .cocktail-catalog-edit > svg { transform: rotate(180deg); }
+.cocktail-preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .4rem .85rem; }
+.cocktail-preview-item { display: grid; gap: .12rem; min-width: 0; padding: .3rem 0; }
+.cocktail-preview-item > span { font-size: .83rem; line-height: 1.35; overflow-wrap: anywhere; }
+.cocktail-catalog-details > summary .cocktail-preview-item > strong { font-size: .9rem; font-variant-numeric: tabular-nums; }
+.cocktail-catalog-preview > p { margin: .35rem 0 0; font-size: .8rem; color: var(--tea-muted); }
+@media (max-width: 320px) { .cocktail-preview-grid { grid-template-columns: minmax(0,1fr); } }
+@media (prefers-reduced-motion: reduce) { .cocktail-catalog-edit > svg { transition: none; } }

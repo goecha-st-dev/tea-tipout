@@ -3,6 +3,7 @@ import { cocktailFieldId } from '@/lib/validation-targets';
 import { Button } from '@/components/ui/button';
 import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
+import { cents, usd } from '@/lib/money';
 
 interface CocktailCatalogProps {
   drinks: DrinkPreset[];
@@ -47,3 +48,26 @@ export const CocktailCatalog = ({
     </Button>
   </section>
 );
+
+/** Read-only catalog preview. Uses the live service definitions, not the defaults. */
+export const CocktailCatalogSummary = ({ drinks }: { drinks: readonly DrinkPreset[] }) => {
+  const priceLabel = (price: string) => {
+    if (!price.trim()) return 'Set price';
+    try { return usd(cents(price)); } catch { return 'Check price'; }
+  };
+  return (
+    <div className="cocktail-catalog-preview">
+      {drinks.length ? (
+        <div className="cocktail-preview-grid">
+          {drinks.slice(0, 4).map(drink => (
+            <div className="cocktail-preview-item" key={drink.id}>
+              <span>{drink.name.trim() || 'Unnamed drink'}</span>
+              <strong>{priceLabel(drink.price)}</strong>
+            </div>
+          ))}
+        </div>
+      ) : <p>No excluded cocktails. Tap Edit to add one.</p>}
+      {drinks.length > 4 && <p>+{drinks.length - 4} more · Edit to view all</p>}
+    </div>
+  );
+};
