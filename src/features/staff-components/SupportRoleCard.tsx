@@ -73,7 +73,7 @@ export const SupportRoleCard = ({
             label="Keep payouts equal"
             checked={keepEqual}
             onChange={event => onToggleKeepEqual(event.target.checked)}
-            hint="The next manual payout edit applies to everyone in this role."
+            hint="Existing and future manual payouts match within this role."
           />
           <CheckboxField
             label="Divide by hours"
@@ -95,12 +95,14 @@ export const SupportRoleCard = ({
                   value={employee.name}
                   onChange={event => onEdit(employee.id, { name: event.target.value })}
                 />
-                <Field
-                  label="Outlet"
-                  value={employee.outlet}
-                  placeholder={role === 'bartender' ? 'Ship Tavern / Churchill' : 'Tea Service'}
-                  onChange={event => onEdit(employee.id, { outlet: event.target.value })}
-                />
+                {(role === 'bartender' || role === 'host') && (
+                  <Field
+                    label="Outlet"
+                    value={employee.outlet}
+                    placeholder={role === 'bartender' ? 'Ship Tavern / Churchill' : 'Tea Service'}
+                    onChange={event => onEdit(employee.id, { outlet: event.target.value })}
+                  />
+                )}
                 {divideByHours && (
                   <Field
                     label="Eligible hours"
@@ -117,8 +119,7 @@ export const SupportRoleCard = ({
                   hint="Blank = calculated"
                   onValueChange={value => onEdit(employee.id, { override: value })}
                 />
-              </Form>
-              <div className="staff-total">
+                <div className="staff-total">
                 <span>{calculated && employee.override.trim() ? 'Overridden payout' : 'Actual payout'}</span>
                 <strong>{usd(calculated?.actualCents ?? 0)}</strong>
                 <Button
@@ -128,7 +129,8 @@ export const SupportRoleCard = ({
                 >
                   <Trash2 size={16} aria-hidden="true" />
                 </Button>
-              </div>
+                </div>
+              </Form>
             </div>
           );
         })}

@@ -1,3 +1,4 @@
+import type { Dispatch, SetStateAction } from 'react';
 import { ArrowLeft, Info, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ROLE_ORDER, roleName } from '@/lib/defaults';
@@ -8,7 +9,7 @@ import './settings.css';
 
 interface SettingsProps {
   state: ServiceState;
-  onChange: (value: ServiceState) => void;
+  onChange: Dispatch<SetStateAction<ServiceState>>;
   onClose: () => void;
 }
 
@@ -23,8 +24,8 @@ const RATE_DESCRIPTIONS: Record<Role, string> = {
 export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
   const busserCount = state.support.filter(person => person.role === 'busser').length;
 
-  const updateRate = (role: Role, value: string) => onChange(withSupportRate(state, role, value));
-  const resetRate = (role: Role) => onChange(withoutSupportRate(state, role));
+  const updateRate = (role: Role, value: string) => onChange(current => withSupportRate(current, role, value));
+  const resetRate = (role: Role) => onChange(current => withoutSupportRate(current, role));
 
   return (
     <div className="settings-workspace">
@@ -44,7 +45,7 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
           <h3 id="tipout-config-heading">Tipout configuration</h3>
         </div>
         <p className="settings-intro">
-          Adjust percentages for this service. Totals and final settlement recalculate immediately.
+          Adjust percentages for this service. Editing or resetting a rate returns that role to calculated payouts. Totals and final settlement recalculate immediately.
           These settings are saved with this service and included in backups. New Service restores the standard rates.
         </p>
 

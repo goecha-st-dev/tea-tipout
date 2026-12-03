@@ -168,3 +168,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Three columns for staff data; optional outlet/hours wrap. */
+.support-role-card .staff-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+  align-items: start;
+}
+.support-role-card .staff-fields .staff-total {
+  display: grid;
+  justify-items: start;
+  justify-content: start;
+  align-content: start;
+  min-width: 0;
+  gap: .25rem;
+}
+.support-role-card .staff-fields .staff-total strong { overflow-wrap: anywhere; }
+.support-role-card .staff-fields .field-control { min-width: 0; }
+.support-role-card .staff-fields .field input { padding-inline: .35rem; }

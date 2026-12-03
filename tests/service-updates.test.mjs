@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState } from '../src/lib/defaults.ts';
-import { withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee } from '../src/lib/service-updates.ts';
+import { withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate } from '../src/lib/service-updates.ts';
 import { newSupport } from '../src/lib/defaults.ts';
 import { normalizeState } from '../src/lib/storage.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
@@ -89,4 +89,33 @@ test('effective percentage changes as matching manual payouts change', () => {
   assert.equal(effectiveSupportRate('runner', actualRunner, result.totals.foodCents, result.totals.signatureQty), '6.90%');
   assert.equal(effectiveSupportRate('bartender', 500, 0), '—');
   assert.equal(effectiveSupportRate('host', 0, 0), '0.0%');
+});
+
+test('checking equal pay immediately synchronizes existing manual payouts', () => {
+  const state = demoState();
+  const runners = state.support.filter(person => person.role === 'runner');
+  const first = updateSupportEmployee(state, runners[0].id, { override: '15.00' });
+  const second = updateSupportEmployee(first, runners[1].id, { override: '20.00' });
+  const equal = withKeepEqual(second, 'runner', true);
+  assert.deepEqual(equal.support.filter(person => person.role === 'runner').map(person => person.override), ['15.00', '15.00']);
+  assert.deepEqual(calculateSettlement(equal).employees.filter(person => person.role === 'runner').map(person => person.actualCents), [1500, 1500]);
+  const edited = updateSupportEmployee(equal, runners[1].id, { override: '18.00' });
+  assert.deepEqual(calculateSettlement(edited).employees.filter(person => person.role === 'runner').map(person => person.actualCents), [1800, 1800]);
+});
+
+test('manual payouts drive the visible rate; editing or resetting the rate restores formula payouts', () => {
+  const state = withKeepEqual(demoState(), 'runner', true);
+  const runner = state.support.find(person => person.role === 'runner');
+  const manual = updateSupportEmployee(state, runner.id, { override: '15.00' });
+  const result = calculateSettlement(manual);
+  const actual = result.employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0);
+  const rate = effectiveSupportRate('runner', actual, result.totals.foodCents, result.totals.signatureQty);
+  assert.equal(displayedSupportRate(manual, 'runner', '5', rate), '6.90');
+  const changed = withSupportRate(manual, 'runner', '7');
+  assert.ok(changed.support.filter(person => person.role === 'runner').every(person => person.override === ''));
+  assert.equal(displayedSupportRate(changed, 'runner', '7', rate), '7');
+  assert.equal(calculateSettlement(changed).employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0), 3020);
+  const reset = withoutSupportRate(manual, 'runner');
+  assert.equal(calculateSettlement(reset).employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0), 2620);
+  assert.equal(manual.support.find(person => person.id === runner.id).override, '15.00');
 });
