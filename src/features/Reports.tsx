@@ -4,6 +4,8 @@ import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { toggleDisclosure } from '@/lib/disclosure-state';
 import { LocationErrors, useValidationJump } from '@/components/ui/validation';
 import { Button } from '@/components/ui/button';
+import { ConfirmationToast } from '@/components/ui/confirmation-toast';
+import { clearServerReport } from '@/lib/service-updates';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { newId, newServer } from '@/lib/defaults';
@@ -20,6 +22,8 @@ interface ReportsProps {
 }
 
 export const Reports = ({ state, onChange, validationRequest }: ReportsProps) => {
+  const [clearId, setClearId] = useState<string | null>(null);
+  const clearTarget = state.servers.find(server => server.id === clearId);
   const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
   useValidationJump(validationRequest,'reports',location => {
     if (location.serverId) setExpandedServerIds(current => new Set([...current,location.serverId!]));
@@ -175,6 +179,7 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
                 includeCaviar
                 bartenderRate={activeSupportRate(state, 'bartender')}
                 onRemove={() => removeServer(server.id)}
+                onClearReport={() => setClearId(server.id)}
                 onFieldChange={(field, value) => editServer(server.id, { [field]: value })}
                 onClearSavedExclusions={() => {
                   if (window.confirm('Clear all previously saved dollar exclusions for this server? Cocktail quantities and prices will not change.')) {
@@ -187,8 +192,15 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
           ))}
         </WorkspaceGrid>
       </section>
-
-
+      {clearTarget && <ConfirmationToast
+        title={`Clear ${clearTarget.name.trim() || 'this server'}'s report?`}
+        message="Are you sure? All report entries, hours and cocktail exclusions will be cleared. The employee stays on today’s roster."
+        confirmLabel="Clear report"
+        onCancel={() => setClearId(null)}
+        onConfirm={() => {
+          onChange(current => clearServerReport(current, clearTarget.id));
+          setClearId(null);
+        }} />}
     </div>
   );
 };
