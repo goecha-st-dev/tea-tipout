@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
 import { standardSupportRate } from '@/lib/support-rates';
@@ -65,13 +66,13 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
           </button>
         ))}
       </nav>
-      <div className="support-role-grid">
+      <WorkspaceGrid mobileSingle className="support-role-grid">
       {ROLE_ORDER.map(role => (
-        <div
+        <WorkspaceGridItem
           key={role}
           id={`support-panel-${role}`}
           className="support-role-item"
-          data-active={selectedRole === role}
+          mobileActive={selectedRole === role}
           aria-label={roleName[role]}
         >
         <SupportRoleCard
@@ -108,9 +109,9 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
             support: [...state.support, newSupport(role, '', role === 'bartender' ? 'Churchill' : '')],
           })}
         />
-        </div>
+        </WorkspaceGridItem>
       ))}
-      </div>
+      </WorkspaceGrid>
     </div>
   );
 };
