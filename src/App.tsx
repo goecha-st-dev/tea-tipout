@@ -12,8 +12,7 @@ import { initialState } from '@/lib/defaults';
 const App = () => {
   const service = useTipoutService();
   const [tab, setTab] = useState<WorkflowTab>('reports');
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
+  const [utilityView, setUtilityView] = useState<'settings' | 'export' | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
 
   const scrollToTop = () => {
@@ -21,23 +20,21 @@ const App = () => {
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
   };
   const advanceTo = (next: WorkflowTab) => {
-    setSettingsOpen(false);
-    setExportOpen(false);
+    setUtilityView(null);
     setTab(next);
     window.requestAnimationFrame(scrollToTop);
   };
   const replaceService = (next: ServiceState) => {
     if (service.replace(next)) {
       setTab('reports');
-      setSettingsOpen(false);
-      setExportOpen(false);
+      setUtilityView(null);
     }
   };
   const importBackup = async (file?: File) => {
     const imported = await service.importBackup(file);
     if (imported) {
       setTab('reports');
-      setSettingsOpen(false);
+      setUtilityView(null);
     }
     if (importRef.current) importRef.current.value = '';
   };
@@ -50,14 +47,12 @@ const App = () => {
           onDateChange={date => service.setState(current => ({ ...current, date }))}
           onNewService={() => replaceService(initialState())}
           onExport={() => {
-            setSettingsOpen(false);
-            setExportOpen(true);
+            setUtilityView('export');
             window.requestAnimationFrame(scrollToTop);
           }}
           onImport={() => importRef.current?.click()}
           onSettings={() => {
-            setExportOpen(false);
-            setSettingsOpen(true);
+            setUtilityView('settings');
             window.requestAnimationFrame(scrollToTop);
           }}
         />
@@ -90,28 +85,26 @@ const App = () => {
         onChange={event => { void importBackup(event.target.files?.[0]); }}
       />
       <WorkflowTabs
-        selected={settingsOpen || exportOpen ? undefined : tab}
+        selected={utilityView ? undefined : tab}
         onSelect={next => {
-          setSettingsOpen(false);
-          setExportOpen(false);
+          setUtilityView(null);
           setTab(next);
         }}
       />
-      <section className="app-content" aria-label={exportOpen ? 'Share and export' : settingsOpen ? 'Settings' : 'Workflow content'}>
+      <section className="app-content" aria-label={utilityView === 'export' ? 'Share and export' : utilityView === 'settings' ? 'Settings' : 'Workflow content'}>
         <WorkflowContent
           tab={tab}
-          settingsOpen={settingsOpen}
-          exportOpen={exportOpen}
+          settingsOpen={utilityView === 'settings'}
+          exportOpen={utilityView === 'export'}
           state={service.state}
           result={service.result}
           history={service.history}
           onChange={service.setState}
           onAdvance={advanceTo}
-          onCloseSettings={() => setSettingsOpen(false)}
-          onCloseExport={() => setExportOpen(false)}
+          onCloseSettings={() => setUtilityView(null)}
+          onCloseExport={() => setUtilityView(null)}
           onOpenExport={() => {
-            setSettingsOpen(false);
-            setExportOpen(true);
+            setUtilityView('export');
             window.requestAnimationFrame(scrollToTop);
           }}
           onFinalize={service.finalize}
