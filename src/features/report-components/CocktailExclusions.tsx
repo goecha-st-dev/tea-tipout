@@ -53,7 +53,6 @@ export const CocktailExclusions = ({
       <div className="cocktail-exclusions-heading">
         <div>
           <h3>Excluded cocktails</h3>
-          <p>Enter quantities sold.</p>
         </div>
         <div className="cocktail-exclusions-total">
           <span>Total excluded</span>
@@ -64,16 +63,18 @@ export const CocktailExclusions = ({
       </div>
 
       <Form
-        className="cocktail-quantity-grid"
+        className="cocktail-quantity-list"
         aria-label={`Excluded cocktail quantities for server ${serverIndex + 1}`}
       >
+        <div className="cocktail-quantity-header" aria-hidden="true"><span>Name</span><span>Qty</span><span>Total</span></div>
         {drinks.map(drink => {
           const entered = server.excludedQuantities[drink.id] ?? '0';
           return (
             <div key={drink.id} className="cocktail-quantity-item">
-              <span className="cocktail-quantity-name" title={drink.name || 'Unnamed cocktail'}>
-                {drink.name || 'Unnamed cocktail'}
-              </span>
+              <div className="cocktail-quantity-name">
+                <strong>{drink.name || 'Unnamed cocktail'}</strong>
+                <small>{drink.price ? `$${drink.price} each` : 'Set price above'}</small>
+              </div>
               <Field
                 id={exclusionFieldId(server.id,drink.id)}
                 label="Qty"
@@ -81,7 +82,6 @@ export const CocktailExclusions = ({
                 inputMode="numeric"
                 placeholder="0"
                 value={entered}
-                hint={drink.price ? `${drink.price} each` : 'Set price above'}
                 onFocus={event => event.currentTarget.select()}
                 onChange={event => onEdit(drink.id, event.target.value, 'excludedQuantities')}
                 onBlur={event => {
