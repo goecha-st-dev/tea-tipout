@@ -13,6 +13,8 @@ interface SupportRoleCardProps {
   employees: SupportEmployee[];
   calculatedEmployees: CalculatedEmployee[];
   poolCents: number;
+  actualCents: number;
+  effectivePercentage: string;
   percentage: string;
   defaultPercentage: string;
   baseCents: number;
@@ -29,7 +31,7 @@ interface SupportRoleCardProps {
 
 /** One flat rate/recipient workspace; settings share SupportRateEditor. */
 export const SupportRoleCard = ({
-  role, employees, calculatedEmployees, poolCents, percentage,
+  role, employees, calculatedEmployees, poolCents, actualCents, effectivePercentage, percentage,
   defaultPercentage, baseCents, baseLabel, hasOverride,
   onPercentageChange, onResetPercentage, divideByHours, onToggleHours,
   onEdit, onRemove, onAdd,
@@ -45,8 +47,12 @@ export const SupportRoleCard = ({
           {role === 'runner' && <small>Plus $0.30 per signature tea item</small>}
         </div>
         <div className="support-role-pool">
-          <span>Calculated pool</span>
-          <strong>{usd(poolCents)}</strong>
+          <span>Actual payout</span>
+          <strong>{usd(actualCents)}</strong>
+          <small>Effective rate: {effectivePercentage}</small>
+          {actualCents !== poolCents && (
+            <small>Standard calculation: {usd(poolCents)}</small>
+          )}
         </div>
       </div>
 
