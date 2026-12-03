@@ -1,0 +1,107 @@
+import { ArrowLeft, Info, SlidersHorizontal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ROLE_ORDER, roleName } from '@/lib/defaults';
+import { activeSupportRate, standardSupportRate } from '@/lib/support-rates';
+import { SupportRateEditor } from './staff-components/SupportRateEditor';
+import './settings.css';
+
+interface SettingsProps {
+  state: ServiceState;
+  onChange: (value: ServiceState) => void;
+  onClose: () => void;
+}
+
+const RATE_DESCRIPTIONS: Record<Role, string> = {
+  busser: 'Percentage of total net sales. The standard rate is the number of bussers plus 1%.',
+  runner: 'Percentage of cocktail food sales, plus $0.30 per signature tea item.',
+  bartender: 'Percentage of eligible liquor sales, after excluded cocktails.',
+  host: 'Percentage of total net sales.',
+};
+
+/** Service-scoped configuration and accurate local-first application information. */
+export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
+  const busserCount = state.support.filter(person => person.role === 'busser').length;
+
+  const updateRate = (role: Role, value: string) => {
+    onChange({
+      ...state,
+      supportRateOverrides: { ...state.supportRateOverrides, [role]: value },
+    });
+  };
+
+  const resetRate = (role: Role) => {
+    const supportRateOverrides = { ...state.supportRateOverrides };
+    delete supportRateOverrides[role];
+    onChange({ ...state, supportRateOverrides });
+  };
+
+  return (
+    <div className="settings-workspace">
+      <div className="settings-heading">
+        <div>
+          <span className="eyebrow">Service preferences</span>
+          <h2>Settings</h2>
+        </div>
+        <Button variant="outline" size="sm" onClick={onClose}>
+          <ArrowLeft size={16} aria-hidden="true" /> Back
+        </Button>
+      </div>
+
+      <section className="settings-section" aria-labelledby="tipout-config-heading">
+        <div className="settings-section-heading">
+          <SlidersHorizontal size={19} aria-hidden="true" />
+          <h3 id="tipout-config-heading">Tipout configuration</h3>
+        </div>
+        <p className="settings-intro">
+          Adjust percentages for this service. Totals and final settlement recalculate immediately.
+          These settings are saved with this service and included in backups. New Service restores the standard rates.
+        </p>
+
+        <div className="settings-rate-grid">
+          {ROLE_ORDER.map(role => (
+            <div className="settings-rate-item" key={role}>
+              <div className="settings-rate-description">
+                <h4>{roleName[role]}</h4>
+                <p>{RATE_DESCRIPTIONS[role]}</p>
+              </div>
+              <SupportRateEditor
+                compact
+                role={role}
+                percentage={activeSupportRate(state, role)}
+                defaultPercentage={standardSupportRate(role, busserCount)}
+                hasOverride={state.supportRateOverrides[role] !== undefined}
+                onPercentageChange={value => updateRate(role, value)}
+                onResetPercentage={() => resetRate(role)}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="settings-section" aria-labelledby="tipout-about-heading">
+        <div className="settings-section-heading">
+          <Info size={19} aria-hidden="true" />
+          <h3 id="tipout-about-heading">About Tipout Studio</h3>
+        </div>
+        <p>
+          Tipout Studio helps tea service teams enter POS reports, calculate support payouts,
+          and review server checkout instructions.
+        </p>
+        <div className="settings-about-details">
+          <div>
+            <h4>Local-first</h4>
+            <p>Calculations run in your browser. Drafts and finalized service history are saved locally on this device, not synchronized across devices.</p>
+          </div>
+          <div>
+            <h4>Backups & privacy</h4>
+            <p>Use More to export or import a JSON backup. Browser data is not encrypted and can be cleared. Do not use a shared device for sensitive records.</p>
+          </div>
+          <div>
+            <h4>Checkout</h4>
+            <p>The settlement shows who pays each support employee and how server tips are balanced. Tipout Studio does not transfer money.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
