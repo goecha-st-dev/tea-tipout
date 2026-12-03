@@ -1,0 +1,27 @@
+/* Shared responsive layout for data-entry and checkout workspaces. */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: .75rem;
+  min-width: 0;
+}
+.workspace-grid-item { min-width: 0; }
+.workspace-grid-item[data-expanded="true"] { grid-column: 1 / -1; }
+@media (min-width: 990px) {
+  .workspace-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .workspace-grid[data-mobile-single="true"] { grid-template-columns: minmax(0, 1fr); }
+  .workspace-grid[data-mobile-single="true"] > .workspace-grid-item[data-mobile-active="false"] { display: none; }
+}
+@media print {
+  .workspace-grid, .workspace-grid--three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workspace-grid > .workspace-grid-item {
+    display: block !important;
+    grid-column: auto !important;
+    break-inside: avoid;
+  }
+}

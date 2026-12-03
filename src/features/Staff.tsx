@@ -1,5 +1,9 @@
-import { ROLE_ORDER, newSupport } from '@/lib/defaults';
+import { useState } from 'react';
+import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
+import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
+import { usd } from '@/lib/money';
 import { standardSupportRate } from '@/lib/support-rates';
+import { withSupportRate, withoutSupportRate } from '@/lib/service-updates';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
 import './staff-components/staff-components.css';
 
@@ -9,7 +13,17 @@ interface StaffProps {
   result: Settlement;
 }
 
+const SHORT_ROLE: Record<Role, string> = {
+  busser: 'Bussers',
+  runner: 'Runners',
+  bartender: 'Bar',
+  host: 'Hosts',
+};
+
 export const Staff = ({ state, onChange, result }: StaffProps) => {
+  const [selectedRole, setSelectedRole] = useState<Role>(() =>
+    ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? 'busser'
+  );
   const edit = (id: string, changes: Partial<SupportEmployee>) => {
     onChange({
       ...state,
@@ -36,44 +50,62 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
   };
 
   return (
-    <div className="space-y-4">
-      {ROLE_ORDER.map(role => (
-        <SupportRoleCard
-          key={role}
-          role={role}
-          employees={state.support.filter(person => person.role === role)}
-          calculatedEmployees={result.employees}
-          poolCents={poolByRole[role]}
-          percentage={state.supportRateOverrides[role] ?? standardSupportRate(role, busserCount)}
-          defaultPercentage={standardSupportRate(role, busserCount)}
-          baseCents={baseByRole[role].cents}
-          baseLabel={baseByRole[role].label}
-          hasOverride={state.supportRateOverrides[role] !== undefined}
-          onPercentageChange={percentage => onChange({
-            ...state,
-            supportRateOverrides: { ...state.supportRateOverrides, [role]: percentage },
-          })}
-          onResetPercentage={() => {
-            const next = { ...state.supportRateOverrides };
-            delete next[role];
-            onChange({ ...state, supportRateOverrides: next });
-          }}
-          divideByHours={state.supportSplitByHours[role]}
-          onToggleHours={enabled => onChange({
-            ...state,
-            supportSplitByHours: { ...state.supportSplitByHours, [role]: enabled },
-          })}
-          onEdit={edit}
-          onRemove={id => onChange({
-            ...state,
-            support: state.support.filter(person => person.id !== id),
-          })}
-          onAdd={() => onChange({
-            ...state,
-            support: [...state.support, newSupport(role, '', role === 'bartender' ? 'Churchill' : '')],
-          })}
-        />
-      ))}
+    <div className="support-workspace">
+      <nav className="support-role-tabs no-print" aria-label="Support categories">
+        {ROLE_ORDER.map(role => (
+          <button
+            key={role}
+            type="button"
+            className={selectedRole === role ? 'support-role-tab is-selected' : 'support-role-tab'}
+            aria-pressed={selectedRole === role}
+            aria-controls={`support-panel-${role}`}
+            onClick={() => setSelectedRole(role)}
+          >
+            <span>{SHORT_ROLE[role]}</span>
+            <strong>{usd(poolByRole[role])}</strong>
+            <small>{state.support.filter(person => person.role === role).length} staff</small>
+          </button>
+        ))}
+      </nav>
+      <WorkspaceGrid mobileSingle className="support-role-grid">
+        {ROLE_ORDER.map(role => (
+          <WorkspaceGridItem
+            key={role}
+            id={`support-panel-${role}`}
+            className="support-role-item"
+            mobileActive={selectedRole === role}
+            aria-label={roleName[role]}
+          >
+            <SupportRoleCard
+              role={role}
+              employees={state.support.filter(person => person.role === role)}
+              calculatedEmployees={result.employees}
+              poolCents={poolByRole[role]}
+              percentage={state.supportRateOverrides[role] ?? standardSupportRate(role, busserCount)}
+              defaultPercentage={standardSupportRate(role, busserCount)}
+              baseCents={baseByRole[role].cents}
+              baseLabel={baseByRole[role].label}
+              hasOverride={state.supportRateOverrides[role] !== undefined}
+              onPercentageChange={percentage => onChange(withSupportRate(state, role, percentage))}
+              onResetPercentage={() => onChange(withoutSupportRate(state, role))}
+              divideByHours={state.supportSplitByHours[role]}
+              onToggleHours={enabled => onChange({
+                ...state,
+                supportSplitByHours: { ...state.supportSplitByHours, [role]: enabled },
+              })}
+              onEdit={edit}
+              onRemove={id => onChange({
+                ...state,
+                support: state.support.filter(person => person.id !== id),
+              })}
+              onAdd={() => onChange({
+                ...state,
+                support: [...state.support, newSupport(role, '', role === 'bartender' ? 'Churchill' : '')],
+              })}
+            />
+          </WorkspaceGridItem>
+        ))}
+      </WorkspaceGrid>
     </div>
   );
 };

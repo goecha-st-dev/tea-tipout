@@ -1,6 +1,9 @@
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { useId } from 'react';
+import { ArrowDownLeft, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { checkoutTotals } from '@/lib/analytics';
+import { usd } from '@/lib/money';
 import { SettlementLine } from './SettlementLine';
 
 interface ServerSettlementCardProps {
@@ -10,28 +13,46 @@ interface ServerSettlementCardProps {
   outgoing: ReadonlyArray<Transfer>;
   nameFor: (id: string) => string;
   showHours: boolean;
+  expanded: boolean;
+  onToggle: () => void;
 }
 
+/** Compact server checkout summary with full print-safe, itemized receipt. */
 export function ServerSettlementCard({
-  server, assignments, incoming, outgoing, nameFor, showHours,
+  server, assignments, incoming, outgoing, nameFor, showHours, expanded, onToggle,
 }: ServerSettlementCardProps) {
   const totals = checkoutTotals(server);
+  const detailsId = useId();
 
   return (
-    <Card className="paper">
+    <Card className="paper settlement-server-card">
       <CardHeader>
-        <div>
-          <span className="eyebrow">Individual server report</span>
+        <div className="settlement-server-identity">
           <CardTitle>{server.name}</CardTitle>
+          <small>Card tips {usd(server.reportedCents)} · Support {usd(server.supportPaidCents)}</small>
+        </div>
+        <div className="settlement-server-summary">
+          <div><small>Final take-home</small><strong>{usd(server.takeHomeCents)}</strong></div>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            aria-label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`}
+            onClick={onToggle}
+          >
+            {expanded ? 'Close' : 'Details'}
+            <ChevronDown size={15} className={expanded ? 'settlement-chevron is-open' : 'settlement-chevron'} aria-hidden="true" />
+          </Button>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent id={detailsId} className="settlement-server-details" data-open={expanded}>
         <div className="summary-lines">
           <SettlementLine label="Reported credit-card tips" amountCents={server.reportedCents} />
           {incoming.map(transfer => (
             <SettlementLine
               key={`in-${transfer.fromId}-${transfer.toId}`}
-              label={<><ArrowDownLeft size={15} /> Receive from {nameFor(transfer.fromId)}</>}
+              label={<><ArrowDownLeft size={15} aria-hidden="true" /> Receive from {nameFor(transfer.fromId)}</>}
               amountCents={transfer.cents}
               prefix="+"
             />
@@ -47,7 +68,7 @@ export function ServerSettlementCard({
           {outgoing.map(transfer => (
             <SettlementLine
               key={`out-${transfer.fromId}-${transfer.toId}`}
-              label={<><ArrowUpRight size={15} /> Transfer to {nameFor(transfer.toId)}</>}
+              label={<><ArrowUpRight size={15} aria-hidden="true" /> Transfer to {nameFor(transfer.toId)}</>}
               amountCents={transfer.cents}
               prefix="−"
             />

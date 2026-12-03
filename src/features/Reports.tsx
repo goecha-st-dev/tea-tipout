@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, Martini, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { newId, newServer } from '@/lib/defaults';
 import { activeSupportRate } from '@/lib/support-rates';
 import { CocktailCatalog, ServerReportCard } from './report-components';
@@ -142,11 +143,12 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
             </Button>
           </div>
         )}
-        <div className="server-board">
+        <WorkspaceGrid columns="three" className="server-board">
           {state.servers.map((server, index) => (
-            <div
+            <WorkspaceGridItem
               key={server.id}
               id={`server-report-${server.id}`}
+              expanded={server.id === activeServerId}
               className={server.id === activeServerId ? 'server-board-item is-active' : 'server-board-item'}
             >
               <ServerReportCard
@@ -170,9 +172,9 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
                 }}
                 onExcludedChange={(drinkId, value, field) => editExcluded(server.id, drinkId, value, field)}
               />
-            </div>
+            </WorkspaceGridItem>
           ))}
-        </div>
+        </WorkspaceGrid>
       </section>
 
 

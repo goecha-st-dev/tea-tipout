@@ -2,6 +2,7 @@ import { ArrowLeft, Info, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ROLE_ORDER, roleName } from '@/lib/defaults';
 import { activeSupportRate, standardSupportRate } from '@/lib/support-rates';
+import { withSupportRate, withoutSupportRate } from '@/lib/service-updates';
 import { SupportRateEditor } from './staff-components/SupportRateEditor';
 import './settings.css';
 
@@ -22,18 +23,8 @@ const RATE_DESCRIPTIONS: Record<Role, string> = {
 export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
   const busserCount = state.support.filter(person => person.role === 'busser').length;
 
-  const updateRate = (role: Role, value: string) => {
-    onChange({
-      ...state,
-      supportRateOverrides: { ...state.supportRateOverrides, [role]: value },
-    });
-  };
-
-  const resetRate = (role: Role) => {
-    const supportRateOverrides = { ...state.supportRateOverrides };
-    delete supportRateOverrides[role];
-    onChange({ ...state, supportRateOverrides });
-  };
+  const updateRate = (role: Role, value: string) => onChange(withSupportRate(state, role, value));
+  const resetRate = (role: Role) => onChange(withoutSupportRate(state, role));
 
   return (
     <div className="settings-workspace">
