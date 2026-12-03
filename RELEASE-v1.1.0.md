@@ -2,6 +2,7 @@
 
 ## Changes
 - Desert Port palette: oxblood, midnight petrol, teal, seafoam and ivory; stronger visual hierarchy, readable controls and glitter celebration.
+- Correct standard + upgraded signature item counts as additive, including in per-server estimates and exports.
 - Separate tea/caviar and cocktail food runner pools, independent eligibility and hours; explicit upgrade for older services.
 - Support waterfall prioritizes fewer split server receipts and uses support redistribution when beneficial.
 - Checkout paperwork excludes incoming server transfers; actual settlement summary retains them.

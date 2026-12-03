@@ -17,7 +17,7 @@ export const ServerTipCalculator = ({ server, drinks, runnerRate, bartenderRate,
   let runner: ReturnType<typeof runnerTipPreview> | null = null;
   let bar: ReturnType<typeof bartenderTipPreview> | null = null;
   try {
-    runner = runnerTipPreview(server.signatureQty, server.cocktailFoodSales, runnerRate, includeCaviar ? server.caviarQty ?? '' : '0');
+    runner = runnerTipPreview(server.signatureQty, server.cocktailFoodSales, runnerRate, includeCaviar ? server.caviarQty ?? '' : '0', server.signatureUpgradeQty);
   } catch {
     // Settlement validation surfaces invalid inputs.
   }

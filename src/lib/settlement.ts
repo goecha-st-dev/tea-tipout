@@ -93,13 +93,11 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const rowTips = readMoney(server.reportedTips, `${name} reported tips`, loc('reportedTips','Card tips'));
     const rowFood = readMoney(server.cocktailFoodSales, `${name} cocktail food sales`, loc('cocktailFoodSales','Cocktail food'));
     const rowLiquor = readMoney(server.liquorSales, `${name} liquor sales`, loc('liquorSales','Liquor sales'));
-    const rowSigQty = readQuantity(server.signatureQty, `${name} total signature quantity`, loc('signatureQty','Signature tea qty'));
+    const rowSigQty = readQuantity(server.signatureQty, `${name} standard signature quantity`, loc('signatureQty','Signature tea qty'));
     const rowUpgradeQty = readQuantity(server.signatureUpgradeQty, `${name} upgraded signature quantity`, loc('signatureUpgradeQty','Upgraded tea qty'));
     const rowCaviarQty = readQuantity(server.caviarQty ?? '', `${name} caviar service quantity`, loc('caviarQty','Caviar service qty'));
-    if (rowUpgradeQty > rowSigQty) {
-      addIssue(`${name}: upgraded signature quantity cannot exceed total signature quantity.`, loc('signatureUpgradeQty','Upgraded tea qty'));
-    }
-    signatureStandardQty += Math.max(0, rowSigQty - rowUpgradeQty);
+    // POS reports standard and upgraded tea as distinct, additive quantities.
+    signatureStandardQty += rowSigQty;
     signatureUpgradeQty += rowUpgradeQty;
     caviarQty += rowCaviarQty;
     const rowExcluded = sum(state.drinks.map(drink => {
@@ -123,7 +121,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     barTipoutCents += percentageTipoutCents(Math.max(0, rowLiquor - rowExcluded), rateBasisPoints.bartender);
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`, loc('hours','Shift hours')) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
-    signatureQty += rowSigQty; excluded += rowExcluded;
+    signatureQty += rowSigQty + rowUpgradeQty; excluded += rowExcluded;
     parsed.push({ id: server.id, name, tips: rowTips, hours });
   }
   for (const drink of state.drinks) {

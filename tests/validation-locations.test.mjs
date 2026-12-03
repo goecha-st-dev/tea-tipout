@@ -9,7 +9,7 @@ test('validation retains messages and identifies precise report records even wit
   const state=demoState();
   state.servers[0].name=state.servers[1].name='Same';
   state.servers[0].reportedTips='';
-  state.servers[1].signatureUpgradeQty='999999';
+  state.servers[1].signatureUpgradeQty='1.5';
   const result=calculateSettlement(state);
   assert.deepEqual(result.issues.map(i=>i.message),result.errors);
   assert.ok(result.issues.some(i=>i.location?.fieldId===reportFieldId(state.servers[0].id,'reportedTips')));

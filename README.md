@@ -22,10 +22,10 @@ npm run build
 | Hosts | 1% of net sales by default |
 | Bartenders | 5% of eligible liquor sales by default, excluding tea-made cocktails; per-report rounding |
 | Cocktail food runners | 5% of reported cocktail food sales by default |
-| Tea runners | $0.30 per eligible signature tea item plus separately reported caviar service in the new runner rules |
+| Tea runners | $0.30 per standard or upgraded tea item plus separately reported caviar service in the new runner rules |
 | Miscellaneous | Fixed amount, percentage of net sales, or quantity times unit amount |
 
-Support percentages are adjustable. Explicitly absent roles have no calculated pool. New services use independent tea and cocktail food eligibility and hours; each pool can be split equally or by its own hours. Older services retain their legacy runner formula unless explicitly upgraded. Upgraded signature items are a subset of signature quantity; do not double count them. Separately reported caviar must not already be included in signature quantity.
+Support percentages are adjustable. Explicitly absent roles have no calculated pool. New services use independent tea and cocktail food eligibility and hours; each pool can be split equally or by its own hours. Older services retain their legacy runner formula unless explicitly upgraded. Standard signature and upgraded tea are separate POS quantities: add them to get total signature items. Existing saved services containing upgrades may recalculate under this correction; verify paperwork before paying. Separately reported caviar must not already be included in signature quantity.
 
 Manual support overrides replace the suggested payout, including zero. Confirm changes before paying staff. Server pool equals reported card tips minus actual support payments, split equally or by server hours. Cash is outside this workflow.
 

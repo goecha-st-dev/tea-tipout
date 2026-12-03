@@ -42,7 +42,7 @@ export const REPORT_FIELDS: ReadonlyArray<{
   { group: 'totals', key: 'netSales', label: 'Net sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
   { group: 'totals', key: 'cocktailFoodSales', label: 'Cocktail food', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
   { group: 'totals', key: 'liquorSales', label: 'Liquor sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
-  { group: 'tea', key: 'signatureQty', label: 'Signature tea qty', inputMode: 'numeric', placeholder: '0' },
+  { group: 'tea', key: 'signatureQty', label: 'Standard tea qty', inputMode: 'numeric', placeholder: '0' },
   { group: 'tea', key: 'signatureUpgradeQty', label: 'Upgraded tea qty', inputMode: 'numeric', placeholder: '0' },
   { group: 'tea', key: 'caviarQty', label: 'Caviar service qty', inputMode: 'numeric', placeholder: '0' },
   { group: 'tea', key: 'hours', label: 'Shift hours', inputMode: 'decimal' },
@@ -50,7 +50,7 @@ export const REPORT_FIELDS: ReadonlyArray<{
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   busser: 'Default (number of bussers + 1)% of net sales. You can edit the percentage.',
-  runner: '$0.30 per signature item plus an adjustable percentage of cocktail food sales.',
+  runner: '$0.30 per standard and upgraded tea item (plus caviar under new runner rules), and an adjustable percentage of cocktail food sales.',
   bartender: 'Adjustable percentage of liquor sales after excluded cocktails.',
   host: 'Adjustable percentage of net sales. Split equally unless Divide by hours is enabled.',
 };
