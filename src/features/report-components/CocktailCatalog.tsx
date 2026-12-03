@@ -28,6 +28,8 @@ export const CocktailCatalog = ({
             label="Unit price"
             adornment="$"
             inputMode="decimal"
+            money
+            onValueCommit={value => onEdit(drink.id, { price: value })}
             placeholder="0.00"
             value={drink.price}
             onChange={event => onEdit(drink.id, { price: event.target.value })}
