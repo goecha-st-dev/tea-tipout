@@ -430,3 +430,17 @@
 .server-report-bulk { margin:-.3rem 0 .65rem; }
 @media(max-width:640px) { .server-report-bulk .bulk-disclosure-actions { width:100%; } }
 @media(prefers-reduced-motion:reduce) { .roster-chevron { transition:none; } }
+
+@media screen {
+  .daily-roster-heading { background:var(--tea-brand); color:var(--tea-on-brand); }
+  .daily-roster-heading :is(.roster-heading-copy > strong,.roster-heading-copy small,.roster-heading-icon,.roster-summary,.roster-summary strong) { color:var(--tea-on-brand); }
+  .daily-roster-heading .roster-summary strong { color:var(--tea-champagne); }
+  .daily-roster-heading .bulk-disclosure-actions .ui-button-ghost { color:var(--tea-on-brand); border:1px solid rgb(255 255 255 / 60%); }
+  .daily-roster-heading .bulk-disclosure-actions .ui-button-ghost:not(:disabled):hover { background:var(--tea-brand-hover); }
+  .daily-roster-heading .ui-button-outline { background:var(--tea-panel); }
+  .roster-section-heading { background:var(--tea-canvas); border-radius:.35rem; padding-inline:.25rem; }
+  .server-board-item .ui-card-header { background:var(--tea-accent-soft); }
+  .server-board-item.is-active .ui-card { border-color:var(--tea-accent); }
+  .report-section-title { font-size:.85rem; letter-spacing:.02em; text-transform:none; padding:.42rem .55rem; border-radius:.35rem; background:var(--tea-accent-soft); }
+  .cocktail-catalog-details > summary { background:var(--tea-accent-soft); border-radius:.75rem; }
+}
