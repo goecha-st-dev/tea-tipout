@@ -12,8 +12,7 @@ interface ReportsProps {
 }
 
 export const Reports = ({ state, onChange }: ReportsProps) => {
-  // At phone sizes, one editor opens across the grid, while the remaining
-  // servers stay visible as compact cards. All editors remain visible on desktop.
+  // One editor opens across the grid at any width. Other servers remain visible.
   const [selectedServerId, setSelectedServerId] = useState<string | null>(null);
   const activeServerId = state.servers.some(server => server.id === selectedServerId)
     ? selectedServerId
@@ -99,10 +98,11 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
         <div className="server-board-heading">
           <div>
             <h2>Server reports</h2>
-            <p>{state.servers.length ? 'Select a server to expand its report.' : 'Start with your first server.'}</p>
           </div>
           <div className="server-board-controls">
-            <span className="server-board-count">{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</span>
+            {state.servers.length > 0 && (
+              <span className="server-board-count">{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</span>
+            )}
             {state.servers.length > 0 && (
               <Button size="sm" variant="outline" className="server-add-button" onClick={addServer}>
                 <Plus size={17} aria-hidden="true" /> Add server
@@ -112,8 +112,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
         </div>
         {state.servers.length === 0 && (
           <div className="server-board-empty">
-            <h3>Ready to start?</h3>
-            <p>Add your first server to begin entering POS totals.</p>
+            <p>No server reports yet.</p>
             <Button onClick={addServer} className="server-add-button">
               <Plus size={18} aria-hidden="true" /> Add server
             </Button>
@@ -130,7 +129,6 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
                 server={server}
                 index={index}
                 drinks={state.drinks}
-                canRemove
                 expanded={server.id === activeServerId}
                 onToggle={() => selectServer(server.id)}
                 onNext={state.servers[index + 1]
