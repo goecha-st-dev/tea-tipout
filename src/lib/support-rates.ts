@@ -1,3 +1,7 @@
+/** Fixed food-runner tipout for each signature tea item, in integer cents. */
+export const SIGNATURE_RUNNER_CENTS = 30;
+export const signatureRunnerTipoutCents = (quantity: number): number => quantity * SIGNATURE_RUNNER_CENTS;
+
 /** Tipout percentages are parsed as integer hundredths of one percentage point. */
 export const standardSupportRate = (role: Role, busserCount: number): string => {
   switch (role) {

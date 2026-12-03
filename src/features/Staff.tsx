@@ -4,7 +4,7 @@ import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid
 import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
 import { effectiveSupportRate } from '@/lib/analytics';
-import { standardSupportRate } from '@/lib/support-rates';
+import { standardSupportRate, SIGNATURE_RUNNER_CENTS, signatureRunnerTipoutCents } from '@/lib/support-rates';
 import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, isApplicableSupportRate } from '@/lib/service-updates';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
 import './staff-components/staff-components.css';
@@ -104,6 +104,10 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
               defaultPercentage={standardSupportRate(role, busserCount)}
               baseCents={baseByRole[role].cents}
               baseLabel={baseByRole[role].label}
+              fixedTipout={role === 'runner' ? {
+                label: `${result.totals.signatureQty} signature items × ${usd(SIGNATURE_RUNNER_CENTS)}`,
+                cents: signatureRunnerTipoutCents(result.totals.signatureQty),
+              } : undefined}
               hasOverride={rateDrafts[role] !== undefined || state.supportRateOverrides[role] !== undefined || state.support.some(person => person.role === role && person.override.trim() !== '')}
               onPercentageChange={percentage => setRateDrafts(current => ({ ...current, [role]: percentage }))}
               onApplyPercentage={percentage => {

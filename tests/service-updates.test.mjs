@@ -199,3 +199,22 @@ test('applying rates in bulk is atomic and leaves untouched roles alone', () => 
   assert.equal(calculateSettlement(applied).totals.busserPoolCents, 5400);
   assert.equal(applySupportRates(edited, { busser: '3', runner: 'invalid' }), edited);
 });
+
+test('shared role rate controls retain runner fixed tipout and independent host sales rate', () => {
+  const state = demoState();
+  state.support.push(newSupport('host', 'Host 2'));
+  const base = calculateSettlement(state);
+  assert.equal(base.totals.runnerPoolCents, 2620);
+  assert.equal(base.totals.hostPoolCents, 1800);
+  const changed = applySupportRates(state, { runner: '6', host: '2' });
+  const result = calculateSettlement(changed);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.runnerPoolCents, 2820); // 54 x $0.30 + 6% of $200
+  assert.deepEqual(result.employees.filter(p => p.role === 'runner').map(p => p.actualCents), [1410, 1410]);
+  assert.equal(result.totals.hostPoolCents, 3600); // 2% of $1,800
+  assert.deepEqual(result.employees.filter(p => p.role === 'host').map(p => p.actualCents), [1800, 1800]);
+  assert.equal(result.totals.busserPoolCents, base.totals.busserPoolCents);
+  assert.equal(result.totals.bartenderPoolCents, base.totals.bartenderPoolCents);
+  assert.equal(effectiveSupportRate('runner', 2820, result.totals.foodCents, result.totals.signatureQty), '6.00%');
+  assert.equal(effectiveSupportRate('host', 3600, result.totals.salesCents), '2.00%');
+});

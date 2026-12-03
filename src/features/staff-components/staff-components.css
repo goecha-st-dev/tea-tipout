@@ -9,7 +9,8 @@
 .support-sales-base { display: flex; gap: .35rem; flex-wrap: wrap; align-items: baseline; color: var(--tea-ink); }
 .support-sales-base span { font-size: .8rem; font-weight: 650; }
 .support-sales-base strong { font-size: 1.03rem; font-variant-numeric: tabular-nums; }
-.staff-rate-note { color: var(--tea-muted); font-size: .8rem; }
+.support-fixed-tipout { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; padding: .4rem 0; color: var(--tea-ink); font-size: .85rem; }
+.support-fixed-tipout strong { font-weight: 750; font-variant-numeric: tabular-nums; }
 .support-role-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .55rem; padding-bottom: .55rem; }
 .support-role-card .support-rate-settings { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .3rem; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 .support-role-card .support-rate-settings .field { min-width: 0; }

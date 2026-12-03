@@ -1,5 +1,5 @@
 import { allocate, cents, hourUnits, numberOf } from './money.ts';
-import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
+import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints, signatureRunnerTipoutCents } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 import { directTransfers } from './transfers.ts';
 import { allocateSupportPaydown } from './support-paydown.ts';
@@ -88,7 +88,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const pools: Record<Role, number> = {
     busser: busserCount ? percentageTipoutCents(sales, rateBasisPoints.busser) : 0,
     // Tea rule: $0.30 per signature item plus the selected percentage of cocktail food sales.
-    runner: signatureQty * 30 + percentageTipoutCents(food, rateBasisPoints.runner),
+    runner: signatureRunnerTipoutCents(signatureQty) + percentageTipoutCents(food, rateBasisPoints.runner),
     bartender: barTipoutCents,
     host: percentageTipoutCents(sales, rateBasisPoints.host),
   };

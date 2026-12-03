@@ -18,6 +18,7 @@ interface SupportRoleCardProps {
   defaultPercentage: string;
   baseCents: number;
   baseLabel: string;
+  fixedTipout?: { label: string; cents: number };
   hasOverride: boolean;
   onPercentageChange: (percentage: string) => void;
   onApplyPercentage: (percentage: string) => void;
@@ -34,7 +35,7 @@ interface SupportRoleCardProps {
 /** One flat rate/recipient workspace; settings share SupportRateEditor. */
 export const SupportRoleCard = ({
   role, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
-  defaultPercentage, baseCents, baseLabel, hasOverride,
+  defaultPercentage, baseCents, baseLabel, fixedTipout, hasOverride,
   onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, onAdd,
 }: SupportRoleCardProps) => {
@@ -49,7 +50,12 @@ export const SupportRoleCard = ({
           <strong>{usd(baseCents)}</strong>
         </div>
       </div>
-      {role === 'runner' && <small className="staff-rate-note">Plus $0.30 per signature item</small>}
+      {fixedTipout && (
+        <div className="support-fixed-tipout">
+          <span>{fixedTipout.label}</span>
+          <strong>{usd(fixedTipout.cents)}</strong>
+        </div>
+      )}
 
       <div className="support-role-controls">
         <SupportRateEditor
@@ -109,11 +115,11 @@ export const SupportRoleCard = ({
                   value={employee.override || inputDollars(calculated?.actualCents ?? 0)}
                   onValueChange={value => onEdit(employee.id, { override: value })}
                 />
-                {(role === 'bartender' || role === 'host') && (
+                {role === 'bartender' && (
                   <Field
                     label="Outlet"
                     value={employee.outlet}
-                    placeholder={role === 'bartender' ? 'Ship Tavern / Churchill' : 'Tea Service'}
+                    placeholder="Ship Tavern / Churchill"
                     onChange={event => onEdit(employee.id, { outlet: event.target.value })}
                   />
                 )}
@@ -139,7 +145,7 @@ export const SupportRoleCard = ({
         <span>Total payout</span>
         <div className="support-footer-rate">
           <strong>{usd(actualCents)}</strong>
-          <small>{effectivePercentage} {role === 'runner' ? 'food sales rate' : 'of sales'}</small>
+          <small>{effectivePercentage === '—' ? 'Rate unavailable' : `${effectivePercentage} ${fixedTipout ? 'of food sales' : 'of sales'}`}</small>
         </div>
       </div>
     </section>
