@@ -32,6 +32,7 @@
 }
 .server-board-empty p { margin: 0 0 .4rem; font-size: .85rem; color: var(--tea-muted); }
 .server-board-empty .server-add-button { width: auto; min-height: 2.75rem; }
+.server-board-controls .server-add-button { width: auto; }
 .server-board-count {
   flex: 0 0 auto;
   color: var(--tea-accent);
