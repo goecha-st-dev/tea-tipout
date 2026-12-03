@@ -1,0 +1,116 @@
+/* Desert sunset: glass on the shell, solid high-contrast entry surfaces.
+ * Apply only on screen; printable settlement documents remain neutral. */
+@media screen {
+  body {
+    background:
+      radial-gradient(ellipse at 12% 0%, var(--tea-sunset) 0%, transparent 50%),
+      radial-gradient(ellipse at 100% 32%, var(--tea-dune) 0%, transparent 65%),
+      var(--tea-canvas);
+    background-repeat: no-repeat;
+    background-size: 100% min(45rem, 100vh);
+  }
+
+  .site-header {
+    padding: .65rem .8rem;
+    border: 1px solid var(--tea-outline);
+    border-radius: .95rem;
+    background: var(--tea-panel);
+    background: var(--tea-glass);
+    box-shadow: var(--tea-shadow);
+  }
+
+  .site-header .brand .eyebrow { color: var(--tea-gold); }
+  .site-header .brand h1 { letter-spacing: -.04em; }
+  .site-header .brand-logo-frame { border-radius: .7rem; }
+
+  .service-totals-grid > .metric,
+  .service-totals-grid > .metric.featured {
+    border-radius: .9rem;
+    background: var(--tea-panel);
+    background: var(--tea-glass);
+    box-shadow: var(--tea-shadow);
+  }
+
+  .service-totals-grid > .metric.featured {
+    border-color: var(--tea-metric-outline);
+    background: var(--tea-accent-soft);
+  }
+
+  .tabs {
+    border-color: var(--tea-outline);
+    background: var(--tea-panel);
+    background: var(--tea-glass);
+    box-shadow: var(--tea-shadow);
+  }
+
+  /* Frost the navigation surface only, avoiding expensive nested blur on data cards. */
+  @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+    .tabs, .site-header {
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+  }
+
+  .ui-card,
+  .server-board-item .ui-card,
+  .support-role-card,
+  .daily-roster {
+    border-radius: .9rem;
+    box-shadow: var(--tea-shadow);
+  }
+
+  .ui-card-header, .server-board-item .ui-card-header,
+  .daily-roster-heading, .settings-section-heading {
+    background: var(--tea-panel);
+    border-color: var(--tea-outline);
+  }
+
+  .report-section-title {
+    background: transparent;
+    border-bottom: 1px solid var(--tea-outline);
+    border-radius: 0;
+    color: var(--tea-accent);
+    padding-inline: 0;
+  }
+
+  .daily-total-section { background: var(--tea-accent-soft); }
+  .ui-button { border-radius: .65rem; }
+  .ui-button-default { border-color: var(--tea-brand); }
+  .dark .ui-button-default, .dark .tabs .ui-button.selected {
+    border-color: var(--tea-metric-outline);
+  }
+
+  .field :is(input, select) {
+    border-radius: .6rem;
+    background: var(--tea-panel);
+    color: var(--tea-ink);
+  }
+
+  .tipout-home { min-height: 65vh; }
+  .tipout-home-actions { gap: .5rem; }
+  .tipout-home-actions .ui-button-outline { background: var(--tea-panel); }
+
+  @media (max-width: 640px) {
+    .site-header { padding: .6rem; gap: .4rem; }
+    .site-header .header-actions { gap: .35rem; }
+    .tabs { border-radius: .85rem .85rem 0 0; }
+    .service-totals-grid > .metric, .service-totals-grid > .metric.featured {
+      padding: .7rem .65rem;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-button, .server-board-item .ui-card, .server-chevron { transition: none; }
+}
+@media print {
+  :root, .dark {
+    --tea-panel: #ffffff;
+    --tea-canvas: #ffffff;
+    --tea-ink: #111111;
+    --tea-muted: #444444;
+    --tea-accent: #333333;
+    --tea-accent-soft: #f4f4f4;
+    --tea-outline: #bbbbbb;
+    --tea-shadow: none;
+  }
+}
