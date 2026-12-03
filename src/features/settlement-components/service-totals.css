@@ -417,3 +417,52 @@
     .settlement-server-summary strong { font-size: 1.23rem; }
   }
 }
+
+/* A distinct receipt section makes payees and support subtotals easy to scan. */
+.settlement-grid-heading .settlement-grid-title { gap: .25rem; }
+.settlement-grid-heading .settlement-grid-title h2 { font-size: 1.05rem; }
+.settlement-grid-heading .settlement-grid-title small { font-size: .8rem; line-height: 1.4; }
+.settlement-receipt-group {
+  display: grid;
+  gap: .6rem;
+  min-width: 0;
+  padding: .65rem 0;
+  border-block: 1px solid var(--tea-outline);
+}
+.settlement-receipt-group h4 {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0;
+  color: var(--tea-accent);
+  font-size: .84rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.settlement-receipt-group h4 svg { flex: 0 0 auto; }
+.settlement-receipt-payments > div { flex-wrap: nowrap; }
+.settlement-receipt-subtotal {
+  border-top: 1px solid var(--tea-outline);
+  padding-top: .5rem;
+  font-weight: 750;
+  color: var(--tea-ink);
+}
+.settlement-receipt-empty { margin: 0; color: var(--tea-muted); font-size: .8rem; }
+.settlement-transfer-group { border-top: 0; }
+@media screen {
+  .settlement-receipt-group {
+    padding: .7rem;
+    border: 1px solid var(--tea-outline);
+    border-radius: .65rem;
+    background: var(--tea-glass-inset, var(--tea-accent-soft));
+  }
+  .settlement-transfer-group { background: transparent; }
+}
+@media (max-width: 640px) {
+  .settlement-grid-heading { flex-direction: column; align-items: stretch; gap: .6rem; }
+  .settlement-receipt-group h4 { font-size: .9rem; }
+}
+@media print {
+  .settlement-receipt-group { break-inside: avoid; }
+  .settlement-receipt-group h4 { color: #111; }
+}

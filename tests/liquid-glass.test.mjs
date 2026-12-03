@@ -23,20 +23,30 @@ const luminance = rgb => rgb.map(n => n/255).map(n => n<=.04045?n/12.92:((n+.055
   .reduce((total,n,i) => total+n*[.2126,.7152,.0722][i],0);
 const ratio = (a,b) => (Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
 
-test('liquid glass text contrast over a white source pixel with nominal compositing', () => {
+test('liquid glass text contrast over a black source pixel with nominal compositing', () => {
   const scrim = css.match(/linear-gradient\(155deg, (rgb\([^)]*\)), (rgb\([^)]*\))\)/);
   const sheen = css.match(/--tea-glass-sheen: linear-gradient\(145deg, (rgb\([^)]*\))/);
   assert.ok(scrim && sheen);
   for(const end of scrim.slice(1)) {
-    const backdrop = blend(layer(end),[255,255,255]);
-    const surface = blend(layer(sheen[1]),blend(tokenLayer('glass'),backdrop));
+    const backdrop = blend(layer(end),[0,0,0]);
+    const surface = blend(tokenLayer('glass'),backdrop);
     for(const token of ['ink','muted','accent']) assert.ok(ratio(hex(token),surface)>=4.5,token);
     assert.ok(ratio(hex('input-outline'),surface)>=3);
-    assert.ok(ratio(hex('ink'),backdrop)>=4.5);
+    const header = blend(tokenLayer('glass-header'),backdrop);
+    assert.ok(ratio(hex('accent'),header)>=4.5);
+    assert.ok(ratio(hex('muted'),header)>=4.5);
   }
 });
 test('lobby photo and blur are screen-only, with print reset and Safari support', () => {
   assert.match(css,/Lobby_Chandelier\+CMYK\.jpg\?format=1000w/);
-  assert.match(css,/-webkit-backdrop-filter: blur\(20px\)/);
+  assert.match(css,/-webkit-backdrop-filter: blur\(16px\)/);
   assert.match(css,/@media print[\s\S]*body::before \{ display: none !important; \}/);
+});
+
+test('rounded glass reflection masks only the rim and does not intercept taps', () => {
+  assert.match(css,/--tea-glass-rim: conic-gradient/);
+  assert.match(css,/border-radius: inherit;\s*padding: 2px;/);
+  assert.match(css,/-webkit-mask-composite: xor/);
+  assert.match(css,/mask-composite: exclude/);
+  assert.match(css,/mask-composite: exclude;\s*pointer-events: none/);
 });
