@@ -1,5 +1,6 @@
 import { Metric } from '@/components/ui/metric';
 import { OVERVIEW_METRICS } from '@/config/ui';
+import { supportToServerTipsRatio } from '@/lib/analytics';
 import { usd } from '@/lib/money';
 
 interface ServiceTotalsOverviewProps {
@@ -12,7 +13,15 @@ export const ServiceTotalsOverview = ({ totals }: ServiceTotalsOverviewProps) =>
     <h2 id="service-totals-heading" className="sr-only">Service totals</h2>
     <div className="service-totals-grid">
       {OVERVIEW_METRICS.map(({ key, label, featured }) => (
-        <Metric key={key} label={label} value={usd(totals[key])} featured={featured} />
+        <Metric
+          key={key}
+          label={label}
+          value={usd(totals[key])}
+          detail={key === 'supportCents'
+            ? `${supportToServerTipsRatio(totals.supportCents, totals.tipsCents)} of card tips`
+            : undefined}
+          featured={featured}
+        />
       ))}
     </div>
   </section>
