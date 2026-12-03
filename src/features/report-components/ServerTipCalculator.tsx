@@ -5,12 +5,14 @@ import { formattedRate } from '@/lib/support-rates';
 interface ServerTipCalculatorProps {
   server: ServerReport;
   drinks: DrinkPreset[];
+  runnerAbsent?: boolean;
+  bartenderAbsent?: boolean;
   runnerRate: string;
   bartenderRate: string;
 }
 
 /** A quiet receipt-style summary, not five competing metric cards. */
-export const ServerTipCalculator = ({ server, drinks, runnerRate, bartenderRate }: ServerTipCalculatorProps) => {
+export const ServerTipCalculator = ({ server, drinks, runnerRate, bartenderRate, runnerAbsent = false, bartenderAbsent = false }: ServerTipCalculatorProps) => {
   let runner: ReturnType<typeof runnerTipPreview> | null = null;
   let bar: ReturnType<typeof bartenderTipPreview> | null = null;
   try {
@@ -26,10 +28,10 @@ export const ServerTipCalculator = ({ server, drinks, runnerRate, bartenderRate 
 
   const lines = [
     { label: 'Card tips / sales', value: tipToSalesRatio(server.reportedTips, server.netSales) },
-    { label: 'Signature tea · $0.30 each', value: runner ? usd(runner.signatureCents) : 'Check entry' },
-    { label: `Cocktail food · ${formattedRate(runnerRate)}`, value: runner ? usd(runner.cocktailFoodCents) : 'Check entry' },
-    { label: 'Food runner', value: runner ? usd(runner.totalCents) : 'Check entry', key: true },
-    { label: `Bartender · ${formattedRate(bartenderRate)}`, value: bar ? usd(bar.tipoutCents) : 'Check entry', key: true,
+    { label: 'Signature tea · $0.30 each', value: runnerAbsent ? '$0.00' : runner ? usd(runner.signatureCents) : 'Check entry' },
+    { label: `Cocktail food · ${formattedRate(runnerRate)}`, value: runnerAbsent ? '$0.00' : runner ? usd(runner.cocktailFoodCents) : 'Check entry' },
+    { label: 'Food runner', value: runnerAbsent ? 'Not working' : runner ? usd(runner.totalCents) : 'Check entry', key: true },
+    { label: `Bartender · ${formattedRate(bartenderRate)}`, value: bartenderAbsent ? 'Not working' : bar ? usd(bar.tipoutCents) : 'Check entry', key: true,
       detail: bar
         ? `${usd(bar.liquorCents)} liquor − ${usd(bar.excludedCents)} excluded = ${usd(bar.eligibleCents)} eligible`
         : 'Liquor less excluded drinks' },

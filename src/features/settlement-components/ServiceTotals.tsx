@@ -124,7 +124,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                     <div role="cell" className="daily-support-role">
                       <strong>{roleName[role]}</strong>
                       <small>{roleAbsent(state, role) ? 'Did not work today' : roleFormula[role]}</small>
-                      <small>Actual effective: {effectiveSupportRate(role, actualByRole[role], baseByRole[role], t.signatureQty)}</small>
+                      {!roleAbsent(state, role) && <small>Actual effective: {effectiveSupportRate(role, actualByRole[role], baseByRole[role], t.signatureQty)}</small>}
                     </div>
                     <strong role="cell">{usd(poolByRole[role])}</strong>
                     <strong role="cell">{usd(actualByRole[role])}</strong>

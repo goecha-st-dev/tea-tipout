@@ -1,3 +1,4 @@
+import { roleAbsent } from './attendance.ts';
 import { normalizeOutlets, canonicalOutlet, outletKey } from './outlets.ts';
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
 import { checkoutTotals, effectiveSupportRate } from './analytics.ts';
@@ -433,7 +434,7 @@ export const settlementCsv = (
         [state.date, 'ALL SERVERS', `Calculated ${role} support tipout`, '', formatCents(roleCalculated[role])],
         [state.date, 'ALL SERVERS', `Actual ${role} support tipout`, '', formatCents(actual)],
         [state.date, 'ALL SERVERS', `Effective ${role} percentage after overrides`, '', '', '',
-          effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.signatureQty)],
+          roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.signatureQty)],
       ];
     }),
     ...result.employees.filter(employee => employee.role === 'bartender').map(employee =>

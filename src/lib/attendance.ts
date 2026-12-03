@@ -15,3 +15,10 @@ export function withRoleAttendance(state: ServiceState, role: Role, worked: bool
     support: state.support.filter(person => person.role !== role),
   };
 }
+
+export function removeRosterSupport(state: ServiceState, id: string): ServiceState {
+  const employee = state.support.find(person => person.id === id);
+  if (!employee) return state;
+  const next = { ...state, support: state.support.filter(person => person.id !== id) };
+  return next.support.some(person => person.role === employee.role) ? next : withRoleAttendance(next, employee.role, false);
+}

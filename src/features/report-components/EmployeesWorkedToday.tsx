@@ -7,7 +7,7 @@ import { OutletField } from '@/components/ui/outlet-field';
 import { ROLE_ORDER, newSupport, newMiscTipout, roleName } from '@/lib/defaults';
 import { duplicateDisplayNames } from '@/lib/employee-names';
 import { outletCatalog, selectOutlet } from '@/lib/outlets';
-import { withRoleAttendance } from '@/lib/attendance';
+import { withRoleAttendance, removeRosterSupport } from '@/lib/attendance';
 import { addSupportEmployee, updateSupportEmployee } from '@/lib/service-updates';
 import { cents } from '@/lib/money';
 import { MiscTipoutGrid } from './MiscTipoutGrid';
@@ -22,7 +22,7 @@ const order: RosterRole[] = ['server', ...ROLE_ORDER, 'misc'];
 const title = (role: RosterRole) => role === 'server' ? 'Servers' : role === 'misc' ? 'Miscellaneous' : roleName[role];
 
 export const EmployeesWorkedToday = ({ state, onChange, onAddServer }: EmployeesWorkedTodayProps) => {
-  const [expanded, setExpanded] = useState<ReadonlySet<RosterRole>>(() => new Set());
+  const [expanded, setExpanded] = useState<ReadonlySet<RosterRole>>(() => new Set(order.filter(role => role === 'server' ? state.servers.length > 0 : role === 'misc' ? !!state.miscTipouts?.length : state.support.some(person => person.role === role))));
   const [collapsed, setCollapsed] = useState(false);
   const outlets = outletCatalog(state);
   const duplicates = duplicateDisplayNames(state);
@@ -83,10 +83,7 @@ export const EmployeesWorkedToday = ({ state, onChange, onAddServer }: Employees
                   <Button size="sm" variant="ghost" aria-label={`Remove ${person.name || title(role)}`} onClick={() => {
                     if (!window.confirm('Remove this employee and their current service entries?')) return;
                     if (role === 'server') onChange(current => ({ ...current, servers: current.servers.filter(row => row.id !== person.id) }));
-                    else onChange(current => {
-                      const next = { ...current, support: current.support.filter(row => row.id !== person.id) };
-                      return next.support.some(row => row.role === role) ? next : withRoleAttendance(next, role, false);
-                    });
+                    else onChange(current => removeRosterSupport(current, person.id));
                   }}><Trash2 size={16} aria-hidden="true" /></Button>
                   {duplicates.has(person.id) && <small className="roster-duplicate">{duplicates.get(person.id)} · Possible duplicate</small>}
                 </div>)}

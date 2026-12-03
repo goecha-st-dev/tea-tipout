@@ -1,3 +1,4 @@
+import { roleAbsent } from './attendance.ts';
 import { usd } from './money.ts';
 import { ROLE_ORDER, roleName } from './defaults.ts';
 import { effectiveSupportRate, supportToServerTipsRatio } from './analytics.ts';
@@ -44,6 +45,7 @@ export const settlementDetailLines = (state: ServiceState, result: Settlement): 
   ];
 
   for (const role of ROLE_ORDER) {
+    if (roleAbsent(state, role)) continue;
     const recipients = result.employees.filter(employee => employee.role === role);
     const actual = recipients.reduce((sum, person) => sum + person.actualCents, 0);
     lines.push(
