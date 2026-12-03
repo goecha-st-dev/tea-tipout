@@ -14,13 +14,24 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  gap: .65rem;
+  gap: .7rem;
   flex: 1 1 auto;
 }
 .site-header .brand-logo-frame {
-  width: 3.15rem;
-  height: 3.6rem;
-  border-radius: .45rem;
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: .6rem;
+  background: transparent;
+  box-shadow: none;
+}
+.site-header .brand-logo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
 }
 .site-header .brand-heading {
   display: grid;
@@ -30,35 +41,21 @@
 .site-header .brand .eyebrow {
   display: block;
   color: var(--tea-accent);
-  font-size: clamp(.61rem, 1.18vw, .72rem);
+  font-size: clamp(.61rem, 1.15vw, .71rem);
   font-weight: 800;
   line-height: 1.2;
-  letter-spacing: .07em;
+  letter-spacing: .105em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-.site-header .brand-title {
-  display: flex;
-  align-items: center;
-  gap: .4rem;
-  min-width: 0;
 }
 .site-header .brand h1 {
   margin: 0;
   color: var(--tea-ink);
   font-family: var(--tea-heading-font);
-  font-size: clamp(1.38rem, 2.35vw, 1.8rem);
+  font-size: clamp(1.38rem, 2.35vw, 1.82rem);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -.035em;
-}
-.site-header .brand-favicon-bee {
-  display: block;
-  width: 1.3rem;
-  height: 1.3rem;
-  flex: 0 0 auto;
-  object-fit: contain;
-  border-radius: .28rem;
 }
 .site-header .header-actions {
   display: flex;
@@ -211,7 +208,7 @@
   }
   .site-header .brand-logo-frame {
     width: 2.85rem;
-    height: 3.25rem;
+    height: 2.85rem;
   }
   .site-header .brand-heading { gap: .08rem; }
   .site-header .brand .eyebrow {
@@ -219,7 +216,6 @@
     letter-spacing: .055em;
   }
   .site-header .brand h1 { font-size: clamp(1.4rem, 5.6vw, 1.65rem); }
-  .site-header .brand-favicon-bee { width: 1.05rem; height: 1.05rem; }
   .site-header .header-actions {
     width: 100%;
     flex: 1 1 100%;
@@ -235,7 +231,7 @@
 }
 @media (max-width: 355px) {
   .site-header .brand .eyebrow { font-size: .57rem; letter-spacing: .03em; }
-  .site-header .brand-logo-frame { width: 2.65rem; height: 3.05rem; }
+  .site-header .brand-logo-frame { width: 2.65rem; height: 2.65rem; }
   .service-totals-grid .metric strong { font-size: 1rem; }
 }
 @media print {
