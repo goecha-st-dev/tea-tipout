@@ -40,9 +40,10 @@
 .support-footer-rate { display: grid; justify-items: end; text-align: right; gap: .1rem; }
 .support-footer-rate small { font-size: .85rem; color: var(--tea-ink); font-weight: 750; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
-  .support-role-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; }
-  .support-role-tab { grid-column: span 2; }
-  .support-role-tab:nth-child(n+4) { grid-column: span 3; }
+  .support-role-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; }
+  .support-role-tabs[data-has-misc="true"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .support-role-tabs[data-has-misc="true"] .support-role-tab { grid-column: span 2; }
+  .support-role-tabs[data-has-misc="true"] .support-role-tab:nth-child(n+4) { grid-column: span 3; }
   .support-role-tab { display: grid; justify-items: center; align-content: center; gap: .2rem; min-width: 0; min-height: 4.8rem; padding: .48rem .2rem; border: 1px solid var(--tea-outline); border-radius: .6rem; background: var(--tea-panel); color: var(--tea-ink); cursor: pointer; }
   .support-role-tab span { font-size: .8rem; font-weight: 800; }
   .support-role-tab strong { max-width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -52,9 +53,9 @@
   .support-role-card { padding: .75rem; gap: .55rem; }
 }
 @media (max-width: 350px) {
-  .support-role-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .support-role-tab, .support-role-tab:nth-child(n+4) { grid-column: auto; }
-  .support-role-tab:last-child { grid-column: 1 / -1; }
+  .support-role-tabs, .support-role-tabs[data-has-misc="true"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .support-role-tabs[data-has-misc="true"] .support-role-tab, .support-role-tabs[data-has-misc="true"] .support-role-tab:nth-child(n+4) { grid-column: auto; }
+  .support-role-tabs[data-has-misc="true"] .support-role-tab:last-child { grid-column: 1 / -1; }
   .support-role-controls { grid-template-columns: minmax(0, 1fr); }
   .support-role-card .support-split-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -162,4 +163,3 @@
 .support-role-card .bartender-grid .bartender-outlet select { font-size: 16px; min-height: 2.85rem; padding-inline: .35rem; }
 .support-role-card .bartender-grid .bartender-hours input { text-align: center; }
 
-.misc-empty-note { margin:0; font-size:.83rem; color:var(--tea-muted); }
