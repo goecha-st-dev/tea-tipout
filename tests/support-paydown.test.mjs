@@ -66,7 +66,7 @@ test('keep one payer when there is no second surplus; reconcile via transfer', (
 test('paydown handles cents and hourly targets without losing a penny', () => {
   const result = check(
     [server('A', 86601), server('B', 160000)],
-    [91500, 133601],
+    [91500, 134101],
     [employee('bar', 21000)],
   );
   assert.equal(sum(result.paid), 21000);
