@@ -8,7 +8,7 @@ import { downloadText, settlementCsv } from '@/lib/storage';
 import { ServiceTotals } from './settlement-components/ServiceTotals';
 import { ServerSettlementCard } from './settlement-components/ServerSettlementCard';
 import { SettlementLine } from './settlement-components/SettlementLine';
-import { SettlementDisclosure } from './settlement-components/SettlementDisclosure';
+import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
 import './settlement-components/service-totals.css';
 
 interface Props {
@@ -40,14 +40,14 @@ export function Results({ state, result, onChange, onFinalize }: Props) {
             <ul className="errors">{result.errors.map((error, index) => <li key={index}>{error}</li>)}</ul>
           </CardContent>
         </Card>
-        <SettlementDisclosure
+        <WorkspaceDisclosure
           title="Daily support breakdown"
           description="Tea counts · excluded cocktails · support reconciliation"
           open={showDailyReport}
           onToggle={() => setShowDailyReport(open => !open)}
         >
           {dailyReport}
-        </SettlementDisclosure>
+        </WorkspaceDisclosure>
       </div>
     );
   }
@@ -110,7 +110,7 @@ export function Results({ state, result, onChange, onFinalize }: Props) {
         </WorkspaceGrid>
       </section>
 
-      <SettlementDisclosure
+      <WorkspaceDisclosure
         title="Support payout checklist"
         description={`${result.assignments.length} assigned payments · ${usd(result.totals.supportCents)} total`}
         open={showPayouts}
@@ -130,16 +130,16 @@ export function Results({ state, result, onChange, onFinalize }: Props) {
         <div className="settlement-payout-total summary-lines">
           <SettlementLine label="Total support paid" amountCents={result.totals.supportCents} emphasis />
         </div>
-      </SettlementDisclosure>
+      </WorkspaceDisclosure>
 
-      <SettlementDisclosure
+      <WorkspaceDisclosure
         title="Full daily report"
         description="Tea counts · excluded cocktails · calculated and actual support"
         open={showDailyReport}
         onToggle={() => setShowDailyReport(open => !open)}
       >
         {dailyReport}
-      </SettlementDisclosure>
+      </WorkspaceDisclosure>
     </div>
   );
 }
