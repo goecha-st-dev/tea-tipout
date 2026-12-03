@@ -1,10 +1,11 @@
+import { Button } from '@/components/ui/button';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
 import { effectiveSupportRate } from '@/lib/analytics';
 import { standardSupportRate } from '@/lib/support-rates';
-import { withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate } from '@/lib/service-updates';
+import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, isApplicableSupportRate } from '@/lib/service-updates';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
 import './staff-components/staff-components.css';
 
@@ -25,6 +26,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
   const [selectedRole, setSelectedRole] = useState<Role>(() =>
     ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? 'busser'
   );
+  const [rateDrafts, setRateDrafts] = useState<Partial<Record<Role, string>>>({});
   const edit = (id: string, changes: Partial<SupportEmployee>) => {
     onChange(current => updateSupportEmployee(current, id, changes));
   };
@@ -54,8 +56,26 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
     host: result.totals.hostPoolCents,
   };
 
+  const clearRateDraft = (role: Role) => setRateDrafts(current => {
+    const next = { ...current };
+    delete next[role];
+    return next;
+  });
+
+  const pendingRoles = ROLE_ORDER.filter(role => rateDrafts[role] !== undefined);
+  const applyAll = () => {
+    if (!pendingRoles.length || !pendingRoles.every(role => isApplicableSupportRate(rateDrafts[role]!))) return;
+    onChange(current => applySupportRates(current, rateDrafts));
+    setRateDrafts({});
+  };
+
   return (
     <div className="support-workspace">
+      <div className="support-apply-all">
+        <small>Enter role percentages, then apply to calculate payouts.</small>
+        <Button size="sm" disabled={!pendingRoles.length || !pendingRoles.every(role => isApplicableSupportRate(rateDrafts[role]!))}
+          onClick={applyAll}>Apply all</Button>
+      </div>
       <nav className="support-role-tabs no-print" aria-label="Support categories">
         {ROLE_ORDER.map(role => (
           <button
@@ -88,13 +108,20 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
               poolCents={poolByRole[role]}
               actualCents={actualByRole[role]}
               effectivePercentage={effectiveByRole[role]}
-              percentage={displayedSupportRate(state, role, state.supportRateOverrides[role] ?? standardSupportRate(role, busserCount), effectiveByRole[role])}
+              percentage={rateDrafts[role] ?? displayedSupportRate(state, role, state.supportRateOverrides[role] ?? standardSupportRate(role, busserCount), effectiveByRole[role])}
               defaultPercentage={standardSupportRate(role, busserCount)}
               baseCents={baseByRole[role].cents}
               baseLabel={baseByRole[role].label}
-              hasOverride={state.supportRateOverrides[role] !== undefined || state.support.some(person => person.role === role && person.override.trim() !== '')}
-              onPercentageChange={percentage => onChange(current => withSupportRate(current, role, percentage))}
-              onResetPercentage={() => onChange(current => withoutSupportRate(current, role))}
+              hasOverride={rateDrafts[role] !== undefined || state.supportRateOverrides[role] !== undefined || state.support.some(person => person.role === role && person.override.trim() !== '')}
+              onPercentageChange={percentage => setRateDrafts(current => ({ ...current, [role]: percentage }))}
+              onApplyPercentage={percentage => {
+                onChange(current => applySupportRates(current, { [role]: percentage }));
+                clearRateDraft(role);
+              }}
+              onResetPercentage={() => {
+                onChange(current => withoutSupportRate(current, role));
+                clearRateDraft(role);
+              }}
               divideByHours={state.supportSplitByHours[role]}
               onToggleHours={enabled => onChange(current => withSplitByHours(current, role, enabled))}
               keepEqual={state.supportKeepEqual?.[role] ?? false}

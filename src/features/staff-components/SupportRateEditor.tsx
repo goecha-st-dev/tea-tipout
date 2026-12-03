@@ -15,13 +15,14 @@ interface SupportRateEditorProps {
   compact?: boolean;
   liveRate?: boolean;
   onPercentageChange: (percentage: string) => void;
+  onApplyPercentage?: (percentage: string) => void;
   onResetPercentage: () => void;
 }
 
 /** Single validated rate editor shared by Support and Settings. */
 export const SupportRateEditor = ({
   role, percentage, defaultPercentage, hasOverride,
-  baseCents, baseLabel, compact = false, liveRate = false, onPercentageChange, onResetPercentage,
+  baseCents, baseLabel, compact = false, liveRate = false, onPercentageChange, onApplyPercentage, onResetPercentage,
 }: SupportRateEditorProps) => {
   let invalid = false;
   try {
@@ -39,11 +40,11 @@ export const SupportRateEditor = ({
         inputMode="decimal"
         value={percentage}
         placeholder={defaultPercentage}
-        hint={`Default: ${formattedRate(defaultPercentage)}${role === 'busser' ? ' (number of bussers + 1%)' : ''}.${liveRate ? ' Editing rate restores calculated payouts.' : ''}`}
+        hint={`Default: ${formattedRate(defaultPercentage)}${role === 'busser' ? ' (number of bussers + 1%)' : ''}.${liveRate ? ' Apply to calculate payouts.' : ''}`}
         onFocus={event => event.currentTarget.select()}
         onChange={event => onPercentageChange(event.target.value)}
         onBlur={event => {
-          if (!event.target.value.trim()) onResetPercentage();
+          if (!onApplyPercentage && !event.target.value.trim()) onResetPercentage();
         }}
         aria-invalid={invalid}
       />
@@ -55,9 +56,16 @@ export const SupportRateEditor = ({
           <small>Current percentage: {formattedRate(percentage)}</small>
         </div>
       )}
-      <Button variant="ghost" size="sm" onClick={onResetPercentage} disabled={!hasOverride}>
-        Reset to default
-      </Button>
+      <div className="support-rate-actions">
+        {onApplyPercentage && (
+          <Button size="sm" disabled={invalid} onClick={() => onApplyPercentage(percentage)}>
+            Apply percentage
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" onClick={onResetPercentage} disabled={!hasOverride}>
+          Reset to default
+        </Button>
+      </div>
     </Form>
   );
 };

@@ -6,6 +6,7 @@ import { Form } from '@/components/ui/form';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
+import { employeePayoutRate } from '@/lib/service-updates';
 import { SupportRateEditor } from './SupportRateEditor';
 
 interface SupportRoleCardProps {
@@ -21,6 +22,7 @@ interface SupportRoleCardProps {
   baseLabel: string;
   hasOverride: boolean;
   onPercentageChange: (percentage: string) => void;
+  onApplyPercentage: (percentage: string) => void;
   onResetPercentage: () => void;
   divideByHours: boolean;
   onToggleHours: (enabled: boolean) => void;
@@ -35,7 +37,7 @@ interface SupportRoleCardProps {
 export const SupportRoleCard = ({
   role, employees, calculatedEmployees, poolCents, actualCents, effectivePercentage, percentage,
   defaultPercentage, baseCents, baseLabel, hasOverride,
-  onPercentageChange, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
+  onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, onAdd,
 }: SupportRoleCardProps) => {
   const calculatedById = new Map(calculatedEmployees.map(employee => [employee.id, employee]));
@@ -70,6 +72,7 @@ export const SupportRoleCard = ({
           compact
           liveRate
           onPercentageChange={onPercentageChange}
+          onApplyPercentage={onApplyPercentage}
           onResetPercentage={onResetPercentage}
         />
         <div className="support-split-settings">
@@ -89,37 +92,30 @@ export const SupportRoleCard = ({
       </div>
 
       <div className="support-employee-list">
+        {role === 'runner' && <small className="staff-rate-note">Employee % includes the signature-item payout; role % excludes it.</small>}
         {employees.map(employee => {
           const calculated = calculatedById.get(employee.id);
           return (
             <div className="staff-row" key={employee.id}>
               <Form className="entry-form-grid staff-fields" aria-label={`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}>
                 <Field
-                  label="Employee"
+                  label="Name"
                   value={employee.name}
                   onChange={event => onEdit(employee.id, { name: event.target.value })}
                 />
                 <MoneyField
-                  label="Manual payout"
+                  label="Total ($)"
                   value={employee.override}
                   placeholder={calculated ? (calculated.suggestedCents / 100).toFixed(2) : '0.00'}
                   hint="Blank = calculated"
                   onValueChange={value => onEdit(employee.id, { override: value })}
                 />
-                <div className="staff-total">
-                <span>{calculated && employee.override.trim() ? 'Adjusted payout' : 'Calculated payout'}</span>
-                <strong aria-live="polite">{usd(calculated?.actualCents ?? 0)}</strong>
-                <span className="staff-effective-inline" aria-live="polite">
-                  Role tipout: {effectivePercentage}
-                </span>
-                <Button
-                  variant="ghost"
-                  aria-label={`Remove ${employee.name || ADD_ROLE_LABELS[role]}`}
-                  onClick={() => onRemove(employee.id)}
-                >
-                  <Trash2 size={16} aria-hidden="true" />
-                </Button>
-                </div>
+                <Field
+                  label="% of sales"
+                  value={employeePayoutRate(calculated?.actualCents ?? 0, baseCents)}
+                  readOnly
+                  aria-live="polite"
+                />
                 {(role === 'bartender' || role === 'host') && (
                   <Field
                     label="Outlet"
@@ -137,6 +133,15 @@ export const SupportRoleCard = ({
                     onChange={event => onEdit(employee.id, { eligibleHours: event.target.value })}
                   />
                 )}
+                <Button
+                  className="staff-remove"
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Remove ${employee.name || ADD_ROLE_LABELS[role]}`}
+                  onClick={() => onRemove(employee.id)}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                </Button>
               </Form>
             </div>
           );

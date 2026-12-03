@@ -212,3 +212,11 @@
 .support-role-card .staff-fields .staff-total strong { overflow-wrap: anywhere; }
 .support-role-card .staff-fields .field-control { min-width: 0; }
 .support-role-card .staff-fields .field input { padding-inline: .35rem; }
+
+.support-apply-all { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.support-apply-all small, .staff-rate-note { color: var(--tea-muted); font-size: .72rem; }
+.support-rate-actions { display: flex; flex-wrap: wrap; gap: .3rem; }
+.support-role-card .support-rate-actions { display: grid; gap: .2rem; }
+.support-role-card .staff-fields .staff-remove { grid-column: 3; justify-self: end; padding: .25rem .4rem; }
+.support-role-card .staff-fields input[readonly] { color: var(--tea-accent); font-weight: 750; }
+.support-role-card .staff-fields input::placeholder { opacity: 1; color: var(--tea-ink); }

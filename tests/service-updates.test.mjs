@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState } from '../src/lib/defaults.ts';
-import { withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate } from '../src/lib/service-updates.ts';
+import { withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, employeePayoutRate } from '../src/lib/service-updates.ts';
 import { newSupport } from '../src/lib/defaults.ts';
 import { normalizeState } from '../src/lib/storage.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
@@ -177,4 +177,25 @@ test('manual payouts drive the visible rate; editing or resetting the rate resto
   const reset = withoutSupportRate(manual, 'runner');
   assert.equal(calculateSettlement(reset).employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0), 2620);
   assert.equal(manual.support.find(person => person.id === runner.id).override, '15.00');
+});
+
+test('employee payout percentages use actual amounts and net sales, with safe zero sales', () => {
+  assert.equal(employeePayoutRate(2500, 100000), '2.50%');
+  assert.equal(employeePayoutRate(3000, 100000), '3.00%');
+  assert.equal(employeePayoutRate(0, 100000), '0.00%');
+  assert.equal(employeePayoutRate(100, 0), '—');
+});
+
+test('applying rates in bulk is atomic and leaves untouched roles alone', () => {
+  const original = demoState();
+  const busser = original.support.find(person => person.role === 'busser');
+  const host = original.support.find(person => person.role === 'host');
+  const edited = updateSupportEmployee(updateSupportEmployee(original, busser.id, { override: '25.00' }), host.id, { override: '15.00' });
+  const applied = applySupportRates(edited, { busser: '3', runner: '7' });
+  assert.equal(applied.supportRateOverrides.busser, '3');
+  assert.equal(applied.supportRateOverrides.runner, '7');
+  assert.equal(applied.support.find(person => person.id === busser.id).override, '');
+  assert.equal(applied.support.find(person => person.id === host.id).override, '15.00');
+  assert.equal(calculateSettlement(applied).totals.busserPoolCents, 5400);
+  assert.equal(applySupportRates(edited, { busser: '3', runner: 'invalid' }), edited);
 });

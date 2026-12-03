@@ -1,3 +1,16 @@
+import { supportRateBasisPoints } from './support-rates.ts';
+
+/** Employee's actual dollars divided by the role's eligible sales base. */
+export const employeePayoutRate = (actualCents: number, baseCents: number): string =>
+  baseCents > 0 && Number.isSafeInteger(actualCents) && Number.isSafeInteger(baseCents) && actualCents >= 0
+    ? ((actualCents / baseCents) * 100).toFixed(2) + '%'
+    : '—';
+
+export const isApplicableSupportRate = (value: string): boolean => {
+  try { supportRateBasisPoints(value); return true; }
+  catch { return false; }
+};
+
 /** Clear manual payouts only for the role whose rate was explicitly edited. */
 const clearRoleOverrides = (state: ServiceState, role: Role): SupportEmployee[] =>
   state.support.some(person => person.role === role && person.override.trim() !== '')
@@ -18,6 +31,15 @@ export const withSupportRate = (state: ServiceState, role: Role, value: string):
   supportRateOverrides: { ...state.supportRateOverrides, [role]: value },
   support: clearRoleOverrides(state, role),
 });
+
+/** Apply only explicitly supplied rates, atomically; invalid drafts change nothing. */
+export const applySupportRates = (
+  state: ServiceState, rates: Partial<Record<Role, string>>,
+): ServiceState => {
+  const entries = Object.entries(rates) as [Role, string][];
+  if (!entries.every(([, rate]) => isApplicableSupportRate(rate))) return state;
+  return entries.reduce((current, [role, rate]) => withSupportRate(current, role, rate), state);
+};
 
 export const withoutSupportRate = (state: ServiceState, role: Role): ServiceState => {
   const supportRateOverrides = { ...state.supportRateOverrides };
