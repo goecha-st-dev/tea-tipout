@@ -189,3 +189,10 @@
   .support-payout-footer strong { color:var(--tea-accent); }
   .staff-grid-heading { padding:.4rem .15rem; background:var(--tea-canvas); border-radius:.35rem; }
 }
+
+@media screen {
+  .support-card-heading { background:var(--tea-petrol); }
+  .support-card-heading .support-sales-base strong { color:var(--tea-seafoam); }
+  .support-payout-footer { background:var(--tea-selection); color:var(--tea-selection-ink); }
+  .support-payout-footer strong { color:var(--tea-selection-ink); }
+}
