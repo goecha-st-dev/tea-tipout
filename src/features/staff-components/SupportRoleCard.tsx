@@ -6,7 +6,6 @@ import { Form } from '@/components/ui/form';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
 import { inputDollars, usd } from '@/lib/money';
-import { employeePayoutRate } from '@/lib/service-updates';
 import { SupportRateEditor } from './SupportRateEditor';
 
 interface SupportRoleCardProps {
@@ -80,7 +79,7 @@ export const SupportRoleCard = ({
 
       <div className="support-employee-list">
         <div className="staff-grid-heading" aria-hidden="true">
-          <span>Name</span><span>Payout</span><span>% of sales</span>
+          <span>Name</span><span>Payout</span>
         </div>
         {employees.map(employee => {
           const calculated = calculatedById.get(employee.id);
@@ -110,9 +109,6 @@ export const SupportRoleCard = ({
                   value={employee.override || inputDollars(calculated?.actualCents ?? 0)}
                   onValueChange={value => onEdit(employee.id, { override: value })}
                 />
-                <output className="staff-percent" aria-label={`Percentage of sales for ${employee.name || ADD_ROLE_LABELS[role]}`}>
-                  {employeePayoutRate(calculated?.actualCents ?? 0, baseCents)}
-                </output>
                 {(role === 'bartender' || role === 'host') && (
                   <Field
                     label="Outlet"
@@ -141,10 +137,9 @@ export const SupportRoleCard = ({
       </Button>
       <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
         <span>Total payout</span>
-        <strong>{usd(actualCents)}</strong>
         <div className="support-footer-rate">
-          <strong>{effectivePercentage}</strong>
-          {role === 'runner' && <small>Food sales rate</small>}
+          <strong>{usd(actualCents)}</strong>
+          <small>{effectivePercentage} {role === 'runner' ? 'food sales rate' : 'of sales'}</small>
         </div>
       </div>
     </section>
