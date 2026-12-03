@@ -1,4 +1,4 @@
-import { ClipboardList, History, UsersRound, BadgeCheck } from 'lucide-react';
+import { BadgeCheck, ClipboardList, History, UsersRound } from 'lucide-react';
 import { WORKFLOW_STEPS } from '@/config/ui';
 import { Button } from '@/components/ui/button';
 
@@ -25,19 +25,21 @@ export const WorkflowTabs = ({ selected, onSelect }: WorkflowTabsProps) => (
   <nav className="tabs no-print" aria-label="Workflow">
     {WORKFLOW_STEPS.map(({ id, label }) => {
       const Icon = ICONS[id];
+
       return (
-      <Button
-        key={id}
-        variant="ghost"
-        size="sm"
-        className={selected === id ? 'selected' : undefined}
-        onClick={() => onSelect(id)}
-        aria-current={selected === id ? 'step' : undefined}
-      >
-        <Icon size={18} aria-hidden="true" />
-        <span className="workflow-label-desktop">{label}</span>
-        <span className="workflow-label-mobile">{MOBILE_LABELS[id]}</span>
-      </Button>
-    );})
+        <Button
+          key={id}
+          variant="ghost"
+          size="sm"
+          className={selected === id ? 'selected' : undefined}
+          onClick={() => onSelect(id)}
+          aria-current={selected === id ? 'step' : undefined}
+        >
+          <Icon size={18} aria-hidden="true" />
+          <span className="workflow-label-desktop">{label}</span>
+          <span className="workflow-label-mobile">{MOBILE_LABELS[id]}</span>
+        </Button>
+      );
+    })}
   </nav>
 );
