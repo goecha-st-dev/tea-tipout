@@ -22,12 +22,12 @@
   --tea-selection-outline: #005f72;
   --tea-accent: #77171a;
   --tea-accent-hover: #591014;
-  --tea-accent-soft: #f7e5e3;
+  --tea-accent-soft: #efede9;
   --tea-gold: #795b20;
   --tea-ink: #02212c;
   --tea-muted: #45606a;
   --tea-canvas: #f6f5f3;
-  --tea-metric-outline: #b99b9d;
+  --tea-metric-outline: #9c9289;
   --tea-panel: #ffffff;
   --tea-outline: #d3cdca;
   --tea-shadow: 0 10px 28px rgb(2 33 44 / 8%);
@@ -36,18 +36,18 @@
 
 .dark {
   --tea-input-outline: #93b7bb;
-  --tea-accent: #ffb9b7;
-  --tea-accent-hover: #ffd2ce;
-  --tea-accent-soft: #462c35;
+  --tea-accent: #e9d2a5;
+  --tea-accent-hover: #f6e5bb;
+  --tea-accent-soft: #20414a;
   --tea-gold: #ed9a01;
   --tea-ink: #f1f3de;
   --tea-muted: #c4d5d2;
   --tea-canvas: #02212c;
-  --tea-metric-outline: #ad797d;
+  --tea-metric-outline: #8d9a9b;
   --tea-panel: #113540;
   --tea-outline: #52717a;
   --tea-success: #93d1bc;
-  --tea-danger: #ffb9b7;
+  --tea-danger: #ffb58a;
   --tea-shadow: 0 10px 28px rgb(0 0 0 / 20%);
 }
 
@@ -209,8 +209,8 @@ body {
 .ui-button-outline:not(:disabled):hover { border-color: var(--tea-accent); background: var(--tea-accent-soft); }
 .ui-button-ghost { color: var(--tea-muted); background: transparent; }
 .ui-button-ghost:not(:disabled):hover { color: var(--tea-accent); background: var(--tea-accent-soft); }
-.ui-button-danger { background: #b83d48; color: #fff; }
-.ui-button-danger:not(:disabled):hover { background: #982d39; }
+.ui-button-danger { background: var(--tea-red); color: #fff; }
+.ui-button-danger:not(:disabled):hover { background: var(--tea-brand-hover); }
 .ui-button-sm { min-height: 2.25rem; padding: 0.45rem 0.75rem; font-size: 0.8rem; }
 .text-button { padding-inline: 0.5rem; text-decoration: underline; }
 
@@ -362,7 +362,7 @@ body {
   font-size: 1rem;
   font-weight: 800;
 }
-.errors { margin: 0.8rem 0 0; padding-left: 1.2rem; color: #a33340; list-style: disc; }
+.errors { margin: 0.8rem 0 0; padding-left: 1.2rem; color: var(--tea-danger); list-style: disc; }
 .errors li + li { margin-top: 0.4rem; }
 
 .history-row {

@@ -10,3 +10,10 @@ test('core light palette text meets AA and visible input borders exceed 3:1',()=
  for(const [a,b] of [['on-brand','brand'],['champagne','brand'],['ink','panel'],['muted','panel'],['muted','canvas'],['accent','accent-soft'],['success','panel'],['danger','panel'],['selection-ink','selection'],['on-brand','teal'],['seafoam','petrol'],['petrol','amber']]) assert.ok(ratio(color(a),color(b))>=4.5,a+' on '+b);
  assert.ok(ratio(color('input-outline'),color('panel'))>=3);
 });
+
+const dark=css.slice(css.indexOf('.dark {'),css.indexOf('\nbody {'));
+const darkColor=name=>dark.match(new RegExp('--tea-'+name+':\\s*(#[0-9a-f]{6})','i'))?.[1]??color(name);
+test('dark neutral accent and text contrast meet AA',()=>{
+ for(const [a,b] of [['ink','panel'],['muted','panel'],['muted','canvas'],['accent','accent-soft'],['success','panel'],['danger','panel']]) assert.ok(ratio(darkColor(a),darkColor(b))>=4.5,a+' on '+b);
+ assert.ok(ratio(darkColor('input-outline'),darkColor('panel'))>=3);
+});
