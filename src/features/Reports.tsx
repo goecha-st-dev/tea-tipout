@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Plus } from 'lucide-react';
+import { ChevronDown, Martini, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { newId, newServer } from '@/lib/defaults';
 import { activeSupportRate } from '@/lib/support-rates';
@@ -100,8 +100,8 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
       <details className="cocktail-catalog-details">
         <summary>
           <span>
-            <strong>Shared cocktail prices</strong>
-            <small>{state.drinks.length} drinks. Open to manage names and unit prices.</small>
+            <strong className="cocktail-section-title"><Martini size={17} aria-hidden="true" /> Excluded cocktails</strong>
+            <small>{state.drinks.length} drinks. Edit names and unit prices.</small>
           </span>
           <ChevronDown size={18} aria-hidden="true" />
         </summary>

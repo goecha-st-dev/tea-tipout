@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ArrowUp } from 'lucide-react';
 import { Layout, ServiceTotalsOverview, WorkflowHeader, WorkflowTabs } from '@/components';
 import { Button } from '@/components/ui/button';
-import { HistoryPanel, Reports, Results, Staff } from '@/features';
+import { HistoryPanel, Reports, Results, Settings, Staff } from '@/features';
 import { initialState } from '@/lib/defaults';
 import { calculateSettlement } from '@/lib/settlement';
 import { downloadText, normalizeState, readPersisted, readSavedDraft, saveState, storageKeys, writePersisted } from '@/lib/storage';
@@ -33,6 +33,7 @@ const App = () => {
   const [draftLocked, setDraftLocked] = useState(draftRead.status === 'invalid');
   const [historyLocked, setHistoryLocked] = useState(historyRead.status === 'invalid');
   const [tab, setTab] = useState<WorkflowTab>('reports');
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [storageFailed, setStorageFailed] = useState(
     draftRead.status === 'unavailable' || historyRead.status === 'unavailable'
   );
@@ -171,6 +172,7 @@ const App = () => {
         setDraftLocked(false);
         setHistoryLocked(false);
         setTab('reports');
+        setSettingsOpen(false);
       }
     } catch (error) {
       window.alert(error instanceof Error ? error.message : 'Could not import backup.');
@@ -195,6 +197,10 @@ const App = () => {
           onNewService={() => replace(initialState())}
           onBackup={exportBackup}
           onImport={() => importRef.current?.click()}
+          onSettings={() => {
+            setSettingsOpen(true);
+            window.requestAnimationFrame(scrollToTop);
+          }}
         />
       }
     >
@@ -237,9 +243,20 @@ const App = () => {
         onChange={(event) => { void importBackup(event.target.files?.[0]); }}
       />
 
-      <WorkflowTabs selected={tab} onSelect={setTab} />
+      <WorkflowTabs
+        selected={settingsOpen ? undefined : tab}
+        onSelect={next => { setSettingsOpen(false); setTab(next); }}
+      />
 
-      <section className="app-content" aria-label="Workflow content">
+      <section className="app-content" aria-label={settingsOpen ? 'Settings' : 'Workflow content'}>
+        {settingsOpen ? (
+          <Settings
+            state={state}
+            onChange={setState}
+            onClose={() => setSettingsOpen(false)}
+          />
+        ) : (
+          <>
         {tab === 'reports' && (
           <>
             <Reports state={state} onChange={setState} />
@@ -273,6 +290,8 @@ const App = () => {
               }
             }}
           />
+        )}
+          </>
         )}
       </section>
     </Layout>

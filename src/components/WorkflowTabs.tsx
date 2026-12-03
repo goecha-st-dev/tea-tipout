@@ -3,7 +3,7 @@ import { WORKFLOW_STEPS } from '@/config/ui';
 import { Button } from '@/components/ui/button';
 
 interface WorkflowTabsProps {
-  selected: WorkflowTab;
+  selected?: WorkflowTab;
   onSelect: (tab: WorkflowTab) => void;
 }
 
