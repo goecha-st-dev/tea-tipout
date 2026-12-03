@@ -1,16 +1,20 @@
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HistoryPanel, Reports, Results, Settings, Staff } from '@/features';
+import { ExportPanel } from '@/features/ExportPanel';
 
 interface WorkflowContentProps {
   tab: WorkflowTab;
   settingsOpen: boolean;
+  exportOpen: boolean;
   state: ServiceState;
   result: Settlement;
   history: SavedSettlement[];
   onChange: (next: ServiceState) => void;
   onAdvance: (next: WorkflowTab) => void;
   onCloseSettings: () => void;
+  onCloseExport: () => void;
+  onOpenExport: () => void;
   onFinalize: () => void;
   onOpenHistory: (selected: ServiceState) => void;
   onDeleteHistory: (id: string) => void;
@@ -18,10 +22,13 @@ interface WorkflowContentProps {
 
 /** View routing only. The service hook owns state and financial actions. */
 export const WorkflowContent = ({
-  tab, settingsOpen, state, result, history,
-  onChange, onAdvance, onCloseSettings, onFinalize,
+  tab, settingsOpen, exportOpen, state, result, history,
+  onChange, onAdvance, onCloseSettings, onCloseExport, onOpenExport, onFinalize,
   onOpenHistory, onDeleteHistory,
 }: WorkflowContentProps) => {
+  if (exportOpen) {
+    return <ExportPanel state={state} result={result} history={history} onClose={onCloseExport} />;
+  }
   if (settingsOpen) {
     return <Settings state={state} onChange={onChange} onClose={onCloseSettings} />;
   }
@@ -52,7 +59,7 @@ export const WorkflowContent = ({
         </>
       );
     case 'settlement':
-      return <Results state={state} result={result} onChange={onChange} onFinalize={onFinalize} />;
+      return <Results state={state} result={result} onChange={onChange} onFinalize={onFinalize} onExport={onOpenExport} />;
     case 'history':
       return <HistoryPanel items={history} onOpen={onOpenHistory} onDelete={onDeleteHistory} />;
   }
