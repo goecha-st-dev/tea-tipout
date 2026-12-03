@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { SupportRateEditor } from './SupportRateEditor';
 
 interface SupportRoleCardProps {
   role: Role;
+  footerNavigation?: ReactNode;
   employees: SupportEmployee[];
   calculatedEmployees: CalculatedEmployee[];
   actualCents: number;
@@ -43,7 +45,7 @@ interface SupportRoleCardProps {
 
 /** One flat rate/recipient workspace; settings share SupportRateEditor. */
 export const SupportRoleCard = ({
-  role, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
+  role, footerNavigation, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
   defaultPercentage, baseCents, baseLabel, fixedTipout, hasOverride, runnerOptions, bartenderOptions,
   onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, onAdd,
@@ -61,7 +63,7 @@ export const SupportRoleCard = ({
   return (
     <section className="support-role-card" aria-labelledby={`support-title-${role}`}>
       <div className="support-card-heading">
-        <h2 className="support-title" id={`support-title-${role}`}>{roleName[role]}</h2>
+        <h2 className="support-title" id={`support-title-${role}`} tabIndex={-1}>{roleName[role]}</h2>
         <div className="support-sales-base">
           <span>{baseLabel}</span>
           <strong>{usd(baseCents)}</strong>
@@ -187,6 +189,7 @@ export const SupportRoleCard = ({
           <small>{effectivePercentage === '—' ? 'Rate unavailable' : `${effectivePercentage} ${fixedTipout ? 'of food sales' : 'of sales'}`}</small>
         </div>
       </div>
+      {footerNavigation}
     </section>
   );
 };

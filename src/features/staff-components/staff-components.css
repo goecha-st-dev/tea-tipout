@@ -163,3 +163,15 @@
 .support-role-card .bartender-grid .bartender-outlet select { font-size: 16px; min-height: 2.85rem; padding-inline: .35rem; }
 .support-role-card .bartender-grid .bartender-hours input { text-align: center; }
 
+
+/* Adjacent tabs stay within reach at the bottom of each mobile role card. */
+.category-navigation { display:none; }
+.support-title { scroll-margin-top:1rem; }
+.support-title:focus-visible { outline:2px solid var(--tea-accent); outline-offset:3px; }
+@media (max-width:760px) {
+  .category-navigation { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; padding-top:.45rem; }
+  .category-navigation .ui-button { min-height:2.75rem; display:flex; justify-content:space-between; gap:.25rem; padding-inline:.55rem; font-size:.85rem; }
+  .category-navigation .ui-button svg { flex-shrink:0; }
+  .category-navigation .ui-button:disabled { opacity:.4; }
+}
+@media print { .category-navigation { display:none !important; } }

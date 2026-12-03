@@ -1,4 +1,6 @@
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
+import { flushSync } from 'react-dom';
+import { CategoryNavigation } from '@/components/ui/category-navigation';
 import { Button } from '@/components/ui/button';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
@@ -56,6 +58,13 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
   const activeRole = selectedRole === 'misc' && !miscCount
     ? ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? 'busser'
     : selectedRole;
+  const navigateCategory = (role: PayoutRole) => {
+    flushSync(() => setSelectedRole(role));
+    const heading = document.getElementById(`support-title-${role}`);
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  };
+  const categoryNavigation = (role: PayoutRole) => <CategoryNavigation categories={categories} active={role} labels={SHORT_ROLE} onSelect={navigateCategory} />;
   const miscTotal = result.employees.filter(person => person.role === 'misc').reduce((sum, person) => sum + person.actualCents, 0);
 
   const effectiveByRole = Object.fromEntries(ROLE_ORDER.map(role => [
@@ -109,6 +118,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
           >
             <SupportRoleCard
               role={role}
+              footerNavigation={categoryNavigation(role)}
               employees={state.support.filter(person => person.role === role)}
               calculatedEmployees={result.employees}
               actualCents={actualByRole[role]}
@@ -158,13 +168,14 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
           mobileActive={activeRole === 'misc'} aria-label="Miscellaneous" expanded>
           <section className="support-role-card" aria-labelledby="support-title-misc">
             <div className="support-card-heading">
-              <h2 className="support-title" id="support-title-misc">Miscellaneous</h2>
+              <h2 className="support-title" id="support-title-misc" tabIndex={-1}>Miscellaneous</h2>
               <div className="support-sales-base"><span>Net sales</span><strong>{usd(result.totals.salesCents)}</strong></div>
             </div>
             <MiscTipoutGrid state={state} onChange={onChange} salesCents={result.totals.salesCents} />
             <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
               <span>Total payout</span><strong>{usd(miscTotal)}</strong>
             </div>
+            {categoryNavigation('misc')}
           </section>
         </WorkspaceGridItem>}
       </WorkspaceGrid>
