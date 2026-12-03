@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { toggleDisclosure, allDisclosuresExpanded } from '../src/lib/disclosure-state.ts';
+
+test('expand all makes every checkout visible and close all returns to collapsed view', () => {
+  const ids = ['server-a', 'server-b', 'server-c'];
+  const all = new Set(ids);
+  assert.equal(allDisclosuresExpanded(ids, all), true);
+  assert.equal(allDisclosuresExpanded(ids, new Set()), false);
+  assert.equal(allDisclosuresExpanded([], new Set()), false);
+  assert.equal(new Set().size, 0);
+});
+
+test('individual server detail toggles without closing other expanded checkouts', () => {
+  const original = new Set(['server-a', 'server-b', 'server-c']);
+  const oneClosed = toggleDisclosure(original, 'server-b');
+  assert.deepEqual([...oneClosed], ['server-a', 'server-c']);
+  assert.equal(original.has('server-b'), true);
+  assert.equal(allDisclosuresExpanded([...original], oneClosed), false);
+  const reopened = toggleDisclosure(oneClosed, 'server-b');
+  assert.equal(allDisclosuresExpanded([...original], reopened), true);
+  const another = toggleDisclosure(new Set(), 'server-c');
+  assert.deepEqual([...another], ['server-c']);
+});
+
+test('expanding all responds to changed server roster without preserving phantom expansion', () => {
+  const current = new Set(['server-a', 'server-b']);
+  assert.equal(allDisclosuresExpanded(['server-a', 'server-b', 'server-c'], current), false);
+  assert.equal(allDisclosuresExpanded(['server-b'], current), true);
+});
