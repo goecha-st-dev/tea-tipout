@@ -1,7 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
-import { Field, MoneyField } from '@/components/ui/field';
+import { Choice, Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
@@ -20,6 +20,7 @@ interface SupportRoleCardProps {
   baseLabel: string;
   fixedTipout?: { label: string; cents: number };
   hasOverride: boolean;
+  bartenderOptions?: { outlets: string[]; onSelectOutlet: (id: string, name: string) => void };
   runnerOptions?: {
     teaByHours: boolean;
     equalDisabled: boolean;
@@ -41,7 +42,7 @@ interface SupportRoleCardProps {
 /** One flat rate/recipient workspace; settings share SupportRateEditor. */
 export const SupportRoleCard = ({
   role, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
-  defaultPercentage, baseCents, baseLabel, fixedTipout, hasOverride, runnerOptions,
+  defaultPercentage, baseCents, baseLabel, fixedTipout, hasOverride, runnerOptions, bartenderOptions,
   onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, onAdd,
 }: SupportRoleCardProps) => {
@@ -107,9 +108,9 @@ export const SupportRoleCard = ({
         {missingRunnerHours && <p className="runner-hours-note" role="status">Enter all eligible hours to finish the split.</p>}
       </div>
 
-      <div className={runnerOptions ? "support-employee-list runner-grid" : "support-employee-list"}>
+      <div className={runnerOptions ? "support-employee-list runner-grid" : bartenderOptions ? `support-employee-list bartender-grid${divideByHours ? " bartender-grid--hours" : ""}` : "support-employee-list"}>
         <div className="staff-grid-heading" aria-hidden="true">
-          <span>Name</span><span>Payout</span>{runnerOptions && <span className="runner-tea-heading">Tea only</span>}
+          <span>Name</span>{bartenderOptions && <span>Outlet</span>}<span>Payout</span>{runnerOptions && <span className="runner-tea-heading">Tea only</span>}{bartenderOptions && divideByHours && <span>Hours</span>}
         </div>
         {employees.map(employee => {
           const calculated = calculatedById.get(employee.id);
@@ -133,6 +134,18 @@ export const SupportRoleCard = ({
                     <Trash2 size={14} aria-hidden="true" />
                   </Button>
                 </div>
+                {bartenderOptions && (
+                  <Choice className="staff-main-field bartender-outlet"
+                    label={`Outlet for ${employee.name || 'bartender'}`}
+                    value={employee.outlet}
+                    onChange={event => bartenderOptions.onSelectOutlet(employee.id, event.target.value)}>
+                    <option value="">Select</option>
+                    {employee.outlet && !bartenderOptions.outlets.includes(employee.outlet) && (
+                      <option value={employee.outlet}>{employee.outlet}</option>
+                    )}
+                    {bartenderOptions.outlets.map(name => <option key={name} value={name}>{name}</option>)}
+                  </Choice>
+                )}
                 <MoneyField
                   className="staff-main-field"
                   label={`Total payout for ${employee.name || ADD_ROLE_LABELS[role]}`}
@@ -140,14 +153,6 @@ export const SupportRoleCard = ({
                   calculatedValue={inputDollars(calculated?.actualCents ?? 0)}
                   onValueChange={value => onEdit(employee.id, { override: value })}
                 />
-                {role === 'bartender' && (
-                  <Field
-                    label="Outlet"
-                    value={employee.outlet}
-                    placeholder="Ship Tavern / Churchill"
-                    onChange={event => onEdit(employee.id, { outlet: event.target.value })}
-                  />
-                )}
                 {runnerOptions && (
                   <div className="runner-eligibility">
                     <CheckboxField
@@ -160,8 +165,8 @@ export const SupportRoleCard = ({
                 )}
                 {requiresHours(employee) && (
                   <Field
-                    className={runnerOptions ? "runner-hours-field" : undefined}
-                    label={runnerOptions ? "Hours" : "Eligible hours"}
+                    className={runnerOptions ? "runner-hours-field" : bartenderOptions ? "staff-main-field bartender-hours" : undefined}
+                    label={runnerOptions ? "Hours" : bartenderOptions ? `Hours for ${employee.name || "bartender"}` : "Eligible hours"}
                     value={employee.eligibleHours}
                     aria-invalid={invalidHours(employee.eligibleHours) || (!!runnerOptions && !employee.eligibleHours.trim())}
                     hint={invalidHours(employee.eligibleHours) ? 'Enter hours from 0 to 24 (up to 2 decimals).' : undefined}

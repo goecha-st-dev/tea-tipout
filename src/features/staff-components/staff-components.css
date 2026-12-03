@@ -145,3 +145,15 @@
   .support-role-card .runner-grid { --runner-columns: minmax(0, 1.2fr) minmax(0, 1fr) 3.1rem; }
   .runner-tea-heading { font-size: .72rem; }
 }
+
+/* Bartender entries share a single aligned row, including optional hours. */
+.support-role-card .bartender-grid { --bar-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); overflow-x: auto; }
+.support-role-card .bartender-grid--hours { --bar-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) 3.1rem; }
+.support-role-card .bartender-grid .staff-grid-heading,
+.support-role-card .bartender-grid .staff-fields { grid-template-columns: var(--bar-columns); gap: .3rem; min-width: 285px; }
+.support-role-card .bartender-grid--hours .staff-grid-heading,
+.support-role-card .bartender-grid--hours .staff-fields { min-width: 340px; }
+.support-role-card .bartender-grid .staff-row { padding: .35rem 0; }
+.support-role-card .bartender-grid .staff-remove { min-width: 0; padding-inline: .12rem; }
+.support-role-card .bartender-grid .bartender-outlet select { font-size: 16px; min-height: 2.85rem; padding-inline: .35rem; }
+.support-role-card .bartender-grid .bartender-hours input { text-align: center; }

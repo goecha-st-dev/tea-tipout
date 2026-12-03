@@ -50,6 +50,8 @@ interface ServiceState {
   supportKeepEqual?: Partial<Record<Role, boolean>>;
   /** Missing or blank override uses the standard formula. */
   supportRateOverrides: Partial<Record<Role, string>>;
+  /** Device-local catalog carried into new services; optional for old backups. */
+  bartenderOutlets?: string[];
   drinks: DrinkPreset[];
   servers: ServerReport[];
   support: SupportEmployee[];
