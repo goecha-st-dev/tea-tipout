@@ -374,11 +374,6 @@
   }
 }
 
-.money-sum-field { display: grid; gap: .4rem; min-width: 0; }
-.money-sum-field .money-sum-toggle { justify-self: start; }
-.money-sum-editor { grid-column: 1 / -1; display: grid; gap: .4rem; min-width: 0; }
-.money-sum-actions { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
-.money-sum-actions output { font-weight: 750; color: var(--tea-ink); }
 
 /* Compact attendance roster; names and outlet choices share the actual service rows. */
 .daily-roster { border: 1px solid var(--tea-outline); border-radius: .65rem; background: var(--tea-panel); padding: .65rem; min-width: 0; }

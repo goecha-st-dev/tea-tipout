@@ -3,8 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
-import { Choice, Field } from '@/components/ui/field';
-import { MoneySumField } from '@/components/ui/money-sum-field';
+import { Choice, Field, MoneyField } from '@/components/ui/field';
 import { newId, newMiscTipout } from '@/lib/defaults';
 import { miscShares, matchingMisc, miscSuggestions, editMiscTipout, joinMiscSplit, leaveMiscSplit, removeMiscTipout } from '@/lib/misc-tipouts';
 import { duplicateDisplayNames } from '@/lib/employee-names';
@@ -71,9 +70,9 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
             : `Off: individual payout. On: share one pool with ${target?.name || 'the matching recipient'}.`}</small>
         </div>}
         <div className="misc-tipout-values">
-          {item.mode === 'fixed' && <MoneySumField label={grouped ? "Shared total amount" : "Amount"} value={item.amount} onValueChange={amount => edit(item.id, { amount })} />}
+          {item.mode === 'fixed' && <MoneyField label={grouped ? "Shared total amount" : "Amount"} value={item.amount} onValueChange={amount => edit(item.id, { amount })} />}
           {item.mode === 'percentage' && <Field label={grouped ? "Shared tipout % of net sales" : "Tipout % of net sales"} inputMode="decimal" value={item.percentage} onChange={event => edit(item.id, { percentage: event.target.value })} />}
-          {item.mode === 'quantity' && <><Field label={grouped ? "Shared quantity" : "Quantity"} inputMode="numeric" value={item.quantity} onChange={event => edit(item.id, { quantity: event.target.value })} /><MoneySumField label="Amount per item" value={item.unitAmount} onValueChange={unitAmount => edit(item.id, { unitAmount })} /></>}
+          {item.mode === 'quantity' && <><Field label={grouped ? "Shared quantity" : "Quantity"} inputMode="numeric" value={item.quantity} onChange={event => edit(item.id, { quantity: event.target.value })} /><MoneyField label="Amount per item" value={item.unitAmount} onValueChange={unitAmount => edit(item.id, { unitAmount })} /></>}
           <div className="misc-tipout-total"><small>{grouped ? 'Individual share' : 'Payout'}</small><strong>{total}</strong></div>
         </div>
       </div>;
