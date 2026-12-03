@@ -3,34 +3,11 @@
 .brand-heading > div { min-width: 0; }
 .brand-bee { width: 2.35rem; height: 2.35rem; flex: 0 0 auto; transform: rotate(-9deg); }
 .tea-bee, .tea-teapot { display: block; flex-shrink: 0; }
-.hero { position: relative; isolation: isolate; }
-.hero > :first-child { position: relative; z-index: 1; }
-.hero-art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  flex: 0 0 auto;
-  color: #f0d5ac;
-  opacity: .86;
-}
-.hero-teapot { width: clamp(4rem, 13vw, 7.25rem); height: auto; }
-.hero-bee { width: clamp(2rem, 6vw, 3.35rem); height: auto; margin-right: -.4rem; margin-top: -3rem; animation: tea-bee-hover 5.5s ease-in-out infinite; }
-.hero-teapot .tea-steam { animation: tea-steam-rise 4.5s ease-in-out infinite; transform-origin: center; }
-@keyframes tea-bee-hover {
-  0%, 100% { transform: translate(0, 0) rotate(-8deg); }
-  50% { transform: translate(5px, -8px) rotate(6deg); }
-}
-@keyframes tea-steam-rise {
-  0%, 100% { opacity: .25; transform: translateY(3px); }
-  50% { opacity: .85; transform: translateY(-2px); }
-}
-
 .workflow-label-mobile { display: inline; }
 .workflow-label-desktop { display: none; }
 
 @media (max-width: 640px) {
-  /* Compact hero leaves room for operational content. */
+  /* Reserve the safe area for fixed workflow navigation. */
   .app-shell { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   .site-header { flex-direction: row; align-items: center; gap: .5rem; margin-bottom: .85rem; padding-bottom: .8rem; }
   .brand { min-width: 0; flex: 1 1 auto; gap: .55rem; }
@@ -43,13 +20,6 @@
   .header-actions .ui-button { min-height: 2.75rem; padding: .35rem .55rem; font-size: .76rem; }
   .header-actions .ui-button svg { width: 14px; height: 14px; }
 
-  .hero { padding: 1rem; min-height: 7rem; gap: .4rem; border-radius: .9rem; }
-  .hero h2 { font-size: clamp(1.28rem, 5.2vw, 1.7rem); line-height: 1.2; }
-  .hero p { font-size: .82rem; line-height: 1.4; margin-top: .35rem; }
-  .hero-kicker { margin-bottom: .25rem; font-size: .62rem; }
-  .hero-art { display: flex; width: 5.2rem; align-self: center; }
-  .hero-bee { width: 2rem; margin-right: -.35rem; margin-top: -2rem; }
-  .hero-teapot { width: 4rem; }
 
   .metric-grid { gap: .55rem; }
   .metric { gap: .3rem; padding: .72rem .8rem; box-shadow: none; border-radius: .75rem; }
@@ -127,26 +97,20 @@
   .workflow-label-desktop { display: inline; }
   .server-card-toggle { display: none; }
   .server-card-body { display: block !important; }
-  .hero-art { min-width: 7rem; }
 }
 
 @media (max-width: 370px) {
   .brand-logo-frame { width: 2.4rem; height: 2.7rem; }
   .brand-bee { width: 1.35rem; height: 1.35rem; }
-  .hero-art { width: 3.5rem; }
-  .hero-bee { display: none; }
-  .hero-teapot { width: 3.5rem; }
   .preset-row { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) auto; gap: .25rem; }
   .preset-row .ui-button { padding: .35rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-bee, .hero-teapot .tea-steam { animation: none; }
   .server-chevron { transition: none; }
 }
 
 @media print {
-  .hero-art, .brand-bee, .server-card-toggle { display: none !important; }
   .server-card-body { display: block !important; }
   .app-shell { padding-bottom: 0 !important; }
 }
