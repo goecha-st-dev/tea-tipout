@@ -41,13 +41,16 @@ export const ExportPanel = ({ state, result, history, onClose }: ExportPanelProp
   const options: ExportAction[] = [
     {
       label: 'Share JSON backup',
-      detail: 'Entire service and local history · Restore later with Import',
+      detail: 'Entire service and local history · Unencrypted private data',
       icon: FileJson,
-      run: () => shareFile(
-        `${basename}-backup.json`,
-        JSON.stringify(outletBackup(state, history), null, 2),
-        'application/json',
-      ),
+      run: () => {
+        if (!window.confirm('This unencrypted JSON contains employee names, financial records and all saved services. Share only with trusted recipients. Continue?')) return Promise.resolve('cancelled');
+        return shareFile(
+          `${basename}-backup.json`,
+          JSON.stringify(outletBackup(state, history), null, 2),
+          'application/json',
+        );
+      },
     },
     {
       label: 'Share CSV spreadsheet',
@@ -107,7 +110,7 @@ export const ExportPanel = ({ state, result, history, onClose }: ExportPanelProp
       </div>
       <p className="export-intro">
         On iPhone, Share opens your device's available choices, such as Messages, AirDrop or Save to Files.
-        For Photos, share the PNG image. JSON, CSV and PDF are documents, not photos.
+        Exports are created on this device and are not encrypted. Share only with trusted recipients. The JSON backup includes all saved history.
       </p>
       <div className="export-options">
         {options.map(action => (

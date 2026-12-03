@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { initialState } from '@/lib/defaults';
 import { carryOutlets } from '@/lib/outlets';
+import { MAX_BACKUP_BYTES, parseBackup, importPreview, replaceBackupStorage } from '@/lib/backup-security';
 import { calculateSettlement } from '@/lib/settlement';
 import {
   downloadText, normalizeState, readPersisted, readSavedDraft,
@@ -111,39 +112,23 @@ export const useTipoutService = () => {
   const importBackup = async (file?: File): Promise<boolean> => {
     if (!file) return false;
     try {
-      if (file.size > 5_000_000) throw new Error('Backup is larger than 5 MB.');
-      const parsed: unknown = JSON.parse(await file.text());
-      if (!parsed || typeof parsed !== 'object') throw new Error('Unsupported backup file.');
-      const data = parsed as {
-        format?: unknown;
-        version?: unknown;
-        state?: unknown;
-        history?: unknown;
-      };
-      const importedState = normalizeState(data.state);
-      const importedHistory = Array.isArray(data.history)
-        ? data.history.map(normalizeSavedSettlement)
-        : null;
-      if (
-        data.format !== 'tea-tipout-mira' ||
-        (data.version !== 1 && data.version !== 2 && data.version !== 3 &&
-          data.version !== 4 && data.version !== 5 && data.version !== 6) ||
-        !importedState || !importedHistory ||
-        importedHistory.length > 50 ||
-        importedHistory.some(item => item === null)
-      ) {
-        throw new Error('Unsupported backup file.');
-      }
-      if (!window.confirm('Replace your current draft and saved history with this backup? Download unreadable data first if needed.')) {
-        return false;
-      }
-      const nextState = carryOutlets(state, importedState);
-      if (!saveState(nextState) || !writePersisted(storageKeys().history, importedHistory)) {
+      if (!/\.json$/i.test(file.name)) throw new Error('Select a JSON backup file.');
+      if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup is larger than 5 MB.');
+      const backup = parseBackup(await file.text());
+      if (!window.confirm(importPreview(backup, history.length))) return false;
+      const nextState = carryOutlets(state, backup.state);
+      const outcome = replaceBackupStorage(localStorage, storageKeys(), nextState, backup.history);
+      if (outcome !== 'saved') {
         setStorageFailed(true);
-        throw new Error('Could not fully save imported data. Keep the original backup file.');
+        if (outcome === 'rollback-failed') {
+          setDraftLocked(true);
+          setHistoryLocked(true);
+          throw new Error('Backup storage rollback failed. Autosave paused. Keep both backup files and reload to inspect saved data.');
+        }
+        throw new Error('Could not save the imported backup. Previous data was retained.');
       }
       setState(nextState);
-      setHistory(importedHistory as SavedSettlement[]);
+      setHistory(backup.history);
       setDraftLocked(false);
       setHistoryLocked(false);
       return true;
