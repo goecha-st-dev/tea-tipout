@@ -109,3 +109,8 @@
 .settings-rate-status { font-size:.8rem; color:var(--tea-muted); margin:0; }
 .settings-rate-status:empty { display:none; }
 @media (max-width:340px) { .settings-rate-item .support-rate-settings--compact { grid-template-columns:minmax(0,1fr); } }
+
+.settings-outlet-list li { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-width:0; padding:.1rem 0; }
+.settings-outlet-list li span { overflow-wrap:anywhere; }
+.settings-outlet-list li .ui-button { flex:none; min-width:2.75rem; min-height:2.75rem; }
+.settings-outlet-reset { display:flex; justify-content:flex-end; margin-top:.65rem; }

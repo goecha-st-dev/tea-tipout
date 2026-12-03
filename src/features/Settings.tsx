@@ -1,9 +1,9 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { ArrowLeft, Info, SlidersHorizontal, MapPin } from 'lucide-react';
+import { ArrowLeft, Info, SlidersHorizontal, MapPin, Trash2 } from 'lucide-react';
 import { addAndFocus } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
-import { addOutlet, outletCatalog, outletKey } from '@/lib/outlets';
+import { addOutlet, outletCatalog, outletKey, removeOutlet, resetOutlets, DEFAULT_OUTLETS } from '@/lib/outlets';
 import { ROLE_ORDER, roleName } from '@/lib/defaults';
 import { activeSupportRate, standardSupportRate } from '@/lib/support-rates';
 import { applySupportRates, isApplicableSupportRate, resetSupportRates } from '@/lib/service-updates';
@@ -29,6 +29,7 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
   const [rateDrafts, setRateDrafts] = useState<Partial<Record<Role, string>>>({});
   const [rateStatus, setRateStatus] = useState('');
   const outlets = outletCatalog(state);
+  const isDefaultCatalog = outlets.length === DEFAULT_OUTLETS.length && DEFAULT_OUTLETS.every((name, index) => name === outlets[index]);
   const canAddOutlet = !!newOutlet.trim() && newOutlet.trim().length <= 80 && outlets.length < 100 && !outlets.some(name => outletKey(name) === outletKey(newOutlet));
   const busserCount = state.support.filter(person => person.role === 'busser').length;
 
@@ -120,10 +121,18 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
           <MapPin size={19} aria-hidden="true" />
           <h3 id="outlet-settings-heading">Bartender outlets</h3>
         </div>
-        <p className="settings-intro">Select from these names in Support. Names stay fixed for consistent history and carry forward to new services.</p>
+        <p className="settings-intro">Manage active outlet choices. Removing an outlet never changes an existing bartender record or saved settlement.</p>
         <ul className="settings-outlet-list">
-          {outlets.map(name => <li key={outletKey(name)}>{name}</li>)}
+          {outlets.map(name => <li key={outletKey(name)}>
+            <span>{name}</span>
+            <Button variant="ghost" size="sm" aria-label={`Delete ${name}`} onClick={() => {
+              if (window.confirm(`Remove ${name} from active outlet choices? Existing records will keep their outlet.`)) {
+                onChange(current => removeOutlet(current, name));
+              }
+            }}><Trash2 size={16} aria-hidden="true" /></Button>
+          </li>)}
         </ul>
+        {!outlets.length && <p className="settings-intro">No active outlets. Add one or restore defaults.</p>}
         <div className="settings-outlet-add">
           <Field id="new-outlet-name" label="New outlet" value={newOutlet} maxLength={80}
             onChange={event => setNewOutlet(event.target.value)} placeholder="Outlet name" />
@@ -133,6 +142,13 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
               setNewOutlet('');
             }, 'new-outlet-name');
           }}>Add outlet</Button>
+        </div>
+        <div className="settings-outlet-reset">
+          <Button variant="outline" size="sm" disabled={isDefaultCatalog} onClick={() => {
+            if (window.confirm('Restore Ship Tavern and Churchill as the only active outlets? Existing employee and historical records will not change.')) {
+              onChange(current => resetOutlets(current));
+            }
+          }}>Reset to defaults</Button>
         </div>
       </section>
 
