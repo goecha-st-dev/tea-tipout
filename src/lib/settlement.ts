@@ -35,7 +35,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
 
   const parsed: ParsedServer[] = [];
   let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0;
-  let signatureUpgradeQty = 0, signatureStandardQty = 0;
+  let signatureUpgradeQty = 0, signatureStandardQty = 0, caviarQty = 0;
   let excludedQty = 0, excluded = 0, barTipoutCents = 0;
   const names = new Set<string>();
   for (const [index, server] of state.servers.entries()) {
@@ -50,11 +50,13 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const rowLiquor = readMoney(server.liquorSales, `${name} liquor sales`);
     const rowSigQty = readQuantity(server.signatureQty, `${name} total signature quantity`);
     const rowUpgradeQty = readQuantity(server.signatureUpgradeQty, `${name} upgraded signature quantity`);
+    const rowCaviarQty = readQuantity(server.caviarQty ?? '', `${name} caviar service quantity`);
     if (rowUpgradeQty > rowSigQty) {
       errors.push(`${name}: upgraded signature quantity cannot exceed total signature quantity.`);
     }
     signatureStandardQty += Math.max(0, rowSigQty - rowUpgradeQty);
     signatureUpgradeQty += rowUpgradeQty;
+    caviarQty += rowCaviarQty;
     const rowExcluded = sum(state.drinks.map(drink => {
       const legacy = readMoney(server.excludedSales[drink.id] ?? '', `${name} saved ${drink.name} amount`);
       try { excludedQty += numberOf(server.excludedQuantities[drink.id] ?? '0', `${name} ${drink.name} quantity`); } catch { /* Reported by the cocktail price calculation below. */ }
@@ -156,7 +158,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     errors,
     totals: {
       salesCents: sales, tipsCents: tips, foodCents: food, liquorCents: liquor,
-      signatureQty, signatureUpgradeQty, signatureStandardQty,
+      signatureQty, signatureUpgradeQty, signatureStandardQty, caviarQty,
       excludedQty, excludedCents: excluded,
       eligibleLiquorCents: eligibleLiquor, busserPoolCents: pools.busser,
       runnerPoolCents: pools.runner, bartenderPoolCents: pools.bartender,
