@@ -14,7 +14,7 @@ export function newId(): string {
 export function newServer(name = ''): ServerReport {
   return {
     id: newId(), name, netSales: '', reportedTips: '', foodSales: '', cocktailFoodSales: '', liquorSales: '',
-    signatureQty: '', signatureUpgradeQty: '', signatureSales: '', hours: '', excludedSales: {}, excludedQuantities: {},
+    signatureQty: '', signatureUpgradeQty: '', caviarQty: '', signatureSales: '', hours: '', excludedSales: {}, excludedQuantities: {},
   };
 }
 export function newSupport(role: Role, name = '', outlet = ''): SupportEmployee {
