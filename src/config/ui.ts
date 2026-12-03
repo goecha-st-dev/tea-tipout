@@ -1,6 +1,6 @@
 /** Static labels and field metadata. Financial formulas live in lib/settlement.ts. */
 export const APP_TEXT = {
-  eyebrow: 'The Brown Palace · Afternoon Tea',
+  eyebrow: 'Service · Settlement',
   title: 'Tipout Studio',
 } as const;
 
