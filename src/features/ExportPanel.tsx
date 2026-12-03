@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Download, FileJson, FileSpreadsheet, FileText, Image, Printer, Share2 } from 'lucide-react';
+import { ArrowLeft, Download, FileJson, FileSpreadsheet, FileText, Image, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { settlementCsv } from '@/lib/storage';
 import { settlementPdf } from '@/lib/pdf-export';
@@ -129,12 +129,9 @@ export const ExportPanel = ({ state, result, history, onClose }: ExportPanelProp
       {!valid && <p className="export-notice" role="status">
         Finish resolving the report issues to export financial results. JSON backup remains available.
       </p>}
-      <div className="export-print">
-        <Button variant="ghost" onClick={() => window.print()}>
-          <Printer size={17} aria-hidden="true" /> Print current settlement
-        </Button>
-        <small>Save-to-PDF from the browser print view remains available.</small>
-      </div>
+      <p className="export-print">
+        The separate Print / PDF button on Settlement still prints the full on-screen report.
+      </p>
       <p className="export-status" aria-live="polite" role="status">{status}</p>
     </div>
   );
