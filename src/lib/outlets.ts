@@ -1,3 +1,4 @@
+import { mergeEmployeeDirectories } from './employee-presets.ts';
 /** Outlet names are immutable catalog labels; normalized keys are stable across services. */
 export const DEFAULT_OUTLETS = ['Ship Tavern', 'Churchill'] as const;
 const cleanOutlet = (name: string): string => name.trim().replace(/\s+/g, ' ');
@@ -68,7 +69,7 @@ export const normalizeOutlets = (state: ServiceState): ServiceState => {
 
 export const outletBackup = (state: ServiceState, history: SavedSettlement[]) => ({
   format: 'tea-tipout-mira', version: 6,
-  state: normalizeOutlets(state),
+  state: { ...normalizeOutlets(state), employeeDirectory: mergeEmployeeDirectories(state.employeeDirectory ?? []) },
   history: history.map(item => ({ ...item, state: normalizeOutlets(item.state) })),
 });
 

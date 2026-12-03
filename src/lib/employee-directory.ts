@@ -1,4 +1,4 @@
-import { defaultEmployeeDirectory } from './employee-presets.ts';
+import { defaultEmployeeDirectory, mergeEmployeeDirectories } from './employee-presets.ts';
 import { newServer, newSupport } from './defaults.ts';
 import { addSupportEmployee } from './service-updates.ts';
 
@@ -63,9 +63,9 @@ export function addDirectoryEmployee(state: ServiceState, role: DirectoryRole, r
 export const carryEmployeeDirectory = (current: ServiceState, next: ServiceState): ServiceState =>
   ({ ...next, employeeDirectory: current.employeeDirectory ?? defaultEmployeeDirectory() });
 
-/** A legacy backup cannot erase a directory it did not contain. */
+/** Import preserves defaults, existing names and names saved in the backup. */
 export const restoreEmployeeDirectory = (current: ServiceState, next: ServiceState): ServiceState =>
-  ({ ...next, employeeDirectory: next.employeeDirectory ?? current.employeeDirectory ?? defaultEmployeeDirectory() });
+  ({ ...next, employeeDirectory: mergeEmployeeDirectories(current.employeeDirectory ?? [], next.employeeDirectory ?? []) });
 
 export const unsavedWorkingNames = (state: ServiceState, role: DirectoryRole): string[] => {
   const seen = new Set(directoryNames(state, role).map(employeeNameKey));
