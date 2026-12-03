@@ -487,20 +487,20 @@ test('custom support percentages are preserved in a saved current-version report
   assert.equal(calculateSettlement(normalized).totals.busserPoolCents, 12600);
 });
 
-test('clean chain: one server is tipped out by one other server', () => {
+test('direct settlement: two donors pay a receiver without any relay', () => {
   const transfers = chainTransfers([
     { id: 'Server 1', balance: -14663 },
     { id: 'Server 2', balance: 7457 },
     { id: 'Server 3', balance: 7206 },
   ]);
   assert.deepEqual(transfers, [
-    { fromId: 'Server 2', toId: 'Server 3', cents: 7457 },
-    { fromId: 'Server 3', toId: 'Server 1', cents: 14663 },
+    { fromId: 'Server 2', toId: 'Server 1', cents: 7457 },
+    { fromId: 'Server 3', toId: 'Server 1', cents: 7206 },
   ]);
-  assert.equal(transfers.filter(transfer => transfer.toId === 'Server 1').length, 1);
+  assert.equal(transfers.reduce((sum, item) => sum + item.cents, 0), 14663);
 });
 
-test('settlement transfers reconcile with no server receiving from multiple people', () => {
+test('settlement transfers reconcile with no server relaying payments', () => {
   let seed = 4173;
   const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
   for (let k = 0; k < 500; k++) {
@@ -511,8 +511,7 @@ test('settlement transfers reconcile with no server receiving from multiple peop
     for (const server of result.servers) {
       const incoming = result.transfers.filter(t => t.toId === server.id);
       const outgoing = result.transfers.filter(t => t.fromId === server.id);
-      assert.ok(incoming.length <= 1, `Server had multiple incoming transfers: ${server.name}`);
-      assert.ok(outgoing.length <= 1, `Server had multiple outgoing transfers: ${server.name}`);
+      assert.ok(!(incoming.length && outgoing.length), `Server relayed payment: ${server.name}`);
       assert.equal(
         server.reportedCents - server.supportPaidCents
         + total(incoming.map(t => t.cents)) - total(outgoing.map(t => t.cents)),

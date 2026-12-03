@@ -1,7 +1,7 @@
 import { allocate, cents, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
-import { chainTransfers } from './transfers.ts';
+import { directTransfers } from './transfers.ts';
 import { allocateSupportPaydown } from './support-paydown.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
@@ -120,7 +120,12 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const targets = serverPoolCents >= 0 ? allocate(serverPoolCents, state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours)) : parsed.map(() => 0);
   // Pay support down from each server's surplus over their final take-home target.
   // Only the net difference is then settled through server-to-server transfers.
-  const { paid, assignments } = allocateSupportPaydown(parsed, targets, employees);
+  // Follow the visible support-staff order while walking servers in report order.
+  const employeeById = new Map(employees.map(employee => [employee.id, employee]));
+  const orderedRecipients = state.support
+    .map(staff => employeeById.get(staff.id))
+    .filter((employee): employee is CalculatedEmployee => employee !== undefined);
+  const { paid, assignments } = allocateSupportPaydown(parsed, targets, orderedRecipients);
   if (sum(paid) !== supportCents ||
       sum(assignments.map(payment => payment.cents)) !== supportCents ||
       employees.some(person =>
@@ -133,9 +138,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
     id: server.id,
     balance: server.tips - paid[index]! - targets[index]!,
   }));
-  // One incoming (and at most one outgoing) transfer per server.
-  // A relay server can receive before paying another server.
-  const transfers = chainTransfers(balances);
+  // Direct transfers only: no pass-through servers and no unnecessary relays.
+  const transfers = directTransfers(balances);
   const serverSettlements: ServerSettlement[] = parsed.map((server, i) => {
     const transferInCents = sum(transfers.filter(t => t.toId === server.id).map(t => t.cents));
     const transferOutCents = sum(transfers.filter(t => t.fromId === server.id).map(t => t.cents));
