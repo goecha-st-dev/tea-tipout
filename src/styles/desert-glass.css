@@ -103,6 +103,8 @@
     background: var(--tea-glass-header);
     color: var(--tea-ink);
   }
+  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle small { color: var(--tea-muted); }
+  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle:focus-visible { outline-color: var(--tea-accent); }
   .settlement-workspace > .settlement-checkouts > .workspace-disclosure-body,
   .settlement-server-details[data-open="true"] { background: transparent; }
   .settlement-workspace > .settlement-checkouts[data-open="false"] { background: var(--tea-glass); }
