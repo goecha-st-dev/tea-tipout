@@ -39,3 +39,14 @@ test('roster and report expansion states stay independent and ignore removed sec
   assert.equal(anyDisclosureExpanded([],roster),false);
   assert.equal(anyDisclosureExpanded(['host'],roster),false);
 });
+
+test('settlement section expansion is independent of individual receipt details', () => {
+  const ids = ['checkouts','transfers','payouts','daily'];
+  const expanded = new Set(['checkouts']);
+  const receipts = new Set(['server-a']);
+  const withTransfers = toggleDisclosure(expanded,'transfers');
+  assert.deepEqual([...withTransfers],['checkouts','transfers']);
+  assert.deepEqual([...receipts],['server-a']);
+  assert.equal(allDisclosuresExpanded(ids,new Set(ids)),true);
+  assert.equal(anyDisclosureExpanded(ids,new Set()),false);
+});

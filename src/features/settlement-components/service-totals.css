@@ -331,3 +331,89 @@
 .settlement-payout-breakdown { padding: 0 0 .65rem .65rem; gap: .3rem; }
 .settlement-payout-breakdown > div { font-size: .72rem; gap: .5rem; color: var(--tea-muted); }
 .settlement-payout-breakdown strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Settlement hierarchy: separate containers from the receipts they hold. */
+@media screen {
+  .settlement-workspace { gap: 1rem; }
+  .settlement-section-controls {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: .5rem;
+  }
+  .settlement-section-controls h2 { margin: 0; font-size: 1rem; font-weight: 750; }
+  .settlement-workspace > .workspace-disclosure {
+    border: 1px solid var(--tea-metric-outline);
+    border-radius: .85rem;
+    background: var(--tea-panel);
+  }
+  .settlement-workspace > .workspace-disclosure > .workspace-disclosure-toggle {
+    padding: .85rem 1rem; min-height: 3.5rem;
+    background: var(--tea-accent-soft);
+  }
+  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle {
+    background: var(--tea-brand); color: var(--tea-on-brand);
+  }
+  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle small {
+    color: var(--tea-on-brand);
+  }
+  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle:focus-visible {
+    outline-color: var(--tea-on-brand);
+  }
+  .settlement-workspace > .workspace-disclosure > .workspace-disclosure-body {
+    padding: .85rem;
+  }
+  .settlement-workspace > .settlement-checkouts > .workspace-disclosure-body {
+    background: var(--tea-canvas);
+  }
+  .settlement-server-grid { gap: .9rem; }
+  .settlement-server-card {
+    background: var(--tea-panel);
+    border: 1px solid var(--tea-metric-outline);
+    border-top: 2px solid var(--tea-brand);
+    border-radius: .8rem;
+    box-shadow: var(--tea-shadow);
+  }
+  .settlement-server-card .ui-card-header {
+    background: var(--tea-panel);
+    padding: .8rem;
+    gap: .7rem;
+  }
+  .settlement-server-title-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .3rem; min-width: 0;
+  }
+  .settlement-server-title-row .ui-card-title { min-width: 0; }
+  .settlement-details-toggle {
+    flex: 0 0 auto; padding: .3rem .15rem; min-height: 2.75rem;
+    font-size: .72rem; color: var(--tea-accent); gap: .2rem;
+  }
+  .settlement-server-summary {
+    padding: .55rem .65rem; margin: 0;
+    border: 0; border-radius: .5rem; background: var(--tea-accent-soft);
+  }
+  .settlement-server-summary > div { width: 100%; min-width: 0; }
+  .settlement-server-summary small { font-size: .74rem; }
+  .settlement-server-summary strong { font-size: 1.22rem; overflow-wrap: anywhere; }
+  .settlement-server-details[data-open="true"] { padding: .85rem; background: var(--tea-panel); }
+  .settlement-server-details .summary-lines > div { font-size: .84rem; }
+  .server-transfer-summary { gap: .8rem; }
+  .server-transfer-total {
+    background: transparent; border: 1px solid var(--tea-outline);
+    border-radius: .65rem; padding: .8rem;
+  }
+  .settlement-payout-grid { row-gap: .65rem; }
+  .settlement-payout-person { padding: 0 .55rem; border: 1px solid var(--tea-outline); border-radius: .65rem; }
+  .settlement-payout-person-header { padding: .7rem 0; }
+  @media (max-width: 760px) {
+    .settlement-server-grid { gap: .85rem; grid-template-columns: minmax(0,1fr); }
+    .settlement-server-card .ui-card-header { padding: .85rem; }
+    .settlement-server-figures { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+    .settlement-server-figures strong { font-size: .98rem; }
+    .settlement-server-figures small { font-size: .76rem; }
+    .settlement-details-toggle { font-size: .8rem; }
+    .settlement-server-summary > div {
+      display: flex; align-items: baseline; justify-content: space-between; gap: .5rem;
+      flex-wrap: wrap;
+    }
+    .settlement-server-summary strong { font-size: 1.23rem; }
+  }
+}
