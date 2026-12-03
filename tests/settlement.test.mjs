@@ -159,6 +159,16 @@ test('old dollar exclusions survive migration without silently changing values',
   assert.deepEqual(migrated.servers[0].excludedQuantities, {});
 });
 
+test('new service starts without a server while imported reports retain their server order', () => {
+  const empty = initialState('2026-12-02');
+  assert.deepEqual(empty.servers, []);
+  assert.equal(normalizeState(structuredClone(empty))?.servers.length, 0);
+  const imported = normalizeState(structuredClone(demoState()));
+  assert.ok(imported);
+  assert.deepEqual(imported.servers.map(server => server.name), ['Server A', 'Server B', 'Server C']);
+  assert.deepEqual(calculateSettlement(imported).errors, []);
+});
+
 test('new service has no example values and uses equal server split', () => {
   const state = initialState('2026-11-30');
   assert.equal(state.serverSplit, 'equal');
