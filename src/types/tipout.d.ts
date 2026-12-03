@@ -42,6 +42,8 @@ interface ServiceState {
   signaturePrice?: string;
   signatureUpgradePrice?: string;
   supportSplitByHours: Record<Role, boolean>;
+  /** Per-role option: synchronize manual support payouts, never a new rate. */
+  supportKeepEqual?: Partial<Record<Role, boolean>>;
   /** Missing or blank override uses the standard formula. */
   supportRateOverrides: Partial<Record<Role, string>>;
   drinks: DrinkPreset[];
