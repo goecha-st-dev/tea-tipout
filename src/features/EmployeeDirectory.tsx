@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Choice, Field } from '@/components/ui/field';
 import { roleName } from '@/lib/defaults';
 import { DIRECTORY_ROLES, DIRECTORY_LIMIT, availableNames, directoryNames, employeeNameKey,
-  validEmployeeName, saveEmployeeName, removeEmployeeName, addDirectoryEmployee, workingNames } from '@/lib/employee-directory';
+  validEmployeeName, saveEmployeeName, removeEmployeeName, addDirectoryEmployee, workingNames, unsavedWorkingNames, saveWorkingNames } from '@/lib/employee-directory';
 
 interface Props {
   state: ServiceState;
@@ -24,6 +24,8 @@ export function EmployeeDirectory({ state, onChange, mode, onAdded }: Props) {
   const alreadySaved = names.some(n => employeeNameKey(n) === employeeNameKey(name));
   const alreadyWorking = workingNames(state, role).some(n => employeeNameKey(n) === employeeNameKey(name));
   const full = (state.employeeDirectory?.length ?? 0) >= DIRECTORY_LIMIT;
+  const unsaved = unsavedWorkingNames(state, role);
+  const canSaveWorking = unsaved.length > 0 && (state.employeeDirectory?.length ?? 0) + unsaved.length <= DIRECTORY_LIMIT;
   const canSave = validEmployeeName(name) && (manage ? !alreadySaved && !full : !alreadyWorking && (!full || alreadySaved));
   const add = (value: string) => {
     if (manage) onChange(current => saveEmployeeName(current, role, value));
@@ -69,6 +71,11 @@ export function EmployeeDirectory({ state, onChange, mode, onAdded }: Props) {
         </div>
         <Button size="sm" disabled={!canSave} onClick={() => add(name)}><Plus size={16} aria-hidden="true" /> {manage ? 'Save name' : 'Save & add'}</Button>
       </div>
+      {!manage && unsaved.length > 0 && <div className="mt-2">
+        <Button size="sm" variant="outline" disabled={!canSaveWorking} onClick={() => onChange(current => saveWorkingNames(current, role))}>
+          Save {unsaved.length} unsaved {unsaved.length === 1 ? 'name' : 'names'} from today
+        </Button>
+      </div>}
       {full && <p className="settings-intro">Directory limit reached. Remove a saved name in Settings to add more.</p>}
     </section>
   );
