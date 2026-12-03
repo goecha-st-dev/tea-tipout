@@ -225,7 +225,7 @@ const App = () => {
           Browser storage failed or is unavailable. Export a backup before closing this page.
         </div>
       )}
-      {result.errors.length > 0 && (
+      {result.errors.length > 0 && state.servers.length > 0 && (
         <div className="notice no-print" role="status">
           {result.errors.length} input issue{result.errors.length === 1 ? '' : 's'} to resolve before settlement.
           <Button variant="ghost" size="sm" className="text-button" onClick={() => setTab('settlement')}>
@@ -260,11 +260,13 @@ const App = () => {
         {tab === 'reports' && (
           <>
             <Reports state={state} onChange={setState} />
-            <div className="next-row">
-              <Button onClick={() => advanceTo('staff')}>
-                Next: Support & split <ArrowRight size={16} aria-hidden="true" />
-              </Button>
-            </div>
+            {state.servers.length > 0 && (
+              <div className="next-row">
+                <Button onClick={() => advanceTo('staff')}>
+                  Next: Support & split <ArrowRight size={16} aria-hidden="true" />
+                </Button>
+              </div>
+            )}
           </>
         )}
         {tab === 'staff' && (
