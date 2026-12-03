@@ -14,6 +14,7 @@ import { withRoleAttendance, removeRosterSupport } from '@/lib/attendance';
 import { addSupportEmployee, updateSupportEmployee } from '@/lib/service-updates';
 import { cents } from '@/lib/money';
 import { MiscTipoutGrid } from './MiscTipoutGrid';
+import { EmployeeDirectory } from '../EmployeeDirectory';
 
 interface EmployeesWorkedTodayProps {
   state: ServiceState;
@@ -74,6 +75,7 @@ export const EmployeesWorkedToday = ({ state, onChange, onAddServer }: Employees
           onCloseAll={() => setExpanded(new Set())} />}
       </div>
       {!collapsed && <div id={bodyId} className="daily-roster-body">
+        <EmployeeDirectory state={state} onChange={onChange} mode="roster" onAdded={open} />
         <div className="roster-attendance-grid">
           {order.map(role => <CheckboxField key={role} label={`${title(role)} today?`} checked={count(role) > 0}
             onChange={event => toggle(role, event.target.checked)} />)}
