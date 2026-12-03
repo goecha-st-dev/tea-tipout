@@ -76,11 +76,11 @@ export const CocktailExclusions = ({
                 </output>
               </div>
               <Field
-                label="Total Qty"
+                label="Qty"
                 inputMode="numeric"
                 placeholder="0"
                 value={entered}
-                hint={drink.price ? `Unit price: $${drink.price}` : 'Set price in the cocktail list above'}
+                hint={drink.price ? `${drink.price} each` : 'Set price above'}
                 onFocus={event => event.currentTarget.select()}
                 onChange={event => onEdit(drink.id, event.target.value, 'excludedQuantities')}
                 onBlur={event => {
