@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Printer, FileDown, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Printer, Share2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { usd } from '@/lib/money';
 import { Button } from '@/components/ui/button';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { downloadText, settlementCsv } from '@/lib/storage';
 import { ServiceTotals } from './settlement-components/ServiceTotals';
 import { ServerSettlementCard } from './settlement-components/ServerSettlementCard';
 import { SettlementLine } from './settlement-components/SettlementLine';
@@ -16,10 +15,11 @@ interface Props {
   result: Settlement;
   onChange: (state: ServiceState) => void;
   onFinalize: () => void;
+  onExport: () => void;
 }
 
 /** The screen starts with compact actionable summaries; full detail is always printable. */
-export function Results({ state, result, onChange, onFinalize }: Props) {
+export function Results({ state, result, onChange, onFinalize, onExport }: Props) {
   const [selectedServerId, setSelectedServerId] = useState<string | null>(null);
   const [showPayouts, setShowPayouts] = useState(false);
   const [showDailyReport, setShowDailyReport] = useState(false);
@@ -72,10 +72,8 @@ export function Results({ state, result, onChange, onFinalize }: Props) {
           <Button variant="outline" onClick={() => window.print()}>
             <Printer size={16} aria-hidden="true" /> Print / PDF
           </Button>
-          <Button variant="outline" onClick={() =>
-            downloadText(`tea-tipout-${state.date}.csv`, settlementCsv(state, result), 'text/csv')
-          }>
-            <FileDown size={16} aria-hidden="true" /> Export CSV
+          <Button variant="outline" onClick={onExport}>
+            <Share2 size={16} aria-hidden="true" /> Share / Export
           </Button>
         </div>
       </div>
