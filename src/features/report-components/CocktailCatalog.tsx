@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
+import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 
 interface CocktailCatalogProps {
@@ -24,15 +24,10 @@ export const CocktailCatalog = ({
             value={drink.name}
             onChange={event => onEdit(drink.id, { name: event.target.value })}
           />
-          <Field
+          <MoneyField
             label="Unit price"
-            adornment="$"
-            inputMode="decimal"
-            money
-            onValueCommit={value => onEdit(drink.id, { price: value })}
-            placeholder="0.00"
             value={drink.price}
-            onChange={event => onEdit(drink.id, { price: event.target.value })}
+            onValueChange={value => onEdit(drink.id, { price: value })}
           />
           <Button
             variant="ghost"
