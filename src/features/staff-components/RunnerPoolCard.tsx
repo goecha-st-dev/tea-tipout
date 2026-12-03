@@ -55,7 +55,7 @@ export function RunnerPoolCard({state,result,onChange,percentage,hasOverride,onP
             const hours=pool==='tea'?teaHours:foodHours;
             return <div className="runner-pool-work" key={pool}>
               <CheckboxField label={pool==='tea'?'Tea':'Cocktail food'} checked={checked} disabled={!state.runnerPoolsV2} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaEligible:event.target.checked}:{runnerFoodEligible:event.target.checked})}/>
-              {checked&&hours&&<Field id={supportFieldId(person.id,state.runnerPoolsV2?pool+'Hours':pool==='tea'?'hours':'legacyFoodHours')} label={pool==='tea'?'Tea hours':'Food hours'} inputMode="decimal" value={runnerHours(person,pool)} onChange={event=>state.runnerPoolsV2?editPool(person.id,pool==='tea'?{runnerTeaHours:event.target.value}:{runnerFoodHours:event.target.value}):editPool(person.id,{eligibleHours:event.target.value})}/>}
+              {checked&&hours&&<Field id={supportFieldId(person.id,state.runnerPoolsV2?pool+'Hours':pool==='tea'||!teaHours?'hours':'legacyFoodHours')} label={pool==='tea'?'Tea hours':'Food hours'} inputMode="decimal" value={runnerHours(person,pool)} onChange={event=>state.runnerPoolsV2?editPool(person.id,pool==='tea'?{runnerTeaHours:event.target.value}:{runnerFoodHours:event.target.value}):editPool(person.id,{eligibleHours:event.target.value})}/>}
               {state.runnerPoolsV2&&<strong>{usd(pool==='tea'?calculated?.runnerTeaCents??0:calculated?.runnerFoodCents??0)}</strong>}
             </div>;
           })}
