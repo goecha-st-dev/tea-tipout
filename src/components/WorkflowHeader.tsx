@@ -38,32 +38,19 @@ export const WorkflowHeader = ({
     <header className="site-header no-print">
       <div className="brand">
         <div className="brand-logo-frame">
-          <span className="brand-logo-fallback" aria-hidden="true">BP</span>
           <img
             className="brand-logo"
-            src="https://marriott.cdn.tambourine.com/the-brown-palace-hotel-and-spa/media/thebrownpalacehotelandspaautographcollectionmds-email-logo-01-68f63eebe9fda.png"
-            alt="The Brown Palace Hotel and Spa crest"
+            src={`${import.meta.env.BASE_URL}bee.png`}
+            alt="Tipout Studio bee emblem"
             width={72}
-            height={88}
+            height={72}
             loading="eager"
             decoding="async"
-            onError={event => { event.currentTarget.hidden = true; }}
           />
         </div>
         <div className="brand-heading">
           <span className="eyebrow">{APP_TEXT.eyebrow}</span>
-          <div className="brand-title">
-            <h1>{APP_TEXT.title}</h1>
-            <img
-              className="brand-favicon-bee"
-              src={`${import.meta.env.BASE_URL}bee.png`}
-              alt=""
-              aria-hidden="true"
-              width={22}
-              height={22}
-              decoding="async"
-            />
-          </div>
+          <h1>{APP_TEXT.title}</h1>
         </div>
       </div>
       <div className="header-actions">

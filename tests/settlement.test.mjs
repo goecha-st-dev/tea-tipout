@@ -159,13 +159,20 @@ test('old dollar exclusions survive migration without silently changing values',
   assert.deepEqual(migrated.servers[0].excludedQuantities, {});
 });
 
+test('new service starts without a server while imported reports retain their server order', () => {
+  const empty = initialState('2026-12-02');
+  assert.deepEqual(empty.servers, []);
+  assert.equal(normalizeState(structuredClone(empty))?.servers.length, 0);
+  const imported = normalizeState(structuredClone(demoState()));
+  assert.ok(imported);
+  assert.deepEqual(imported.servers.map(server => server.name), ['Server A', 'Server B', 'Server C']);
+  assert.deepEqual(calculateSettlement(imported).errors, []);
+});
+
 test('new service has no example values and uses equal server split', () => {
   const state = initialState('2026-11-30');
   assert.equal(state.serverSplit, 'equal');
-  assert.equal(state.servers.length, 1);
-  assert.equal(state.servers[0].reportedTips, '');
-  assert.equal(state.servers[0].netSales, '');
-  assert.equal(state.servers[0].hours, '');
+  assert.equal(state.servers.length, 0);
   assert.ok(state.support.every(person => person.eligibleHours === ''));
   assert.deepEqual(DEFAULT_DRINKS.map(drink => drink.price), ['18.00', '18.00', '8.00', '15.00']);
 });
@@ -260,7 +267,7 @@ test('new service defaults to host equal split and blank cocktail food sales', (
   assert.equal(service.supportSplitByHours.runner, false);
   assert.equal(service.supportSplitByHours.bartender, false);
   assert.equal(service.serverSplit, 'equal');
-  assert.equal(service.servers[0].cocktailFoodSales, '');
+  assert.equal(service.servers.length, 0);
 });
 
 test('all support role hours stay off unless explicitly opted in on a new service', () => {

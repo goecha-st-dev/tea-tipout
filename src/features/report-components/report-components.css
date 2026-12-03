@@ -15,6 +15,24 @@
   color: var(--tea-ink);
 }
 .server-board-heading p { margin: .2rem 0 0; font-size: .82rem; color: var(--tea-muted); }
+.server-board-controls { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; }
+.server-board-empty {
+  display: grid;
+  justify-items: start;
+  gap: .55rem;
+  padding: 1.35rem 1.15rem;
+  border: 1px dashed var(--tea-outline);
+  border-radius: .8rem;
+  background: color-mix(in srgb, var(--tea-panel) 88%, var(--tea-canvas));
+}
+.server-board-empty h3 {
+  margin: 0;
+  color: var(--tea-ink);
+  font: 700 1.15rem/1.2 var(--tea-heading-font);
+}
+.server-board-empty p { margin: 0 0 .4rem; font-size: .85rem; color: var(--tea-muted); }
+.server-board-empty .server-add-button { width: auto; min-height: 2.75rem; }
+.server-board-controls .server-add-button { width: auto; }
 .server-board-count {
   flex: 0 0 auto;
   color: var(--tea-accent);
@@ -71,6 +89,8 @@
   overflow-wrap: anywhere;
 }
 .server-board-item.is-active .server-card-glance { display: none; }
+.server-card-body[data-mobile-open="false"] { display: none; }
+.server-card-body[data-mobile-open="true"] { display: block; }
 
 /* Field groups echo a POS report. No nested panels or extra card padding. */
 .report-fields { display: grid; gap: 1.1rem; }
@@ -276,10 +296,16 @@
 .cocktail-catalog-details > summary span { display: grid; gap: .15rem; min-width: 0; }
 .cocktail-catalog-details > summary strong { font-size: .9rem; color: var(--tea-ink); }
 .cocktail-section-title { display: inline-flex; align-items: center; gap: .43rem; }
-.cocktail-section-title svg { color: var(--tea-accent); flex: 0 0 auto; }
+.cocktail-section-title svg {
+  color: var(--tea-accent);
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  stroke-width: 1.65;
+}
 .cocktail-catalog-details > summary small { color: var(--tea-muted); font-size: .72rem; }
-.cocktail-catalog-details > summary svg { flex-shrink: 0; transition: transform 150ms ease; }
-.cocktail-catalog-details[open] > summary svg { transform: rotate(180deg); }
+.cocktail-catalog-details > summary > svg { flex-shrink: 0; transition: transform 150ms ease; }
+.cocktail-catalog-details[open] > summary > svg { transform: rotate(180deg); }
 .cocktail-catalog {
   display: grid;
   gap: .75rem;
@@ -327,10 +353,8 @@
 }
 @media (min-width: 641px) {
   .server-board { gap: .9rem; }
-  .server-board-item { grid-column: auto !important; }
-  .server-board-item .server-card-toggle { display: none; }
-  .server-card-glance, .server-next-button { display: none; }
-  .server-board-item .server-card-body { display: block !important; }
+  .server-board-item.is-active { grid-column: 1 / -1; }
+  .server-next-button { display: none; }
   .server-board .cocktail-quantity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .report-fields-grid { gap: .7rem .8rem; }
 }
@@ -338,7 +362,7 @@
   .server-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .server-board-item .ui-card, .cocktail-catalog-details > summary svg { transition: none; }
+  .server-board-item .ui-card, .cocktail-catalog-details > summary > svg { transition: none; }
 }
 @media print {
   .server-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
