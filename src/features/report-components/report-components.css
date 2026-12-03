@@ -1,285 +1,348 @@
-/* Reports feature presentation. Base tokens and primitives live in app.css. */
-.preset-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(6.5rem, 0.8fr) auto;
-  align-items: end;
-  gap: 0.55rem;
+/* Reports: one framed server surface, flat forms and quiet dividers.
+ * Keep all presentation for this workflow here, not in financial logic. */
+.server-board-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-bottom: .85rem;
 }
-.preset-row .ui-button { align-self: end; }
-.cocktail-exclusions {
+.server-board-heading h2 {
+  margin: 0;
+  font: 750 1.24rem/1.2 var(--tea-heading-font);
+  letter-spacing: -.02em;
+  color: var(--tea-ink);
+}
+.server-board-heading p { margin: .2rem 0 0; font-size: .82rem; color: var(--tea-muted); }
+.server-board-count {
+  flex: 0 0 auto;
+  color: var(--tea-accent);
+  font-size: .78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.server-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+  align-items: stretch;
+}
+.server-board-item { min-width: 0; scroll-margin-top: 1rem; }
+.server-board-item.is-active { grid-column: 1 / -1; }
+.server-board-item .ui-card {
+  height: 100%;
   border: 1px solid var(--tea-outline);
-  background: color-mix(in srgb, var(--tea-accent-soft) 35%, var(--tea-panel));
+  border-radius: .85rem;
+  background: var(--tea-panel);
+  box-shadow: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.server-board-item.is-active .ui-card {
+  border-color: color-mix(in srgb, var(--tea-accent) 42%, var(--tea-outline));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tea-accent) 6%, transparent);
+}
+.server-board-item .ui-card-header { border-bottom-color: color-mix(in srgb, var(--tea-outline) 60%, transparent); }
+.server-board-item .ui-card-title {
+  color: var(--tea-ink);
+  font-family: inherit;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.server-card-actions { display: flex; gap: .3rem; align-items: center; }
+.server-card-toggle { display: inline-flex; }
+.server-chevron { transition: transform 150ms ease; }
+.server-chevron.expanded { transform: rotate(180deg); }
+.server-next-button { width: 100%; margin-top: 1.1rem; }
+
+.server-card-glance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .45rem;
+}
+.server-card-glance > div { display: grid; gap: .12rem; min-width: 0; }
+.server-card-glance span { font-size: .68rem; color: var(--tea-muted); }
+.server-card-glance strong {
+  color: var(--tea-ink);
+  font-size: .96rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.server-board-item.is-active .server-card-glance { display: none; }
+
+/* Field groups echo a POS report. No nested panels or extra card padding. */
+.report-fields { display: grid; gap: 1.1rem; }
+.report-field-section { min-width: 0; }
+.report-field-section + .report-field-section {
+  padding-top: .95rem;
+  border-top: 1px solid var(--tea-outline);
+}
+.report-section-title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .68rem;
+  color: var(--tea-accent);
+  font-size: .71rem;
+  font-weight: 850;
+  line-height: 1.25;
+  letter-spacing: .085em;
+  text-transform: uppercase;
+}
+.report-section-title::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: .85rem;
+  flex: 0 0 auto;
+  border-radius: 99px;
+  background: var(--tea-gold);
+}
+.report-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+.report-field-name { grid-column: 1 / -1; }
+.report-fields .field > label {
+  font-size: .77rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--tea-muted);
+}
+.report-fields .field :is(input, select) { min-height: 2.7rem; }
+.report-fields input:focus-visible {
+  background: var(--tea-panel);
+  border-color: var(--tea-accent);
+}
+
+/* Cocktail quantities are compact cells in a form grid. */
+.sub-panel.cocktail-exclusions {
+  margin-top: 1.15rem;
+  padding: 1.05rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--tea-outline);
+  border-radius: 0;
+  background: transparent;
 }
 .cocktail-exclusions-heading {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: flex-start;
   flex-wrap: wrap;
-  gap: 0.8rem 1.2rem;
-  margin-bottom: 1rem;
+  gap: .5rem .8rem;
+  margin-bottom: .7rem;
 }
-.cocktail-exclusions-heading h3 { margin: 0 0 0.25rem; font-size: 0.95rem; }
-.cocktail-exclusions-heading p { margin: 0; color: var(--tea-muted); font-size: 0.8rem; line-height: 1.45; }
-.cocktail-exclusions-total { display: grid; gap: 0.12rem; text-align: right; min-width: 7rem; }
-.cocktail-exclusions-total span, .cocktail-selected-subtotal span { color: var(--tea-muted); font-size: 0.72rem; }
-.cocktail-exclusions-total output { font-size: 1.2rem; font-weight: 850; color: var(--tea-accent); font-variant-numeric: tabular-nums; }
+.cocktail-exclusions-heading h3 {
+  margin: 0 0 .16rem;
+  color: var(--tea-ink);
+  font-size: .89rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.cocktail-exclusions-heading p { margin: 0; color: var(--tea-muted); font-size: .73rem; }
+.cocktail-exclusions-total { display: flex; align-items: baseline; gap: .45rem; }
+.cocktail-exclusions-total span { color: var(--tea-muted); font-size: .7rem; }
+.cocktail-exclusions-total output {
+  color: var(--tea-accent);
+  font-size: 1rem;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
 
 .cocktail-quantity-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
+  gap: .55rem .7rem;
 }
-.cocktail-quantity-card {
-  min-width: 0;
+.cocktail-quantity-item {
   display: grid;
   align-content: start;
-  gap: 0.55rem;
-  padding: 0.85rem;
-  border: 1px solid var(--tea-outline);
-  border-radius: 0.8rem;
-  background: var(--tea-panel);
-}
-.cocktail-quantity-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.8rem;
+  grid-template-rows: minmax(2.05rem, auto) auto auto;
+  gap: .28rem;
+  min-width: 0;
+  padding: .25rem 0 .55rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--tea-outline) 75%, transparent);
 }
 .cocktail-quantity-name {
-  font-weight: 750;
-  font-size: 0.85rem;
-  color: var(--tea-ink);
-}
-.cocktail-line-total {
-  font-size: 0.82rem;
+  align-self: end;
+  font-size: .75rem;
   font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--tea-accent);
-}
-.cocktail-quantity-card .field {
-  max-width: 13rem;
-}
-.cocktail-quantity-card .field small { font-size: 0.72rem; }
-.cocktail-legacy-note {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  flex-wrap: wrap;
-  margin-top: 0.85rem;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--tea-outline);
-  font-size: 0.75rem;
-  color: var(--tea-muted);
-}
-.cocktail-legacy-clear {
-  color: var(--tea-accent);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.cocktail-legacy-clear:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--tea-accent) 50%, transparent);
-  outline-offset: 3px;
-}
-.server-tip-preview {
-  margin-top: 1.15rem;
-  padding: 1rem;
-  border: 1px solid var(--tea-outline);
-  border-radius: 0.85rem;
-  background: color-mix(in srgb, var(--tea-canvas) 72%, var(--tea-panel));
-}
-.server-tip-preview-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 0.4rem 1rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
-.server-tip-preview-heading h3 { margin: 0; font-size: 0.86rem; font-weight: 800; }
-.server-tip-preview-heading small { color: var(--tea-muted); font-size: 0.72rem; }
-.server-tip-preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.55rem; }
-.server-tip-metric { display: grid; gap: 0.35rem; padding: 0.7rem; border: 1px solid var(--tea-outline); border-radius: 0.55rem; background: var(--tea-panel); }
-.server-tip-metric span { font-size: 0.72rem; line-height: 1.35; color: var(--tea-muted); }
-.server-tip-metric strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.server-tip-metric small { font-size: 0.69rem; line-height: 1.45; color: var(--tea-muted); }
-.server-tip-metric.total { border-color: color-mix(in srgb, var(--tea-accent) 35%, var(--tea-outline)); background: var(--tea-accent-soft); }
-.server-tip-metric.total strong { color: var(--tea-accent); }
-
-@media (max-width: 650px) {
-  .cocktail-quantity-grid { grid-template-columns: 1fr; }
-  .cocktail-exclusions-total { text-align: left; }
-}
-@media print {
-  .cocktail-quantity-card, .server-tip-metric { break-inside: avoid; }
-}
-
-@media (max-width: 640px) {
-  .cocktail-quantity-card { padding: .95rem; }
-  .cocktail-quantity-name { font-size: .98rem; }
-  .cocktail-quantity-card .field { max-width: none; }
-  .cocktail-quantity-card .field small,
-  .server-tip-metric small { font-size: .8rem; }
-  .server-tip-metric span { font-size: .84rem; }
-  .server-tip-metric strong { font-size: 1.2rem; }
-  .cocktail-exclusions-heading p { font-size: .86rem; }
-}
-
-/* Side-by-side reports are the primary desktop layout, not a long stack. */
-.server-board-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: .5rem 1rem;
-  margin-bottom: .8rem;
-}
-.server-board-heading h2 {
-  margin: 0;
-  color: var(--tea-ink);
-  font: 700 1.2rem var(--tea-heading-font);
-}
-.server-board-heading p {
-  margin: .2rem 0 0;
-  color: var(--tea-muted);
-  font-size: .82rem;
-}
-.server-board-count {
-  padding: .35rem .6rem;
-  border: 1px solid var(--tea-outline);
-  border-radius: 999px;
-  background: var(--tea-panel);
-  color: var(--tea-muted);
-  font-size: .78rem;
-  font-weight: 700;
-}
-.server-board {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .65rem;
-  align-items: stretch;
-}
-.server-board-item {
-  min-width: 0;
-  scroll-margin-top: 1rem;
-}
-.server-board-item.is-active { grid-column: 1 / -1; }
-.server-board-item .ui-card { height: 100%; }
-.server-card-glance {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .4rem;
-  margin-bottom: .8rem;
-}
-.server-card-glance > div {
-  display: grid;
-  min-width: 0;
-  gap: .16rem;
-  padding: .55rem;
-  border-radius: .55rem;
-  background: var(--tea-canvas);
-}
-.server-card-glance span { color: var(--tea-muted); font-size: .72rem; }
-.server-card-glance strong {
-  color: var(--tea-ink);
-  font-size: 1rem;
   line-height: 1.25;
-  font-variant-numeric: tabular-nums;
+  color: var(--tea-ink);
   overflow-wrap: anywhere;
 }
-.server-card-actions { display: flex; gap: .35rem; align-items: center; }
-.server-card-toggle { display: inline-flex; }
-.server-next-button { width: 100%; margin-top: 1rem; }
-.server-board-item.is-active .server-card-glance { display: none; }
-
-/* Shared drink prices are edited only when needed, not repeated on every server. */
-.cocktail-catalog-details {
+.cocktail-quantity-item .field { min-width: 0; gap: .15rem; }
+.cocktail-quantity-item .field label { color: var(--tea-muted); font-size: .69rem; font-weight: 700; }
+.cocktail-quantity-item .field input {
+  width: 100%;
   min-width: 0;
+  min-height: 2.65rem;
+  padding: .45rem .5rem;
+  font-size: 16px;
+  font-weight: 750;
+  text-align: center;
+}
+.cocktail-quantity-item .field small {
+  min-height: 1.1rem;
+  color: var(--tea-muted);
+  font-size: .67rem;
+  line-height: 1.25;
+}
+.cocktail-line-total {
+  justify-self: start;
+  color: var(--tea-accent);
+  font-size: .77rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.cocktail-legacy-note {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-top: .7rem;
+  color: var(--tea-muted);
+  font-size: .74rem;
+}
+.cocktail-legacy-clear {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--tea-accent);
+  font-weight: 750;
+}
+.cocktail-legacy-clear:focus-visible { outline: 2px solid var(--tea-accent); outline-offset: 3px; }
+
+/* A single, clean receipt band replaces the collection of metric cards. */
+.server-tip-preview {
+  margin-top: 1.15rem;
+  padding: .85rem .9rem;
+  border: 1px solid color-mix(in srgb, var(--tea-gold) 20%, var(--tea-outline));
+  border-radius: .65rem;
+  background: color-mix(in srgb, var(--tea-canvas) 70%, var(--tea-panel));
+}
+.server-tip-preview-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .4rem;
+  flex-wrap: wrap;
+  padding-bottom: .4rem;
+}
+.server-tip-preview-heading h3 { margin: 0; font-size: .86rem; font-weight: 850; }
+.server-tip-preview-heading small { color: var(--tea-muted); font-size: .68rem; }
+.server-tip-preview-list { display: grid; gap: 0; margin: 0; }
+.server-tip-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .43rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--tea-outline) 64%, transparent);
+}
+.server-tip-line dt { min-width: 0; color: var(--tea-muted); font-size: .76rem; line-height: 1.35; }
+.server-tip-line dt small { display: block; margin-top: .12rem; font-size: .67rem; }
+.server-tip-line dd {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--tea-ink);
+  font-size: .86rem;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.server-tip-line.is-key dt { color: var(--tea-ink); font-weight: 800; }
+.server-tip-line.is-key dd { color: var(--tea-accent); font-size: .98rem; }
+
+/* Shared cocktail prices: editable lines, one light container, no nested cards. */
+.cocktail-catalog-details {
   border: 1px solid var(--tea-outline);
   border-radius: .8rem;
   background: var(--tea-panel);
 }
 .cocktail-catalog-details > summary {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: .7rem;
+  align-items: center;
+  gap: .65rem;
   padding: .85rem 1rem;
-  cursor: pointer;
   list-style: none;
+  cursor: pointer;
 }
 .cocktail-catalog-details > summary::-webkit-details-marker { display: none; }
-.cocktail-catalog-details > summary span { display: grid; min-width: 0; gap: .12rem; }
-.cocktail-catalog-details > summary strong { color: var(--tea-ink); font-size: .95rem; }
-.cocktail-catalog-details > summary small { color: var(--tea-muted); font-size: .75rem; }
-.cocktail-catalog-details > summary svg { flex-shrink: 0; transition: transform 160ms ease; }
+.cocktail-catalog-details > summary span { display: grid; gap: .15rem; min-width: 0; }
+.cocktail-catalog-details > summary strong { font-size: .9rem; color: var(--tea-ink); }
+.cocktail-catalog-details > summary small { color: var(--tea-muted); font-size: .72rem; }
+.cocktail-catalog-details > summary svg { flex-shrink: 0; transition: transform 150ms ease; }
 .cocktail-catalog-details[open] > summary svg { transform: rotate(180deg); }
-.cocktail-catalog-details > .ui-card { border: 0; border-top: 1px solid var(--tea-outline); border-radius: 0 0 .8rem .8rem; box-shadow: none; }
+.cocktail-catalog {
+  display: grid;
+  gap: .75rem;
+  padding: .9rem 1rem 1.1rem;
+  border-top: 1px solid var(--tea-outline);
+}
+.catalog-intro { margin: 0; color: var(--tea-muted); font-size: .77rem; }
+.preset-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; margin: 0; }
+.preset-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, .9fr) auto;
+  align-items: end;
+  gap: .5rem;
+}
+.preset-row .field { min-width: 0; }
+.preset-row .field label { font-size: .73rem; }
+.preset-row .ui-button { min-height: 2.75rem; align-self: end; }
+.cocktail-catalog > .ui-button { justify-self: start; }
 
 @media (max-width: 640px) {
   .server-board-item .ui-card-header {
     flex-direction: column;
+    align-items: flex-start;
     gap: .35rem;
-    padding: .8rem .7rem .55rem;
+    padding: .8rem .72rem .55rem;
   }
   .server-board-item .ui-card-header > div:first-child { width: 100%; }
-  .server-board-item .ui-card-title {
-    font: 700 .95rem/1.25 var(--tea-heading-font);
-    overflow-wrap: anywhere;
-  }
-  .server-board-item .ui-card-header p { display: none; }
+  .server-board-item .ui-card-title { font-size: .97rem; line-height: 1.25; overflow-wrap: anywhere; }
   .server-board-item .inline-icon { display: none; }
-  .server-board-item .ui-card-content { padding: .65rem .7rem .8rem; }
+  .server-board-item .ui-card-content { padding: .7rem .72rem .8rem; }
   .server-card-actions { width: 100%; justify-content: space-between; }
   .server-card-actions .server-card-toggle { flex: 1 1 auto; }
   .server-card-actions .ui-button { min-height: 2.75rem; font-size: .79rem; }
-  .server-card-glance { grid-template-columns: minmax(0, 1fr); gap: .3rem; margin-bottom: 0; }
-  .server-card-glance > div { padding: .4rem .45rem; }
   .server-card-glance strong { font-size: .95rem; }
-  .server-card-glance span { font-size: .68rem; }
   .server-board-item.is-active .ui-card-header { flex-direction: row; flex-wrap: wrap; }
   .server-board-item.is-active .ui-card-title { font-size: 1.15rem; }
-  .server-board-item.is-active .ui-card-header p { display: block; }
   .server-board-item.is-active .inline-icon { display: block; }
   .server-board-item.is-active .server-card-actions { width: auto; margin-left: auto; }
   .server-board-item.is-active .server-card-actions .server-card-toggle { flex: 0 1 auto; }
   .server-board-item.is-active .ui-card-content { padding: .9rem; }
-
   .server-board .cocktail-quantity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .server-board .cocktail-quantity-card {
-    gap: .4rem;
-    padding: .55rem;
-  }
-  .server-board .cocktail-quantity-name { font-size: .8rem; line-height: 1.2; overflow-wrap: anywhere; }
-  .server-board .cocktail-line-total { font-size: .79rem; }
-  .server-board .cocktail-quantity-card .field label { font-size: .75rem; }
-  .server-board .cocktail-quantity-card .field small { font-size: .68rem; line-height: 1.25; }
-  .server-board .cocktail-quantity-card .field input { padding-inline: .45rem; font-size: 16px; }
-  .server-board .server-tip-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 390px) and (max-width: 640px) {
   .server-board .cocktail-quantity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .server-board-item.is-active .server-card-body .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 641px) {
-  .server-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .server-board { gap: .9rem; }
+  .server-board-item { grid-column: auto !important; }
   .server-board-item .server-card-toggle { display: none; }
-  .server-board-item.is-active { grid-column: auto; }
   .server-card-glance, .server-next-button { display: none; }
   .server-board-item .server-card-body { display: block !important; }
-  .server-board .cocktail-quantity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-  .server-board .cocktail-quantity-card { padding: .55rem; gap: .45rem; }
-  .server-board .cocktail-quantity-name { font-size: .77rem; overflow-wrap: anywhere; }
-  .server-board .cocktail-quantity-card .field { max-width: none; }
-  .server-board .cocktail-quantity-card .field small { font-size: .67rem; }
+  .server-board .cocktail-quantity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .report-fields-grid { gap: .7rem .8rem; }
 }
 @media (min-width: 1080px) {
   .server-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cocktail-catalog-details > summary svg { transition: none; }
+  .server-board-item .ui-card, .cocktail-catalog-details > summary svg { transition: none; }
 }
 @media print {
   .server-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .server-board-item, .server-board-item.is-active { grid-column: auto; }
+  .server-board-item, .server-board-item.is-active { grid-column: auto !important; }
   .server-board .server-card-body { display: block !important; }
   .server-board .server-card-glance, .server-next-button { display: none !important; }
-  .cocktail-catalog-details > summary { display: none; }
+  .cocktail-catalog-details { display: none; }
+  .server-tip-preview { break-inside: avoid; }
 }

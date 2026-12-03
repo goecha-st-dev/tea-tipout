@@ -1,13 +1,11 @@
 import { ArrowRight, ChevronDown, ReceiptText, Trash2 } from 'lucide-react';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
-import { Form } from '@/components/ui/form';
 import { SectionCard } from '@/components/ui/section-card';
-import { REPORT_FIELDS } from '@/config/ui';
 import { cents, usd } from '@/lib/money';
 import { CocktailExclusions } from './CocktailExclusions';
 import { ServerTipCalculator } from './ServerTipCalculator';
+import { ServerReportFields } from './ServerReportFields';
 
 interface ServerReportCardProps {
   server: ServerReport;
@@ -60,7 +58,7 @@ export const ServerReportCard = ({
   return (
     <SectionCard
       title={server.name.trim() || `Server ${index + 1} report`}
-      description="Enter figures from this server's POS report."
+
       icon={ReceiptText}
       action={
         <div className="server-card-actions">
@@ -101,19 +99,12 @@ export const ServerReportCard = ({
         </div>
       </div>
       <div id={contentId} className="server-card-body" data-mobile-open={expanded}>
-        <Form className="form-grid" aria-label={`Server ${index + 1} POS report`}>
-          {REPORT_FIELDS
-            .filter(({ key }) => key !== 'hours' || splitByHours)
-            .map(({ key, label, ...fieldProps }) => (
-              <Field
-                key={key}
-                label={label}
-                value={server[key]}
-                {...fieldProps}
-                onChange={event => onFieldChange(key, event.target.value)}
-              />
-            ))}
-        </Form>
+        <ServerReportFields
+          server={server}
+          index={index}
+          splitByHours={splitByHours}
+          onFieldChange={onFieldChange}
+        />
         <CocktailExclusions
           server={server}
           drinks={drinks}

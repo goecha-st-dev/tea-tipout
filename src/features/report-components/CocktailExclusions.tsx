@@ -51,7 +51,7 @@ export const CocktailExclusions = ({
       <div className="cocktail-exclusions-heading">
         <div>
           <h3>Excluded cocktail quantities</h3>
-          <p>All cocktails appear automatically. Enter a quantity for each item sold.</p>
+          <p>Enter quantities sold.</p>
         </div>
         <div className="cocktail-exclusions-total">
           <span>Total excluded</span>
@@ -68,15 +68,13 @@ export const CocktailExclusions = ({
         {drinks.map(drink => {
           const entered = server.excludedQuantities[drink.id] ?? '0';
           return (
-            <div key={drink.id} className="cocktail-quantity-card">
-              <div className="cocktail-quantity-card-header">
-                <span className="cocktail-quantity-name">{drink.name || 'Unnamed cocktail'}</span>
-                <output aria-label={`${drink.name} subtotal`} className="cocktail-line-total">
-                  {subtotal(entered, drink)}
-                </output>
-              </div>
+            <div key={drink.id} className="cocktail-quantity-item">
+              <span className="cocktail-quantity-name" title={drink.name || 'Unnamed cocktail'}>
+                {drink.name || 'Unnamed cocktail'}
+              </span>
               <Field
                 label="Qty"
+                aria-label={`${drink.name || 'Unnamed cocktail'} quantity`}
                 inputMode="numeric"
                 placeholder="0"
                 value={entered}
@@ -89,6 +87,9 @@ export const CocktailExclusions = ({
                   }
                 }}
               />
+              <output aria-label={`${drink.name || 'Unnamed cocktail'} subtotal`} className="cocktail-line-total">
+                {subtotal(entered, drink)}
+              </output>
             </div>
           );
         })}

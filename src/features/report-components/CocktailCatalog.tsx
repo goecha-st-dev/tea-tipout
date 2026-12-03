@@ -1,8 +1,7 @@
-import { Plus, Trash2, Wine } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
-import { SectionCard } from '@/components/ui/section-card';
 
 interface CocktailCatalogProps {
   drinks: DrinkPreset[];
@@ -11,22 +10,17 @@ interface CocktailCatalogProps {
   onAdd: () => void;
 }
 
+/** Shared setup is a compact form, not another card inside the accordion. */
 export const CocktailCatalog = ({
-  drinks,
-  onEdit,
-  onRemove,
-  onAdd,
+  drinks, onEdit, onRemove, onAdd,
 }: CocktailCatalogProps) => (
-  <SectionCard
-    title="Excluded tea-made cocktails"
-    description="Set each cocktail's unit price here. Server reports only need quantities."
-    icon={Wine}
-  >
+  <section className="cocktail-catalog" aria-label="Shared cocktail catalog">
+    <p className="catalog-intro">Set a name and unit price once. Each server enters quantities below.</p>
     <Form className="preset-grid" aria-label="Cocktail names and shared prices">
       {drinks.map((drink, index) => (
         <div className="preset-row" key={drink.id}>
           <Field
-            label={`Cocktail ${index + 1}`}
+            label={`Drink ${index + 1}`}
             value={drink.name}
             onChange={event => onEdit(drink.id, { name: event.target.value })}
           />
@@ -51,5 +45,5 @@ export const CocktailCatalog = ({
     <Button variant="outline" size="sm" onClick={onAdd}>
       <Plus size={15} aria-hidden="true" /> Add cocktail
     </Button>
-  </SectionCard>
+  </section>
 );
