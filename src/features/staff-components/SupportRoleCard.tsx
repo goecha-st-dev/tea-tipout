@@ -100,6 +100,8 @@ export const SupportRoleCard = ({
                   label="Manual payout ($)"
                   value={employee.override}
                   inputMode="decimal"
+                  money
+                  onValueCommit={value => onEdit(employee.id, { override: value })}
                   placeholder={calculated ? (calculated.suggestedCents / 100).toFixed(2) : '0.00'}
                   hint="Blank = calculated"
                   onChange={event => onEdit(employee.id, { override: event.target.value })}
