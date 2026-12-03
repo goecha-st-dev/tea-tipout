@@ -8,6 +8,7 @@ import { ROLE_ORDER, roleName } from '@/lib/defaults';
 import { activeSupportRate, standardSupportRate } from '@/lib/support-rates';
 import { applySupportRates, isApplicableSupportRate, resetSupportRates } from '@/lib/service-updates';
 import { SupportRateEditor } from './staff-components/SupportRateEditor';
+import { EmployeeDirectory } from './EmployeeDirectory';
 import './settings.css';
 
 interface SettingsProps {
@@ -74,6 +75,8 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
           <ArrowLeft size={16} aria-hidden="true" /> Back
         </Button>
       </div>
+
+      <EmployeeDirectory state={state} onChange={onChange} mode="manage" />
 
       <section className="settings-section" aria-labelledby="tipout-config-heading">
         <div className="settings-section-heading">
