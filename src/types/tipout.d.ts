@@ -55,6 +55,8 @@ interface ServiceState {
   supportRateOverrides: Partial<Record<Role, string>>;
   /** Device-local catalog carried into new services; optional for old backups. */
   bartenderOutlets?: string[];
+  /** Explicit active catalog, including an intentionally empty list; legacy backups omit this. */
+  bartenderOutletsManaged?: boolean;
   drinks: DrinkPreset[];
   servers: ServerReport[];
   support: SupportEmployee[];

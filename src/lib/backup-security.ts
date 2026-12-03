@@ -53,14 +53,14 @@ function cleanService(state: ServiceState): ServiceState {
     fail('Backup contains an invalid historical pricing field.');
   }
   const { version, date, handoffTime, serverSplit, signatureTotalSales, signaturePrice, signatureUpgradePrice,
-    supportSplitByHours, supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, bartenderOutlets } = state;
+    supportSplitByHours, supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, bartenderOutlets, bartenderOutletsManaged } = state;
   return {
     version, date, handoffTime, serverSplit, signatureTotalSales, signaturePrice, signatureUpgradePrice,
     supportSplitByHours: {
       busser: supportSplitByHours.busser, runner: supportSplitByHours.runner,
       bartender: supportSplitByHours.bartender, host: supportSplitByHours.host,
     },
-    supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, bartenderOutlets,
+    supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, bartenderOutlets, bartenderOutletsManaged,
     absentRoles: state.absentRoles,
     miscTipouts: state.miscTipouts?.map(({ id, name, mode, percentage, amount, quantity, unitAmount }) => ({ id, name, mode, percentage, amount, quantity, unitAmount })),
     drinks: state.drinks.map(({ id, name, price }) => ({ id, name, price })),
@@ -109,6 +109,7 @@ export const importPreview = (backup: ReturnType<typeof parseBackup>, existingHi
     `Sales: ${usd(result.totals.salesCents)} | Card tips: ${usd(result.totals.tipsCents)}`,
     `Support: ${usd(result.totals.supportCents)} | Server take-home: ${usd(result.totals.serverPoolCents)}`,
     `Replaces ${existingHistory} saved services with ${history.length} from this file.`,
+    state.bartenderOutletsManaged ? 'Restores the active bartender outlet list from this backup.' : 'Legacy backup: retains your current managed outlet choices.',
     result.errors.length ? `WARNING: ${result.errors.length} calculation/input issues. Draft requires review before settlement.` : 'Current service balances under the current rules.',
     historyWithIssues ? `WARNING: ${historyWithIssues} historical services need review.` : '',
     'A valid backup is not proof that amounts are genuine. Only import files you trust.',

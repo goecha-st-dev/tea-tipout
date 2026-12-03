@@ -16,9 +16,11 @@ export const canonicalOutlet = (name: string): string => {
 };
 export const outletKey = (name: string): string => canonicalOutlet(name).toLowerCase();
 
-export const outletCatalog = (state: Pick<ServiceState, 'bartenderOutlets' | 'support'>): string[] =>
-  mergeOutlets(DEFAULT_OUTLETS, state.bartenderOutlets ?? [],
-    state.support.filter(person => person.role === 'bartender').map(person => person.outlet));
+export const outletCatalog = (state: Pick<ServiceState, 'bartenderOutlets' | 'bartenderOutletsManaged' | 'support'>): string[] =>
+  state.bartenderOutletsManaged
+    ? mergeOutlets(state.bartenderOutlets ?? [])
+    : mergeOutlets(DEFAULT_OUTLETS, state.bartenderOutlets ?? [],
+        state.support.filter(person => person.role === 'bartender').map(person => person.outlet));
 
 export function mergeOutlets(...lists: readonly (readonly string[])[]): string[] {
   const seen = new Set<string>();
@@ -35,8 +37,18 @@ export function addOutlet(state: ServiceState, raw: string): ServiceState {
   const name = canonicalOutlet(raw);
   const catalog = outletCatalog(state);
   if (!name || name.length > 80 || catalog.length >= 100 || catalog.some(item => outletKey(item) === outletKey(name))) return state;
-  return { ...state, bartenderOutlets: [...catalog, name] };
+  return { ...state, bartenderOutletsManaged: true, bartenderOutlets: [...catalog, name] };
 }
+
+/** Removing an active choice never changes an employee's recorded outlet or payout. */
+export const removeOutlet = (state: ServiceState, name: string): ServiceState => ({
+  ...state, bartenderOutletsManaged: true,
+  bartenderOutlets: outletCatalog(state).filter(item => outletKey(item) !== outletKey(name)),
+});
+
+export const resetOutlets = (state: ServiceState): ServiceState => ({
+  ...state, bartenderOutletsManaged: true, bartenderOutlets: [...DEFAULT_OUTLETS],
+});
 
 /** Normalize known aliases only; do not infer an outlet from an employee name. */
 export const normalizeOutlets = (state: ServiceState): ServiceState => {
@@ -59,7 +71,17 @@ export const outletBackup = (state: ServiceState, history: SavedSettlement[]) =>
 
 /** Carry configured choices forward without changing financial records. */
 export const carryOutlets = (current: ServiceState, next: ServiceState): ServiceState =>
-  normalizeOutlets({ ...next, bartenderOutlets: mergeOutlets(outletCatalog(current), outletCatalog(next)) });
+  normalizeOutlets({
+    ...next,
+    bartenderOutletsManaged: current.bartenderOutletsManaged,
+    bartenderOutlets: current.bartenderOutletsManaged
+      ? outletCatalog(current)
+      : mergeOutlets(outletCatalog(current), outletCatalog(next)),
+  });
+
+/** A managed backup explicitly restores its catalog. Legacy backups retain the current choices. */
+export const restoreOutletBackup = (current: ServiceState, next: ServiceState): ServiceState =>
+  next.bartenderOutletsManaged ? normalizeOutlets(next) : carryOutlets(current, next);
 
 export function selectOutlet(state: ServiceState, id: string, name: string): ServiceState {
   const canonical = outletCatalog(state).find(item => outletKey(item) === outletKey(name));

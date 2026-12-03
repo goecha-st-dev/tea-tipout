@@ -134,6 +134,8 @@ export const validState = (value: unknown): value is ServiceState =>
   isKeepEqual(value.supportKeepEqual) &&
   (value.absentRoles === undefined || (Array.isArray(value.absentRoles) && value.absentRoles.length <= 4 && value.absentRoles.every(role => ['busser', 'host', 'bartender', 'runner'].includes(String(role))))) &&
   (value.miscTipouts === undefined || (Array.isArray(value.miscTipouts) && value.miscTipouts.length <= 50 && value.miscTipouts.every(isMiscTipout))) &&
+  (value.bartenderOutletsManaged === undefined || typeof value.bartenderOutletsManaged === 'boolean') &&
+  (value.bartenderOutletsManaged !== true || Array.isArray(value.bartenderOutlets)) &&
   (value.bartenderOutlets === undefined || (Array.isArray(value.bartenderOutlets) && value.bartenderOutlets.every(item => typeof item === 'string' && !!item.trim()))) &&
   (value.runnerTeaSplitByHours === undefined || typeof value.runnerTeaSplitByHours === 'boolean');
 

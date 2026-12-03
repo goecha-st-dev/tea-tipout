@@ -16,7 +16,7 @@ export const OutletField = ({ name, value, outlets, onValueChange, className }: 
     <Choice className={className} label={`Outlet for ${name || 'bartender'}`}
       value={selected} onChange={event => onValueChange(event.target.value)}>
       <option value="">Select outlet</option>
-      {selected && !outlets.includes(selected) && <option value={selected}>{selected}</option>}
+      {selected && !outlets.includes(selected) && <option value={selected}>{selected} (archived)</option>}
       {outlets.map(outlet => <option key={outlet} value={outlet}>{outlet}</option>)}
     </Choice>
   );

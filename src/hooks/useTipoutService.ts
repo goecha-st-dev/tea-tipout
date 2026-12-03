@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { newServiceState } from '@/lib/defaults';
-import { carryOutlets } from '@/lib/outlets';
+import { carryOutlets, restoreOutletBackup } from '@/lib/outlets';
 import { MAX_BACKUP_BYTES, parseBackup, importPreview, replaceBackupStorage } from '@/lib/backup-security';
 import { calculateSettlement } from '@/lib/settlement';
 import {
@@ -116,7 +116,7 @@ export const useTipoutService = () => {
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup is larger than 5 MB.');
       const backup = parseBackup(await file.text());
       if (!window.confirm(importPreview(backup, history.length))) return false;
-      const nextState = carryOutlets(state, backup.state);
+      const nextState = restoreOutletBackup(state, backup.state);
       const outcome = replaceBackupStorage(localStorage, storageKeys(), nextState, backup.history);
       if (outcome !== 'saved') {
         setStorageFailed(true);

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState } from '../src/lib/defaults.ts';
-import { addOutlet, carryOutlets, canonicalOutlet, outletBackup, outletCatalog, outletKey, selectOutlet } from '../src/lib/outlets.ts';
+import { addOutlet, carryOutlets, canonicalOutlet, outletBackup, outletCatalog, outletKey, selectOutlet, removeOutlet, resetOutlets, restoreOutletBackup } from '../src/lib/outlets.ts';
 import { normalizeState, settlementCsv } from '../src/lib/storage.ts';
+import { parseBackup } from '../src/lib/backup-security.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
 import { demoState } from './fixtures.mjs';
 
@@ -53,4 +54,37 @@ test('outlet aliases resolve in selection, settings, history and JSON backups', 
     assert.deepEqual(record.support.filter(person => person.role === 'bartender').map(person => person.outlet), ['Ship Tavern', 'Churchill']);
   }
   assert.equal(bars[1].outlet, 'Church hill');
+});
+
+test('removing and resetting active outlets preserves snapshots, payouts and CSV', () => {
+  const original = demoState();
+  const bartender = original.support.find(person => person.role === 'bartender');
+  const configured = selectOutlet(addOutlet(original, 'Lobby Bar'), bartender.id, 'Lobby Bar');
+  const deleted = removeOutlet(configured, 'lobby bar');
+  assert.deepEqual(outletCatalog(deleted), ['Ship Tavern', 'Churchill']);
+  assert.equal(deleted.support.find(person => person.id === bartender.id).outlet, 'Lobby Bar');
+  assert.deepEqual(calculateSettlement(deleted).totals, calculateSettlement(configured).totals);
+  assert.match(settlementCsv(deleted, calculateSettlement(deleted)), /"Lobby Bar","lobby bar"/);
+  const removedDefault = removeOutlet(deleted, 'Tavern');
+  assert.deepEqual(outletCatalog(normalizeState(removedDefault)), ['Churchill']);
+  const empty = removeOutlet(removedDefault, 'Church hill');
+  assert.deepEqual(outletCatalog(carryOutlets(empty, initialState())), []);
+  assert.deepEqual(outletCatalog(carryOutlets(empty, configured)), []);
+  const reset = resetOutlets(empty);
+  assert.deepEqual(outletCatalog(reset), ['Ship Tavern', 'Churchill']);
+  assert.equal(reset.support.find(person => person.id === bartender.id).outlet, 'Lobby Bar');
+});
+test('managed catalog survives secure backup restore, even if empty; old history cannot resurrect removed choices', () => {
+  const state = demoState();
+  const removed = removeOutlet(removeOutlet(state, 'Ship Tavern'), 'Churchill');
+  const restored = parseBackup(JSON.stringify(outletBackup(removed, [{ id:'old', at:'2026-11-30', state }])));
+  assert.equal(restored.state.bartenderOutletsManaged, true);
+  assert.deepEqual(outletCatalog(restored.state), []);
+  assert.deepEqual(outletCatalog(restoreOutletBackup(state, restored.state)), []);
+  assert.deepEqual(outletCatalog(carryOutlets(restored.state, restored.history[0].state)), []);
+  assert.deepEqual(outletCatalog(restoreOutletBackup(restored.state, state)), []);
+  assert.equal(restored.state.support.find(person => person.role === 'bartender').outlet, 'Ship Tavern');
+  assert.deepEqual(outletCatalog(addOutlet(restored.state, 'Tavern')), ['Ship Tavern']);
+  const malformed = {...removed, bartenderOutletsManaged:'true'};
+  assert.equal(normalizeState(malformed), null);
 });
