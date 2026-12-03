@@ -138,7 +138,9 @@
 .cocktail-exclusions-heading h3 {
   margin: 0 0 .16rem;
   color: var(--tea-ink);
-  font: 800 .89rem/1.25 inherit;
+  font-size: .89rem;
+  font-weight: 800;
+  line-height: 1.25;
 }
 .cocktail-exclusions-heading p { margin: 0; color: var(--tea-muted); font-size: .73rem; }
 .cocktail-exclusions-total { display: flex; align-items: baseline; gap: .45rem; }
