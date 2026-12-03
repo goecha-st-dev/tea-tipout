@@ -1,4 +1,5 @@
-import { Plus } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { newId, newServer } from '@/lib/defaults';
 import { activeSupportRate } from '@/lib/support-rates';
@@ -11,6 +12,15 @@ interface ReportsProps {
 }
 
 export const Reports = ({ state, onChange }: ReportsProps) => {
+  // At phone sizes, one editor opens across the grid, while the remaining
+  // servers stay visible as compact cards. All editors remain visible on desktop.
+  const [selectedServerId, setSelectedServerId] = useState<string | null>();
+  const activeServerId = selectedServerId === null
+    ? null
+    : state.servers.some(server => server.id === selectedServerId)
+      ? selectedServerId
+      : state.servers[0]?.id ?? null;
+
   const editCocktail = (id: string, values: Partial<Pick<DrinkPreset, 'name' | 'price'>>) => {
     onChange({
       ...state,
@@ -56,50 +66,99 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
     });
   };
 
+  const removeServer = (serverId: string) => {
+    const remaining = state.servers.filter(server => server.id !== serverId);
+    if (activeServerId === serverId) {
+      setSelectedServerId(remaining[0]?.id ?? null);
+    }
+    onChange({ ...state, servers: remaining });
+  };
+
+  const selectServer = (serverId: string) => {
+    setSelectedServerId(serverId === activeServerId ? null : serverId);
+  };
+
+  const advanceServer = (serverId: string) => {
+    setSelectedServerId(serverId);
+    window.requestAnimationFrame(() => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById(`server-report-${serverId}`)?.scrollIntoView({
+        behavior: reducedMotion ? 'instant' : 'smooth',
+        block: 'start',
+      });
+    });
+  };
+
+  const addServer = () => {
+    const server = newServer();
+    setSelectedServerId(server.id);
+    onChange({ ...state, servers: [...state.servers, server] });
+  };
+
   return (
     <div className="space-y-4">
-      <CocktailCatalog
-        drinks={state.drinks}
-        onEdit={editCocktail}
-        onRemove={removeCocktail}
-        onAdd={() => onChange({
-          ...state,
-          drinks: [...state.drinks, { id: newId(), name: '', price: '' }],
-        })}
-      />
-
-      {state.servers.map((server, index) => (
-        <ServerReportCard
-          key={server.id}
-          server={server}
-          index={index}
+      <details className="cocktail-catalog-details">
+        <summary>
+          <span>
+            <strong>Shared cocktail prices</strong>
+            <small>{state.drinks.length} drinks. Open to manage names and unit prices.</small>
+          </span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <CocktailCatalog
           drinks={state.drinks}
-          canRemove={state.servers.length > 1}
-          splitByHours={state.serverSplit === 'hours'}
-          runnerRate={activeSupportRate(state, 'runner')}
-          bartenderRate={activeSupportRate(state, 'bartender')}
-          onRemove={() => onChange({
+          onEdit={editCocktail}
+          onRemove={removeCocktail}
+          onAdd={() => onChange({
             ...state,
-            servers: state.servers.filter(item => item.id !== server.id),
+            drinks: [...state.drinks, { id: newId(), name: '', price: '' }],
           })}
-          onFieldChange={(field, value) => editServer(server.id, { [field]: value })}
-          onClearSavedExclusions={() => {
-            if (window.confirm('Clear all previously saved dollar exclusions for this server? Cocktail quantities and prices will not change.')) {
-              editServer(server.id, { excludedSales: {} });
-            }
-          }}
-          onExcludedChange={(drinkId, value, field) => editExcluded(server.id, drinkId, value, field)}
         />
-      ))}
+      </details>
 
-      <Button
-        variant="outline"
-        className="server-add-button"
-        onClick={() => onChange({
-          ...state,
-          servers: [...state.servers, newServer()],
-        })}
-      >
+      <section aria-label="Server reports">
+        <div className="server-board-heading">
+          <div>
+            <h2>Server reports</h2>
+            <p>Cards follow tipout order. Select a server to edit its report.</p>
+          </div>
+          <span className="server-board-count">{state.servers.length} servers</span>
+        </div>
+        <div className="server-board">
+          {state.servers.map((server, index) => (
+            <div
+              key={server.id}
+              id={`server-report-${server.id}`}
+              className={server.id === activeServerId ? 'server-board-item is-active' : 'server-board-item'}
+            >
+              <ServerReportCard
+                server={server}
+                index={index}
+                drinks={state.drinks}
+                canRemove={state.servers.length > 1}
+                expanded={server.id === activeServerId}
+                onToggle={() => selectServer(server.id)}
+                onNext={state.servers[index + 1]
+                  ? () => advanceServer(state.servers[index + 1]!.id)
+                  : undefined}
+                splitByHours={state.serverSplit === 'hours'}
+                runnerRate={activeSupportRate(state, 'runner')}
+                bartenderRate={activeSupportRate(state, 'bartender')}
+                onRemove={() => removeServer(server.id)}
+                onFieldChange={(field, value) => editServer(server.id, { [field]: value })}
+                onClearSavedExclusions={() => {
+                  if (window.confirm('Clear all previously saved dollar exclusions for this server? Cocktail quantities and prices will not change.')) {
+                    editServer(server.id, { excludedSales: {} });
+                  }
+                }}
+                onExcludedChange={(drinkId, value, field) => editExcluded(server.id, drinkId, value, field)}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <Button variant="outline" className="server-add-button" onClick={addServer}>
         <Plus size={16} aria-hidden="true" /> Add server
       </Button>
     </div>
