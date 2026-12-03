@@ -40,13 +40,13 @@ export const REPORT_FIELDS: ReadonlyArray<{
   adornment?: string;
 }> = [
   { group: 'totals', key: 'name', label: 'Server name' },
-  { group: 'totals', key: 'reportedTips', label: 'Reported card tips', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
+  { group: 'totals', key: 'reportedTips', label: 'Card tips', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
   { group: 'totals', key: 'netSales', label: 'Net sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
-  { group: 'totals', key: 'cocktailFoodSales', label: 'Cocktail food sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
-  { group: 'totals', key: 'liquorSales', label: 'Total liquor sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
-  { group: 'tea', key: 'signatureQty', label: 'Total signature tea item quantity', inputMode: 'numeric', placeholder: '0' },
-  { group: 'tea', key: 'signatureUpgradeQty', label: 'Upgraded signature item quantity', inputMode: 'numeric', placeholder: '0' },
-  { group: 'tea', key: 'hours', label: 'Server shift hours (optional split)', inputMode: 'decimal' },
+  { group: 'totals', key: 'cocktailFoodSales', label: 'Cocktail food', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
+  { group: 'totals', key: 'liquorSales', label: 'Liquor sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
+  { group: 'tea', key: 'signatureQty', label: 'Signature tea qty', inputMode: 'numeric', placeholder: '0' },
+  { group: 'tea', key: 'signatureUpgradeQty', label: 'Upgraded tea qty', inputMode: 'numeric', placeholder: '0' },
+  { group: 'tea', key: 'hours', label: 'Shift hours', inputMode: 'decimal' },
 ];
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
