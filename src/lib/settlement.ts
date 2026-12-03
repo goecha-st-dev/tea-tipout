@@ -18,13 +18,13 @@ const ROLES = ROLE_ORDER;
 export function runnerShares(
   staff: SupportEmployee[], teaCents: number, foodCents: number,
   teaByHours: boolean, foodByHours: boolean,
-  readHours: (value: string, label: string) => number, errors: string[],
+  readHours: (value: string, label: string, person: SupportEmployee) => number, errors: string[],
 ): number[] {
   const hours = staff.map(person => {
     if (!teaByHours && (!foodByHours || person.runnerTeaOnly)) return null;
     if (!person.eligibleHours.trim()) return null;
     const errorCount = errors.length;
-    const units = readHours(person.eligibleHours, `${person.name || 'runner'} eligible hours`);
+    const units = readHours(person.eligibleHours, `${person.name || 'runner'} eligible hours`, person);
     return errors.length === errorCount ? units : null;
   });
   const weightsForPool = (poolCents: number, byHours: boolean, eligible: boolean[], pool: 'tea' | 'food'): number[] => {
@@ -155,16 +155,21 @@ export function calculateSettlement(state: ServiceState): Settlement {
       addIssue(`Enter eligible hours for ${role} recipients or turn off Divide by hours.`, employeeLoc(staff[0]!,'hours','Eligible hours'));
     }
     const runnerErrors: string[] = [];
+    const runnerLocations = new Map<number, ValidationLocation>();
     const shares = role === 'runner'
       ? runnerShares(staff, signatureRunnerTipoutCents(signatureQty), percentageTipoutCents(food, rateBasisPoints.runner),
-          state.runnerTeaSplitByHours ?? divideByHours, divideByHours, (value,label) => {
-            try { return hourUnits(value,label); } catch (error) { runnerErrors.push((error as Error).message); return 0; }
+          state.runnerTeaSplitByHours ?? divideByHours, divideByHours, (value,label,person) => {
+            try { return hourUnits(value,label); } catch (error) {
+              runnerLocations.set(runnerErrors.length,employeeLoc(person,'hours','Eligible hours'));
+              runnerErrors.push((error as Error).message); return 0;
+            }
           }, runnerErrors)
       : allocate(pools[role], weights);
-    for (const message of runnerErrors) {
-      const eligible = staff.filter(person => (state.runnerTeaSplitByHours ?? divideByHours) || (divideByHours && !person.runnerTeaOnly));
-      const invalid = eligible.find(person => { try { return !person.eligibleHours.trim() || hourUnits(person.eligibleHours,'Hours') === 0; } catch { return true; } });
-      addIssue(message, invalid && message.includes('hours') ? employeeLoc(invalid,'hours','Eligible hours') : supportLocation(role,'Food runners · Tipout and eligibility'));
+    for (const [index,message] of runnerErrors.entries()) {
+      const location = runnerLocations.get(index);
+      const eligible = staff.filter(person => message.includes('signature tea') || !person.runnerTeaOnly);
+      const missing = eligible.find(person => !person.eligibleHours.trim());
+      addIssue(message, location ?? (missing && message.startsWith('Enter eligible hours') ? employeeLoc(missing,'hours','Eligible hours') : supportLocation(role,'Food runners · Tipout and eligibility')));
     }
     for (const [index, employee] of staff.entries()) {
       if (!employee.name.trim()) addIssue(`Enter a name for each ${role} recipient.`, employeeLoc(employee,'name','Name'));
