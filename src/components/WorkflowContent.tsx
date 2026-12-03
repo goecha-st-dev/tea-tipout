@@ -1,3 +1,4 @@
+import type { Dispatch, SetStateAction } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HistoryPanel, Reports, Results, Settings, Staff } from '@/features';
@@ -10,7 +11,7 @@ interface WorkflowContentProps {
   state: ServiceState;
   result: Settlement;
   history: SavedSettlement[];
-  onChange: (next: ServiceState) => void;
+  onChange: Dispatch<SetStateAction<ServiceState>>;
   onAdvance: (next: WorkflowTab) => void;
   onCloseSettings: () => void;
   onCloseExport: () => void;
