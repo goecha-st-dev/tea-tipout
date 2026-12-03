@@ -9,53 +9,46 @@ interface ServerTipCalculatorProps {
   bartenderRate: string;
 }
 
+/** A quiet receipt-style summary, not five competing metric cards. */
 export const ServerTipCalculator = ({ server, drinks, runnerRate, bartenderRate }: ServerTipCalculatorProps) => {
   let runner: ReturnType<typeof runnerTipPreview> | null = null;
   let bar: ReturnType<typeof bartenderTipPreview> | null = null;
   try {
     runner = runnerTipPreview(server.signatureQty, server.cocktailFoodSales, runnerRate);
   } catch {
-    // Invalid inputs are reported by settlement validation.
+    // Settlement validation surfaces invalid inputs.
   }
   try {
     bar = bartenderTipPreview(server, drinks, bartenderRate);
   } catch {
-    // Invalid inputs are reported by settlement validation.
+    // Settlement validation surfaces invalid inputs.
   }
+
+  const lines = [
+    { label: 'Card tips / sales', value: tipToSalesRatio(server.reportedTips, server.netSales) },
+    { label: 'Signature tea · $0.30 each', value: runner ? usd(runner.signatureCents) : 'Check entry' },
+    { label: `Cocktail food · ${formattedRate(runnerRate)}`, value: runner ? usd(runner.cocktailFoodCents) : 'Check entry' },
+    { label: 'Food runner', value: runner ? usd(runner.totalCents) : 'Check entry', key: true },
+    { label: `Bartender · ${formattedRate(bartenderRate)}`, value: bar ? usd(bar.tipoutCents) : 'Check entry', key: true,
+      detail: bar
+        ? `${usd(bar.liquorCents)} liquor − ${usd(bar.excludedCents)} excluded = ${usd(bar.eligibleCents)} eligible`
+        : 'Liquor less excluded drinks' },
+  ];
 
   return (
     <section className="server-tip-preview" aria-label="Server tipout summary">
       <div className="server-tip-preview-heading">
-        <h3>Server tipout summary</h3>
-        <small>Calculated from this report</small>
+        <h3>Estimated tipouts</h3>
+        <small>From this report</small>
       </div>
-      <div className="server-tip-preview-grid">
-        <div className="server-tip-metric">
-          <span>Card tips ÷ net sales</span>
-          <strong>{tipToSalesRatio(server.reportedTips, server.netSales)}</strong>
-        </div>
-        <div className="server-tip-metric">
-          <span>Signature qty × $0.30</span>
-          <strong>{runner ? usd(runner.signatureCents) : 'Check entry'}</strong>
-        </div>
-        <div className="server-tip-metric">
-          <span>Cocktail food sales × {formattedRate(runnerRate)}</span>
-          <strong>{runner ? usd(runner.cocktailFoodCents) : 'Check entry'}</strong>
-        </div>
-        <div className="server-tip-metric total">
-          <span>Food runner tipout</span>
-          <strong>{runner ? usd(runner.totalCents) : 'Check entry'}</strong>
-        </div>
-        <div className="server-tip-metric total">
-          <span>Bar tipout · {formattedRate(bartenderRate)}</span>
-          <strong>{bar ? usd(bar.tipoutCents) : 'Check entry'}</strong>
-          <small>
-            {bar
-              ? `${usd(bar.liquorCents)} liquor − ${usd(bar.excludedCents)} excluded = ${usd(bar.eligibleCents)} eligible`
-              : 'Liquor sales less excluded cocktails'}
-          </small>
-        </div>
-      </div>
+      <dl className="server-tip-preview-list">
+        {lines.map(line => (
+          <div key={line.label} className={line.key ? 'server-tip-line is-key' : 'server-tip-line'}>
+            <dt>{line.label}{line.detail && <small>{line.detail}</small>}</dt>
+            <dd>{line.value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 };
