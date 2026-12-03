@@ -57,3 +57,15 @@ export function allocate(total: number, weights: number[]): number[] {
 export const usd = (valueCents: number): string =>
   (valueCents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 export const inputDollars = (valueCents: number): string => (valueCents / 100).toFixed(2);
+
+/** Format a valid whole-dollar or partial-cent entry when editing finishes.
+ * Blank/invalid input remains untouched for normal form validation. */
+export const formatDollarInput = (value: string): string => {
+  const clean = value.trim();
+  if (!clean || !/^\d+(?:\.\d{0,2})?$/.test(clean)) return value;
+  try {
+    return inputDollars(cents(clean.endsWith('.') ? clean.slice(0, -1) : clean));
+  } catch {
+    return value;
+  }
+};
