@@ -62,11 +62,11 @@ test('save existing roster names explicitly; reject malformed directory', () => 
 
 test('new service restores built-in employee names without adding attendance', () => {
   const state = newServiceState('2026-12-03');
-  assert.equal(state.employeeDirectory.length,20);
+  assert.equal(state.employeeDirectory.length,23);
   assert.equal(validEmployeeDirectory(state.employeeDirectory),true);
   assert.ok(directoryNames(state,'busser').includes('Asnaku'));
   assert.deepEqual(directoryNames(state,'host'),['Annie','Desi','Lynne']);
-  assert.ok(directoryNames(state,'server').includes('Desi'));
+  assert.deepEqual(directoryNames(state,'server'),['Chantal','Desi','Forrest','Hiwat','Jocey','Kayla','Mariana','Scoops','Tina']);
   assert.deepEqual(directoryNames(state,'runner'),['Ricky']);
   assert.deepEqual(directoryNames(state,'bartender'),['Brooke','Caleb','Christina','Chuck','Ibrahima','Kyle']);
   assert.deepEqual(state.servers,[]);
