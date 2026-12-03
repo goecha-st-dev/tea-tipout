@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Printer, Share2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Printer, Share2, AlertCircle, CheckCircle2, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { usd } from '@/lib/money';
+import { allDisclosuresExpanded, toggleDisclosure } from '@/lib/disclosure-state';
 import { Button } from '@/components/ui/button';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,7 +21,7 @@ interface Props {
 
 /** The screen starts with compact actionable summaries; full detail is always printable. */
 export function Results({ state, result, onChange, onFinalize, onExport }: Props) {
-  const [selectedServerId, setSelectedServerId] = useState<string | null>(null);
+  const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
   const [showPayouts, setShowPayouts] = useState(false);
   const [showDailyReport, setShowDailyReport] = useState(false);
 
@@ -57,6 +58,10 @@ export function Results({ state, result, onChange, onFinalize, onExport }: Props
   const byServer = <T extends { serverId: string }>(items: readonly T[], id: string) =>
     items.filter(item => item.serverId === id);
 
+  const serverIds = result.servers.map(server => server.id);
+  const allExpanded = allDisclosuresExpanded(serverIds, expandedServerIds);
+  const noneExpanded = serverIds.every(id => !expandedServerIds.has(id));
+
   return (
     <div className="settlement-workspace">
       <div className="settlement-toolbar no-print">
@@ -83,14 +88,38 @@ export function Results({ state, result, onChange, onFinalize, onExport }: Props
 
       <section aria-label="Individual server checkouts">
         <div className="settlement-grid-heading">
-          <h2>Server checkouts</h2>
-          <small>Tap a server for itemized payments</small>
+          <div className="settlement-grid-title">
+            <h2>Server checkouts</h2>
+            <small>Tap Details on any server to view its full receipt</small>
+          </div>
+          <div className="settlement-grid-controls no-print" role="group" aria-label="Server checkout details">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={allExpanded}
+              onClick={() => setExpandedServerIds(new Set(serverIds))}
+            >
+              <ChevronsUpDown size={16} aria-hidden="true" /> Expand all
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={noneExpanded}
+              onClick={() => setExpandedServerIds(new Set())}
+            >
+              <ChevronsDownUp size={16} aria-hidden="true" /> Close all
+            </Button>
+          </div>
         </div>
-        <WorkspaceGrid columns="three" className="settlement-server-grid">
+        <WorkspaceGrid
+          columns={allExpanded ? 'two' : 'three'}
+          mobileSingle={allExpanded}
+          className="settlement-server-grid"
+        >
           {result.servers.map(server => (
             <WorkspaceGridItem
               className="settlement-server-item"
-              expanded={selectedServerId === server.id}
+              expanded={!allExpanded && expandedServerIds.has(server.id)}
               key={server.id}
             >
               <ServerSettlementCard
@@ -100,8 +129,8 @@ export function Results({ state, result, onChange, onFinalize, onExport }: Props
                 outgoing={result.transfers.filter(transfer => transfer.fromId === server.id)}
                 nameFor={nameFor}
                 showHours={state.serverSplit === 'hours'}
-                expanded={selectedServerId === server.id}
-                onToggle={() => setSelectedServerId(current => current === server.id ? null : server.id)}
+                expanded={expandedServerIds.has(server.id)}
+                onToggle={() => setExpandedServerIds(current => toggleDisclosure(current, server.id))}
               />
             </WorkspaceGridItem>
           ))}
