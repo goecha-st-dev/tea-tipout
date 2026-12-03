@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
@@ -10,7 +10,7 @@ import './staff-components/staff-components.css';
 
 interface StaffProps {
   state: ServiceState;
-  onChange: (value: ServiceState) => void;
+  onChange: Dispatch<SetStateAction<ServiceState>>;
   result: Settlement;
 }
 
@@ -26,7 +26,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
     ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? 'busser'
   );
   const edit = (id: string, changes: Partial<SupportEmployee>) => {
-    onChange(updateSupportEmployee(state, id, changes));
+    onChange(current => updateSupportEmployee(current, id, changes));
   };
 
   const busserCount = state.support.filter(employee => employee.role === 'busser').length;
@@ -89,19 +89,19 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
               baseCents={baseByRole[role].cents}
               baseLabel={baseByRole[role].label}
               hasOverride={state.supportRateOverrides[role] !== undefined}
-              onPercentageChange={percentage => onChange(withSupportRate(state, role, percentage))}
-              onResetPercentage={() => onChange(withoutSupportRate(state, role))}
+              onPercentageChange={percentage => onChange(current => withSupportRate(current, role, percentage))}
+              onResetPercentage={() => onChange(current => withoutSupportRate(current, role))}
               divideByHours={state.supportSplitByHours[role]}
-              onToggleHours={enabled => onChange(withSplitByHours(state, role, enabled))}
+              onToggleHours={enabled => onChange(current => withSplitByHours(current, role, enabled))}
               keepEqual={state.supportKeepEqual?.[role] ?? false}
-              onToggleKeepEqual={enabled => onChange(withKeepEqual(state, role, enabled))}
+              onToggleKeepEqual={enabled => onChange(current => withKeepEqual(current, role, enabled))}
               onEdit={edit}
-              onRemove={id => onChange({
-                ...state,
-                support: state.support.filter(person => person.id !== id),
-              })}
-              onAdd={() => onChange(addSupportEmployee(
-                state, newSupport(role, '', role === 'bartender' ? 'Churchill' : '')
+              onRemove={id => onChange(current => ({
+                ...current,
+                support: current.support.filter(person => person.id !== id),
+              }))}
+              onAdd={() => onChange(current => addSupportEmployee(
+                current, newSupport(role, '', role === 'bartender' ? 'Churchill' : '')
               ))}
             />
           </WorkspaceGridItem>
