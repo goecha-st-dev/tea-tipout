@@ -94,6 +94,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
 
       <Button
         variant="outline"
+        className="server-add-button"
         onClick={() => onChange({
           ...state,
           servers: [...state.servers, newServer()],

@@ -2,6 +2,7 @@ import { RotateCcw } from 'lucide-react';
 import { APP_TEXT } from '@/config/ui';
 import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/ui/page-heading';
+import { BeeMotif } from '@/components/TeaMotif';
 
 interface WorkflowHeaderProps {
   onNewService: () => void;
@@ -23,7 +24,7 @@ export const WorkflowHeader = ({ onNewService }: WorkflowHeaderProps) => (
           onError={event => { event.currentTarget.hidden = true; }}
         />
       </div>
-      <PageHeading level={1} eyebrow={APP_TEXT.eyebrow} title={APP_TEXT.title} />
+      <div className="brand-heading"><PageHeading level={1} eyebrow={APP_TEXT.eyebrow} title={APP_TEXT.title} /><BeeMotif className="brand-bee" /></div>
     </div>
     <div className="header-actions">
       <Button variant="ghost" size="sm" onClick={onNewService}>
