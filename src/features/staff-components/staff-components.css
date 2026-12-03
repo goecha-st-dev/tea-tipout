@@ -54,3 +54,7 @@
   .support-role-card .support-split-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print { .support-role-card { break-inside: avoid; } }
+
+.runner-eligibility { min-width: 0; }
+.runner-eligibility .checkbox-field label { font-size: .85rem; font-weight: 650; color: var(--tea-ink); }
+.support-role-card .support-split-settings .checkbox-field small { font-size: .72rem; white-space: normal; max-width: 8rem; }

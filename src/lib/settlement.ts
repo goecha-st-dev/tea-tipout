@@ -8,6 +8,26 @@ type ParsedServer = { id: string; name: string; tips: number; hours: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const ROLES: Role[] = ['busser', 'runner', 'bartender', 'host'];
 
+/** Tea and cocktail food pools use independent weights. Keep legacy penny allocation
+ * when both pools have identical eligibility and weighting. */
+export function runnerShares(
+  staff: SupportEmployee[], teaCents: number, foodCents: number,
+  teaByHours: boolean, foodByHours: boolean,
+  readHours: (value: string, label: string) => number, errors: string[],
+): number[] {
+  const hours = staff.map(person => teaByHours || (foodByHours && !person.runnerTeaOnly)
+    ? readHours(person.eligibleHours, `${person.name || 'runner'} eligible hours`) : 0);
+  const teaWeights = staff.map((_, index) => teaByHours ? hours[index]! : 1);
+  const foodWeights = staff.map((person, index) => person.runnerTeaOnly ? 0 : foodByHours ? hours[index]! : 1);
+  const weightSum = (weights: number[]) => weights.reduce((total, weight) => total + weight, 0);
+  if (teaCents > 0 && !weightSum(teaWeights)) errors.push('Enter eligible hours for signature tea runners or turn off Tea by hours.');
+  if (foodCents > 0 && !weightSum(foodWeights)) errors.push('Add an eligible cocktail food runner or enter their hours, or set the food tipout rate to 0%.');
+  if (teaWeights.every((weight, index) => weight === foodWeights[index])) return allocate(teaCents + foodCents, teaWeights);
+  const tea = allocate(teaCents, teaWeights);
+  const food = allocate(foodCents, foodWeights);
+  return tea.map((amount, index) => amount + food[index]!);
+}
+
 /** Pure calculation: never saves data, makes network calls, or moves money. */
 export function calculateSettlement(state: ServiceState): Settlement {
   const errors: string[] = [];
@@ -101,13 +121,16 @@ export function calculateSettlement(state: ServiceState): Settlement {
       continue;
     }
     const divideByHours = state.supportSplitByHours[role];
-    const weights = divideByHours
+    const weights = role !== 'runner' && divideByHours
       ? staff.map(e => readHours(e.eligibleHours, `${e.name || role} eligible hours`))
       : staff.map(() => 1);
-    if (divideByHours && pools[role] > 0 && sum(weights) === 0) {
+    if (role !== 'runner' && divideByHours && pools[role] > 0 && sum(weights) === 0) {
       errors.push(`Enter eligible hours for ${role} recipients or turn off Divide by hours.`);
     }
-    const shares = allocate(pools[role], weights);
+    const shares = role === 'runner'
+      ? runnerShares(staff, signatureRunnerTipoutCents(signatureQty), percentageTipoutCents(food, rateBasisPoints.runner),
+          state.runnerTeaSplitByHours ?? divideByHours, divideByHours, readHours, errors)
+      : allocate(pools[role], weights);
     for (const [index, employee] of staff.entries()) {
       if (!employee.name.trim()) errors.push(`Enter a name for each ${role} recipient.`);
       const actual = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`);

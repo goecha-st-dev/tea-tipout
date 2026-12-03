@@ -82,7 +82,8 @@ const isSupportEmployee = (value: unknown): boolean =>
   isRecord(value) &&
   ['id', 'name', 'outlet', 'eligibleHours', 'override']
     .every(key => typeof value[key] === 'string') &&
-  ['busser', 'runner', 'bartender', 'host'].includes(String(value.role));
+  ['busser', 'runner', 'bartender', 'host'].includes(String(value.role)) &&
+  (value.runnerTeaOnly === undefined || (value.role === 'runner' && typeof value.runnerTeaOnly === 'boolean'));
 
 const isDrinkPreset = (value: unknown, legacy: boolean): boolean =>
   isRecord(value) &&
@@ -124,7 +125,8 @@ export const validState = (value: unknown): value is ServiceState =>
   validShape(value, false, true, true) &&
   isSplitConfiguration(value.supportSplitByHours) &&
   isRateOverrides(value.supportRateOverrides) &&
-  isKeepEqual(value.supportKeepEqual);
+  isKeepEqual(value.supportKeepEqual) &&
+  (value.runnerTeaSplitByHours === undefined || typeof value.runnerTeaSplitByHours === 'boolean');
 
 /** Derive the old 5%-eligible food base without treating full food sales as cocktail food sales. */
 const legacyCocktailFoodSales = (server: Record<string, unknown>): string => {

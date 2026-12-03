@@ -20,6 +20,12 @@ interface SupportRoleCardProps {
   baseLabel: string;
   fixedTipout?: { label: string; cents: number };
   hasOverride: boolean;
+  runnerOptions?: {
+    teaByHours: boolean;
+    equalDisabled: boolean;
+    onToggleTeaHours: (enabled: boolean) => void;
+    onToggleTeaOnly: (id: string, enabled: boolean) => void;
+  };
   onPercentageChange: (percentage: string) => void;
   onApplyPercentage: (percentage: string) => void;
   onResetPercentage: () => void;
@@ -35,7 +41,7 @@ interface SupportRoleCardProps {
 /** One flat rate/recipient workspace; settings share SupportRateEditor. */
 export const SupportRoleCard = ({
   role, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
-  defaultPercentage, baseCents, baseLabel, fixedTipout, hasOverride,
+  defaultPercentage, baseCents, baseLabel, fixedTipout, hasOverride, runnerOptions,
   onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, onAdd,
 }: SupportRoleCardProps) => {
@@ -72,14 +78,23 @@ export const SupportRoleCard = ({
         <div className="support-split-settings">
           <CheckboxField
             label="Equal pay"
-            checked={keepEqual}
+            checked={keepEqual && !runnerOptions?.equalDisabled}
+            disabled={runnerOptions?.equalDisabled}
+            hint={runnerOptions?.equalDisabled ? 'Unavailable with tea-only runners' : undefined}
             onChange={event => onToggleKeepEqual(event.target.checked)}
           />
           <CheckboxField
-            label="By hours"
+            label={runnerOptions ? "Food by hours" : "By hours"}
             checked={divideByHours}
             onChange={event => onToggleHours(event.target.checked)}
           />
+          {runnerOptions && (
+            <CheckboxField
+              label="Tea by hours"
+              checked={runnerOptions.teaByHours}
+              onChange={event => runnerOptions.onToggleTeaHours(event.target.checked)}
+            />
+          )}
         </div>
       </div>
 
@@ -123,7 +138,17 @@ export const SupportRoleCard = ({
                     onChange={event => onEdit(employee.id, { outlet: event.target.value })}
                   />
                 )}
-                {divideByHours && (
+                {runnerOptions && (
+                  <div className="runner-eligibility">
+                    <CheckboxField
+                      label="Tea only"
+                      aria-label={`Tea only for ${employee.name || 'runner'}`}
+                      checked={employee.runnerTeaOnly ?? false}
+                      onChange={event => runnerOptions.onToggleTeaOnly(employee.id, event.target.checked)}
+                    />
+                  </div>
+                )}
+                {(divideByHours || runnerOptions?.teaByHours) && (
                   <Field
                     label="Eligible hours"
                     value={employee.eligibleHours}
