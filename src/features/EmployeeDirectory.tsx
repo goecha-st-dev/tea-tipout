@@ -1,0 +1,75 @@
+import { useState, type Dispatch, type SetStateAction } from 'react';
+import { Plus, Trash2, UsersRound } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Choice, Field } from '@/components/ui/field';
+import { roleName } from '@/lib/defaults';
+import { DIRECTORY_ROLES, DIRECTORY_LIMIT, availableNames, directoryNames, employeeNameKey,
+  validEmployeeName, saveEmployeeName, removeEmployeeName, addDirectoryEmployee, workingNames } from '@/lib/employee-directory';
+
+interface Props {
+  state: ServiceState;
+  onChange: Dispatch<SetStateAction<ServiceState>>;
+  mode: 'manage' | 'roster';
+  onAdded?: (role: DirectoryRole) => void;
+}
+
+export function EmployeeDirectory({ state, onChange, mode, onAdded }: Props) {
+  const [role, setRole] = useState<DirectoryRole>('server');
+  const [name, setName] = useState('');
+  const [selected, setSelected] = useState('');
+  const manage = mode === 'manage';
+  const names = directoryNames(state, role);
+  const available = availableNames(state, role);
+  const selectedName = available.includes(selected) ? selected : '';
+  const alreadySaved = names.some(n => employeeNameKey(n) === employeeNameKey(name));
+  const alreadyWorking = workingNames(state, role).some(n => employeeNameKey(n) === employeeNameKey(name));
+  const full = (state.employeeDirectory?.length ?? 0) >= DIRECTORY_LIMIT;
+  const canSave = validEmployeeName(name) && (manage ? !alreadySaved && !full : !alreadyWorking && (!full || alreadySaved));
+  const add = (value: string) => {
+    if (manage) onChange(current => saveEmployeeName(current, role, value));
+    else {
+      onChange(current => addDirectoryEmployee(current, role, value));
+      onAdded?.(role);
+    }
+    setName('');
+    setSelected('');
+  };
+  return (
+    <section className={manage ? 'settings-section employee-directory' : 'employee-directory roster-section'} aria-label={manage ? 'Employee directory' : 'Add from employee directory'}>
+      <div className="settings-section-heading">
+        <UsersRound size={19} aria-hidden="true" />
+        <h3>{manage ? 'Employee directory' : 'Add from employee directory'}</h3>
+      </div>
+      <p className="settings-intro">{manage ? 'Save names by role for future services. Removing a saved name does not change existing reports.' : 'Select a saved name or save a new name and add it to today’s team.'}</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Choice label="Role" value={role} onChange={event => { setRole(event.target.value as DirectoryRole); setSelected(''); setName(''); }}>
+          {DIRECTORY_ROLES.map(item => <option key={item} value={item}>{item === 'server' ? 'Servers' : roleName[item]}</option>)}
+        </Choice>
+        {!manage && <div className="flex items-end gap-2 min-w-0">
+          <div className="flex-1 min-w-0">
+            <Choice label="Saved name" value={selectedName} onChange={event => setSelected(event.target.value)}>
+              <option value="">{available.length ? 'Choose name' : 'No available names'}</option>
+              {available.map(n => <option key={n} value={n}>{n}</option>)}
+            </Choice>
+          </div>
+          <Button size="sm" disabled={!selectedName} onClick={() => add(selectedName)}>Add</Button>
+        </div>}
+      </div>
+      {manage && <ul className="settings-outlet-list">
+        {names.map(n => <li key={n} className="flex items-center justify-between gap-2">
+          <span>{n}</span>
+          <Button variant="ghost" size="sm" aria-label={`Remove saved name ${n}`} onClick={() => {
+            if (window.confirm(`Remove ${n} from saved names? Existing service entries will not change.`)) onChange(current => removeEmployeeName(current, role, n));
+          }}><Trash2 size={16} aria-hidden="true" /></Button>
+        </li>)}
+      </ul>}
+      <div className="flex items-end gap-2 min-w-0 mt-2">
+        <div className="flex-1 min-w-0">
+          <Field label="New name" value={name} maxLength={80} onChange={event => setName(event.target.value)} />
+        </div>
+        <Button size="sm" disabled={!canSave} onClick={() => add(name)}><Plus size={16} aria-hidden="true" /> {manage ? 'Save name' : 'Save & add'}</Button>
+      </div>
+      {full && <p className="settings-intro">Directory limit reached. Remove a saved name in Settings to add more.</p>}
+    </section>
+  );
+}
