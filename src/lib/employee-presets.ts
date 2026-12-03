@@ -1,9 +1,9 @@
 /** Temporary tea-team presets. Names are public build-time defaults, not attendance.
  * Replace this catalog with authenticated directory storage when available. */
 const PRESET_NAMES: Record<DirectoryRole, readonly string[]> = {
-  server: ['Jocey', 'Hiwat', 'Chantal', 'Forrest', 'Desi', 'Scoops'],
+  server: ['Jocey', 'Hiwat', 'Chantal', 'Forrest', 'Desi', 'Scoops', 'Kayla', 'Mariana', 'Tina'],
   busser: ['Alem', 'Victor', 'Nelson', 'Asnaku'],
-  host: ['Lynne', 'Annie'],
+  host: ['Lynne', 'Annie', 'Desi'],
   runner: ['Ricky'],
   bartender: ['Christina', 'Caleb', 'Kyle', 'Ibrahima', 'Brooke', 'Chuck'],
 };
