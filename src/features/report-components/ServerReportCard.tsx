@@ -1,4 +1,5 @@
-import { ReceiptText, Trash2 } from 'lucide-react';
+import { ChevronDown, ReceiptText, Trash2 } from 'lucide-react';
+import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
@@ -37,12 +38,26 @@ export const ServerReportCard = ({
   onFieldChange,
   onClearSavedExclusions,
   onExcludedChange,
-}: ServerReportCardProps) => (
+}: ServerReportCardProps) => {
+  const [expanded, setExpanded] = useState(index === 0);
+  const contentId = useId();
+
+  return (
   <SectionCard
-    title={`Server ${index + 1} report`}
+    title={server.name.trim() || `Server ${index + 1} report`}
     description="Enter figures from this server's POS report."
     icon={ReceiptText}
     action={
+      <div className="server-card-actions">
+        <Button
+          variant="outline"
+          className="server-card-toggle"
+          aria-expanded={expanded}
+          aria-controls={contentId}
+          onClick={() => setExpanded(value => !value)}
+        >
+          {expanded ? 'Close' : 'Edit'} <ChevronDown className={expanded ? 'server-chevron expanded' : 'server-chevron'} size={16} aria-hidden="true" />
+        </Button>
       <Button
         variant="ghost"
         aria-label={`Remove ${server.name || `Server ${index + 1}`}`}
@@ -51,8 +66,10 @@ export const ServerReportCard = ({
       >
         <Trash2 size={17} aria-hidden="true" />
       </Button>
+      </div>
     }
   >
+    <div id={contentId} className="server-card-body" data-mobile-open={expanded}>
     <Form className="form-grid" aria-label={`Server ${index + 1} POS report`}>
       {REPORT_FIELDS
         .filter(({ key }) => key !== 'hours' || splitByHours)
@@ -74,5 +91,7 @@ export const ServerReportCard = ({
       onClearSavedExclusions={onClearSavedExclusions}
     />
     <ServerTipCalculator server={server} drinks={drinks} runnerRate={runnerRate} bartenderRate={bartenderRate} />
+    </div>
   </SectionCard>
-);
+  );
+};
