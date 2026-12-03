@@ -50,7 +50,7 @@ export const CocktailExclusions = ({
     <section className="sub-panel cocktail-exclusions" aria-label="Excluded cocktail quantities">
       <div className="cocktail-exclusions-heading">
         <div>
-          <h3>Excluded cocktail quantities</h3>
+          <h3>Excluded cocktails</h3>
           <p>Enter quantities sold.</p>
         </div>
         <div className="cocktail-exclusions-total">
