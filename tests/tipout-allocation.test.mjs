@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { optimizeTipoutSheets } from '../src/lib/tipout-allocation.ts';
+import { allocateSupportPaydown } from '../src/lib/support-paydown.ts';
+import { rebalanceWaterfall } from '../src/lib/waterfall-rebalance.ts';
+import { calculateSettlement } from '../src/lib/settlement.ts';
+import { newServiceState } from '../src/lib/defaults.ts';
+import { parseBackup } from '../src/lib/backup-security.ts';
+import { outletBackup } from '../src/lib/outlets.ts';
+import { demoState } from './fixtures.mjs';
+
+const server = (id, tips) => ({ id, name: id, tips });
+const employee = (id, amount) => ({
+  id, name: id, role: 'runner', outlet: '', eligibleHours: '', override: '',
+  suggestedCents: amount, actualCents: amount,
+});
+const sum = values => values.reduce((total, value) => total + value, 0);
+const splitCount = ids => [...new Set(ids)].filter(id => ids.filter(x => x === id).length > 1).length;
+const score = p => {
+  const support = splitCount(p.assignments.map(a => a.employeeId));
+  return [support + splitCount(p.transfers.map(t => t.toId)), support, p.assignments.length + p.transfers.length];
+};
+const notWorse = (a, b) => {
+  const i = a.findIndex((n, i) => n !== b[i]);
+  return i < 0 || a[i] < b[i];
+};
+
+function check(servers, targets, recipients) {
+  const baseline = rebalanceWaterfall(servers, targets, allocateSupportPaydown(servers, targets, recipients));
+  const result = optimizeTipoutSheets(servers, targets, recipients, baseline);
+  assert.ok(notWorse(score(result), score(baseline)), 'never worsen allocation score');
+  assert.deepEqual(optimizeTipoutSheets(servers, targets, recipients, baseline), result);
+  for (const r of recipients) {
+    const rows = result.assignments.filter(a => a.employeeId === r.id);
+    assert.equal(sum(rows.map(a => a.cents)), r.actualCents);
+    assert.ok(rows.length <= 2);
+    assert.equal(new Set(rows.map(a => a.serverId)).size, rows.length);
+  }
+  for (const [i, s] of servers.entries()) {
+    const paid = sum(result.assignments.filter(a => a.serverId === s.id).map(a => a.cents));
+    const incoming = sum(result.transfers.filter(t => t.toId === s.id).map(t => t.cents));
+    const outgoing = sum(result.transfers.filter(t => t.fromId === s.id).map(t => t.cents));
+    assert.equal(paid, result.paid[i]);
+    assert.equal(s.tips - paid + incoming - outgoing, targets[i]);
+    assert.ok(!incoming || !outgoing, 'no relay transfers');
+  }
+  assert.ok([...result.assignments, ...result.transfers].every(a => Number.isSafeInteger(a.cents) && a.cents > 0));
+  return result;
+}
+
+test('skip a large support payout and fit two whole payments on the first sheet', () => {
+  const r = check([server('A',20000),server('B',25000),server('C',18000)],
+    [10000,10000,10000], [12000,6000,4000,3000,8000].map((n,i)=>employee(String(i+1),n)));
+  assert.deepEqual(r.paid, [10000,15000,8000]);
+  assert.deepEqual(r.assignments.map(a=>[a.employeeId,a.serverId,a.cents]),
+    [['1','B',12000],['2','A',6000],['3','A',4000],['4','B',3000],['5','C',8000]]);
+  assert.deepEqual(r.transfers, []);
+  assert.deepEqual(score(r), [0,0,5]);
+});
+
+test('consider server deficits alongside whole support payouts', () => {
+  const r = check([server('A',19000),server('B',15000),server('C',1000)],
+    [10000,10000,10000], [employee('one',2500),employee('two',2500)]);
+  assert.deepEqual(r.assignments.map(a=>[a.serverId,a.cents]),[['B',2500],['B',2500]]);
+  assert.deepEqual(r.transfers,[{fromId:'A',toId:'C',cents:9000}]);
+});
+
+test('keep a reconciled fallback when the two-payer cap requires a transfer', () => {
+  const r = check([server('A',12000),server('B',12000),server('C',12000)],
+    [10000,10000,10000], [employee('large',6000)]);
+  assert.ok(r.assignments.length <= 2);
+  assert.equal(sum(r.assignments.map(a=>a.cents)),6000);
+});
+
+test('reconcile six-server shift, odd cents, zero payouts and deterministic varied inputs', () => {
+  check([106563,155002,151299,112940,67630,102300].map((n,i)=>server(String(i),n)),
+    [85456,85456,85456,85456,85455,85455],
+    [48000,48000,48000,2000,1000,18000,18000].map((n,i)=>employee(String(i),n)));
+  for (let i=1;i<=30;i++) {
+    const targets=[10000,11000,9000,12000];
+    const balances=[5000+i*13,3000+i*7,-1000-i*3,2000-i*5];
+    const total=sum(balances);
+    const payouts=[Math.floor(total/3),Math.floor(total/4),0];
+    payouts.push(total-sum(payouts));
+    check(targets.map((n,j)=>server(String(j),n+balances[j])),targets,
+      payouts.map((n,j)=>employee(String(j),n)));
+  }
+});
+
+test('settlement uses optimized allocation only when explicitly versioned, preserving old backups', () => {
+  const legacy = demoState();
+  legacy.servers.forEach((s,i)=>{ s.reportedTips = ['200','250','180'][i]; });
+  legacy.support.forEach((s,i)=>{ s.override = ['120','60','40','30','80','0'][i]; });
+  const old = calculateSettlement(legacy);
+  const state = {...legacy, tipoutAllocationVersion:2};
+  const result = calculateSettlement(state);
+  assert.deepEqual(old.errors, []);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.totals, old.totals);
+  assert.deepEqual(result.servers.map(s=>s.takeHomeCents), old.servers.map(s=>s.takeHomeCents));
+  assert.deepEqual(score(result), [0,0,5]);
+  assert.equal(newServiceState().tipoutAllocationVersion,2);
+  const backup = parseBackup(JSON.stringify(outletBackup(state,[{id:'old',at:'2026-12-01T00:00:00Z',state:legacy}])));
+  assert.equal(backup.state.tipoutAllocationVersion,2);
+  assert.equal(backup.history[0].state.tipoutAllocationVersion,undefined);
+  assert.deepEqual(calculateSettlement(backup.history[0].state).assignments,old.assignments);
+  assert.deepEqual(backup.result.assignments,result.assignments);
+});
