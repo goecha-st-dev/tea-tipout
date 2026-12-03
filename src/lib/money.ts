@@ -58,8 +58,7 @@ export const usd = (valueCents: number): string =>
   (valueCents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 export const inputDollars = (valueCents: number): string => (valueCents / 100).toFixed(2);
 
-/** Format a valid whole-dollar or partial-cent entry when editing finishes.
- * Blank/invalid input remains untouched for normal form validation. */
+/** Format existing persisted dollar values for display without changing their meaning. */
 export const formatDollarInput = (value: string): string => {
   const clean = value.trim();
   if (!clean || !/^\d+(?:\.\d{0,2})?$/.test(clean)) return value;
@@ -67,5 +66,26 @@ export const formatDollarInput = (value: string): string => {
     return inputDollars(cents(clean.endsWith('.') ? clean.slice(0, -1) : clean));
   } catch {
     return value;
+  }
+};
+
+/** Numeric keypad: each typed digit is one cent (1234 -> $12.34).
+ * Paste accepts an existing amount with dollars and a decimal, as well. */
+export const moneyFromDigits = (text: string): string | null => {
+  const digits = text.replace(/\D/g, '');
+  if (!digits) return '';
+  const amount = Number(digits);
+  return Number.isSafeInteger(amount) && amount <= 100_000_000
+    ? inputDollars(amount)
+    : null;
+};
+
+/** One backspace removes the right-most cent digit. Zero can be cleared. */
+export const backspaceMoney = (value: string): string => {
+  try {
+    const current = cents(value);
+    return current === 0 ? '' : inputDollars(Math.floor(current / 10));
+  } catch {
+    return '';
   }
 };
