@@ -236,8 +236,8 @@
   
   .settlement-server-card .ui-card-header { padding: .6rem .55rem; }
   .settlement-server-summary strong { font-size: 1.03rem; }
-  .settlement-server-item.is-active .settlement-server-card .ui-card-header { padding: .75rem; }
-  .settlement-server-item.is-active .settlement-server-summary { flex-direction: row; justify-content: space-between; align-items: end; }
+  .settlement-server-item[data-expanded="true"] .settlement-server-card .ui-card-header { padding: .75rem; }
+  .settlement-server-item[data-expanded="true"] .settlement-server-summary { flex-direction: row; justify-content: space-between; align-items: end; }
   .settlement-payout-grid { grid-template-columns: minmax(0, 1fr); }
   .settlement-detail-report .daily-total-section h3 { font-size: .92rem; }
   .settlement-detail-report .daily-total-lines > div { font-size: .8rem; }
@@ -246,9 +246,6 @@
   .settlement-chevron { transition: none; }
 }
 @media print {
-  .settlement-server-details[data-open="false"],
-  
-  
   .settlement-server-card { break-inside: avoid; }
   .settlement-server-card .ui-card-header { padding: .6rem .7rem; }
   .settlement-server-summary { display: none !important; }
