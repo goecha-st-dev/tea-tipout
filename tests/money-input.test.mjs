@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cents, inputDollars, formatDollarInput, moneyFromDigits, backspaceMoney } from '../src/lib/money.ts';
+import { cents, inputDollars, formatDollarInput, moneyFromDigits, backspaceMoney, moneyInputDisplayValue } from '../src/lib/money.ts';
 
 test('cent-shifting keypad makes one digit one cent', () => {
   assert.equal(moneyFromDigits('1'), '0.01');
@@ -28,4 +28,13 @@ test('imported dollar values keep their existing monetary meaning', () => {
   assert.equal(formatDollarInput('invalid'), 'invalid');
   assert.equal(cents(formatDollarInput('1234')), 123400);
   assert.equal(inputDollars(cents('12.34')), '12.34');
+});
+
+test('calculated payout stays empty during replacement and returns on blur when no override exists', () => {
+  assert.equal(moneyInputDisplayValue('', '16.50', false), '16.50');
+  assert.equal(moneyInputDisplayValue('', '16.50', true), '');
+  assert.equal(moneyInputDisplayValue('0.01', '16.50', false), '0.01');
+  assert.equal(moneyInputDisplayValue('0.00', '16.50', false), '0.00');
+  assert.equal(moneyInputDisplayValue('', '16.50', false), '16.50');
+  assert.equal(moneyInputDisplayValue('', undefined, false), '');
 });
