@@ -30,7 +30,7 @@ export function initialState(date = localDate()): ServiceState {
     supportRateOverrides: {},
     supportSplitByHours: { busser: false, runner: false, bartender: false, host: false },
     drinks: DEFAULT_DRINKS.map(x => ({ ...x })),
-    servers: [newServer()],
+    servers: [],
     support: [
       newSupport('busser', 'Busser 1'),
       newSupport('runner', 'Food Runner AM'),
