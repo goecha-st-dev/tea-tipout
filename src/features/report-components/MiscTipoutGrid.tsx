@@ -8,6 +8,7 @@ import { newMiscTipout } from '@/lib/defaults';
 import { miscTipoutCents } from '@/lib/misc-tipouts';
 import { duplicateDisplayNames } from '@/lib/employee-names';
 import { usd } from '@/lib/money';
+import './misc-tipout-grid.css';
 
 export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
   state: ServiceState; onChange: Dispatch<SetStateAction<ServiceState>>; salesCents: number;

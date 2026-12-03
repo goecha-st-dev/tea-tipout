@@ -19,7 +19,8 @@ interface StaffProps {
   result: Settlement;
 }
 
-const SHORT_ROLE: Record<Role, string> = {
+const SHORT_ROLE: Record<PayoutRole, string> = {
+  misc: 'Misc',
   busser: 'Bussers',
   runner: 'Runners',
   bartender: 'Bar',
@@ -27,8 +28,8 @@ const SHORT_ROLE: Record<Role, string> = {
 };
 
 export const Staff = ({ state, onChange, result }: StaffProps) => {
-  const [selectedRole, setSelectedRole] = useState<Role>(() =>
-    ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? 'busser'
+  const [selectedRole, setSelectedRole] = useState<PayoutRole>(() =>
+    ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? (state.miscTipouts?.length ? 'misc' : 'busser')
   );
   const [rateDrafts, setRateDrafts] = useState<Partial<Record<Role, string>>>({});
   const edit = (id: string, changes: Partial<SupportEmployee>) => {
@@ -49,6 +50,13 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
     role, result.employees.filter(employee => employee.role === role)
       .reduce((sum, employee) => sum + employee.actualCents, 0),
   ])) as Record<Role, number>;
+
+  const miscCount = state.miscTipouts?.length ?? 0;
+  const categories: readonly PayoutRole[] = miscCount > 0 ? [...ROLE_ORDER, 'misc'] : ROLE_ORDER;
+  const activeRole = selectedRole === 'misc' && !miscCount
+    ? ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? 'busser'
+    : selectedRole;
+  const miscTotal = result.employees.filter(person => person.role === 'misc').reduce((sum, person) => sum + person.actualCents, 0);
 
   const effectiveByRole = Object.fromEntries(ROLE_ORDER.map(role => [
     role, roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.signatureQty),
@@ -74,19 +82,19 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
         <Button size="sm" disabled={!pendingRoles.length || !pendingRoles.every(role => isApplicableSupportRate(rateDrafts[role]!))}
           onClick={applyAll}>Apply all</Button>
       </div>
-      <nav className="support-role-tabs no-print" aria-label="Support categories">
-        {ROLE_ORDER.map(role => (
+      <nav className="support-role-tabs no-print" data-has-misc={miscCount > 0} aria-label="Support categories">
+        {categories.map(role => (
           <button
             key={role}
             type="button"
-            className={selectedRole === role ? 'support-role-tab is-selected' : 'support-role-tab'}
-            aria-pressed={selectedRole === role}
+            className={activeRole === role ? 'support-role-tab is-selected' : 'support-role-tab'}
+            aria-pressed={activeRole === role}
             aria-controls={`support-panel-${role}`}
             onClick={() => setSelectedRole(role)}
           >
             <span>{SHORT_ROLE[role]}</span>
-            <strong>{usd(actualByRole[role])}</strong>
-            <small>{effectiveByRole[role]}</small>
+            <strong>{usd(role === 'misc' ? miscTotal : actualByRole[role])}</strong>
+            <small>{role === 'misc' ? `${miscCount} ${miscCount === 1 ? 'recipient' : 'recipients'}` : effectiveByRole[role]}</small>
           </button>
         ))}
       </nav>
@@ -96,7 +104,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
             key={role}
             id={`support-panel-${role}`}
             className="support-role-item"
-            mobileActive={selectedRole === role}
+            mobileActive={activeRole === role}
             aria-label={roleName[role]}
           >
             <SupportRoleCard
@@ -146,8 +154,20 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
             />
           </WorkspaceGridItem>
         ))}
+        {miscCount > 0 && <WorkspaceGridItem id="support-panel-misc" className="support-role-item"
+          mobileActive={activeRole === 'misc'} aria-label="Miscellaneous" expanded>
+          <section className="support-role-card" aria-labelledby="support-title-misc">
+            <div className="support-card-heading">
+              <h2 className="support-title" id="support-title-misc">Miscellaneous</h2>
+              <div className="support-sales-base"><span>Net sales</span><strong>{usd(result.totals.salesCents)}</strong></div>
+            </div>
+            <MiscTipoutGrid state={state} onChange={onChange} salesCents={result.totals.salesCents} />
+            <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
+              <span>Total payout</span><strong>{usd(miscTotal)}</strong>
+            </div>
+          </section>
+        </WorkspaceGridItem>}
       </WorkspaceGrid>
-      {(state.miscTipouts?.length ?? 0) > 0 && <section className="support-role-card"><h3>Miscellaneous</h3><MiscTipoutGrid state={state} onChange={onChange} salesCents={result.totals.salesCents} /></section>}
     </div>
   );
 };
