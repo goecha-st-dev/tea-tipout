@@ -1,6 +1,6 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { useId, useRef, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { backspaceMoney, formatDollarInput, moneyFromDigits } from '@/lib/money';
 import { cn } from '@/lib/utils';
-import { formatDollarInput } from '@/lib/money';
 
 interface FieldFrameProps {
   id: string;
@@ -22,11 +22,9 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   hint?: string;
   adornment?: string;
-  money?: boolean;
-  onValueCommit?: (value: string) => void;
 };
 
-export const Field = ({ id, label, hint, className, adornment, money, onValueCommit, onBlur, ...props }: FieldProps) => {
+export const Field = ({ id, label, hint, className, adornment, ...props }: FieldProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const describedBy = [props['aria-describedby'], hint ? `${inputId}-hint` : undefined]
@@ -37,16 +35,90 @@ export const Field = ({ id, label, hint, className, adornment, money, onValueCom
     <FieldFrame id={inputId} label={label} hint={hint} className={className}>
       <div className="field-control">
         {adornment && <span className="field-adornment" aria-hidden="true">{adornment}</span>}
+        <input {...props} id={inputId} aria-describedby={describedBy} />
+      </div>
+    </FieldFrame>
+  );
+};
+
+type MoneyFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'inputMode'> & {
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  hint?: string;
+};
+
+/** One mobile-first, fixed-decimal money control for POS, cocktails and payouts.
+ * The *stored* value remains conventional dollars, preserving old backups. */
+export const MoneyField = ({
+  id, label, hint, className, value, onValueChange, onKeyDown, onFocus, ...props
+}: MoneyFieldProps) => {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const describedBy = [props['aria-describedby'], hint ? `${inputId}-hint` : undefined]
+    .filter(Boolean)
+    .join(' ') || undefined;
+  const moveCaretToEnd = () => {
+    requestAnimationFrame(() => {
+      const input = inputRef.current;
+      if (input && document.activeElement === input) {
+        const end = input.value.length;
+        input.setSelectionRange(end, end);
+      }
+    });
+  };
+
+  const deleteOneDigit = () => {
+    onValueChange(backspaceMoney(value));
+    moveCaretToEnd();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Backspace' || event.key === 'Delete') {
+      event.preventDefault();
+      const input = event.currentTarget;
+      if (input.selectionStart !== input.selectionEnd && input.selectionStart === 0 &&
+          input.selectionEnd === input.value.length) {
+        onValueChange('');
+      } else {
+        deleteOneDigit();
+      }
+    }
+    onKeyDown?.(event);
+  };
+
+  return (
+    <FieldFrame id={inputId} label={label} hint={hint} className={className}>
+      <div className="field-control">
+        <span className="field-adornment" aria-hidden="true">$</span>
         <input
           {...props}
           id={inputId}
+          ref={inputRef}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
           aria-describedby={describedBy}
-          onBlur={event => {
-            if (money && onValueCommit) {
-              const normalized = formatDollarInput(event.currentTarget.value);
-              if (normalized !== event.currentTarget.value) onValueCommit(normalized);
+          placeholder={props.placeholder ?? '0.00'}
+          value={formatDollarInput(value)}
+          onFocus={event => {
+            moveCaretToEnd();
+            onFocus?.(event);
+          }}
+          onKeyDown={handleKeyDown}
+          onChange={event => {
+            const nativeInput = event.nativeEvent as InputEvent;
+            const raw = event.currentTarget.value;
+            if (nativeInput.inputType === 'deleteContentBackward' ||
+                nativeInput.inputType === 'deleteContentForward') {
+              if (!raw) onValueChange('');
+              else deleteOneDigit();
+            } else {
+              const formatted = moneyFromDigits(raw);
+              if (formatted !== null) onValueChange(formatted);
             }
-            onBlur?.(event);
+            moveCaretToEnd();
           }}
         />
       </div>
