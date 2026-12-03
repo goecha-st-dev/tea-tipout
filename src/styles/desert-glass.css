@@ -16,12 +16,15 @@
     --tea-metric-outline: #b49779;
     --tea-success: #a9d0bc;
     --tea-danger: #ffc2ad;
-    --tea-glass: rgb(49 34 29 / 66%);
-    --tea-glass-header: rgb(72 28 32 / 74%);
+    --tea-glass: rgb(32 23 21 / 58%);
+    --tea-glass-sheen: linear-gradient(145deg, rgb(255 235 204 / 13%), transparent 42%, rgb(255 210 160 / 4%));
+    --tea-glass-reflection: inset 0 1px 1px rgb(255 244 226 / 38%), inset 1px 0 1px rgb(255 232 199 / 15%), inset 0 -1px 1px rgb(0 0 0 / 35%);
+    --tea-glass-header: rgb(72 28 32 / 80%);
+    --tea-glass-selected: linear-gradient(145deg, #78383c, #481c20 60%, #31171a);
     --tea-glass-inset: rgb(22 14 12 / 42%);
     --tea-glass-control: rgb(28 19 16 / 86%);
-    --tea-glass-edge: rgb(244 218 179 / 42%);
-    --tea-shadow: 0 8px 26px rgb(0 0 0 / 26%), inset 0 1px 0 rgb(255 235 203 / 12%);
+    --tea-glass-edge: rgb(244 218 179 / 46%);
+    --tea-shadow: 0 12px 32px rgb(0 0 0 / 32%), var(--tea-glass-reflection);
     --primary: var(--tea-brand);
     --primary-foreground: var(--tea-on-brand);
     --chart-1: var(--tea-accent);
@@ -35,7 +38,7 @@
     z-index: -1;
     pointer-events: none;
     background:
-      linear-gradient(155deg, rgb(34 20 17 / 66%), rgb(30 20 17 / 64%)),
+      linear-gradient(155deg, rgb(34 20 17 / 64%), rgb(24 17 16 / 72%)),
       url("https://images.squarespace-cdn.com/content/v1/56d605770442629982c30313/1464023795299-361GSHRNWBI70SEZ998S/Lobby_Chandelier+CMYK.jpg?format=1000w") center center / cover no-repeat,
       var(--tea-canvas);
   }
@@ -49,22 +52,22 @@
   .settings-workspace {
     background: var(--tea-panel);
     border: 1px solid var(--tea-glass-edge);
-    border-radius: .95rem;
+    border-radius: 1.15rem;
     box-shadow: var(--tea-shadow);
   }
 
-  @supports ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
+  @supports ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
     .site-header, .tabs, .service-totals-grid > .metric,
     .service-totals-grid > .metric.featured, .ui-card,
     .server-board-item .ui-card, .support-role-card, .daily-roster,
     .cocktail-catalog-details, .settlement-toolbar,
     .workspace-disclosure, .settlement-workspace > .workspace-disclosure,
     .settings-workspace {
-      background: var(--tea-glass);
-      -webkit-backdrop-filter: blur(14px) saturate(120%);
-      backdrop-filter: blur(14px) saturate(120%);
+      background: var(--tea-glass-sheen), var(--tea-glass);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      backdrop-filter: blur(20px) saturate(145%);
     }
-    .service-totals-grid > .metric.featured { background: var(--tea-glass-header); }
+    .service-totals-grid > .metric.featured { background: var(--tea-glass-sheen), var(--tea-glass-header); }
     /* No outer opaque layer or double blur around the individual receipts. */
     .settlement-workspace > .settlement-checkouts {
       background: transparent;
@@ -73,9 +76,9 @@
       box-shadow: none;
     }
     .settlement-workspace > .settlement-checkouts > .workspace-disclosure-toggle {
-      background: var(--tea-glass-header);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
+      background: var(--tea-glass-sheen), var(--tea-glass-header);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
     }
   }
 
@@ -101,6 +104,9 @@
   }
   .settlement-workspace > .settlement-checkouts > .workspace-disclosure-body,
   .settlement-server-details[data-open="true"] { background: transparent; }
+  .settlement-workspace > .settlement-checkouts[data-open="false"] { background: var(--tea-glass); }
+  .settlement-workspace > .settlement-checkouts[data-open="false"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass); }
+  .settlement-workspace > .settlement-checkouts[data-open="true"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass-header); }
   .settlement-server-card { border-color: var(--tea-glass-edge); }
   .settlement-server-card .ui-card-header { background: transparent; }
   .settlement-server-summary, .settlement-server-details .sum-emphasis,
@@ -118,7 +124,23 @@
     background: transparent; border-bottom: 1px solid var(--tea-outline);
     border-radius: 0; color: var(--tea-accent); padding-inline: 0;
   }
-  .ui-button { border-radius: .65rem; }
+  .ui-button { border-radius: .75rem; }
+  .ui-button-default, .tabs .ui-button.selected, .support-role-tab.is-selected {
+    background: var(--tea-glass-selected); color: var(--tea-on-brand);
+    box-shadow: var(--tea-glass-reflection);
+  }
+  .tabs { padding: .45rem; }
+  .tabs .ui-button { border-radius: .85rem; }
+  .settlement-workspace > .settlement-checkouts { border-color: transparent; }
+  .settlement-workspace > .settlement-checkouts > .workspace-disclosure-toggle { border-radius: 1rem; border: 1px solid var(--tea-glass-edge); }
+  .settlement-workspace > .settlement-checkouts > .workspace-disclosure-body { padding: .65rem 0 0; border-top: 0; }
+  .settlement-server-grid { gap: 1rem; }
+  .settlement-server-card .ui-card-header { gap: .8rem; }
+  .support-card-heading, .support-payout-footer, .staff-grid-heading { background: var(--tea-glass-inset); }
+  .support-role-tab:not(.is-selected) { background: var(--tea-glass-control); }
+  .settings-section-heading, .daily-roster-heading { box-shadow: none; }
+  .settlement-grid-heading, .settlement-section-controls { text-shadow: 0 1px 3px #1b100e; }
+  .settlement-workspace > .workspace-disclosure > .workspace-disclosure-toggle { min-height: 3.5rem; }
   .ui-button-default, .tabs .ui-button.selected { border: 1px solid var(--tea-metric-outline); }
   .ui-button-outline, .field :is(input, select), .header-date-field input,
   .service-actions > summary, .tipout-home-actions .ui-button-outline {
@@ -140,7 +162,9 @@
   @media (max-width: 640px) {
     .site-header { padding: .6rem; gap: .4rem; }
     .site-header .header-actions { gap: .35rem; }
-    .tabs { border-radius: .85rem .85rem 0 0; }
+    .tabs { left: .65rem; right: .65rem; bottom: max(.6rem, env(safe-area-inset-bottom));
+      border-radius: 1.3rem; padding: .4rem; gap: .2rem; }
+    .app-shell { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
     .service-totals-grid > .metric, .service-totals-grid > .metric.featured { padding: .7rem .65rem; }
   }
 }
