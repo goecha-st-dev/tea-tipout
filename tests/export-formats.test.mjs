@@ -41,7 +41,7 @@ test('PDF is a valid self-contained file with correct cross-reference offsets', 
   assert.equal(offsets.length, size);
   for (let index = 1; index < size; index++) {
     const position = Number(offsets[index].slice(0, 10));
-    assert.equal(content.slice(position, position + 8), `${index} 0 obj`);
+    assert.ok(content.slice(position).startsWith(`${index} 0 obj\n`));
   }
   const position = Number(content.match(/startxref\n(\d+)/)[1]);
   assert.equal(content.slice(position, position + 5), 'xref\n');
@@ -57,7 +57,7 @@ test('long settlement PDF is paginated and carries every server checkout', async
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
   const output = await settlementPdf(state, result).text();
-  const pages = [...output.matchAll(/\/Type \/Page\/ /g)];
+  const pages = [...output.matchAll(/\/Type \/Page\s/g)];
   assert.ok(pages.length > 1);
   assert.match(output, /Server 26/);
   assert.match(output, /Page 2 of/);
