@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Choice, Field } from '@/components/ui/field';
 import { OutletField } from '@/components/ui/outlet-field';
 import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
+import { duplicateDisplayNames } from '@/lib/employee-names';
 import { outletCatalog, selectOutlet } from '@/lib/outlets';
 import { addSupportEmployee, updateSupportEmployee } from '@/lib/service-updates';
 
@@ -19,6 +20,7 @@ const labels: Record<Role, string> = { busser: 'Busser', runner: 'Food runner', 
 export const EmployeesWorkedToday = ({ state, onChange, onAddServer }: EmployeesWorkedTodayProps) => {
   const [role, setRole] = useState<Role>('busser');
   const outlets = outletCatalog(state);
+  const duplicateLabels = duplicateDisplayNames(state);
   return (
     <details className="daily-roster">
       <summary><strong>Employees worked today</strong><small>{state.servers.length} servers · {state.support.length} support</small></summary>
@@ -31,6 +33,7 @@ export const EmployeesWorkedToday = ({ state, onChange, onAddServer }: Employees
               onChange(current => ({ ...current, servers: current.servers.map(person => person.id === server.id ? { ...person, name } : person) }));
             }} />
             <span>Server</span><span />
+            {duplicateLabels.has(server.id) && <small className="roster-duplicate">{duplicateLabels.get(server.id)} · Possible duplicate</small>}
           </div>
         ))}
         {state.support.map(person => (
@@ -43,6 +46,7 @@ export const EmployeesWorkedToday = ({ state, onChange, onAddServer }: Employees
             <span>{labels[person.role]}</span>
             {person.role === 'bartender' ? <OutletField className="roster-field" name={person.name}
               value={person.outlet} outlets={outlets} onValueChange={name => onChange(current => selectOutlet(current, person.id, name))} /> : <span />}
+            {duplicateLabels.has(person.id) && <small className="roster-duplicate">{duplicateLabels.get(person.id)} · Possible duplicate</small>}
           </div>
         ))}
         <Button size="sm" variant="outline" onClick={onAddServer}><Plus size={16} aria-hidden="true" /> Add server</Button>

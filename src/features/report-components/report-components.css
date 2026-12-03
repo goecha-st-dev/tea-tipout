@@ -393,3 +393,5 @@
 .daily-roster .roster-field input, .daily-roster .roster-field select { width: 100%; min-width: 0; font-size: 16px; padding-inline: .35rem; min-height: 2.75rem; }
 .daily-roster-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .4rem; }
 .daily-roster-body > .ui-button { justify-self: start; }
+
+.roster-duplicate { grid-column: 1 / -1; font-size: .75rem; color: var(--tea-ink); padding: 0 .15rem .25rem; font-weight: 650; }

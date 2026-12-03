@@ -155,6 +155,7 @@ export const useTipoutService = () => {
 
   return {
     state, setState, result, history,
+    hasSavedDraft: draftRead.status === 'loaded',
     draftLocked, historyLocked, storageFailed,
     downloadDamaged, discardDamaged,
     replace, deleteHistory, finalize, importBackup,

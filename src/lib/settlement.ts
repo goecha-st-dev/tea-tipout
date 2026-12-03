@@ -1,3 +1,4 @@
+import { duplicateDisplayNames } from './employee-names.ts';
 import { allocate, cents, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints, signatureRunnerTipoutCents } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
@@ -75,12 +76,10 @@ export function calculateSettlement(state: ServiceState): Settlement {
   let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0;
   let signatureUpgradeQty = 0, signatureStandardQty = 0, caviarQty = 0;
   let excludedQty = 0, excluded = 0, barTipoutCents = 0;
-  const names = new Set<string>();
+  const displayNames = duplicateDisplayNames(state);
   for (const [index, server] of state.servers.entries()) {
-    const name = server.name.trim() || `Server ${index + 1}`;
+    const name = displayNames.get(server.id) ?? (server.name.trim() || `Server ${index + 1}`);
     if (!server.name.trim()) errors.push(`Server ${index + 1}: enter a name.`);
-    if (names.has(name.toLowerCase())) errors.push(`Duplicate server name: ${name}.`);
-    names.add(name.toLowerCase());
     if (!server.reportedTips.trim()) errors.push(`${name}: enter reported credit-card tips (0 if none).`);
     const rowSales = readMoney(server.netSales, `${name} net sales`);
     const rowTips = readMoney(server.reportedTips, `${name} reported tips`);
@@ -153,7 +152,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       if (!employee.name.trim()) errors.push(`Enter a name for each ${role} recipient.`);
       const actual = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`);
       actualByRole[role] += actual;
-      employees.push({ ...employee, suggestedCents: shares[index]!, actualCents: actual });
+      employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual });
     }
   }
   const supportCents = sum(employees.map(e => e.actualCents));

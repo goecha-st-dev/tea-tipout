@@ -7,10 +7,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { useTipoutService } from '@/hooks/useTipoutService';
 import { initialState } from '@/lib/defaults';
+import { duplicateEmployeeGroups } from '@/lib/employee-names';
+import { HomeScreen } from '@/features/HomeScreen';
 
 /** App composes the layout and navigation. Data and domain work live elsewhere. */
 const App = () => {
   const service = useTipoutService();
+  const [home, setHome] = useState(true);
+  const [hasStarted, setHasStarted] = useState(false);
   const [tab, setTab] = useState<WorkflowTab>('reports');
   const [utilityView, setUtilityView] = useState<'settings' | 'export' | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
@@ -26,6 +30,8 @@ const App = () => {
   };
   const replaceService = (next: ServiceState) => {
     if (service.replace(next)) {
+      setHome(false);
+      setHasStarted(true);
       setTab('reports');
       setUtilityView(null);
     }
@@ -33,12 +39,60 @@ const App = () => {
   const importBackup = async (file?: File) => {
     const imported = await service.importBackup(file);
     if (imported) {
+      setHome(false);
+      setHasStarted(true);
       setTab('reports');
       setUtilityView(null);
     }
     if (importRef.current) importRef.current.value = '';
   };
 
+  const backupInput = (
+    <input
+        ref={importRef}
+        type="file"
+        className="sr-only"
+        aria-label="Import JSON backup"
+        accept="application/json,.json"
+        onChange={event => { void importBackup(event.target.files?.[0]); }}
+      />
+  );
+  const notices = (
+    <ServiceNotices
+      draftLocked={service.draftLocked}
+      historyLocked={service.historyLocked}
+      storageFailed={service.storageFailed}
+      duplicateNames={home ? [] : duplicateEmployeeGroups(service.state).map(group => group[0]!.name)}
+      errorCount={home ? 0 : service.result.errors.length}
+      hasServers={service.state.servers.length > 0}
+      onDownloadDamaged={service.downloadDamaged}
+      onDiscardDamaged={service.discardDamaged}
+      onViewErrors={() => advanceTo('settlement')}
+    />
+  );
+  const canResume = !service.draftLocked && (service.hasSavedDraft || hasStarted);
+  const resume = (next: WorkflowTab = 'reports') => {
+    setHome(false); setHasStarted(true); advanceTo(next);
+  };
+  if (home) return (
+    <Layout header={null}>
+      {backupInput}
+      {notices}
+      <HomeScreen
+        date={service.state.date}
+        canResume={canResume}
+        canOpenHistory={service.history.length > 0}
+        onResume={() => resume()}
+        onNewService={() => {
+          if (service.draftLocked) { window.alert('Resolve the unreadable draft above first.'); return; }
+          if (canResume) replaceService(initialState());
+          else { service.setState(initialState()); resume(); }
+        }}
+        onImport={() => importRef.current?.click()}
+        onHistory={() => resume('history')}
+      />
+    </Layout>
+  );
   return (
     <Layout
       header={
@@ -46,6 +100,7 @@ const App = () => {
           serviceDate={service.state.date}
           onDateChange={date => service.setState(current => ({ ...current, date }))}
           onNewService={() => replaceService(initialState())}
+          onHome={() => { setHome(true); setUtilityView(null); scrollToTop(); }}
           onExport={() => {
             setUtilityView('export');
             window.requestAnimationFrame(scrollToTop);
@@ -66,24 +121,8 @@ const App = () => {
       }
     >
       <ServiceTotalsOverview totals={service.result.totals} />
-      <ServiceNotices
-        draftLocked={service.draftLocked}
-        historyLocked={service.historyLocked}
-        storageFailed={service.storageFailed}
-        errorCount={service.result.errors.length}
-        hasServers={service.state.servers.length > 0}
-        onDownloadDamaged={service.downloadDamaged}
-        onDiscardDamaged={service.discardDamaged}
-        onViewErrors={() => advanceTo('settlement')}
-      />
-      <input
-        ref={importRef}
-        type="file"
-        className="sr-only"
-        aria-label="Import JSON backup"
-        accept="application/json,.json"
-        onChange={event => { void importBackup(event.target.files?.[0]); }}
-      />
+      {notices}
+      {backupInput}
       <WorkflowTabs
         selected={utilityView ? undefined : tab}
         onSelect={next => {

@@ -675,3 +675,28 @@ test('checkout report excludes incoming transfers and preserves settlement take-
     assert.match(csv, /"Report take-home \(excludes incoming\)"/);
   }
 });
+
+test('same-name employees are flagged without blocking settlement or combining distinct recipients', async () => {
+  const { duplicateEmployeeGroups, duplicateDisplayNames } = await import('../src/lib/employee-names.ts');
+  const state = demoState();
+  const baseline = calculateSettlement(state);
+  state.servers[0].name = 'Alex';
+  state.servers[1].name = ' alex ';
+  const runners = state.support.filter(person => person.role === 'runner');
+  runners[0].name = 'Alex';
+  runners[1].name = 'ALEX';
+  assert.equal(duplicateEmployeeGroups(state)[0].length, 4);
+  assert.equal(duplicateDisplayNames(state).size, 4);
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.totals, baseline.totals);
+  assert.deepEqual(result.servers.map(person => person.id), baseline.servers.map(person => person.id));
+  assert.deepEqual(result.employees.map(person => [person.id, person.actualCents]), baseline.employees.map(person => [person.id, person.actualCents]));
+  assert.equal(result.servers[0].name, 'Alex (entry 1)');
+  assert.equal(result.employees.find(person => person.id === runners[0].id).name, 'Alex (entry 3)');
+  assert.equal(runners[0].name, 'Alex');
+  for (const person of result.employees) {
+    assert.equal(result.assignments.filter(payment => payment.employeeId === person.id).reduce((sum, payment) => sum + payment.cents, 0), person.actualCents);
+  }
+  assert.equal(duplicateEmployeeGroups({servers: [{id:'a',name:''},{id:'b',name:'  '}],support:[]}).length, 0);
+});
