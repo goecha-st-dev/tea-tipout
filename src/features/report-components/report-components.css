@@ -213,7 +213,7 @@
 .cocktail-catalog-details[open] > summary svg { transform: rotate(180deg); }
 .cocktail-catalog-details > .ui-card { border: 0; border-top: 1px solid var(--tea-outline); border-radius: 0 0 .8rem .8rem; box-shadow: none; }
 
-@media (max-width: 699px) {
+@media (max-width: 640px) {
   .server-board-item .ui-card-header {
     flex-direction: column;
     gap: .35rem;
@@ -254,11 +254,11 @@
   .server-board .cocktail-quantity-card .field input { padding-inline: .45rem; font-size: 16px; }
   .server-board .server-tip-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 390px) and (max-width: 699px) {
+@media (min-width: 390px) and (max-width: 640px) {
   .server-board .cocktail-quantity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .server-board-item.is-active .server-card-body .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 700px) {
+@media (min-width: 641px) {
   .server-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   .server-board-item.is-active { grid-column: auto; }
   .server-card-glance, .server-next-button { display: none; }
