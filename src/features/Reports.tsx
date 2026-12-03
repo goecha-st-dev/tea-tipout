@@ -14,12 +14,10 @@ interface ReportsProps {
 export const Reports = ({ state, onChange }: ReportsProps) => {
   // At phone sizes, one editor opens across the grid, while the remaining
   // servers stay visible as compact cards. All editors remain visible on desktop.
-  const [selectedServerId, setSelectedServerId] = useState<string | null>();
-  const activeServerId = selectedServerId === null
-    ? null
-    : state.servers.some(server => server.id === selectedServerId)
-      ? selectedServerId
-      : state.servers[0]?.id ?? null;
+  const [selectedServerId, setSelectedServerId] = useState<string | null>(null);
+  const activeServerId = state.servers.some(server => server.id === selectedServerId)
+    ? selectedServerId
+    : null;
 
   const editCocktail = (id: string, values: Partial<Pick<DrinkPreset, 'name' | 'price'>>) => {
     onChange({
@@ -69,7 +67,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
   const removeServer = (serverId: string) => {
     const remaining = state.servers.filter(server => server.id !== serverId);
     if (activeServerId === serverId) {
-      setSelectedServerId(remaining[0]?.id ?? null);
+      setSelectedServerId(null);
     }
     onChange({ ...state, servers: remaining });
   };
@@ -97,33 +95,30 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
 
   return (
     <div className="space-y-4">
-      <details className="cocktail-catalog-details">
-        <summary>
-          <span>
-            <strong className="cocktail-section-title"><Martini size={17} aria-hidden="true" /> Excluded cocktails</strong>
-            <small>{state.drinks.length} drinks. Edit names and unit prices.</small>
-          </span>
-          <ChevronDown size={18} aria-hidden="true" />
-        </summary>
-        <CocktailCatalog
-          drinks={state.drinks}
-          onEdit={editCocktail}
-          onRemove={removeCocktail}
-          onAdd={() => onChange({
-            ...state,
-            drinks: [...state.drinks, { id: newId(), name: '', price: '' }],
-          })}
-        />
-      </details>
-
       <section aria-label="Server reports">
         <div className="server-board-heading">
           <div>
             <h2>Server reports</h2>
             <p>Cards follow tipout order. Select a server to edit its report.</p>
           </div>
-          <span className="server-board-count">{state.servers.length} servers</span>
+          <div className="server-board-controls">
+            <span className="server-board-count">{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</span>
+            {state.servers.length > 0 && (
+              <Button size="sm" variant="outline" className="server-add-button" onClick={addServer}>
+                <Plus size={17} aria-hidden="true" /> Add server
+              </Button>
+            )}
+          </div>
         </div>
+        {state.servers.length === 0 && (
+          <div className="server-board-empty">
+            <h3>Ready to start?</h3>
+            <p>Add your first server to begin entering POS totals.</p>
+            <Button onClick={addServer} className="server-add-button">
+              <Plus size={18} aria-hidden="true" /> Add server
+            </Button>
+          </div>
+        )}
         <div className="server-board">
           {state.servers.map((server, index) => (
             <div
@@ -135,7 +130,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
                 server={server}
                 index={index}
                 drinks={state.drinks}
-                canRemove={state.servers.length > 1}
+                canRemove={true}
                 expanded={server.id === activeServerId}
                 onToggle={() => selectServer(server.id)}
                 onNext={state.servers[index + 1]
@@ -158,9 +153,24 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
         </div>
       </section>
 
-      <Button variant="outline" className="server-add-button" onClick={addServer}>
-        <Plus size={16} aria-hidden="true" /> Add server
-      </Button>
+      {state.servers.length > 0 && <details className="cocktail-catalog-details">
+              <summary>
+                <span>
+                  <strong className="cocktail-section-title"><Martini size={17} aria-hidden="true" /> Excluded cocktails</strong>
+                  <small>{state.drinks.length} drinks. Edit names and unit prices.</small>
+                </span>
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <CocktailCatalog
+                drinks={state.drinks}
+                onEdit={editCocktail}
+                onRemove={removeCocktail}
+                onAdd={() => onChange({
+                  ...state,
+                  drinks: [...state.drinks, { id: newId(), name: '', price: '' }],
+                })}
+              />
+            </details>}
     </div>
   );
 };
