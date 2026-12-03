@@ -1,3 +1,4 @@
+import { defaultEmployeeDirectory } from '@/lib/employee-presets';
 import { carryEmployeeDirectory, restoreEmployeeDirectory } from '@/lib/employee-directory';
 import { useCallback, useEffect, useMemo, useReducer, useState, type Dispatch, type SetStateAction } from 'react';
 import { createDraftUndo, draftUndoReducer } from '@/lib/draft-undo';
@@ -32,7 +33,7 @@ const readHistory = () => readPersisted(storageKeys().history, normalizeHistory)
 export const useTipoutService = () => {
   const [draftRead] = useState(readSavedDraft);
   const [historyRead] = useState(readHistory);
-  const [draft, dispatchDraft] = useReducer(draftUndoReducer, draftRead.value, value => createDraftUndo(value ?? newServiceState()));
+  const [draft, dispatchDraft] = useReducer(draftUndoReducer, draftRead.value, value => createDraftUndo(value ? { ...value, employeeDirectory: value.employeeDirectory ?? defaultEmployeeDirectory() } : newServiceState()));
   const state = draft.present;
   const setState: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'edit', update }), []);
   const resetDraft: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'replace', update }), []);
