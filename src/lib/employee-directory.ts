@@ -65,3 +65,19 @@ export const carryEmployeeDirectory = (current: ServiceState, next: ServiceState
 /** A legacy backup cannot erase a directory it did not contain. */
 export const restoreEmployeeDirectory = (current: ServiceState, next: ServiceState): ServiceState =>
   ({ ...next, employeeDirectory: next.employeeDirectory ?? current.employeeDirectory ?? [] });
+
+export const unsavedWorkingNames = (state: ServiceState, role: DirectoryRole): string[] => {
+  const seen = new Set(directoryNames(state, role).map(employeeNameKey));
+  return workingNames(state, role).filter(name => {
+    const key = employeeNameKey(name);
+    if (!validEmployeeName(name) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map(cleanEmployeeName);
+};
+
+export function saveWorkingNames(state: ServiceState, role: DirectoryRole): ServiceState {
+  const names = unsavedWorkingNames(state, role);
+  if ((state.employeeDirectory?.length ?? 0) + names.length > DIRECTORY_LIMIT) return state;
+  return names.reduce((next, name) => saveEmployeeName(next, role, name), state);
+}
