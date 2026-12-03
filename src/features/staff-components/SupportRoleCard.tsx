@@ -89,7 +89,7 @@ export const SupportRoleCard = ({
           const calculated = calculatedById.get(employee.id);
           return (
             <div className="staff-row" key={employee.id}>
-              <Form className="staff-fields" aria-label={`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}>
+              <Form className="entry-form-grid staff-fields" aria-label={`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}>
                 <Field
                   label="Employee"
                   value={employee.name}
