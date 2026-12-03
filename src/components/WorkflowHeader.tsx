@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
-import { Download, Ellipsis, FileUp, RotateCcw, Settings2 } from 'lucide-react';
+import { Share2, Ellipsis, FileUp, RotateCcw, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { APP_TEXT } from '@/config/ui';
@@ -8,14 +8,14 @@ interface WorkflowHeaderProps {
   serviceDate: string;
   onDateChange: (date: string) => void;
   onNewService: () => void;
-  onBackup: () => void;
+  onExport: () => void;
   onImport: () => void;
   onSettings: () => void;
 }
 
 /** Compact heritage branding and accessible, low-frequency service controls. */
 export const WorkflowHeader = ({
-  serviceDate, onDateChange, onNewService, onBackup, onImport, onSettings,
+  serviceDate, onDateChange, onNewService, onExport, onImport, onSettings,
 }: WorkflowHeaderProps) => {
   const menuRef = useRef<HTMLDetailsElement>(null);
 
@@ -70,8 +70,8 @@ export const WorkflowHeader = ({
             <Button type="button" variant="ghost" onClick={runAction(onSettings)}>
               <Settings2 size={16} aria-hidden="true" /> Settings & About
             </Button>
-            <Button type="button" variant="ghost" onClick={runAction(onBackup)}>
-              <Download size={16} aria-hidden="true" /> Export backup
+            <Button type="button" variant="ghost" onClick={runAction(onExport)}>
+              <Share2 size={16} aria-hidden="true" /> Share & Export
             </Button>
             <Button type="button" variant="ghost" onClick={runAction(onImport)}>
               <FileUp size={16} aria-hidden="true" /> Import backup
