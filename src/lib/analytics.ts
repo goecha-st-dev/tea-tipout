@@ -61,3 +61,22 @@ export const effectiveSupportRate = (
   if (eligibleBaseCents === 0) return variableCents === 0 ? '0.0%' : '—';
   return `${((variableCents / eligibleBaseCents) * 100).toFixed(2)}%`;
 };
+
+/** Presentation-only grouping: preserve recipient identity, order and every payer amount. */
+export function groupSupportPayments(assignments: readonly SupportAssignment[]) {
+  const groups = new Map<string, {
+    employeeId: string; employeeName: string; role: PayoutRole;
+    totalCents: number; payments: SupportAssignment[];
+  }>();
+  for (const assignment of assignments) {
+    let group = groups.get(assignment.employeeId);
+    if (!group) {
+      group = { employeeId: assignment.employeeId, employeeName: assignment.employeeName,
+        role: assignment.role, totalCents: 0, payments: [] };
+      groups.set(assignment.employeeId, group);
+    }
+    group.totalCents += assignment.cents;
+    group.payments.push(assignment);
+  }
+  return [...groups.values()];
+}
