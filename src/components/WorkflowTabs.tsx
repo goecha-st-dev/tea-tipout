@@ -1,10 +1,12 @@
-import { BadgeCheck, ClipboardList, History, UsersRound } from 'lucide-react';
+import { BadgeCheck, ClipboardList, History, UsersRound, Undo2 } from 'lucide-react';
 import { WORKFLOW_STEPS } from '@/config/ui';
 import { Button } from '@/components/ui/button';
 
 interface WorkflowTabsProps {
   selected?: WorkflowTab;
   onSelect: (tab: WorkflowTab) => void;
+  canUndo: boolean;
+  onUndo: () => void;
 }
 
 const ICONS = {
@@ -21,7 +23,7 @@ const MOBILE_LABELS: Record<WorkflowTab, string> = {
   history: 'History',
 };
 
-export const WorkflowTabs = ({ selected, onSelect }: WorkflowTabsProps) => (
+export const WorkflowTabs = ({ selected, onSelect, canUndo, onUndo }: WorkflowTabsProps) => (
   <nav className="tabs no-print" aria-label="Workflow">
     {WORKFLOW_STEPS.map(({ id, label }) => {
       const Icon = ICONS[id];
@@ -41,5 +43,10 @@ export const WorkflowTabs = ({ selected, onSelect }: WorkflowTabsProps) => (
         </Button>
       );
     })}
+    <Button variant="ghost" size="sm" className="workflow-undo" disabled={!canUndo} onClick={onUndo}
+      aria-label="Undo last service edit" title="Undo last service edit">
+      <Undo2 size={18} aria-hidden="true" />
+      <span>Undo</span>
+    </Button>
   </nav>
 );

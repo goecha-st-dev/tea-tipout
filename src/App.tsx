@@ -86,7 +86,7 @@ const App = () => {
         onNewService={() => {
           if (service.draftLocked) { window.alert('Resolve the unreadable draft above first.'); return; }
           if (canResume) replaceService(newServiceState());
-          else { service.setState(newServiceState()); resume(); }
+          else { service.resetDraft(newServiceState()); resume(); }
         }}
         onImport={() => importRef.current?.click()}
         onHistory={() => resume('history')}
@@ -125,6 +125,8 @@ const App = () => {
       {backupInput}
       <WorkflowTabs
         selected={utilityView ? undefined : tab}
+        canUndo={service.canUndo && (utilityView === 'settings' || (!utilityView && tab !== 'history'))}
+        onUndo={service.undo}
         onSelect={next => {
           setUtilityView(null);
           setTab(next);
