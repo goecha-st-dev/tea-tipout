@@ -94,7 +94,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const rowFood = readMoney(server.cocktailFoodSales, `${name} cocktail food sales`, loc('cocktailFoodSales','Cocktail food'));
     const rowLiquor = readMoney(server.liquorSales, `${name} liquor sales`, loc('liquorSales','Liquor sales'));
     const rowSigQty = readQuantity(server.signatureQty, `${name} standard signature quantity`, loc('signatureQty','Signature tea qty'));
-    const rowUpgradeQty = readQuantity(server.signatureUpgradeQty, `${name} upgraded signature quantity`, loc('signatureUpgradeQty','Upgraded tea qty'));
+    const rowUpgradeQty = readQuantity(server.signatureUpgradeQty, `${name} upgraded signature quantity`, loc('signatureUpgradeQty','Signature upgrade qty'));
     const rowCaviarQty = readQuantity(server.caviarQty ?? '', `${name} caviar service quantity`, loc('caviarQty','Caviar service qty'));
     // POS reports standard and upgraded tea as distinct, additive quantities.
     signatureStandardQty += rowSigQty;
