@@ -51,5 +51,5 @@ export const newServiceState = (date?: string): ServiceState => ({
   ...initialState(date), support: [], absentRoles: [...ROLE_ORDER], miscTipouts: [],
 });
 export const newMiscTipout = (): MiscTipout => ({
-  id: newId(), name: '', description: '', mode: 'fixed', percentage: '', amount: '', quantity: '', unitAmount: '',
+  id: newId(), name: '', description: '', roleLabel: '', mode: 'fixed', percentage: '', amount: '', quantity: '', unitAmount: '',
 });

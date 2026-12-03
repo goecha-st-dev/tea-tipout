@@ -1,5 +1,6 @@
+import { ROLE_ORDER } from './defaults.ts';
 import { roleAbsent } from './attendance.ts';
-import { miscTipoutCents } from './misc-tipouts.ts';
+import { miscShares } from './misc-tipouts.ts';
 import { duplicateDisplayNames } from './employee-names.ts';
 import { allocate, cents, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints, signatureRunnerTipoutCents } from './support-rates.ts';
@@ -9,7 +10,7 @@ import { allocateSupportPaydown } from './support-paydown.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
-const ROLES: Role[] = ['busser', 'runner', 'bartender', 'host'];
+const ROLES = ROLE_ORDER;
 
 /** Tea and cocktail food pools use independent weights. Keep legacy penny allocation
  * when both pools have identical eligibility and weighting. */
@@ -157,11 +158,12 @@ export function calculateSettlement(state: ServiceState): Settlement {
       employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual });
     }
   }
+  const miscAmounts = miscShares(state.miscTipouts ?? [], sales);
   for (const item of state.miscTipouts ?? []) {
     if (!item.name.trim()) errors.push('Enter a name for each miscellaneous recipient.');
-    let amount = 0;
-    try { amount = miscTipoutCents(item, sales); }
-    catch (error) { errors.push((error as Error).message); }
+    const share = miscAmounts.get(item.id);
+    const amount = share?.cents ?? 0;
+    if (share?.error && !errors.includes(share.error)) errors.push(share.error);
     employees.push({ id: item.id, role: 'misc', name: displayNames.get(item.id) ?? item.name,
       outlet: '', eligibleHours: '', override: '', suggestedCents: amount, actualCents: amount });
   }
@@ -172,17 +174,20 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const targets = serverPoolCents >= 0 ? allocate(serverPoolCents, state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours)) : parsed.map(() => 0);
   // Pay support down from each server's surplus over their final take-home target.
   // Only the net difference is then settled through server-to-server transfers.
-  // Follow the visible support-staff order while walking servers in report order.
+  // Follow the visible role hierarchy, then employee order within each role.
+  // Raw insertion order can differ from the roster when attendance roles are added later.
   const employeeById = new Map(employees.map(employee => [employee.id, employee]));
-  const orderedRecipients = [...state.support, ...(state.miscTipouts ?? [])]
+  const orderedRecipients = [...ROLE_ORDER.flatMap(role => state.support.filter(person => person.role === role)), ...(state.miscTipouts ?? [])]
     .map(staff => employeeById.get(staff.id))
     .filter((employee): employee is CalculatedEmployee => employee !== undefined);
   const { paid, assignments } = allocateSupportPaydown(parsed, targets, orderedRecipients);
   if (sum(paid) !== supportCents ||
       sum(assignments.map(payment => payment.cents)) !== supportCents ||
-      employees.some(person =>
-        sum(assignments.filter(payment => payment.employeeId === person.id).map(payment => payment.cents)) !== person.actualCents
-      )) {
+      employees.some(person => {
+        const payments = assignments.filter(payment => payment.employeeId === person.id);
+        return new Set(payments.map(payment => payment.serverId)).size > 2 ||
+          sum(payments.map(payment => payment.cents)) !== person.actualCents;
+      })) {
     errors.push('Support payments failed reconciliation.');
   }
 

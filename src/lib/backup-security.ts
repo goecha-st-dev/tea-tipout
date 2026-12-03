@@ -62,7 +62,7 @@ function cleanService(state: ServiceState): ServiceState {
     },
     supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, bartenderOutlets, bartenderOutletsManaged,
     absentRoles: state.absentRoles,
-    miscTipouts: state.miscTipouts?.map(({ id, name, description, mode, percentage, amount, quantity, unitAmount }) => ({ id, name, description, mode, percentage, amount, quantity, unitAmount })),
+    miscTipouts: state.miscTipouts?.map(({ id, name, description, roleLabel, splitGroupId, mode, percentage, amount, quantity, unitAmount }) => ({ id, name, description, roleLabel, splitGroupId, mode, percentage, amount, quantity, unitAmount })),
     drinks: state.drinks.map(({ id, name, price }) => ({ id, name, price })),
     servers: state.servers.map(({ id, name, netSales, reportedTips, foodSales, cocktailFoodSales, liquorSales,
       signatureQty, signatureUpgradeQty, caviarQty, signatureSales, hours, excludedSales, excludedQuantities }) => ({
