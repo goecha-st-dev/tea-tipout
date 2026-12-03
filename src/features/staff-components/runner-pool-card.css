@@ -20,9 +20,9 @@
 .runner-pool-card .support-payout-footer>strong:last-child {color:var(--tea-accent);font-size:1.3rem}
 
 @media screen {
-  .runner-pool-card > .support-title { background:var(--tea-brand); color:var(--tea-on-brand); border-radius:.55rem; padding:.75rem; font-weight:800; }
-  .runner-pool-summary .runner-pool-total { background:var(--tea-brand); color:var(--tea-on-brand); }
-  .runner-pool-summary .runner-pool-total strong { color:var(--tea-champagne); }
+  .runner-pool-card > .support-title { background:var(--tea-panel); color:var(--tea-ink); border:1px solid var(--tea-outline); border-radius:.55rem; padding:.75rem; font-weight:800; }
+  .runner-pool-summary .runner-pool-total { background:var(--tea-panel); color:var(--tea-ink); }
+  .runner-pool-summary .runner-pool-total strong { color:var(--tea-accent); }
   .runner-pool-card h3 { padding:.5rem .6rem; background:var(--tea-accent-soft); border-radius:.4rem; }
   .runner-pool-person { border-color:var(--tea-input-outline); box-shadow:var(--tea-shadow); }
   .runner-pool-name { background:var(--tea-accent-soft); border-radius:.4rem; padding:.4rem; }
@@ -34,10 +34,6 @@
 }
 
 @media screen {
-  .runner-pool-card > .support-title { background:var(--tea-petrol); }
-  .runner-pool-summary .runner-pool-total { background:var(--tea-teal); }
-  .runner-pool-summary .runner-pool-total strong { color:var(--tea-ivory); }
-  .runner-pool-work:has(input[type=checkbox]:checked) { background:var(--tea-selection); border-color:var(--tea-selection-outline); color:var(--tea-selection-ink); }
-  .runner-pool-work:has(input[type=checkbox]:checked) :is(strong,label) { color:var(--tea-selection-ink); }
-  .runner-pool-card .support-payout-footer>strong:last-child { color:var(--tea-selection-ink); }
+  .runner-pool-work:has(input[type=checkbox]:checked) { background:var(--tea-panel); border-color:var(--tea-accent); }
+  .runner-pool-card .support-payout-footer>strong:last-child { color:var(--tea-accent); }
 }
