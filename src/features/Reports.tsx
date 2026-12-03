@@ -172,7 +172,7 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
                 runnerAbsent={roleAbsent(state, 'runner')}
                 bartenderAbsent={roleAbsent(state, 'bartender')}
                 runnerRate={activeSupportRate(state, 'runner')}
-                includeCaviar={state.runnerPoolsV2}
+                includeCaviar
                 bartenderRate={activeSupportRate(state, 'bartender')}
                 onRemove={() => removeServer(server.id)}
                 onFieldChange={(field, value) => editServer(server.id, { [field]: value })}

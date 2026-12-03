@@ -9,7 +9,7 @@ import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { newSupport } from '@/lib/defaults';
 import { removeRosterSupport } from '@/lib/attendance';
 import { inputDollars, usd } from '@/lib/money';
-import { runnerEligibility, runnerHours, upgradeRunnerPools } from '@/lib/runner-pools';
+import { runnerEligibility, runnerHours } from '@/lib/runner-pools';
 import { addSupportEmployee, updateSupportEmployee, withRunnerPoolEmployee, withRunnerTeaHours, withSplitByHours, runnerTeaByHours } from '@/lib/service-updates';
 import { activeSupportRate, formattedRate } from '@/lib/support-rates';
 import { SupportRateEditor } from './SupportRateEditor';
@@ -32,18 +32,18 @@ export function RunnerPoolCard({state,result,onChange,percentage,hasOverride,onP
     <div className="runner-pool-summary">
       <div><small>Cocktail food sales</small><strong>{usd(t.foodCents)}</strong></div>
       <div><small>Cocktail tipout · {formattedRate(activeSupportRate(state,'runner'))}</small><strong>{usd(t.runnerFoodPoolCents)}</strong></div>
-      <div><small>{state.runnerPoolsV2?'Tea & caviar items':'Signature tea items'}</small><strong>{t.runnerTeaQty} items</strong></div>
+      <div><small>Tea & caviar items</small><strong>{t.runnerTeaQty} items</strong></div>
       <div><small>Tea tipout · $0.30 each</small><strong>{usd(t.runnerTeaPoolCents)}</strong></div>
       <div className="runner-pool-total"><span>Total calculated pool</span><strong>{usd(t.runnerPoolCents)}</strong></div>
     </div>
-    {!state.runnerPoolsV2 && <div className="runner-legacy-note"><strong>Older service rules</strong><small>Update to independent hours and include separately reported caviar. This can change calculated payouts.</small><Button size="sm" onClick={()=>{if(window.confirm('Use independent runner pools and include caviar? Review calculated payouts after updating.')) onChange(upgradeRunnerPools);}}>Use new runner rules</Button></div>}
     <SupportRateEditor role="runner" percentage={percentage} defaultPercentage="5" hasOverride={hasOverride} compact liveRate
       onPercentageChange={onPercentageChange} onApplyPercentage={onApplyPercentage} onResetPercentage={onResetPercentage}/>
-    <h3>Split method</h3>
-    {(['tea','food'] as const).map(pool=><div className="runner-pool-method" key={pool}>
-      <strong>{pool==='tea'?'Tea':'Cocktail food'}</strong>
-      <div role="group" aria-label={pool+' split method'}>{[false,true].map(hours=><Button key={String(hours)} size="sm" variant={(pool==='tea'?teaHours:foodHours)===hours?'default':'outline'} aria-pressed={(pool==='tea'?teaHours:foodHours)===hours} onClick={()=>onChange(current=>pool==='tea'?withRunnerTeaHours(current,hours):withSplitByHours(current,'runner',hours))}>{hours?'By hours':'Equal'}</Button>)}</div>
-    </div>)}
+    <h3>Split tipouts</h3>
+    <div className="runner-pool-method">
+      <CheckboxField label="Tea by hours" checked={teaHours} onChange={event=>onChange(current=>withRunnerTeaHours(current,event.target.checked))}/>
+      <CheckboxField label="Cocktail by hours" checked={foodHours} onChange={event=>onChange(current=>withSplitByHours(current,'runner',event.target.checked))}/>
+    </div>
+    <small className="runner-split-hint">Unchecked = equal split among selected runners.</small>
     <h3>Food runner assignments</h3>
     {people.map(person=>{
       const calculated=result.employees.find(item=>item.id===person.id);
@@ -54,14 +54,13 @@ export function RunnerPoolCard({state,result,onChange,percentage,hasOverride,onP
             const checked=runnerEligibility(person,pool);
             const hours=pool==='tea'?teaHours:foodHours;
             return <div className="runner-pool-work" key={pool}>
-              <CheckboxField label={pool==='tea'?'Tea':'Cocktail food'} checked={checked} disabled={!state.runnerPoolsV2} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaEligible:event.target.checked}:{runnerFoodEligible:event.target.checked})}/>
-              {checked&&hours&&<Field id={supportFieldId(person.id,state.runnerPoolsV2?pool+'Hours':pool==='tea'||!teaHours?'hours':'legacyFoodHours')} label={pool==='tea'?'Tea hours':'Food hours'} inputMode="decimal" value={runnerHours(person,pool)} onChange={event=>state.runnerPoolsV2?editPool(person.id,pool==='tea'?{runnerTeaHours:event.target.value}:{runnerFoodHours:event.target.value}):editPool(person.id,{eligibleHours:event.target.value})}/>}
-              {state.runnerPoolsV2&&<strong>{usd(pool==='tea'?calculated?.runnerTeaCents??0:calculated?.runnerFoodCents??0)}</strong>}
+              <CheckboxField label={pool==='tea'?'Tea':'Cocktail food'} checked={checked} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaEligible:event.target.checked}:{runnerFoodEligible:event.target.checked})}/>
+              {checked&&hours&&<Field id={supportFieldId(person.id,pool+'Hours')} label={pool==='tea'?'Tea hours':'Food hours'} inputMode="decimal" value={runnerHours(person,pool)} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaHours:event.target.value}:{runnerFoodHours:event.target.value})}/>}
+              <strong>{usd(pool==='tea'?calculated?.runnerTeaCents??0:calculated?.runnerFoodCents??0)}</strong>
             </div>;
           })}
         </div>
         <LocationErrors id={supportFieldId(person.id,'eligibility')}/>
-        {!state.runnerPoolsV2&&<CheckboxField label="Tea only" checked={person.runnerTeaOnly??false} onChange={event=>editPool(person.id,{runnerTeaOnly:event.target.checked})}/>}
         <MoneyField id={supportFieldId(person.id,'payout')} label="Total payout" value={person.override} calculatedValue={inputDollars(calculated?.actualCents??0)} onValueChange={value=>onChange(current=>updateSupportEmployee(current,person.id,{override:value}))}/>
         {person.override.trim()&&<small>Manual total · calculated pool shares shown above.</small>}
       </div>;
