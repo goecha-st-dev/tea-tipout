@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
-import { Download, Ellipsis, FileUp, RotateCcw } from 'lucide-react';
+import { Download, Ellipsis, FileUp, RotateCcw, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { APP_TEXT } from '@/config/ui';
@@ -10,11 +10,12 @@ interface WorkflowHeaderProps {
   onNewService: () => void;
   onBackup: () => void;
   onImport: () => void;
+  onSettings: () => void;
 }
 
 /** Compact heritage branding and accessible, low-frequency service controls. */
 export const WorkflowHeader = ({
-  serviceDate, onDateChange, onNewService, onBackup, onImport,
+  serviceDate, onDateChange, onNewService, onBackup, onImport, onSettings,
 }: WorkflowHeaderProps) => {
   const menuRef = useRef<HTMLDetailsElement>(null);
 
@@ -79,6 +80,9 @@ export const WorkflowHeader = ({
             <span>More</span>
           </summary>
           <div className="service-actions-menu">
+            <Button type="button" variant="ghost" onClick={runAction(onSettings)}>
+              <Settings2 size={16} aria-hidden="true" /> Settings & About
+            </Button>
             <Button type="button" variant="ghost" onClick={runAction(onBackup)}>
               <Download size={16} aria-hidden="true" /> Export backup
             </Button>
