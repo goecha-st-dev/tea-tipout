@@ -192,7 +192,6 @@ body {
 
 .toolbar { justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .toolbar-right { justify-content: flex-end; flex-wrap: wrap; }
-.date-field { min-width: 11rem; }
 
 .tabs {
   display: flex;
@@ -390,7 +389,6 @@ body {
 @media (max-width: 420px) {
   .staff-fields { grid-template-columns: 1fr; }
   .toolbar { align-items: stretch; }
-  .date-field { flex: 1 1 100%; }
   .toolbar-right { justify-content: flex-start; }
   .summary-lines > div { align-items: flex-start; flex-wrap: wrap; }
 }
