@@ -20,7 +20,7 @@ interface Props {
   state: ServiceState;
   result: Settlement;
   onChange: (state: ServiceState) => void;
-  onFinalize: () => boolean;
+  onFinalize: () => Promise<boolean>;
   onExport: () => void;
   onFix: (location: ValidationLocation) => void;
 }
@@ -81,7 +81,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
           </div>
         </div>
         <div className="settlement-actions">
-          <Button onClick={() => { if (onFinalize()) setSaved(current => ({ state, sequence: (current?.sequence ?? 0) + 1 })); }}>Save settlement</Button>
+          <Button onClick={async () => { if (await onFinalize()) setSaved(current => ({ state, sequence: (current?.sequence ?? 0) + 1 })); }}>Save settlement</Button>
           <Button variant="outline" onClick={() => window.print()}>
             <Printer size={16} aria-hidden="true" /> Print / PDF
           </Button>

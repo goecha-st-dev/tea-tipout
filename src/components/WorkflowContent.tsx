@@ -1,3 +1,5 @@
+import { confirmAction } from '@/lib/confirmation';
+import { toast } from 'sonner';
 import type { Dispatch, SetStateAction } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,7 +18,7 @@ interface WorkflowContentProps {
   onCloseSettings: () => void;
   onCloseExport: () => void;
   onOpenExport: () => void;
-  onFinalize: () => boolean;
+  onFinalize: () => Promise<boolean>;
   validationRequest: ValidationLocation | null;
   onFix: (location: ValidationLocation) => void;
   onOpenHistory: (selected: ServiceState) => void;
@@ -66,9 +68,10 @@ export const WorkflowContent = ({
         <>
           {state.tipoutAllocationVersion !== 2 && state.servers.length > 0 && (
             <div className="next-row print:hidden">
-              <Button variant="outline" onClick={() => {
-                if (window.confirm('Optimize these tipout sheets? Payers may change, but payout amounts stay the same. Only continue if this service has not been paid.')) {
+              <Button variant="outline" onClick={async () => {
+                if (await confirmAction('Optimize these tipout sheets? Payers may change, but payout amounts stay the same. Only continue if this service has not been paid.', { title: 'Optimize tipout sheets?', confirmLabel: 'Optimize' })) {
                   onChange(current => ({ ...current, tipoutAllocationVersion: 2 }));
+                  toast.info('Tipout sheets updated');
                 }
               }}>Optimize tipout sheets</Button>
             </div>
