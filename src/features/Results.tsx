@@ -28,10 +28,11 @@ interface Props {
 /** The screen starts with compact actionable summaries; full detail is always printable. */
 export function Results({ state, result, onChange, onFinalize, onExport, onFix }: Props) {
   const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
-  const [showPayouts, setShowPayouts] = useState(false);
-  const [showServerTotals, setShowServerTotals] = useState(true);
+  const sectionIds = ['checkouts', 'transfers', 'payouts', 'daily'] as const;
+  const [expandedSections, setExpandedSections] = useState<ReadonlySet<string>>(() => new Set(['checkouts']));
+  const toggleSection = (id: string) => setExpandedSections(current => toggleDisclosure(current, id));
   const [saved, setSaved] = useState<{ state: ServiceState; sequence: number } | null>(null);
-  const [showDailyReport, setShowDailyReport] = useState(false);
+
 
   const dailyReport = (
     <div className="settlement-detail-report">
@@ -52,8 +53,8 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
         <WorkspaceDisclosure
           title="Daily support breakdown"
           description="Tea counts · excluded cocktails · support reconciliation"
-          open={showDailyReport}
-          onToggle={() => setShowDailyReport(open => !open)}
+          open={expandedSections.has('daily')}
+          onToggle={() => toggleSection('daily')}
         >
           {dailyReport}
         </WorkspaceDisclosure>
@@ -94,12 +95,16 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
         Complete incoming transfers before assigned support payments if a server needs the funds. The app does not move money.
       </p>
 
-      <section aria-label="Individual server checkouts">
+      <div className="settlement-section-controls no-print">
+        <h2>Settlement details</h2>
+        <BulkDisclosureActions label="Settlement sections" ids={sectionIds} expanded={expandedSections}
+          onExpandAll={() => { setExpandedSections(new Set(sectionIds)); setExpandedServerIds(new Set(serverIds)); }}
+          onCloseAll={() => { setExpandedSections(new Set()); setExpandedServerIds(new Set()); }} />
+      </div>
+      <WorkspaceDisclosure title="Server checkouts" description={`${result.servers.length} server receipts`}
+        className="settlement-checkouts" open={expandedSections.has('checkouts')} onToggle={() => toggleSection('checkouts')}>
         <div className="settlement-grid-heading">
-          <div className="settlement-grid-title">
-            <h2>Server checkouts</h2>
-            <small>Tap Details on any server to view its full receipt</small>
-          </div>
+          <small>Tap Details to expand a receipt.</small>
           <BulkDisclosureActions label="Server checkout details" ids={serverIds} expanded={expandedServerIds}
             onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
             onCloseAll={() => setExpandedServerIds(new Set())} />
@@ -127,13 +132,13 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
             </WorkspaceGridItem>
           ))}
         </WorkspaceGrid>
-      </section>
+      </WorkspaceDisclosure>
 
       <WorkspaceDisclosure
         title="Server totals & transfers"
-        description="Incoming payments and actual settlement balances · separate from checkout paperwork"
-        open={showServerTotals}
-        onToggle={() => setShowServerTotals(open => !open)}
+        description="Incoming payments and actual take-home"
+        open={expandedSections.has('transfers')}
+        onToggle={() => toggleSection('transfers')}
       >
         <div className="settlement-payout-grid server-transfer-summary">
           {result.servers.map(server => (
@@ -155,8 +160,8 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
       <WorkspaceDisclosure
         title="Support payout checklist"
         description={`${new Set(result.assignments.map(a => a.employeeId)).size} support · ${result.assignments.length} payments · ${usd(result.totals.supportCents)} total`}
-        open={showPayouts}
-        onToggle={() => setShowPayouts(open => !open)}
+        open={expandedSections.has('payouts')}
+        onToggle={() => toggleSection('payouts')}
       >
         <SupportPayoutChecklist assignments={result.assignments} />
         <div className="settlement-payout-total summary-lines">
@@ -166,9 +171,9 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
 
       <WorkspaceDisclosure
         title="Full daily report"
-        description="Tea counts · excluded cocktails · calculated and actual support"
-        open={showDailyReport}
-        onToggle={() => setShowDailyReport(open => !open)}
+        description="Tea, cocktail and support totals"
+        open={expandedSections.has('daily')}
+        onToggle={() => toggleSection('daily')}
       >
         {dailyReport}
       </WorkspaceDisclosure>
