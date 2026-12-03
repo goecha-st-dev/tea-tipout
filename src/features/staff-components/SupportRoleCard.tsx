@@ -24,7 +24,7 @@ interface SupportRoleCardProps {
   baseLabel: string;
   fixedTipout?: { label: string; cents: number };
   hasOverride: boolean;
-  bartenderOptions?: { outlets: string[]; onSelectOutlet: (id: string, name: string) => void };
+  bartenderOptions?: { outlets: string[]; onSelectOutlet: (id: string, name: string) => void; onAddOutlet: (id: string, name: string) => void };
   runnerOptions?: {
     teaByHours: boolean;
     equalDisabled: boolean;
@@ -142,7 +142,8 @@ export const SupportRoleCard = ({
                 {bartenderOptions && (
                   <OutletField className="staff-main-field bartender-outlet"
                     name={employee.name} value={employee.outlet} outlets={bartenderOptions.outlets}
-                    onValueChange={name => bartenderOptions.onSelectOutlet(employee.id, name)} />
+                    onValueChange={name => bartenderOptions.onSelectOutlet(employee.id, name)}
+                    onAddOutlet={name => bartenderOptions.onAddOutlet(employee.id, name)} />
                 )}
                 <MoneyField
                   className="staff-main-field"

@@ -1,23 +1,46 @@
 import { Choice } from './field';
-import { canonicalOutlet } from '@/lib/outlets';
+import { canonicalOutlet, outletKey, validOutletName } from '@/lib/outlets';
 
 interface OutletFieldProps {
   name: string;
   value: string;
   outlets: readonly string[];
   onValueChange: (value: string) => void;
+  onAddOutlet: (name: string) => void;
   className?: string;
 }
 
-/** Shared outlet selector for daily attendance and support payouts. */
-export const OutletField = ({ name, value, outlets, onValueChange, className }: OutletFieldProps) => {
+/** Shared outlet selector for daily attendance and support payouts.
+ * Prefix option values to keep the add action distinct from any user-entered name. */
+export const OutletField = ({ name, value, outlets, onValueChange, onAddOutlet, className }: OutletFieldProps) => {
   const selected = canonicalOutlet(value);
+  const optionValue = (outlet: string) => 'outlet:' + outlet;
   return (
     <Choice className={className} label={`Outlet for ${name || 'bartender'}`}
-      value={selected} onChange={event => onValueChange(event.target.value)}>
+      value={selected ? optionValue(selected) : ''} onChange={event => {
+        const choice = event.target.value;
+        if (choice !== 'add:') {
+          onValueChange(choice ? choice.slice('outlet:'.length) : '');
+          return;
+        }
+        const entered = window.prompt('New outlet name (e.g. Banquet Bar or Lobby Bar)');
+        if (entered === null || !entered.trim()) return;
+        if (!validOutletName(entered)) {
+          window.alert('Enter an outlet name of up to 80 characters, on one line.');
+          return;
+        }
+        const existing = outlets.find(outlet => outletKey(outlet) === outletKey(entered));
+        if (existing) { onValueChange(existing); return; }
+        if (outlets.length >= 100) {
+          window.alert('The outlet list is full. Remove an unused outlet in Settings first.');
+          return;
+        }
+        onAddOutlet(canonicalOutlet(entered));
+      }}>
       <option value="">Select outlet</option>
-      {selected && !outlets.includes(selected) && <option value={selected}>{selected} (archived)</option>}
-      {outlets.map(outlet => <option key={outlet} value={outlet}>{outlet}</option>)}
+      {selected && !outlets.includes(selected) && <option value={optionValue(selected)}>{selected} (archived)</option>}
+      {outlets.map(outlet => <option key={outlet} value={optionValue(outlet)}>{outlet}</option>)}
+      <option value="add:">+ Add new outlet</option>
     </Choice>
   );
 };

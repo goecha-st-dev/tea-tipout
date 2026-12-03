@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState } from '../src/lib/defaults.ts';
-import { addOutlet, carryOutlets, canonicalOutlet, outletBackup, outletCatalog, outletKey, selectOutlet, removeOutlet, resetOutlets, restoreOutletBackup } from '../src/lib/outlets.ts';
+import { addAndSelectOutlet, addOutlet, carryOutlets, canonicalOutlet, outletBackup, outletCatalog, outletKey, selectOutlet, removeOutlet, resetOutlets, restoreOutletBackup } from '../src/lib/outlets.ts';
 import { normalizeState, settlementCsv } from '../src/lib/storage.ts';
 import { parseBackup } from '../src/lib/backup-security.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
@@ -87,4 +87,25 @@ test('managed catalog survives secure backup restore, even if empty; old history
   assert.deepEqual(outletCatalog(addOutlet(restored.state, 'Tavern')), ['Ship Tavern']);
   const malformed = {...removed, bartenderOutletsManaged:'true'};
   assert.equal(normalizeState(malformed), null);
+});
+
+test('direct outlet creation assigns bartender, preserves payouts and carries catalog into backups and new services', () => {
+  const state = demoState();
+  const bar = state.support.find(person => person.role === 'bartender');
+  const baseline = calculateSettlement(state);
+  const next = addAndSelectOutlet(state, bar.id, '  Lobby   Bar ');
+  assert.deepEqual(outletCatalog(next), ['Ship Tavern','Churchill','Lobby Bar']);
+  assert.equal(next.support.find(person => person.id === bar.id).outlet, 'Lobby Bar');
+  assert.deepEqual(calculateSettlement(next).totals, baseline.totals);
+  const reused = addAndSelectOutlet(next, bar.id, 'lobby bar');
+  assert.deepEqual(outletCatalog(reused), outletCatalog(next));
+  assert.equal(reused.support.find(person => person.id === bar.id).outlet, 'Lobby Bar');
+  const banquet = addAndSelectOutlet(reused, bar.id, 'BQT Bar');
+  assert.ok(outletCatalog(carryOutlets(banquet, initialState())).includes('BQT Bar'));
+  const restored = parseBackup(JSON.stringify(outletBackup(banquet, [])));
+  assert.equal(restored.state.support.find(person => person.id === bar.id).outlet, 'BQT Bar');
+  assert.deepEqual(outletCatalog(restored.state), outletCatalog(banquet));
+  for (const invalid of ['', '   ', 'x'.repeat(81), 'Lobby\nBar']) assert.equal(addAndSelectOutlet(banquet, bar.id, invalid), banquet);
+  assert.equal(addAndSelectOutlet(banquet, 'unknown', 'New Bar'), banquet);
+  assert.equal(addAndSelectOutlet(banquet, state.support.find(person => person.role === 'busser').id, 'New Bar'), banquet);
 });
