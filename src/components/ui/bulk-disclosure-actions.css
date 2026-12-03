@@ -1,0 +1,7 @@
+.bulk-disclosure-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; min-width:0; }
+.bulk-disclosure-actions .ui-button { min-height:2.75rem; font-size:.78rem; white-space:nowrap; gap:.3rem; }
+.bulk-disclosure-actions .ui-button svg { flex:0 0 auto; }
+@media(max-width:640px) {
+  .bulk-disclosure-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .bulk-disclosure-actions .ui-button { width:100%; justify-content:center; padding-inline:.35rem; }
+}

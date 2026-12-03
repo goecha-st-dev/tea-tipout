@@ -410,3 +410,28 @@
 .roster-name-grid--bar .roster-person { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; }
 .roster-person .ui-button { padding-inline:.35rem; min-height:2.75rem; }
 .roster-person .field input,.roster-person .field select { min-width:0; width:100%; }
+
+/* Attendance is the primary setup step, not another quiet disclosure. */
+.daily-roster { border-color:var(--tea-accent); border-width:1px; padding:0; overflow:hidden; }
+.daily-roster-heading { display:grid; gap:.45rem; padding:.75rem; background:var(--tea-accent-soft); }
+.daily-roster-title { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.55rem; flex-wrap:nowrap; min-height:2.75rem; }
+.roster-heading-copy { min-width:0; display:grid; gap:.18rem; }
+.roster-heading-copy > strong { font-size:1.03rem; font-weight:850; line-height:1.25; color:var(--tea-ink); }
+.daily-roster-title .roster-heading-copy small { margin:0; font-size:.75rem; color:var(--tea-muted); }
+.roster-heading-icon { color:var(--tea-accent); flex-shrink:0; }
+.roster-chevron { flex-shrink:0; transition:transform 150ms ease; }
+.roster-chevron.is-open { transform:rotate(180deg); }
+.roster-summary { display:flex; flex-wrap:wrap; gap:.4rem 1rem; padding:.35rem 0; color:var(--tea-ink); font-size:.85rem; }
+.roster-summary strong { font-size:1rem; color:var(--tea-accent); font-variant-numeric:tabular-nums; }
+.daily-roster-heading .bulk-disclosure-actions { width:100%; }
+.daily-roster-body { margin:0; padding:.65rem .75rem; gap:.45rem; }
+.roster-attendance-grid { padding-bottom:.35rem; }
+.roster-section { border:1px solid var(--tea-outline); border-radius:.5rem; padding:.3rem .5rem; }
+.roster-section-heading { min-height:2.75rem; }
+.roster-section-heading > button:first-child { color:var(--tea-ink); font-weight:800; }
+.roster-section-heading > button:first-child .roster-chevron { margin-left:auto; }
+.roster-section-heading .roster-role-count { color:var(--tea-muted); font-variant-numeric:tabular-nums; }
+.roster-name-grid { padding:.3rem 0; }
+.server-report-bulk { margin:-.3rem 0 .65rem; }
+@media(max-width:640px) { .server-report-bulk .bulk-disclosure-actions { width:100%; } }
+@media(prefers-reduced-motion:reduce) { .roster-chevron { transition:none; } }

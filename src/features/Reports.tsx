@@ -1,5 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { ChevronDown, Martini, Plus } from 'lucide-react';
+import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
+import { toggleDisclosure } from '@/lib/disclosure-state';
 import { Button } from '@/components/ui/button';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
@@ -16,11 +18,8 @@ interface ReportsProps {
 }
 
 export const Reports = ({ state, onChange }: ReportsProps) => {
-  // One editor opens across the grid at any width. Other servers remain visible.
-  const [selectedServerId, setSelectedServerId] = useState<string | null>(null);
-  const activeServerId = state.servers.some(server => server.id === selectedServerId)
-    ? selectedServerId
-    : null;
+  const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
+  const serverIds = state.servers.map(server => server.id);
 
   const editCocktail = (id: string, values: Partial<Pick<DrinkPreset, 'name' | 'price'>>) => {
     onChange({
@@ -69,24 +68,22 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
 
   const removeServer = (serverId: string) => {
     const remaining = state.servers.filter(server => server.id !== serverId);
-    if (activeServerId === serverId) {
-      setSelectedServerId(null);
-    }
+    setExpandedServerIds(current => new Set([...current].filter(id => id !== serverId)));
     onChange({ ...state, servers: remaining });
   };
 
   const selectServer = (serverId: string) => {
-    setSelectedServerId(serverId === activeServerId ? null : serverId);
+    setExpandedServerIds(current => toggleDisclosure(current, serverId));
   };
 
   const advanceServer = (serverId: string) => {
-    addAndFocus(() => setSelectedServerId(serverId), entryId('report', serverId));
+    addAndFocus(() => setExpandedServerIds(current => new Set([...current, serverId])), entryId('report', serverId));
   };
 
   const addServer = (area: 'roster' | 'report' = 'report') => {
     const server = newServer();
     addAndFocus(() => {
-      if (area === 'report') setSelectedServerId(server.id);
+      if (area === 'report') setExpandedServerIds(current => new Set([...current, server.id]));
       onChange(current => ({ ...current, servers: [...current.servers, server] }));
     }, entryId(area, server.id));
   };
@@ -134,6 +131,11 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
             )}
           </div>
         </div>
+        {state.servers.length > 0 && <div className="server-report-bulk">
+          <BulkDisclosureActions label="Server reports" ids={serverIds} expanded={expandedServerIds}
+            onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
+            onCloseAll={() => setExpandedServerIds(new Set())} />
+        </div>}
         {state.servers.length === 0 && (
           <div className="server-board-empty">
             <p>No server reports yet.</p>
@@ -147,14 +149,14 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
             <WorkspaceGridItem
               key={server.id}
               id={`server-report-${server.id}`}
-              expanded={server.id === activeServerId}
-              className={server.id === activeServerId ? 'server-board-item is-active' : 'server-board-item'}
+              expanded={expandedServerIds.has(server.id)}
+              className={expandedServerIds.has(server.id) ? 'server-board-item is-active' : 'server-board-item'}
             >
               <ServerReportCard
                 server={server}
                 index={index}
                 drinks={state.drinks}
-                expanded={server.id === activeServerId}
+                expanded={expandedServerIds.has(server.id)}
                 onToggle={() => selectServer(server.id)}
                 onNext={state.servers[index + 1]
                   ? () => advanceServer(state.servers[index + 1]!.id)
