@@ -35,12 +35,12 @@ export const SupportRateEditor = ({
     <Form className={compact ? 'support-rate-settings support-rate-settings--compact' : 'support-rate-settings'}
       aria-label={`${roleName[role]} tipout percentage`}>
       <Field
-        label={`${roleName[role]} ${liveRate ? "tipout rate" : "configured rate"}`}
+        label={liveRate ? "Tipout percentage" : `${roleName[role]} configured rate`}
         adornment="%"
         inputMode="decimal"
         value={percentage}
         placeholder={defaultPercentage}
-        hint={`Default: ${formattedRate(defaultPercentage)}${role === 'busser' ? ' (number of bussers + 1%)' : ''}.${liveRate ? ' Apply to calculate payouts.' : ''}`}
+        hint={`Default: ${formattedRate(defaultPercentage)}${!liveRate && role === 'busser' ? ' (number of bussers + 1%)' : ''}`}
         onFocus={event => event.currentTarget.select()}
         onChange={event => onPercentageChange(event.target.value)}
         onBlur={event => {

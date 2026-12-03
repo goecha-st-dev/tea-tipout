@@ -220,3 +220,30 @@
 .support-role-card .staff-fields .staff-remove { grid-column: 3; justify-self: end; padding: .25rem .4rem; }
 .support-role-card .staff-fields input[readonly] { color: var(--tea-accent); font-weight: 750; }
 .support-role-card .staff-fields input::placeholder { opacity: 1; color: var(--tea-ink); }
+
+/* Shared, readable role summary and a single three-column header. */
+.support-title { margin: 0; font: 700 1.3rem/1.2 var(--tea-heading-font); color: var(--tea-ink); }
+.support-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--tea-outline); border-radius: .6rem; }
+.support-summary > .metric, .support-summary > .metric.featured { min-width: 0; padding: .65rem .35rem; border: 0; border-radius: 0; box-shadow: none; background: transparent; display: grid; gap: .35rem; text-align: center; }
+.support-summary > .metric + .metric { border-left: 1px solid var(--tea-outline); }
+.support-summary .metric span { font-size: .78rem; color: var(--tea-ink); font-weight: 650; line-height: 1.2; }
+.support-summary .metric strong { font-size: clamp(1rem, 4vw, 1.45rem); font-weight: 800; color: var(--tea-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.2; }
+.support-summary .metric.featured strong { color: var(--tea-accent); }
+.staff-grid-heading, .support-role-card .staff-fields { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.15fr) minmax(0, .8fr); align-items: center; gap: .4rem; }
+.staff-grid-heading { padding: .35rem 0 .5rem; font-size: .8rem; font-weight: 750; color: var(--tea-ink); }
+.staff-grid-heading > :last-child { text-align: right; }
+.support-role-card .staff-fields .staff-main-field > label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.staff-name-cell { display: flex; min-width: 0; align-items: center; gap: .1rem; }
+.staff-name-cell .field { flex: 1; min-width: 0; }
+.support-role-card .staff-fields .staff-remove { flex: 0 0 auto; padding: .2rem; min-height: 2.75rem; }
+.staff-percent { display: block; text-align: right; color: var(--tea-ink); font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.support-role-card .staff-row { padding: .45rem 0; }
+.support-role-card .staff-fields .field input { font-weight: 650; }
+.support-role-card .support-split-settings .checkbox-field label { font-size: .85rem; }
+.support-apply-all strong { font-size: 1.05rem; color: var(--tea-ink); }
+@media (max-width: 760px) {
+  .support-role-tab { min-height: 4.8rem; }
+  .support-role-tab span { font-size: .8rem; }
+  .support-role-tab strong { font-size: .86rem; }
+  .support-role-tab small { font-size: .78rem; color: var(--tea-ink); font-weight: 700; }
+}

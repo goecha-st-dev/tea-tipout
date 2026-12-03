@@ -49,13 +49,6 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
     role, effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.signatureQty),
   ])) as Record<Role, string>;
 
-  const poolByRole: Record<Role, number> = {
-    busser: result.totals.busserPoolCents,
-    runner: result.totals.runnerPoolCents,
-    bartender: result.totals.bartenderPoolCents,
-    host: result.totals.hostPoolCents,
-  };
-
   const clearRateDraft = (role: Role) => setRateDrafts(current => {
     const next = { ...current };
     delete next[role];
@@ -72,7 +65,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
   return (
     <div className="support-workspace">
       <div className="support-apply-all">
-        <small>Enter role percentages, then apply to calculate payouts.</small>
+        <strong>Support payouts</strong>
         <Button size="sm" disabled={!pendingRoles.length || !pendingRoles.every(role => isApplicableSupportRate(rateDrafts[role]!))}
           onClick={applyAll}>Apply all</Button>
       </div>
@@ -88,7 +81,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
           >
             <span>{SHORT_ROLE[role]}</span>
             <strong>{usd(actualByRole[role])}</strong>
-            <small>{effectiveByRole[role]} effective</small>
+            <small>{effectiveByRole[role]}</small>
           </button>
         ))}
       </nav>
@@ -105,7 +98,6 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
               role={role}
               employees={state.support.filter(person => person.role === role)}
               calculatedEmployees={result.employees}
-              poolCents={poolByRole[role]}
               actualCents={actualByRole[role]}
               effectivePercentage={effectiveByRole[role]}
               percentage={rateDrafts[role] ?? displayedSupportRate(state, role, state.supportRateOverrides[role] ?? standardSupportRate(role, busserCount), effectiveByRole[role])}

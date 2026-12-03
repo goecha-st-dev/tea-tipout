@@ -5,7 +5,8 @@ import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
-import { usd } from '@/lib/money';
+import { Metric } from '@/components/ui/metric';
+import { inputDollars, usd } from '@/lib/money';
 import { employeePayoutRate } from '@/lib/service-updates';
 import { SupportRateEditor } from './SupportRateEditor';
 
@@ -13,7 +14,6 @@ interface SupportRoleCardProps {
   role: Role;
   employees: SupportEmployee[];
   calculatedEmployees: CalculatedEmployee[];
-  poolCents: number;
   actualCents: number;
   effectivePercentage: string;
   percentage: string;
@@ -35,7 +35,7 @@ interface SupportRoleCardProps {
 
 /** One flat rate/recipient workspace; settings share SupportRateEditor. */
 export const SupportRoleCard = ({
-  role, employees, calculatedEmployees, poolCents, actualCents, effectivePercentage, percentage,
+  role, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
   defaultPercentage, baseCents, baseLabel, hasOverride,
   onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, onAdd,
@@ -44,24 +44,13 @@ export const SupportRoleCard = ({
 
   return (
     <section className="support-role-card" aria-labelledby={`support-title-${role}`}>
-      <div className="support-role-heading">
-        <div className="support-role-title">
-          <h2 id={`support-title-${role}`}>{roleName[role]}</h2>
-          <small>{baseLabel}: {usd(baseCents)}</small>
-          {role === 'runner' && <small>Plus $0.30 per signature tea item</small>}
-        </div>
-        <div className="support-role-pool" aria-live="polite" aria-atomic="true">
-          <span>Actual payout</span>
-          <strong>{usd(actualCents)}</strong>
-          <div className="support-effective-rate">
-            <span>Actual tipout %</span>
-            <output>{effectivePercentage}</output>
-          </div>
-          {actualCents !== poolCents && (
-            <small>Formula payout: {usd(poolCents)}</small>
-          )}
-        </div>
+      <h2 className="support-title" id={`support-title-${role}`}>{roleName[role]}</h2>
+      <div className="support-summary" aria-live="polite" aria-atomic="true">
+        <Metric label={baseLabel} value={usd(baseCents)} />
+        <Metric label="Total payout" value={usd(actualCents)} featured />
+        <Metric label="Tipout %" value={effectivePercentage} featured />
       </div>
+      {role === 'runner' && <small className="staff-rate-note">$0.30 per signature item is included in payouts, not the role percentage.</small>}
 
       <div className="support-role-controls">
         <SupportRateEditor
@@ -80,42 +69,51 @@ export const SupportRoleCard = ({
             label="Keep payouts equal"
             checked={keepEqual}
             onChange={event => onToggleKeepEqual(event.target.checked)}
-            hint="Existing and future manual payouts match within this role."
+            
           />
           <CheckboxField
             label="Divide by hours"
             checked={divideByHours}
             onChange={event => onToggleHours(event.target.checked)}
-            hint={divideByHours ? 'Weighted by eligible hours entered below.' : 'Calculated split is equal.'}
           />
         </div>
       </div>
 
       <div className="support-employee-list">
-        {role === 'runner' && <small className="staff-rate-note">Employee % includes the signature-item payout; role % excludes it.</small>}
+        <div className="staff-grid-heading" aria-hidden="true">
+          <span>Name</span><span>Total payout</span><span>% of sales</span>
+        </div>
         {employees.map(employee => {
           const calculated = calculatedById.get(employee.id);
           return (
             <div className="staff-row" key={employee.id}>
               <Form className="entry-form-grid staff-fields" aria-label={`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}>
-                <Field
-                  label="Name"
-                  value={employee.name}
-                  onChange={event => onEdit(employee.id, { name: event.target.value })}
-                />
+                <div className="staff-name-cell">
+                  <Field
+                    className="staff-main-field"
+                    label={`Name for ${employee.name || ADD_ROLE_LABELS[role]}`}
+                    value={employee.name}
+                    onChange={event => onEdit(employee.id, { name: event.target.value })}
+                  />
+                  <Button
+                    className="staff-remove"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Remove ${employee.name || ADD_ROLE_LABELS[role]}`}
+                    onClick={() => onRemove(employee.id)}
+                  >
+                    <Trash2 size={14} aria-hidden="true" />
+                  </Button>
+                </div>
                 <MoneyField
-                  label="Total ($)"
-                  value={employee.override}
-                  placeholder={calculated ? (calculated.suggestedCents / 100).toFixed(2) : '0.00'}
-                  hint="Blank = calculated"
+                  className="staff-main-field"
+                  label={`Total payout for ${employee.name || ADD_ROLE_LABELS[role]}`}
+                  value={employee.override || inputDollars(calculated?.actualCents ?? 0)}
                   onValueChange={value => onEdit(employee.id, { override: value })}
                 />
-                <Field
-                  label="% of sales"
-                  value={employeePayoutRate(calculated?.actualCents ?? 0, baseCents)}
-                  readOnly
-                  aria-live="polite"
-                />
+                <output className="staff-percent" aria-label={`Percentage of sales for ${employee.name || ADD_ROLE_LABELS[role]}`}>
+                  {employeePayoutRate(calculated?.actualCents ?? 0, baseCents)}
+                </output>
                 {(role === 'bartender' || role === 'host') && (
                   <Field
                     label="Outlet"
@@ -133,15 +131,6 @@ export const SupportRoleCard = ({
                     onChange={event => onEdit(employee.id, { eligibleHours: event.target.value })}
                   />
                 )}
-                <Button
-                  className="staff-remove"
-                  variant="ghost"
-                  size="sm"
-                  aria-label={`Remove ${employee.name || ADD_ROLE_LABELS[role]}`}
-                  onClick={() => onRemove(employee.id)}
-                >
-                  <Trash2 size={16} aria-hidden="true" />
-                </Button>
               </Form>
             </div>
           );
