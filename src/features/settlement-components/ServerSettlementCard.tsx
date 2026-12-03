@@ -27,7 +27,16 @@ export function ServerSettlementCard({
     <Card className="paper settlement-server-card">
       <CardHeader>
         <div className="settlement-server-identity">
-          <CardTitle>{server.name}</CardTitle>
+          <div className="settlement-server-title-row">
+            <CardTitle>{server.name}</CardTitle>
+            <Button variant="ghost" size="sm" className="settlement-details-toggle no-print"
+              aria-expanded={expanded} aria-controls={detailsId}
+              aria-label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`}
+              onClick={onToggle}>
+              {expanded ? 'Close' : 'Details'}
+              <ChevronDown size={15} className={expanded ? 'settlement-chevron is-open' : 'settlement-chevron'} aria-hidden="true" />
+            </Button>
+          </div>
           <div className="settlement-server-figures" aria-label="Reported tips and support paid">
             <span><small>Card tips</small><strong>{usd(server.reportedCents)}</strong></span>
             <span><small>Support paid</small><strong>{usd(server.supportPaidCents)}</strong></span>
@@ -35,17 +44,6 @@ export function ServerSettlementCard({
         </div>
         <div className="settlement-server-summary">
           <div><small>Report take-home</small><strong>{usd(totals.reportTakeHomeCents)}</strong></div>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-expanded={expanded}
-            aria-controls={detailsId}
-            aria-label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`}
-            onClick={onToggle}
-          >
-            {expanded ? 'Close' : 'Details'}
-            <ChevronDown size={15} className={expanded ? 'settlement-chevron is-open' : 'settlement-chevron'} aria-hidden="true" />
-          </Button>
         </div>
       </CardHeader>
       <CardContent id={detailsId} className="settlement-server-details" data-open={expanded}>
