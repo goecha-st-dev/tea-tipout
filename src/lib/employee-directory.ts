@@ -1,3 +1,4 @@
+import { defaultEmployeeDirectory } from './employee-presets.ts';
 import { newServer, newSupport } from './defaults.ts';
 import { addSupportEmployee } from './service-updates.ts';
 
@@ -60,11 +61,11 @@ export function addDirectoryEmployee(state: ServiceState, role: DirectoryRole, r
 
 /** The directory belongs to the device, not to an individual service. */
 export const carryEmployeeDirectory = (current: ServiceState, next: ServiceState): ServiceState =>
-  ({ ...next, employeeDirectory: current.employeeDirectory ?? [] });
+  ({ ...next, employeeDirectory: current.employeeDirectory ?? defaultEmployeeDirectory() });
 
 /** A legacy backup cannot erase a directory it did not contain. */
 export const restoreEmployeeDirectory = (current: ServiceState, next: ServiceState): ServiceState =>
-  ({ ...next, employeeDirectory: next.employeeDirectory ?? current.employeeDirectory ?? [] });
+  ({ ...next, employeeDirectory: next.employeeDirectory ?? current.employeeDirectory ?? defaultEmployeeDirectory() });
 
 export const unsavedWorkingNames = (state: ServiceState, role: DirectoryRole): string[] => {
   const seen = new Set(directoryNames(state, role).map(employeeNameKey));
