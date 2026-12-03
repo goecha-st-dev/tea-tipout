@@ -1,5 +1,5 @@
 import { cents, numberOf } from './money.ts';
-import { percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
+import { percentageTipoutCents, supportRateBasisPoints, signatureRunnerTipoutCents } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 
 /** Informational ratio only. Never used to allocate or round tipout payments. */
@@ -14,7 +14,7 @@ export const tipToSalesRatio = (reportedTips: string, netSales: string): string 
 };
 
 export const runnerTipPreview = (signatureQty: string, cocktailFoodSales: string, rate = '5') => {
-  const signatureCents = numberOf(signatureQty, 'Signature tea quantity') * 30;
+  const signatureCents = signatureRunnerTipoutCents(numberOf(signatureQty, 'Signature tea quantity'));
   const cocktailFoodCents = percentageTipoutCents(cents(cocktailFoodSales, 'Cocktail food sales'), supportRateBasisPoints(rate));
   return { signatureCents, cocktailFoodCents, totalCents: signatureCents + cocktailFoodCents };
 };
@@ -52,7 +52,7 @@ export const checkoutTotals = (server: Pick<ServerSettlement, 'reportedCents' | 
 export const effectiveSupportRate = (
   role: Role, actualCents: number, eligibleBaseCents: number, signatureQty = 0,
 ): string => {
-  const fixedCents = role === 'runner' ? signatureQty * 30 : 0;
+  const fixedCents = role === 'runner' ? signatureRunnerTipoutCents(signatureQty) : 0;
   const variableCents = actualCents - fixedCents;
   if (![actualCents, eligibleBaseCents, signatureQty].every(Number.isSafeInteger) ||
       actualCents < 0 || eligibleBaseCents < 0 || signatureQty < 0 || variableCents < 0) {

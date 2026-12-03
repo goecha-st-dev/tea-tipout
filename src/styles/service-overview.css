@@ -237,3 +237,9 @@
 @media print {
   .service-actions { display: none !important; }
 }
+
+/* High-contrast changing amounts, with the same metric component on every page. */
+.service-totals-grid .metric span { color: var(--tea-ink); font-size: .86rem; font-weight: 700; }
+.service-totals-grid .metric strong { font-size: clamp(1.28rem, 4.5vw, 1.75rem); font-weight: 800; }
+.service-totals-grid .metric-detail { font-size: .84rem; line-height: 1.3; color: var(--tea-ink); }
+.service-totals-grid > .metric.featured { background: color-mix(in srgb, var(--tea-accent) 6%, var(--tea-panel)); }

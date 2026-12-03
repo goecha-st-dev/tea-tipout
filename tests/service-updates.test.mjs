@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState } from '../src/lib/defaults.ts';
-import { withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee } from '../src/lib/service-updates.ts';
+import { withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, employeePayoutRate } from '../src/lib/service-updates.ts';
 import { newSupport } from '../src/lib/defaults.ts';
 import { normalizeState } from '../src/lib/storage.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
@@ -148,4 +148,73 @@ test('manual payout clearing restores calculated role payout and effective perce
     calculateSettlement(restored).totals.supportCents,
     original.totals.supportCents,
   );
+});
+
+test('checking equal pay immediately synchronizes existing manual payouts', () => {
+  const state = demoState();
+  const runners = state.support.filter(person => person.role === 'runner');
+  const first = updateSupportEmployee(state, runners[0].id, { override: '15.00' });
+  const second = updateSupportEmployee(first, runners[1].id, { override: '20.00' });
+  const equal = withKeepEqual(second, 'runner', true);
+  assert.deepEqual(equal.support.filter(person => person.role === 'runner').map(person => person.override), ['15.00', '15.00']);
+  assert.deepEqual(calculateSettlement(equal).employees.filter(person => person.role === 'runner').map(person => person.actualCents), [1500, 1500]);
+  const edited = updateSupportEmployee(equal, runners[1].id, { override: '18.00' });
+  assert.deepEqual(calculateSettlement(edited).employees.filter(person => person.role === 'runner').map(person => person.actualCents), [1800, 1800]);
+});
+
+test('manual payouts drive the visible rate; editing or resetting the rate restores formula payouts', () => {
+  const state = withKeepEqual(demoState(), 'runner', true);
+  const runner = state.support.find(person => person.role === 'runner');
+  const manual = updateSupportEmployee(state, runner.id, { override: '15.00' });
+  const result = calculateSettlement(manual);
+  const actual = result.employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0);
+  const rate = effectiveSupportRate('runner', actual, result.totals.foodCents, result.totals.signatureQty);
+  assert.equal(displayedSupportRate(manual, 'runner', '5', rate), '6.90');
+  const changed = withSupportRate(manual, 'runner', '7');
+  assert.ok(changed.support.filter(person => person.role === 'runner').every(person => person.override === ''));
+  assert.equal(displayedSupportRate(changed, 'runner', '7', rate), '7');
+  assert.equal(calculateSettlement(changed).employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0), 3020);
+  const reset = withoutSupportRate(manual, 'runner');
+  assert.equal(calculateSettlement(reset).employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0), 2620);
+  assert.equal(manual.support.find(person => person.id === runner.id).override, '15.00');
+});
+
+test('employee payout percentages use actual amounts and net sales, with safe zero sales', () => {
+  assert.equal(employeePayoutRate(2500, 100000), '2.50%');
+  assert.equal(employeePayoutRate(3000, 100000), '3.00%');
+  assert.equal(employeePayoutRate(0, 100000), '0.00%');
+  assert.equal(employeePayoutRate(100, 0), '—');
+});
+
+test('applying rates in bulk is atomic and leaves untouched roles alone', () => {
+  const original = demoState();
+  const busser = original.support.find(person => person.role === 'busser');
+  const host = original.support.find(person => person.role === 'host');
+  const edited = updateSupportEmployee(updateSupportEmployee(original, busser.id, { override: '25.00' }), host.id, { override: '15.00' });
+  const applied = applySupportRates(edited, { busser: '3', runner: '7' });
+  assert.equal(applied.supportRateOverrides.busser, '3');
+  assert.equal(applied.supportRateOverrides.runner, '7');
+  assert.equal(applied.support.find(person => person.id === busser.id).override, '');
+  assert.equal(applied.support.find(person => person.id === host.id).override, '15.00');
+  assert.equal(calculateSettlement(applied).totals.busserPoolCents, 5400);
+  assert.equal(applySupportRates(edited, { busser: '3', runner: 'invalid' }), edited);
+});
+
+test('shared role rate controls retain runner fixed tipout and independent host sales rate', () => {
+  const state = demoState();
+  state.support.push(newSupport('host', 'Host 2'));
+  const base = calculateSettlement(state);
+  assert.equal(base.totals.runnerPoolCents, 2620);
+  assert.equal(base.totals.hostPoolCents, 1800);
+  const changed = applySupportRates(state, { runner: '6', host: '2' });
+  const result = calculateSettlement(changed);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.runnerPoolCents, 2820); // 54 x $0.30 + 6% of $200
+  assert.deepEqual(result.employees.filter(p => p.role === 'runner').map(p => p.actualCents), [1410, 1410]);
+  assert.equal(result.totals.hostPoolCents, 3600); // 2% of $1,800
+  assert.deepEqual(result.employees.filter(p => p.role === 'host').map(p => p.actualCents), [1800, 1800]);
+  assert.equal(result.totals.busserPoolCents, base.totals.busserPoolCents);
+  assert.equal(result.totals.bartenderPoolCents, base.totals.bartenderPoolCents);
+  assert.equal(effectiveSupportRate('runner', 2820, result.totals.foodCents, result.totals.signatureQty), '6.00%');
+  assert.equal(effectiveSupportRate('host', 3600, result.totals.salesCents), '2.00%');
 });

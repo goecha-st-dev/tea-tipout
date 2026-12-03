@@ -16,10 +16,10 @@ export const OVERVIEW_METRICS: ReadonlyArray<{
   label: string;
   featured?: boolean;
 }> = [
-  { key: 'salesCents', label: 'Total server sales' },
-  { key: 'tipsCents', label: 'Reported tips' },
-  { key: 'supportCents', label: 'Support paid' },
-  { key: 'serverPoolCents', label: 'Take-home pool', featured: true },
+  { key: 'salesCents', label: 'Total sales' },
+  { key: 'tipsCents', label: 'Card tips' },
+  { key: 'supportCents', label: 'Support payouts', featured: true },
+  { key: 'serverPoolCents', label: 'Server take-home', featured: true },
 ];
 
 export const REPORT_FIELD_GROUPS = [

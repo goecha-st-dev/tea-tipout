@@ -1,13 +1,50 @@
+import { supportRateBasisPoints } from './support-rates.ts';
+
+/** Employee's actual dollars divided by the role's eligible sales base. */
+export const employeePayoutRate = (actualCents: number, baseCents: number): string =>
+  baseCents > 0 && Number.isSafeInteger(actualCents) && Number.isSafeInteger(baseCents) && actualCents >= 0
+    ? ((actualCents / baseCents) * 100).toFixed(2) + '%'
+    : '—';
+
+export const isApplicableSupportRate = (value: string): boolean => {
+  try { supportRateBasisPoints(value); return true; }
+  catch { return false; }
+};
+
+/** Clear manual payouts only for the role whose rate was explicitly edited. */
+const clearRoleOverrides = (state: ServiceState, role: Role): SupportEmployee[] =>
+  state.support.some(person => person.role === role && person.override.trim() !== '')
+    ? state.support.map(person => person.role === role ? { ...person, override: '' } : person)
+    : state.support;
+
+/** Manual payout edits drive the displayed rate without rounding stored money. */
+export const displayedSupportRate = (
+  state: ServiceState, role: Role, configuredRate: string, effectiveRate: string,
+): string => state.support.some(person => person.role === role && person.override.trim() !== '') &&
+  /^\d+(?:\.\d{1,2})?%$/.test(effectiveRate)
+  ? effectiveRate.slice(0, -1)
+  : configuredRate;
+
 /** Pure updates shared by Support and Settings, with no duplicate rate logic. */
 export const withSupportRate = (state: ServiceState, role: Role, value: string): ServiceState => ({
   ...state,
   supportRateOverrides: { ...state.supportRateOverrides, [role]: value },
+  support: clearRoleOverrides(state, role),
 });
+
+/** Apply only explicitly supplied rates, atomically; invalid drafts change nothing. */
+export const applySupportRates = (
+  state: ServiceState, rates: Partial<Record<Role, string>>,
+): ServiceState => {
+  const entries = Object.entries(rates) as [Role, string][];
+  if (!entries.every(([, rate]) => isApplicableSupportRate(rate))) return state;
+  return entries.reduce((current, [role, rate]) => withSupportRate(current, role, rate), state);
+};
 
 export const withoutSupportRate = (state: ServiceState, role: Role): ServiceState => {
   const supportRateOverrides = { ...state.supportRateOverrides };
   delete supportRateOverrides[role];
-  return { ...state, supportRateOverrides };
+  return { ...state, supportRateOverrides, support: clearRoleOverrides(state, role) };
 };
 
 /** Matching manual payouts are replicated inside a role, never across roles. */
@@ -30,13 +67,22 @@ export const updateSupportEmployee = (
   };
 };
 
-export const withKeepEqual = (state: ServiceState, role: Role, enabled: boolean): ServiceState => ({
-  ...state,
-  supportKeepEqual: { ...state.supportKeepEqual, [role]: enabled },
-  supportSplitByHours: enabled
-    ? { ...state.supportSplitByHours, [role]: false }
-    : state.supportSplitByHours,
-});
+export const withKeepEqual = (state: ServiceState, role: Role, enabled: boolean): ServiceState => {
+  // Use the first existing manual amount, if any; otherwise keep the calculated split.
+  const shared = enabled
+    ? state.support.find(person => person.role === role && person.override.trim() !== '')?.override
+    : undefined;
+  return {
+    ...state,
+    supportKeepEqual: { ...state.supportKeepEqual, [role]: enabled },
+    supportSplitByHours: enabled
+      ? { ...state.supportSplitByHours, [role]: false }
+      : state.supportSplitByHours,
+    support: shared === undefined ? state.support : state.support.map(person =>
+      person.role === role ? { ...person, override: shared } : person
+    ),
+  };
+};
 
 export const withSplitByHours = (state: ServiceState, role: Role, enabled: boolean): ServiceState => ({
   ...state,
