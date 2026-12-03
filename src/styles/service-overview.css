@@ -78,6 +78,7 @@
 }
 
 /* Put the editable date in the header, not in a full-width form row. */
+.site-header { flex-wrap: wrap; }
 .site-header .header-actions {
   align-items: flex-end;
   justify-content: flex-end;
