@@ -253,3 +253,43 @@
   .settlement-payout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .settlement-grid-heading small, .settlement-instruction { display: none !important; }
 }
+
+/* Readable checkout comparisons without expanding every receipt. */
+.settlement-server-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+  margin-top: .25rem;
+}
+.settlement-server-figures > span { min-width: 0; display: grid; gap: .17rem; }
+.settlement-server-figures small {
+  color: var(--tea-muted);
+  font-size: .69rem;
+  line-height: 1.2;
+}
+.settlement-server-figures strong {
+  color: var(--tea-ink);
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.settlement-server-summary {
+  display: flex;
+  flex-direction: row;
+  align-items: end;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-top: .15rem;
+  padding-top: .6rem;
+  border-top: 1px solid var(--tea-outline);
+}
+.settlement-server-summary .ui-button {
+  flex: 0 0 auto;
+}
+@media (max-width: 375px) {
+  .settlement-server-figures { grid-template-columns: 1fr; gap: .3rem; }
+  .settlement-server-summary { align-items: stretch; flex-direction: column; }
+}
+@media print {
+  .settlement-server-summary { display: none !important; }
+}

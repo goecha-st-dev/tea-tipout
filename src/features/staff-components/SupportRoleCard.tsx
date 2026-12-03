@@ -1,7 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
-import { Field } from '@/components/ui/field';
+import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
@@ -13,6 +13,8 @@ interface SupportRoleCardProps {
   employees: SupportEmployee[];
   calculatedEmployees: CalculatedEmployee[];
   poolCents: number;
+  actualCents: number;
+  effectivePercentage: string;
   percentage: string;
   defaultPercentage: string;
   baseCents: number;
@@ -22,6 +24,8 @@ interface SupportRoleCardProps {
   onResetPercentage: () => void;
   divideByHours: boolean;
   onToggleHours: (enabled: boolean) => void;
+  keepEqual: boolean;
+  onToggleKeepEqual: (enabled: boolean) => void;
   onEdit: (id: string, changes: Partial<SupportEmployee>) => void;
   onRemove: (id: string) => void;
   onAdd: () => void;
@@ -29,9 +33,9 @@ interface SupportRoleCardProps {
 
 /** One flat rate/recipient workspace; settings share SupportRateEditor. */
 export const SupportRoleCard = ({
-  role, employees, calculatedEmployees, poolCents, percentage,
+  role, employees, calculatedEmployees, poolCents, actualCents, effectivePercentage, percentage,
   defaultPercentage, baseCents, baseLabel, hasOverride,
-  onPercentageChange, onResetPercentage, divideByHours, onToggleHours,
+  onPercentageChange, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, onAdd,
 }: SupportRoleCardProps) => {
   const calculatedById = new Map(calculatedEmployees.map(employee => [employee.id, employee]));
@@ -45,8 +49,12 @@ export const SupportRoleCard = ({
           {role === 'runner' && <small>Plus $0.30 per signature tea item</small>}
         </div>
         <div className="support-role-pool">
-          <span>Calculated pool</span>
-          <strong>{usd(poolCents)}</strong>
+          <span>Actual payout</span>
+          <strong>{usd(actualCents)}</strong>
+          <small>Effective rate: {effectivePercentage}</small>
+          {actualCents !== poolCents && (
+            <small>Standard calculation: {usd(poolCents)}</small>
+          )}
         </div>
       </div>
 
@@ -62,10 +70,16 @@ export const SupportRoleCard = ({
         />
         <div className="support-split-settings">
           <CheckboxField
+            label="Keep payouts equal"
+            checked={keepEqual}
+            onChange={event => onToggleKeepEqual(event.target.checked)}
+            hint="The next manual payout edit applies to everyone in this role."
+          />
+          <CheckboxField
             label="Divide by hours"
             checked={divideByHours}
             onChange={event => onToggleHours(event.target.checked)}
-            hint={divideByHours ? 'Weighted by eligible hours entered below.' : 'Equal payouts.'}
+            hint={divideByHours ? 'Weighted by eligible hours entered below.' : 'Calculated split is equal.'}
           />
         </div>
       </div>
@@ -75,7 +89,7 @@ export const SupportRoleCard = ({
           const calculated = calculatedById.get(employee.id);
           return (
             <div className="staff-row" key={employee.id}>
-              <Form className="staff-fields" aria-label={`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}>
+              <Form className="entry-form-grid staff-fields" aria-label={`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}>
                 <Field
                   label="Employee"
                   value={employee.name}
@@ -96,13 +110,12 @@ export const SupportRoleCard = ({
                     onChange={event => onEdit(employee.id, { eligibleHours: event.target.value })}
                   />
                 )}
-                <Field
-                  label="Manual payout ($)"
+                <MoneyField
+                  label="Manual payout"
                   value={employee.override}
-                  inputMode="decimal"
                   placeholder={calculated ? (calculated.suggestedCents / 100).toFixed(2) : '0.00'}
                   hint="Blank = calculated"
-                  onChange={event => onEdit(employee.id, { override: event.target.value })}
+                  onValueChange={value => onEdit(employee.id, { override: value })}
                 />
               </Form>
               <div className="staff-total">

@@ -45,3 +45,19 @@ export const checkoutTotals = (server: Pick<ServerSettlement, 'reportedCents' | 
   const outgoingCents = server.supportPaidCents + server.transferOutCents;
   return { outgoingCents, reportTakeHomeCents: server.reportedCents - outgoingCents };
 };
+
+/** Effective role-specific tipout rate based on actual payments, including overrides.
+ * Runner's fixed $0.30 per signature item is excluded from the percentage portion.
+ * This is display-only and never overwrites the configured role rate. */
+export const effectiveSupportRate = (
+  role: Role, actualCents: number, eligibleBaseCents: number, signatureQty = 0,
+): string => {
+  const fixedCents = role === 'runner' ? signatureQty * 30 : 0;
+  const variableCents = actualCents - fixedCents;
+  if (![actualCents, eligibleBaseCents, signatureQty].every(Number.isSafeInteger) ||
+      actualCents < 0 || eligibleBaseCents < 0 || signatureQty < 0 || variableCents < 0) {
+    return '—';
+  }
+  if (eligibleBaseCents === 0) return variableCents === 0 ? '0.0%' : '—';
+  return `${((variableCents / eligibleBaseCents) * 100).toFixed(2)}%`;
+};

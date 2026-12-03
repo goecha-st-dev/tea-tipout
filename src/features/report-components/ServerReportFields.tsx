@@ -1,5 +1,5 @@
 import { REPORT_FIELDS, REPORT_FIELD_GROUPS } from '@/config/ui';
-import { Field } from '@/components/ui/field';
+import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 
 interface ServerReportFieldsProps {
@@ -9,7 +9,7 @@ interface ServerReportFieldsProps {
   onFieldChange: (field: ServerFieldKey, value: string) => void;
 }
 
-/** One metadata-driven form, grouped by how servers read their POS reports. */
+/** Metadata-driven POS and tea sections using the same shared field components. */
 export function ServerReportFields({
   server, index, splitByHours, onFieldChange,
 }: ServerReportFieldsProps) {
@@ -18,21 +18,30 @@ export function ServerReportFields({
       {REPORT_FIELD_GROUPS.map(group => (
         <section key={group.id} className="report-field-section">
           <h3 className="report-section-title">{group.label}</h3>
-          <div className="report-fields-grid">
+          <div className="entry-form-grid report-fields-grid">
             {REPORT_FIELDS
               .filter(field => field.group === group.id && (field.key !== 'hours' || splitByHours))
-              .map(({ key, label, inputMode, placeholder, adornment }) => (
-                <Field
-                  key={key}
-                  className={key === 'name' ? 'report-field-name' : undefined}
-                  label={label}
-                  value={server[key]}
-                  inputMode={inputMode}
-                  placeholder={placeholder}
-                  adornment={adornment}
-                  onChange={event => onFieldChange(key, event.target.value)}
-                />
-              ))}
+              .map(({ key, label, inputMode, placeholder, adornment }) =>
+                adornment === '$' ? (
+                  <MoneyField
+                    key={key}
+                    className="report-money-field"
+                    label={label}
+                    value={server[key] ?? ''}
+                    onValueChange={value => onFieldChange(key, value)}
+                  />
+                ) : (
+                  <Field
+                    key={key}
+                    className={key === 'name' ? 'report-field-name' : undefined}
+                    label={label}
+                    value={server[key] ?? ''}
+                    inputMode={inputMode}
+                    placeholder={placeholder}
+                    onChange={event => onFieldChange(key, event.target.value)}
+                  />
+                )
+              )}
           </div>
         </section>
       ))}

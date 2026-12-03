@@ -115,19 +115,7 @@
   border-radius: 99px;
   background: var(--tea-gold);
 }
-.report-fields-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .7rem;
-}
 .report-field-name { grid-column: 1 / -1; }
-.report-fields .field > label {
-  font-size: .77rem;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--tea-muted);
-}
-.report-fields .field :is(input, select) { min-height: 2.7rem; }
 .report-fields input:focus-visible {
   background: var(--tea-panel);
   border-color: var(--tea-accent);
@@ -362,4 +350,26 @@
   .server-board .server-card-glance, .server-next-button { display: none !important; }
   .cocktail-catalog-details { display: none; }
   .server-tip-preview { break-inside: avoid; }
+}
+
+/* Expanded report uses the shared form grid with more breathing room. */
+.server-board-item.is-active .report-field-section + .report-field-section {
+  margin-top: .25rem;
+}
+.server-board-item.is-active .report-fields-grid {
+  row-gap: .8rem;
+}
+.server-board-item.is-active .report-money-field input {
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+@media (min-width: 820px) {
+  .server-board-item.is-active .report-fields-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1180px) {
+  .server-board-item.is-active .report-fields-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

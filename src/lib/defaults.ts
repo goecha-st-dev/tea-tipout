@@ -14,7 +14,7 @@ export function newId(): string {
 export function newServer(name = ''): ServerReport {
   return {
     id: newId(), name, netSales: '', reportedTips: '', foodSales: '', cocktailFoodSales: '', liquorSales: '',
-    signatureQty: '', signatureUpgradeQty: '', signatureSales: '', hours: '', excludedSales: {}, excludedQuantities: {},
+    signatureQty: '', signatureUpgradeQty: '', caviarQty: '', signatureSales: '', hours: '', excludedSales: {}, excludedQuantities: {},
   };
 }
 export function newSupport(role: Role, name = '', outlet = ''): SupportEmployee {
@@ -29,6 +29,7 @@ export function initialState(date = localDate()): ServiceState {
     version: 6, date, handoffTime: '16:00', serverSplit: 'equal', signatureTotalSales: '',
     supportRateOverrides: {},
     supportSplitByHours: { busser: false, runner: false, bartender: false, host: false },
+    supportKeepEqual: { busser: false, runner: false, bartender: false, host: false },
     drinks: DEFAULT_DRINKS.map(x => ({ ...x })),
     servers: [],
     support: [

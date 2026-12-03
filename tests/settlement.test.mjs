@@ -44,6 +44,21 @@ test('sample: formulas, whole support payments and equal server take-home', () =
     assert.equal(total(payments.map(a => a.cents)), emp.actualCents);
   }
 });
+test('caviar service quantities accumulate without inventing a tipout rate', () => {
+  const state = demoState();
+  const baseline = calculateSettlement(state);
+  state.servers[0].caviarQty = '2';
+  state.servers[1].caviarQty = '3';
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.totals.caviarQty, 5);
+  assert.equal(result.totals.runnerPoolCents, baseline.totals.runnerPoolCents);
+  assert.equal(result.totals.supportCents, baseline.totals.supportCents);
+  assert.ok(settlementCsv(state, result).includes('Caviar service quantity'));
+  state.servers[0].caviarQty = '1.5';
+  assert.ok(calculateSettlement(state).errors.some(error => error.includes('caviar service quantity') && error.includes('whole number')));
+});
+
 test('top service totals use summed POS net sales without double-counting sales categories', () => {
   const state = demoState();
   const original = calculateSettlement(state);

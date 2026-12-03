@@ -29,7 +29,10 @@ export function ServerSettlementCard({
       <CardHeader>
         <div className="settlement-server-identity">
           <CardTitle>{server.name}</CardTitle>
-          <small>Card tips {usd(server.reportedCents)} · Support {usd(server.supportPaidCents)}</small>
+          <div className="settlement-server-figures" aria-label="Reported tips and support paid">
+            <span><small>Card tips</small><strong>{usd(server.reportedCents)}</strong></span>
+            <span><small>Support paid</small><strong>{usd(server.supportPaidCents)}</strong></span>
+          </div>
         </div>
         <div className="settlement-server-summary">
           <div><small>Final take-home</small><strong>{usd(server.takeHomeCents)}</strong></div>

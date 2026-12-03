@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
+import { effectiveSupportRate } from '@/lib/analytics';
 import { standardSupportRate } from '@/lib/support-rates';
-import { withSupportRate, withoutSupportRate } from '@/lib/service-updates';
+import { withSupportRate, withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee } from '@/lib/service-updates';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
 import './staff-components/staff-components.css';
 
@@ -25,12 +26,7 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
     ROLE_ORDER.find(role => state.support.some(person => person.role === role)) ?? 'busser'
   );
   const edit = (id: string, changes: Partial<SupportEmployee>) => {
-    onChange({
-      ...state,
-      support: state.support.map(person =>
-        person.id === id ? { ...person, ...changes } : person
-      ),
-    });
+    onChange(updateSupportEmployee(state, id, changes));
   };
 
   const busserCount = state.support.filter(employee => employee.role === 'busser').length;
@@ -41,6 +37,11 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
     bartender: { cents: result.totals.eligibleLiquorCents, label: 'Eligible liquor sales' },
     host: { cents: result.totals.salesCents, label: 'Net sales' },
   };
+
+  const actualByRole = Object.fromEntries(ROLE_ORDER.map(role => [
+    role, result.employees.filter(employee => employee.role === role)
+      .reduce((sum, employee) => sum + employee.actualCents, 0),
+  ])) as Record<Role, number>;
 
   const poolByRole: Record<Role, number> = {
     busser: result.totals.busserPoolCents,
@@ -62,8 +63,8 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
             onClick={() => setSelectedRole(role)}
           >
             <span>{SHORT_ROLE[role]}</span>
-            <strong>{usd(poolByRole[role])}</strong>
-            <small>{state.support.filter(person => person.role === role).length} staff</small>
+            <strong>{usd(actualByRole[role])}</strong>
+            <small>{effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.signatureQty)} effective</small>
           </button>
         ))}
       </nav>
@@ -81,6 +82,8 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
               employees={state.support.filter(person => person.role === role)}
               calculatedEmployees={result.employees}
               poolCents={poolByRole[role]}
+              actualCents={actualByRole[role]}
+              effectivePercentage={effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.signatureQty)}
               percentage={state.supportRateOverrides[role] ?? standardSupportRate(role, busserCount)}
               defaultPercentage={standardSupportRate(role, busserCount)}
               baseCents={baseByRole[role].cents}
@@ -89,19 +92,17 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
               onPercentageChange={percentage => onChange(withSupportRate(state, role, percentage))}
               onResetPercentage={() => onChange(withoutSupportRate(state, role))}
               divideByHours={state.supportSplitByHours[role]}
-              onToggleHours={enabled => onChange({
-                ...state,
-                supportSplitByHours: { ...state.supportSplitByHours, [role]: enabled },
-              })}
+              onToggleHours={enabled => onChange(withSplitByHours(state, role, enabled))}
+              keepEqual={state.supportKeepEqual?.[role] ?? false}
+              onToggleKeepEqual={enabled => onChange(withKeepEqual(state, role, enabled))}
               onEdit={edit}
               onRemove={id => onChange({
                 ...state,
                 support: state.support.filter(person => person.id !== id),
               })}
-              onAdd={() => onChange({
-                ...state,
-                support: [...state.support, newSupport(role, '', role === 'bartender' ? 'Churchill' : '')],
-              })}
+              onAdd={() => onChange(addSupportEmployee(
+                state, newSupport(role, '', role === 'bartender' ? 'Churchill' : '')
+              ))}
             />
           </WorkspaceGridItem>
         ))}

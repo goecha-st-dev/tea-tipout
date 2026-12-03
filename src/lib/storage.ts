@@ -1,5 +1,5 @@
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
-import { checkoutTotals } from './analytics.ts';
+import { checkoutTotals, effectiveSupportRate } from './analytics.ts';
 import { cents } from './money.ts';
 import { activeSupportRate, formattedRate } from './support-rates.ts';
 import type { calculateSettlement } from './settlement.ts';
@@ -74,7 +74,8 @@ const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: bo
     isStringMap(value.excludedSales) &&
     (legacy || isStringMap(value.excludedQuantities)) &&
     (!requireCocktailFood || typeof value.cocktailFoodSales === 'string') &&
-    (!requireSignatureUpgrade || typeof value.signatureUpgradeQty === 'string');
+    (!requireSignatureUpgrade || typeof value.signatureUpgradeQty === 'string') &&
+    (value.caviarQty === undefined || typeof value.caviarQty === 'string');
 };
 
 const isSupportEmployee = (value: unknown): boolean =>
@@ -107,6 +108,11 @@ const isSplitConfiguration = (value: unknown): value is Record<Role, boolean> =>
   isRecord(value) &&
   ['busser', 'runner', 'bartender', 'host'].every(role => typeof value[role] === 'boolean');
 
+const isKeepEqual = (value: unknown): boolean =>
+  value === undefined || (isRecord(value) &&
+    Object.entries(value).every(([role, enabled]) =>
+      ['busser', 'runner', 'bartender', 'host'].includes(role) && typeof enabled === 'boolean'));
+
 const isRateOverrides = (value: unknown): value is Partial<Record<Role, string>> =>
   isRecord(value) && Object.entries(value).every(([role, rate]) =>
     ['busser', 'runner', 'bartender', 'host'].includes(role) && typeof rate === 'string');
@@ -117,7 +123,8 @@ export const validState = (value: unknown): value is ServiceState =>
   typeof value.signatureTotalSales === 'string' &&
   validShape(value, false, true, true) &&
   isSplitConfiguration(value.supportSplitByHours) &&
-  isRateOverrides(value.supportRateOverrides);
+  isRateOverrides(value.supportRateOverrides) &&
+  isKeepEqual(value.supportKeepEqual);
 
 /** Derive the old 5%-eligible food base without treating full food sales as cocktail food sales. */
 const legacyCocktailFoodSales = (server: Record<string, unknown>): string => {
@@ -157,7 +164,17 @@ const preserveSupportDistribution = (staff: SupportEmployee[]): Record<Role, boo
 
 /** Upgrade saved v1-v5 services, history and backups while retaining historical sales. */
 export const normalizeState = (value: unknown): ServiceState | null => {
-  if (validState(value)) return value;
+  if (validState(value)) {
+    const defaults = initialState(value.date).supportKeepEqual ?? {};
+    return {
+      ...value,
+      supportKeepEqual: { ...defaults, ...value.supportKeepEqual },
+      servers: value.servers.map(server => ({
+        ...server,
+        caviarQty: server.caviarQty ?? '',
+      })),
+    };
+  }
   if (!isRecord(value)) return null;
 
   let oldV5: Record<string, unknown>;
@@ -228,11 +245,13 @@ export const normalizeState = (value: unknown): ServiceState | null => {
   const upgraded = {
     ...oldV5,
     version: 6,
+    supportKeepEqual: { busser: false, runner: false, bartender: false, host: false },
     signaturePrice: '',
     signatureUpgradePrice: '',
     servers: (oldV5.servers as Array<Record<string, unknown>>).map(server => ({
       ...server,
       signatureUpgradeQty: '',
+      caviarQty: '',
     })),
   };
   return validState(upgraded) ? upgraded : null;
@@ -373,12 +392,19 @@ export const settlementCsv = (
     host: totals.hostPoolCents,
   };
   const roles: Role[] = ['busser', 'runner', 'bartender', 'host'];
+  const eligibleSalesByRole: Record<Role, number> = {
+    busser: totals.salesCents,
+    runner: totals.foodCents,
+    bartender: totals.eligibleLiquorCents,
+    host: totals.salesCents,
+  };
   const summaryRows: CsvRow[] = [
     ...(['busser', 'runner', 'bartender', 'host'] as Role[]).map(role =>
       [state.date, 'ALL SERVERS', `${role} tipout rate`, '', '', '', rates[role]] as CsvRow),
     [state.date, 'ALL SERVERS', 'Signature tea quantity', '', '', totals.signatureQty],
     [state.date, 'ALL SERVERS', 'Standard signature item quantity', '', '', totals.signatureStandardQty],
     [state.date, 'ALL SERVERS', 'Upgraded signature item quantity', '', '', totals.signatureUpgradeQty],
+    [state.date, 'ALL SERVERS', 'Caviar service quantity', '', '', totals.caviarQty],
     [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.signatureQty, '0.30 per item'],
     [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), '', rates.runner],
@@ -393,6 +419,8 @@ export const settlementCsv = (
       return [
         [state.date, 'ALL SERVERS', `Calculated ${role} support tipout`, '', formatCents(roleCalculated[role])],
         [state.date, 'ALL SERVERS', `Actual ${role} support tipout`, '', formatCents(actual)],
+        [state.date, 'ALL SERVERS', `Effective ${role} percentage after overrides`, '', '', '',
+          effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.signatureQty)],
       ];
     }),
     [state.date, 'ALL SERVERS', 'Total net sales (all servers)', '', formatCents(totals.salesCents)],

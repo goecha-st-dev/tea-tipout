@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { supportToServerTipsRatio } from '@/lib/analytics';
+import { effectiveSupportRate, supportToServerTipsRatio } from '@/lib/analytics';
 import { roleName, ROLE_ORDER } from '@/lib/defaults';
 import { usd } from '@/lib/money';
 import { activeSupportRate, formattedRate } from '@/lib/support-rates';
@@ -32,6 +32,12 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
     host: t.hostPoolCents,
   };
 
+  const baseByRole: Record<Role, number> = {
+    busser: t.salesCents,
+    runner: t.foodCents,
+    bartender: t.eligibleLiquorCents,
+    host: t.salesCents,
+  };
   const busserCount = state.support.filter(person => person.role === 'busser').length;
   const roleFormula: Record<Role, string> = {
     busser: `${rate('busser')} of net sales (default: ${busserCount + 1}%)`,
@@ -58,6 +64,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                 <div className="daily-quantity"><span>Total signature items</span><strong>{t.signatureQty}</strong></div>
                 <div className="daily-quantity"><span>Standard</span><strong>{t.signatureStandardQty}</strong></div>
                 <div className="daily-quantity"><span>Upgraded</span><strong>{t.signatureUpgradeQty}</strong></div>
+                <div className="daily-quantity"><span>Caviar service</span><strong>{t.caviarQty}</strong></div>
               </div>
               <div className="daily-total-lines">
                 <div className="daily-total-emphasis">
@@ -114,6 +121,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                     <div role="cell" className="daily-support-role">
                       <strong>{roleName[role]}</strong>
                       <small>{roleFormula[role]}</small>
+                      <small>Actual effective: {effectiveSupportRate(role, actualByRole[role], baseByRole[role], t.signatureQty)}</small>
                     </div>
                     <strong role="cell">{usd(poolByRole[role])}</strong>
                     <strong role="cell">{usd(actualByRole[role])}</strong>
@@ -126,7 +134,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                 </div>
               </div>
               <p className="daily-footnote">
-                Actual amounts reflect manual support overrides. Differences from calculated amounts are intentional only if reviewed.
+                Actual amounts and effective percentages reflect manual support overrides. The configured rates remain unchanged.
               </p>
               <div className="daily-total-lines daily-settlement-lines">
                 <div><span>Total net sales (all servers)</span><strong>{usd(t.salesCents)}</strong></div>
