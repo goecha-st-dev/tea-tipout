@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import { Download, Ellipsis, FileUp, RotateCcw } from 'lucide-react';
 import { BeeMotif } from '@/components/TeaMotif';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,17 @@ interface WorkflowHeaderProps {
 export const WorkflowHeader = ({
   serviceDate, onDateChange, onNewService, onBackup, onImport,
 }: WorkflowHeaderProps) => {
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const closeWhenOutside = (event: PointerEvent) => {
+      if (menuRef.current?.open && !menuRef.current.contains(event.target as Node)) {
+        menuRef.current.open = false;
+      }
+    };
+    document.addEventListener('pointerdown', closeWhenOutside);
+    return () => document.removeEventListener('pointerdown', closeWhenOutside);
+  }, []);
+
   const runAction = (action: () => void) => (event: MouseEvent<HTMLButtonElement>) => {
     event.currentTarget.closest('details')?.removeAttribute('open');
     action();
@@ -36,7 +47,7 @@ export const WorkflowHeader = ({
           value={serviceDate}
           onChange={event => onDateChange(event.target.value)}
         />
-        <details className="service-actions">
+        <details className="service-actions" ref={menuRef}>
           <summary aria-label="More service actions">
             <Ellipsis size={19} aria-hidden="true" />
             <span>More</span>
