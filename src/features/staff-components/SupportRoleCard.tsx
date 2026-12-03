@@ -24,6 +24,8 @@ interface SupportRoleCardProps {
   onResetPercentage: () => void;
   divideByHours: boolean;
   onToggleHours: (enabled: boolean) => void;
+  keepEqual: boolean;
+  onToggleKeepEqual: (enabled: boolean) => void;
   onEdit: (id: string, changes: Partial<SupportEmployee>) => void;
   onRemove: (id: string) => void;
   onAdd: () => void;
@@ -33,7 +35,7 @@ interface SupportRoleCardProps {
 export const SupportRoleCard = ({
   role, employees, calculatedEmployees, poolCents, actualCents, effectivePercentage, percentage,
   defaultPercentage, baseCents, baseLabel, hasOverride,
-  onPercentageChange, onResetPercentage, divideByHours, onToggleHours,
+  onPercentageChange, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, onAdd,
 }: SupportRoleCardProps) => {
   const calculatedById = new Map(calculatedEmployees.map(employee => [employee.id, employee]));
@@ -68,10 +70,16 @@ export const SupportRoleCard = ({
         />
         <div className="support-split-settings">
           <CheckboxField
+            label="Keep payouts equal"
+            checked={keepEqual}
+            onChange={event => onToggleKeepEqual(event.target.checked)}
+            hint="The next manual payout edit applies to everyone in this role."
+          />
+          <CheckboxField
             label="Divide by hours"
             checked={divideByHours}
             onChange={event => onToggleHours(event.target.checked)}
-            hint={divideByHours ? 'Weighted by eligible hours entered below.' : 'Equal payouts.'}
+            hint={divideByHours ? 'Weighted by eligible hours entered below.' : 'Calculated split is equal.'}
           />
         </div>
       </div>
