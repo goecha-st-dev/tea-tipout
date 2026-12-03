@@ -99,7 +99,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
         <div className="server-board-heading">
           <div>
             <h2>Server reports</h2>
-            <p>Cards follow tipout order. Select a server to edit its report.</p>
+            <p>{state.servers.length ? 'Select a server to expand its report.' : 'Start with your first server.'}</p>
           </div>
           <div className="server-board-controls">
             <span className="server-board-count">{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</span>
@@ -130,7 +130,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
                 server={server}
                 index={index}
                 drinks={state.drinks}
-                canRemove={true}
+                canRemove
                 expanded={server.id === activeServerId}
                 onToggle={() => selectServer(server.id)}
                 onNext={state.servers[index + 1]
@@ -153,24 +153,29 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
         </div>
       </section>
 
-      {state.servers.length > 0 && <details className="cocktail-catalog-details">
-              <summary>
-                <span>
-                  <strong className="cocktail-section-title"><Martini size={17} aria-hidden="true" /> Excluded cocktails</strong>
-                  <small>{state.drinks.length} drinks. Edit names and unit prices.</small>
-                </span>
-                <ChevronDown size={18} aria-hidden="true" />
-              </summary>
-              <CocktailCatalog
-                drinks={state.drinks}
-                onEdit={editCocktail}
-                onRemove={removeCocktail}
-                onAdd={() => onChange({
-                  ...state,
-                  drinks: [...state.drinks, { id: newId(), name: '', price: '' }],
-                })}
-              />
-            </details>}
+      {state.servers.length > 0 && (
+        <details className="cocktail-catalog-details">
+          <summary>
+            <span>
+              <strong className="cocktail-section-title">
+                <Martini size={24} strokeWidth={1.65} aria-hidden="true" />
+                Excluded cocktails
+              </strong>
+              <small>{state.drinks.length} drinks. Edit names and unit prices.</small>
+            </span>
+            <ChevronDown size={18} aria-hidden="true" />
+          </summary>
+          <CocktailCatalog
+            drinks={state.drinks}
+            onEdit={editCocktail}
+            onRemove={removeCocktail}
+            onAdd={() => onChange({
+              ...state,
+              drinks: [...state.drinks, { id: newId(), name: '', price: '' }],
+            })}
+          />
+        </details>
+      )}
     </div>
   );
 };
