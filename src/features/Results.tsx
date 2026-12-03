@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ServiceTotals } from './settlement-components/ServiceTotals';
 import { ServerSettlementCard } from './settlement-components/ServerSettlementCard';
 import { SettlementLine } from './settlement-components/SettlementLine';
+import { SupportPayoutChecklist } from './settlement-components/SupportPayoutChecklist';
 import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
 import './settlement-components/service-totals.css';
 
@@ -153,21 +154,11 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
 
       <WorkspaceDisclosure
         title="Support payout checklist"
-        description={`${result.assignments.length} assigned payments · ${usd(result.totals.supportCents)} total`}
+        description={`${new Set(result.assignments.map(a => a.employeeId)).size} support · ${result.assignments.length} payments · ${usd(result.totals.supportCents)} total`}
         open={showPayouts}
         onToggle={() => setShowPayouts(open => !open)}
       >
-        <div className="settlement-payout-grid">
-          {result.assignments.map(assignment => (
-            <div key={`${assignment.employeeId}-${assignment.serverId}`} className="settlement-payout">
-              <div>
-                <strong>{assignment.employeeName}</strong>
-                <small>{assignment.role} · paid by {assignment.serverName}</small>
-              </div>
-              <strong>{usd(assignment.cents)}</strong>
-            </div>
-          ))}
-        </div>
+        <SupportPayoutChecklist assignments={result.assignments} />
         <div className="settlement-payout-total summary-lines">
           <SettlementLine label="Total support paid" amountCents={result.totals.supportCents} emphasis />
         </div>
