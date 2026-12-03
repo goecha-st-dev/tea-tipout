@@ -275,6 +275,8 @@
 .cocktail-catalog-details > summary::-webkit-details-marker { display: none; }
 .cocktail-catalog-details > summary span { display: grid; gap: .15rem; min-width: 0; }
 .cocktail-catalog-details > summary strong { font-size: .9rem; color: var(--tea-ink); }
+.cocktail-section-title { display: inline-flex; align-items: center; gap: .43rem; }
+.cocktail-section-title svg { color: var(--tea-accent); flex: 0 0 auto; }
 .cocktail-catalog-details > summary small { color: var(--tea-muted); font-size: .72rem; }
 .cocktail-catalog-details > summary svg { flex-shrink: 0; transition: transform 150ms ease; }
 .cocktail-catalog-details[open] > summary svg { transform: rotate(180deg); }
