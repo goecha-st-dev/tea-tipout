@@ -5,7 +5,7 @@ import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
 import { effectiveSupportRate } from '@/lib/analytics';
 import { standardSupportRate, SIGNATURE_RUNNER_CENTS, signatureRunnerTipoutCents } from '@/lib/support-rates';
-import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, isApplicableSupportRate } from '@/lib/service-updates';
+import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, isApplicableSupportRate, runnerTeaByHours, runnerHasDifferentEligibility, withRunnerTeaHours, withRunnerTeaOnly } from '@/lib/service-updates';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
 import './staff-components/staff-components.css';
 
@@ -118,6 +118,12 @@ export const Staff = ({ state, onChange, result }: StaffProps) => {
                 onChange(current => withoutSupportRate(current, role));
                 clearRateDraft(role);
               }}
+              runnerOptions={role === 'runner' ? {
+                teaByHours: runnerTeaByHours(state),
+                equalDisabled: runnerHasDifferentEligibility(state),
+                onToggleTeaHours: enabled => onChange(current => withRunnerTeaHours(current, enabled)),
+                onToggleTeaOnly: (id, enabled) => onChange(current => withRunnerTeaOnly(current, id, enabled)),
+              } : undefined}
               divideByHours={state.supportSplitByHours[role]}
               onToggleHours={enabled => onChange(current => withSplitByHours(current, role, enabled))}
               keepEqual={state.supportKeepEqual?.[role] ?? false}

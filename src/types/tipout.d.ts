@@ -28,6 +28,8 @@ interface SupportEmployee {
   name: string;
   outlet: string;
   eligibleHours: string;
+  /** Food runners may receive the signature-item pool only. */
+  runnerTeaOnly?: boolean;
   /** Blank means calculated payout; a value including 0 means manual override. */
   override: string;
 }
@@ -42,6 +44,8 @@ interface ServiceState {
   signaturePrice?: string;
   signatureUpgradePrice?: string;
   supportSplitByHours: Record<Role, boolean>;
+  /** Separate tea distribution; absent in old services means use the legacy runner split. */
+  runnerTeaSplitByHours?: boolean;
   /** Per-role option: synchronize manual support payouts, never a new rate. */
   supportKeepEqual?: Partial<Record<Role, boolean>>;
   /** Missing or blank override uses the standard formula. */

@@ -67,7 +67,32 @@ export const updateSupportEmployee = (
   };
 };
 
+export const runnerTeaByHours = (state: ServiceState): boolean =>
+  state.runnerTeaSplitByHours ?? state.supportSplitByHours.runner;
+
+export const runnerHasDifferentEligibility = (state: ServiceState): boolean =>
+  state.support.some(person => person.role === 'runner' && person.runnerTeaOnly);
+
+export const withRunnerTeaOnly = (state: ServiceState, id: string, enabled: boolean): ServiceState => {
+  if (!state.support.some(person => person.id === id && person.role === 'runner')) return state;
+  return {
+    ...state,
+    supportKeepEqual: { ...state.supportKeepEqual, runner: false },
+    support: clearRoleOverrides(state, 'runner').map(person =>
+      person.id === id ? { ...person, runnerTeaOnly: enabled } : person
+    ),
+  };
+};
+
+export const withRunnerTeaHours = (state: ServiceState, enabled: boolean): ServiceState => ({
+  ...state,
+  runnerTeaSplitByHours: enabled,
+  supportKeepEqual: { ...state.supportKeepEqual, runner: false },
+  support: clearRoleOverrides(state, 'runner'),
+});
+
 export const withKeepEqual = (state: ServiceState, role: Role, enabled: boolean): ServiceState => {
+  if (role === 'runner' && enabled && runnerHasDifferentEligibility(state)) return state;
   // Use the first existing manual amount, if any; otherwise keep the calculated split.
   const shared = enabled
     ? state.support.find(person => person.role === role && person.override.trim() !== '')?.override
@@ -75,6 +100,7 @@ export const withKeepEqual = (state: ServiceState, role: Role, enabled: boolean)
   return {
     ...state,
     supportKeepEqual: { ...state.supportKeepEqual, [role]: enabled },
+    ...(role === 'runner' && enabled ? { runnerTeaSplitByHours: false } : {}),
     supportSplitByHours: enabled
       ? { ...state.supportSplitByHours, [role]: false }
       : state.supportSplitByHours,
@@ -87,6 +113,10 @@ export const withKeepEqual = (state: ServiceState, role: Role, enabled: boolean)
 export const withSplitByHours = (state: ServiceState, role: Role, enabled: boolean): ServiceState => ({
   ...state,
   supportSplitByHours: { ...state.supportSplitByHours, [role]: enabled },
+  ...(role === 'runner' ? {
+    runnerTeaSplitByHours: runnerTeaByHours(state),
+    support: clearRoleOverrides(state, 'runner'),
+  } : {}),
   supportKeepEqual: enabled
     ? { ...state.supportKeepEqual, [role]: false }
     : state.supportKeepEqual,
