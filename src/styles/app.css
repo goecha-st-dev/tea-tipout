@@ -1,54 +1,61 @@
-/* Tea Tipout presentation layer. Keep shadcn tokens in index.css. */
+/* Shared Desert Bee visual tokens; shadcn aliases consume these same values. */
 :root {
-  /* Desert Port swatches, sampled from the supplied Display P3 image and converted to sRGB. */
-  --tea-brand: #77171a;
-  --tea-brand-hover: #591014;
-  --tea-petrol: #02212c;
-  --tea-teal: #005f72;
-  --tea-turquoise: #039395;
-  --tea-seafoam: #93d1bc;
-  --tea-ivory: #f1f3de;
-  --tea-amber: #ed9a01;
-  --tea-ochre: #ca6602;
-  --tea-rust: #ba3e01;
-  --tea-red: #ac2115;
-  --tea-on-brand: #ffffff;
-  --tea-champagne: #f1f3de;
-  --tea-input-outline: #557078;
-  --tea-success: #005f72;
-  --tea-danger: #ac2115;
-  --tea-selection: #93d1bc;
-  --tea-selection-ink: #02212c;
-  --tea-selection-outline: #005f72;
-  --tea-accent: #77171a;
-  --tea-accent-hover: #591014;
-  --tea-accent-soft: #efede9;
-  --tea-gold: #795b20;
-  --tea-ink: #02212c;
-  --tea-muted: #45606a;
-  --tea-canvas: #f6f5f3;
-  --tea-metric-outline: #9c9289;
-  --tea-panel: #ffffff;
-  --tea-outline: #d3cdca;
-  --tea-shadow: 0 10px 28px rgb(2 33 44 / 8%);
+  --tea-brand: #481c20;
+  --tea-brand-hover: #291619;
+  --tea-petrol: #292c29;
+  --tea-teal: #245f56;
+  --tea-turquoise: #35776c;
+  --tea-seafoam: #b5d5c4;
+  --tea-ivory: #f4efe6;
+  --tea-amber: #b88b48;
+  --tea-ochre: #925e2b;
+  --tea-rust: #a05a3d;
+  --tea-red: #9d2825;
+  --tea-on-brand: #fffaf1;
+  --tea-champagne: #f4efe6;
+  --tea-input-outline: #807062;
+  --tea-success: #245f56;
+  --tea-danger: #9d2825;
+  --tea-selection: #e6d6b9;
+  --tea-selection-ink: #342821;
+  --tea-selection-outline: #806038;
+  --tea-accent: #481c20;
+  --tea-accent-hover: #291619;
+  --tea-accent-soft: #eee5d9;
+  --tea-gold: #79532c;
+  --tea-ink: #292321;
+  --tea-muted: #62554a;
+  --tea-canvas: #e8ddcf;
+  --tea-metric-outline: #aa9277;
+  --tea-panel: #fcf8f1;
+  --tea-outline: #cbb9a7;
+  --tea-shadow: 0 8px 24px rgb(67 43 33 / 9%);
   --tea-heading-font: 'Inter Variable', system-ui, sans-serif;
+  --tea-glass: color-mix(in srgb, var(--tea-panel) 93%, transparent);
+  --tea-sunset: #d4ad83;
+  --tea-dune: #efe4d1;
+  --tea-halo: #bb8d62;
 }
 
 .dark {
-  --tea-input-outline: #93b7bb;
-  --tea-accent: #e9d2a5;
-  --tea-accent-hover: #f6e5bb;
-  --tea-accent-soft: #20414a;
-  --tea-gold: #ed9a01;
-  --tea-ink: #f1f3de;
-  --tea-muted: #c4d5d2;
-  --tea-canvas: #02212c;
-  --tea-metric-outline: #8d9a9b;
-  --tea-panel: #113540;
-  --tea-outline: #52717a;
-  --tea-success: #93d1bc;
-  --tea-danger: #ffb58a;
-  --tea-shadow: 0 10px 28px rgb(0 0 0 / 20%);
+  --tea-input-outline: #ad9885;
+  --tea-accent: #e8c99a;
+  --tea-accent-hover: #f4dfbb;
+  --tea-accent-soft: #3c302b;
+  --tea-gold: #d5b27d;
+  --tea-ink: #f4efe6;
+  --tea-muted: #d1c2b3;
+  --tea-canvas: #211b19;
+  --tea-metric-outline: #9f8164;
+  --tea-panel: #302724;
+  --tea-outline: #68584e;
+  --tea-success: #a9d0bc;
+  --tea-danger: #ffb39c;
+  --tea-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+  --tea-glass: color-mix(in srgb, var(--tea-panel) 94%, transparent);
+  --tea-sunset: #50302a;
+  --tea-dune: #39302a;
+  --tea-halo: #503c2c;
 }
 
 body {
