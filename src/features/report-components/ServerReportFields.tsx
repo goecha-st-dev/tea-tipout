@@ -23,34 +23,7 @@ export function ServerReportFields({
             {REPORT_FIELDS
               .filter(field => field.group === group.id && (field.key !== 'hours' || splitByHours))
               .map(({ key, label, inputMode, placeholder, adornment }) =>
-                adornment === '
-                  <MoneyField
-                    key={key}
-                    className="report-money-field"
-                    label={label}
-                    value={server[key] ?? ''}
-                    onValueChange={value => onFieldChange(key, value)}
-                  />
-                ) : (
-                  <Field
-                    key={key}
-                    id={key === 'name' ? entryId('report', server.id) : undefined}
-                    className={key === 'name' ? 'report-field-name' : undefined}
-                    label={label}
-                    value={server[key] ?? ''}
-                    inputMode={inputMode}
-                    placeholder={placeholder}
-                    onChange={event => onFieldChange(key, event.target.value)}
-                  />
-                )
-              )}
-          </div>
-        </section>
-      ))}
-    </Form>
-  );
-}
- ? (
+                adornment === '$' ? (
                   <MoneyField
                     key={key}
                     className="report-money-field"
