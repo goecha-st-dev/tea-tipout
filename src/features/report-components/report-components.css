@@ -41,14 +41,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.server-board {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .7rem;
-  align-items: stretch;
-}
+
 .server-board-item { min-width: 0; scroll-margin-top: 1rem; }
-.server-board-item.is-active { grid-column: 1 / -1; }
+
 .server-board-item .ui-card {
   height: 100%;
   border: 1px solid var(--tea-outline);
@@ -353,20 +348,16 @@
 }
 @media (min-width: 641px) {
   .server-board { gap: .9rem; }
-  .server-board-item.is-active { grid-column: 1 / -1; }
+  
   .server-next-button { display: none; }
   .server-board .cocktail-quantity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .report-fields-grid { gap: .7rem .8rem; }
 }
-@media (min-width: 1080px) {
-  .server-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .server-board-item .ui-card, .cocktail-catalog-details > summary > svg { transition: none; }
 }
 @media print {
-  .server-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .server-board-item, .server-board-item.is-active { grid-column: auto !important; }
   .server-board .server-card-body { display: block !important; }
   .server-board .server-card-glance, .server-next-button { display: none !important; }
   .cocktail-catalog-details { display: none; }
