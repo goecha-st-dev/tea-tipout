@@ -1,4 +1,5 @@
 import { serverLocation, supportLocation, supportFieldId, miscFieldId, cocktailLocation, exclusionFieldId } from './validation-targets.ts';
+import { independentRunnerShares, runnerTeaQuantity, runnerTeaPool } from './runner-pools.ts';
 import { ROLE_ORDER } from './defaults.ts';
 import { roleAbsent } from './attendance.ts';
 import { miscShares } from './misc-tipouts.ts';
@@ -131,10 +132,13 @@ export function calculateSettlement(state: ServiceState): Settlement {
   }
   const eligibleLiquor = Math.max(0, liquor - excluded);
   const busserCount = state.support.filter(e => e.role === 'busser').length;
+  const runnerTeaQty = runnerTeaQuantity(state,signatureQty,caviarQty);
+  const runnerTeaPoolCents = roleAbsent(state,'runner') ? 0 : runnerTeaPool(state,signatureQty,caviarQty);
+  const runnerFoodPoolCents = roleAbsent(state,'runner') ? 0 : percentageTipoutCents(food,rateBasisPoints.runner);
   const pools: Record<Role, number> = {
     busser: busserCount ? percentageTipoutCents(sales, rateBasisPoints.busser) : 0,
     // Tea rule: $0.30 per signature item plus the selected percentage of cocktail food sales.
-    runner: roleAbsent(state, 'runner') ? 0 : signatureRunnerTipoutCents(signatureQty) + percentageTipoutCents(food, rateBasisPoints.runner),
+    runner: roleAbsent(state, 'runner') ? 0 : runnerTeaPoolCents + runnerFoodPoolCents,
     bartender: roleAbsent(state, 'bartender') ? 0 : barTipoutCents,
     host: roleAbsent(state, 'host') ? 0 : percentageTipoutCents(sales, rateBasisPoints.host),
   };
@@ -156,7 +160,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
     }
     const runnerErrors: string[] = [];
     const runnerLocations = new Map<number, ValidationLocation>();
-    const shares = role === 'runner'
+    const independent = role === 'runner' && state.runnerPoolsV2 ? independentRunnerShares(staff,runnerTeaPoolCents,runnerFoodPoolCents,state.runnerTeaSplitByHours ?? divideByHours,divideByHours,(message,person,field) => addIssue(message,person && field ? employeeLoc(person,field,field === 'teaHours' ? 'Tea hours' : field === 'foodHours' ? 'Cocktail food hours' : 'Eligibility') : supportLocation(role,'Food runners · Eligibility'))) : undefined;
+    const shares = independent ? independent.tea.map((value,index)=>value+independent.food[index]!) : role === 'runner'
       ? runnerShares(staff, signatureRunnerTipoutCents(signatureQty), percentageTipoutCents(food, rateBasisPoints.runner),
           state.runnerTeaSplitByHours ?? divideByHours, divideByHours, (value,label,person) => {
             try { return hourUnits(value,label); } catch (error) {
@@ -175,7 +180,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       if (!employee.name.trim()) addIssue(`Enter a name for each ${role} recipient.`, employeeLoc(employee,'name','Name'));
       const actual = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`, employeeLoc(employee,'payout','Payout'));
       actualByRole[role] += actual;
-      employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual });
+      employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual, ...(independent ? {runnerTeaCents:independent.tea[index]!,runnerFoodCents:independent.food[index]!} : {}) });
     }
   }
   const miscAmounts = miscShares(state.miscTipouts ?? [], sales);
@@ -236,7 +241,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       signatureQty, signatureUpgradeQty, signatureStandardQty, caviarQty,
       excludedQty, excludedCents: excluded,
       eligibleLiquorCents: eligibleLiquor, busserPoolCents: pools.busser,
-      runnerPoolCents: pools.runner, bartenderPoolCents: pools.bartender,
+      runnerPoolCents: pools.runner, runnerTeaQty, runnerTeaPoolCents, runnerFoodPoolCents, bartenderPoolCents: pools.bartender,
       hostPoolCents: pools.host, supportCents, serverPoolCents,
     },
     employees, assignments, transfers, servers: serverSettlements,

@@ -75,7 +75,7 @@ export const runnerTeaByHours = (state: ServiceState): boolean =>
   state.runnerTeaSplitByHours ?? state.supportSplitByHours.runner;
 
 export const runnerHasDifferentEligibility = (state: ServiceState): boolean =>
-  state.support.some(person => person.role === 'runner' && person.runnerTeaOnly);
+  state.support.some(person => person.role === 'runner' && (person.runnerTeaOnly || person.runnerTeaEligible === false || person.runnerFoodEligible === false));
 
 export const withRunnerTeaOnly = (state: ServiceState, id: string, enabled: boolean): ServiceState => {
   if (!state.support.some(person => person.id === id && person.role === 'runner')) return state;
@@ -137,3 +137,5 @@ export const addSupportEmployee = (state: ServiceState, employee: SupportEmploye
     support: [...state.support, { ...employee, override: shared }],
   };
 };
+
+export const withRunnerPoolEmployee = (state: ServiceState, id: string, changes: Partial<SupportEmployee>): ServiceState => ({...state, supportKeepEqual:{...state.supportKeepEqual,runner:false}, support:clearRoleOverrides(state,'runner').map(person=>person.id===id?{...person,...changes}:person)});

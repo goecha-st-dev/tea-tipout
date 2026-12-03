@@ -18,6 +18,7 @@ interface ServerReportCardProps {
   runnerAbsent?: boolean;
   bartenderAbsent?: boolean;
   runnerRate: string;
+  includeCaviar?: boolean;
   bartenderRate: string;
   onRemove: () => void;
   onFieldChange: (field: ServerFieldKey, value: string) => void;
@@ -47,6 +48,7 @@ export const ServerReportCard = ({
   onNext,
   splitByHours,
   runnerRate,
+  includeCaviar,
   bartenderRate,
   runnerAbsent,
   bartenderAbsent,
@@ -119,6 +121,7 @@ export const ServerReportCard = ({
           runnerAbsent={runnerAbsent}
           bartenderAbsent={bartenderAbsent}
           runnerRate={runnerRate}
+          includeCaviar={includeCaviar}
           bartenderRate={bartenderRate}
         />
         {onNext && (

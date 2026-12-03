@@ -53,14 +53,14 @@ function cleanService(state: ServiceState): ServiceState {
     fail('Backup contains an invalid historical pricing field.');
   }
   const { version, date, handoffTime, serverSplit, signatureTotalSales, signaturePrice, signatureUpgradePrice,
-    supportSplitByHours, supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, bartenderOutlets, bartenderOutletsManaged } = state;
+    supportSplitByHours, supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, runnerPoolsV2, bartenderOutlets, bartenderOutletsManaged } = state;
   return {
     version, date, handoffTime, serverSplit, signatureTotalSales, signaturePrice, signatureUpgradePrice,
     supportSplitByHours: {
       busser: supportSplitByHours.busser, runner: supportSplitByHours.runner,
       bartender: supportSplitByHours.bartender, host: supportSplitByHours.host,
     },
-    supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, bartenderOutlets, bartenderOutletsManaged,
+    supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, runnerPoolsV2, bartenderOutlets, bartenderOutletsManaged,
     absentRoles: state.absentRoles,
     miscTipouts: state.miscTipouts?.map(({ id, name, description, roleLabel, splitGroupId, mode, percentage, amount, quantity, unitAmount }) => ({ id, name, description, roleLabel, splitGroupId, mode, percentage, amount, quantity, unitAmount })),
     drinks: state.drinks.map(({ id, name, price }) => ({ id, name, price })),
@@ -69,8 +69,8 @@ function cleanService(state: ServiceState): ServiceState {
       id, name, netSales, reportedTips, foodSales, cocktailFoodSales, liquorSales, signatureQty,
       signatureUpgradeQty, caviarQty, signatureSales, hours, excludedSales, excludedQuantities,
     })),
-    support: state.support.map(({ id, role, name, outlet, eligibleHours, override, runnerTeaOnly }) =>
-      ({ id, role, name, outlet, eligibleHours, override, runnerTeaOnly })),
+    support: state.support.map(({ id, role, name, outlet, eligibleHours, override, runnerTeaOnly, runnerTeaEligible, runnerFoodEligible, runnerTeaHours, runnerFoodHours }) =>
+      ({ id, role, name, outlet, eligibleHours, override, runnerTeaOnly, runnerTeaEligible, runnerFoodEligible, runnerTeaHours, runnerFoodHours })),
   };
 }
 

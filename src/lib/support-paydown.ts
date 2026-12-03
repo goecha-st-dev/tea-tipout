@@ -10,7 +10,7 @@ import { directTransfers } from './transfers.ts';
  *
  * No payments are executed here. All values are integer cents.
  */
-export function allocateSupportPaydown(
+export function allocateOrderedSupportPaydown(
   servers: ReadonlyArray<{ id: string; name: string; tips: number }>,
   targets: readonly number[],
   recipients: ReadonlyArray<CalculatedEmployee>,
@@ -79,7 +79,7 @@ export function allocateSupportPaydown(
     index = second;
   }
 
-  return absorbResidualSurpluses(servers, targets, recipients, { paid, assignments });
+  return { paid, assignments };
 }
 
 type Paydown = { paid: number[]; assignments: SupportAssignment[] };
@@ -178,4 +178,9 @@ function absorbResidualSurpluses(
     currentScore = bestScore;
   }
   return current;
+}
+
+/** Ordered waterfall plus first-pass residual optimization. */
+export function allocateSupportPaydown(servers: ReadonlyArray<{id:string;name:string;tips:number}>,targets:readonly number[],recipients:ReadonlyArray<CalculatedEmployee>): Paydown {
+  return absorbResidualSurpluses(servers,targets,recipients,allocateOrderedSupportPaydown(servers,targets,recipients));
 }
