@@ -112,7 +112,8 @@ export const SupportRoleCard = ({
                 <MoneyField
                   className="staff-main-field"
                   label={`Total payout for ${employee.name || ADD_ROLE_LABELS[role]}`}
-                  value={employee.override || inputDollars(calculated?.actualCents ?? 0)}
+                  value={employee.override}
+                  calculatedValue={inputDollars(calculated?.actualCents ?? 0)}
                   onValueChange={value => onEdit(employee.id, { override: value })}
                 />
                 {role === 'bartender' && (

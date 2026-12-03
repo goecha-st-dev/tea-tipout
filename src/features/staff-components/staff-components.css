@@ -31,7 +31,8 @@
 .staff-name-cell .field { flex: 1; min-width: 0; }
 .support-role-card .staff-fields .staff-remove { flex: 0 0 auto; padding: .2rem; min-height: 2.75rem; }
 .support-role-card .staff-fields .field-control { min-width: 0; }
-.support-role-card .staff-fields .field input { padding-inline: .35rem; font-weight: 650; }
+.support-role-card .staff-fields .field input { padding-inline-end: .35rem; font-weight: 650; }
+.support-role-card .staff-fields .field-control > input:first-child { padding-inline-start: .35rem; }
 .support-add-button { justify-self: start; }
 .support-payout-footer { padding-top: .75rem; border-top: 1px solid var(--tea-outline); color: var(--tea-ink); }
 .support-payout-footer > span { font-size: .88rem; font-weight: 750; }
