@@ -37,15 +37,15 @@ test('add saved or new employees to today with fresh records and attendance', ()
   assert.deepEqual(directoryNames(removed,'busser'),[]);
 });
 
-test('directory survives service replacement and legacy backups; explicit backup restores choices', () => {
+test('directory survives service replacement and backups; imports preserve defaults and custom names', () => {
   const state = saveEmployeeName({...newServiceState('2026-12-03'),employeeDirectory:[]},'runner','Sam');
   const next = carryEmployeeDirectory(state,newServiceState('2026-12-04'));
   assert.deepEqual(directoryNames(next,'runner'),['Sam']);
   assert.deepEqual(next.support,[]);
   const backup = parseBackup(JSON.stringify(outletBackup(next,[])));
-  assert.deepEqual(backup.state.employeeDirectory,next.employeeDirectory);
-  assert.deepEqual(restoreEmployeeDirectory(state,demoState()).employeeDirectory,state.employeeDirectory);
-  assert.deepEqual(restoreEmployeeDirectory(state,{...next,employeeDirectory:[]}).employeeDirectory,[]);
+  assert.deepEqual(directoryNames(backup.state,'runner'),['Ricky','Sam']);
+  assert.deepEqual(directoryNames(restoreEmployeeDirectory(state,demoState()),'runner'),['Ricky','Sam']);
+  assert.deepEqual(directoryNames(restoreEmployeeDirectory(state,{...next,employeeDirectory:[]}), 'runner'),['Ricky','Sam']);
   assert.deepEqual(normalizeState(next).employeeDirectory,next.employeeDirectory);
 });
 
@@ -75,4 +75,24 @@ test('new service restores built-in employee names without adding attendance', (
   assert.notEqual(defaultEmployeeDirectory(),state.employeeDirectory);
   assert.deepEqual(carryEmployeeDirectory({...state,employeeDirectory:[]},newServiceState()).employeeDirectory,[]);
   assert.deepEqual(carryEmployeeDirectory(demoState(),newServiceState()).employeeDirectory,state.employeeDirectory);
+});
+
+test('older backups cannot overwrite latest defaults; keep custom names from both devices', () => {
+  const current = {...newServiceState('2026-12-03'), employeeDirectory:[{role:'server',name:'Alex'}]};
+  const old = {...newServiceState('2026-12-01'), employeeDirectory:[{role:'server',name:'alex'},{role:'host',name:'Jamie'}]};
+  const restored = restoreEmployeeDirectory(current,old);
+  assert.ok(directoryNames(restored,'server').includes('Kayla'));
+  assert.ok(directoryNames(restored,'server').includes('Mariana'));
+  assert.ok(directoryNames(restored,'server').includes('Tina'));
+  assert.ok(directoryNames(restored,'host').includes('Desi'));
+  assert.ok(directoryNames(restored,'host').includes('Jamie'));
+  assert.equal(directoryNames(restored,'server').filter(n=>n.toLowerCase()==='alex').length,1);
+  assert.deepEqual(restored.servers,old.servers);
+  assert.deepEqual(restored.support,old.support);
+  assert.equal(validEmployeeDirectory(restored.employeeDirectory),true);
+  const backup = parseBackup(JSON.stringify(outletBackup(current,[])));
+  assert.ok(directoryNames(backup.state,'server').includes('Alex'));
+  assert.ok(directoryNames(backup.state,'server').includes('Tina'));
+  const full = {...current, employeeDirectory: Array.from({length:200},(_,i)=>({role:'server',name:'Custom '+i}))};
+  assert.throws(()=>restoreEmployeeDirectory(full,old), /exceeds 200/);
 });
