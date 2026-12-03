@@ -324,3 +324,10 @@
   .settlement-server-details .sum-emphasis { padding:.65rem; background:var(--tea-accent-soft); border-radius:.4rem; border:0; }
   .server-transfer-total { border-bottom:0; background:var(--tea-canvas); border-radius:.5rem; padding:.65rem; }
 }
+
+/* Group split payments under one recipient total. */
+.settlement-payout-person { min-width: 0; border-bottom: 1px solid var(--tea-outline); break-inside: avoid; }
+.settlement-payout-person-header { border-bottom: 0; }
+.settlement-payout-breakdown { padding: 0 0 .65rem .65rem; gap: .3rem; }
+.settlement-payout-breakdown > div { font-size: .72rem; gap: .5rem; color: var(--tea-muted); }
+.settlement-payout-breakdown strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
