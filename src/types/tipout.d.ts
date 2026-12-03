@@ -1,7 +1,7 @@
 type Role = 'busser' | 'runner' | 'bartender' | 'host';
 type PayoutRole = Role | 'misc';
 type MiscTipoutMode = 'percentage' | 'fixed' | 'quantity';
-interface MiscTipout { id: string; name: string; description?: string; mode: MiscTipoutMode; percentage: string; amount: string; quantity: string; unitAmount: string }
+interface MiscTipout { id: string; name: string; description?: string; roleLabel?: string; splitGroupId?: string; mode: MiscTipoutMode; percentage: string; amount: string; quantity: string; unitAmount: string }
 type SplitMode = 'equal' | 'hours';
 
 interface DrinkPreset { id: string; name: string; price: string }

@@ -1,3 +1,4 @@
+import { validMiscGroups } from './misc-tipouts.ts';
 import { roleAbsent } from './attendance.ts';
 import { normalizeOutlets, canonicalOutlet, outletKey } from './outlets.ts';
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
@@ -123,7 +124,9 @@ const isRateOverrides = (value: unknown): value is Partial<Record<Role, string>>
 const isMiscTipout = (value: unknown): boolean => isRecord(value) &&
   ['id', 'name', 'percentage', 'amount', 'quantity', 'unitAmount'].every(key => typeof value[key] === 'string') &&
   ['percentage', 'fixed', 'quantity'].includes(String(value.mode)) &&
-  (value.description === undefined || (typeof value.description === 'string' && value.description.length <= 200 && !/[\x00-\x1f\x7f]/.test(value.description)));
+  (value.description === undefined || (typeof value.description === 'string' && value.description.length <= 200 && !/[\x00-\x1f\x7f]/.test(value.description))) &&
+  (value.roleLabel === undefined || (typeof value.roleLabel === 'string' && value.roleLabel.length <= 80 && !/[\x00-\x1f\x7f]/.test(value.roleLabel))) &&
+  (value.splitGroupId === undefined || (typeof value.splitGroupId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value.splitGroupId)));
 
 export const validState = (value: unknown): value is ServiceState =>
   isRecord(value) &&
@@ -134,7 +137,7 @@ export const validState = (value: unknown): value is ServiceState =>
   isRateOverrides(value.supportRateOverrides) &&
   isKeepEqual(value.supportKeepEqual) &&
   (value.absentRoles === undefined || (Array.isArray(value.absentRoles) && value.absentRoles.length <= 4 && value.absentRoles.every(role => ['busser', 'host', 'bartender', 'runner'].includes(String(role))))) &&
-  (value.miscTipouts === undefined || (Array.isArray(value.miscTipouts) && value.miscTipouts.length <= 50 && value.miscTipouts.every(isMiscTipout))) &&
+  (value.miscTipouts === undefined || (Array.isArray(value.miscTipouts) && value.miscTipouts.length <= 50 && value.miscTipouts.every(isMiscTipout) && validMiscGroups(value.miscTipouts as MiscTipout[]))) &&
   (value.bartenderOutletsManaged === undefined || typeof value.bartenderOutletsManaged === 'boolean') &&
   (value.bartenderOutletsManaged !== true || Array.isArray(value.bartenderOutlets)) &&
   (value.bartenderOutlets === undefined || (Array.isArray(value.bartenderOutlets) && value.bartenderOutlets.every(item => typeof item === 'string' && !!item.trim()))) &&
@@ -359,7 +362,7 @@ export const settlementCsv = (
           formatCents(-assignment.cents), '', '',
           employeeById.get(assignment.employeeId)?.role === 'bartender' ? canonicalOutlet(employeeById.get(assignment.employeeId)?.outlet ?? '') : '',
           employeeById.get(assignment.employeeId)?.role === 'bartender' ? outletKey(employeeById.get(assignment.employeeId)?.outlet ?? '') : '',
-          miscById.get(assignment.employeeId)?.description ?? '',
+          miscById.get(assignment.employeeId)?.description ?? '', miscById.get(assignment.employeeId)?.roleLabel ?? '', miscById.get(assignment.employeeId)?.splitGroupId ?? '',
         ]);
 
       const outgoing: CsvRow[] = result.transfers
@@ -447,16 +450,16 @@ export const settlementCsv = (
     ...result.employees.filter(employee => employee.role === 'misc').map(employee => {
       const item = miscById.get(employee.id);
       return [state.date, 'ALL SERVERS', 'Actual miscellaneous payout', employee.name, formatCents(employee.actualCents),
-        item?.mode === 'quantity' ? item.quantity : '', item?.mode === 'percentage' ? item.percentage + '%' : item?.mode === 'quantity' ? item.unitAmount + ' per item' : 'fixed', '', '', item?.description ?? ''] as CsvRow;
+        item?.mode === 'quantity' ? item.quantity : '', item?.mode === 'percentage' ? item.percentage + '%' : item?.mode === 'quantity' ? item.unitAmount + ' per item' : 'fixed', '', '', item?.description ?? '', item?.roleLabel ?? '', item?.splitGroupId ?? ''] as CsvRow;
     }),
     [state.date, 'ALL SERVERS', 'Total net sales (all servers)', '', formatCents(totals.salesCents)],
     [state.date, 'ALL SERVERS', 'Total reported card tips before support tipout', '', formatCents(totals.tipsCents)],
     [state.date, 'ALL SERVERS', 'Actual support tipout', '', formatCents(totals.supportCents)],
     [state.date, 'ALL SERVERS', 'Server take-home after support', '', formatCents(totals.serverPoolCents)],
   ];
-  rows[0] = ['Date', 'Server', 'Entry', 'Recipient', 'Amount ($)', 'Quantity', 'Rate', 'Outlet', 'Outlet key', 'Description'];
+  rows[0] = ['Date', 'Server', 'Entry', 'Recipient', 'Amount ($)', 'Quantity', 'Rate', 'Outlet', 'Outlet key', 'Description', 'Misc role', 'Misc split group'];
   rows.push(...summaryRows);
   return rows
-    .map(row => [...row, ...Array(Math.max(0, 10 - row.length)).fill('')].map(escapeCsvCell).join(','))
+    .map(row => [...row, ...Array(Math.max(0, 12 - row.length)).fill('')].map(escapeCsvCell).join(','))
     .join('\r\n');
 };

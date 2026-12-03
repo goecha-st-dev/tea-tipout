@@ -1,3 +1,4 @@
+import { miscShares } from './misc-tipouts.ts';
 import { roleAbsent } from './attendance.ts';
 import { usd } from './money.ts';
 import { ROLE_ORDER, roleName } from './defaults.ts';
@@ -56,10 +57,15 @@ export const settlementDetailLines = (state: ServiceState, result: Settlement): 
     }
   }
 
+  const miscAmounts = miscShares(state.miscTipouts ?? [], t.salesCents);
   for (const person of result.employees.filter(employee => employee.role === 'misc')) {
     lines.push(`Miscellaneous · ${person.name}: ${usd(person.actualCents)}`);
-    const description = state.miscTipouts?.find(item => item.id === person.id)?.description?.trim();
+    const item = state.miscTipouts?.find(item => item.id === person.id);
+    const description = item?.description?.trim();
+    if (item?.roleLabel?.trim()) lines.push(`  Role: ${item.roleLabel.trim()}`);
     if (description) lines.push(`  Description: ${description}`);
+    const share = miscAmounts.get(person.id);
+    if (share && share.count > 1) lines.push(`  Shared pool: ${usd(share.poolCents)} among ${share.count} recipients`);
   }
   lines.push('', '## Server checkout instructions');
   for (const server of result.servers) {

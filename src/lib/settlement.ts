@@ -1,5 +1,5 @@
 import { roleAbsent } from './attendance.ts';
-import { miscTipoutCents } from './misc-tipouts.ts';
+import { miscShares } from './misc-tipouts.ts';
 import { duplicateDisplayNames } from './employee-names.ts';
 import { allocate, cents, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints, signatureRunnerTipoutCents } from './support-rates.ts';
@@ -157,11 +157,12 @@ export function calculateSettlement(state: ServiceState): Settlement {
       employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual });
     }
   }
+  const miscAmounts = miscShares(state.miscTipouts ?? [], sales);
   for (const item of state.miscTipouts ?? []) {
     if (!item.name.trim()) errors.push('Enter a name for each miscellaneous recipient.');
-    let amount = 0;
-    try { amount = miscTipoutCents(item, sales); }
-    catch (error) { errors.push((error as Error).message); }
+    const share = miscAmounts.get(item.id);
+    const amount = share?.cents ?? 0;
+    if (share?.error && !errors.includes(share.error)) errors.push(share.error);
     employees.push({ id: item.id, role: 'misc', name: displayNames.get(item.id) ?? item.name,
       outlet: '', eligibleHours: '', override: '', suggestedCents: amount, actualCents: amount });
   }

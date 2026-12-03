@@ -131,7 +131,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                   </div>
                 ))}
                 {miscEmployees.map(person => (
-                  <div role="row" key={person.id}><div role="cell" className="daily-support-role"><strong>{person.name}</strong><small>Miscellaneous</small>{state.miscTipouts?.find(item => item.id === person.id)?.description && <small className="misc-settlement-description">{state.miscTipouts.find(item => item.id === person.id)?.description}</small>}</div><strong role="cell">{usd(person.suggestedCents)}</strong><strong role="cell">{usd(person.actualCents)}</strong></div>
+                  <div role="row" key={person.id}><div role="cell" className="daily-support-role"><strong>{person.name}</strong><small>{state.miscTipouts?.find(item => item.id === person.id)?.roleLabel || 'Miscellaneous'}{state.miscTipouts?.find(item => item.id === person.id)?.splitGroupId ? ' · Shared payout' : ''}</small>{state.miscTipouts?.find(item => item.id === person.id)?.description && <small className="misc-settlement-description">{state.miscTipouts.find(item => item.id === person.id)?.description}</small>}</div><strong role="cell">{usd(person.suggestedCents)}</strong><strong role="cell">{usd(person.actualCents)}</strong></div>
                 ))}
                 <div role="row" className="daily-support-footer">
                   <strong role="cell">Total support payouts</strong>
