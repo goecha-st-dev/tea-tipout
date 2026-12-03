@@ -304,7 +304,7 @@ const escapeCsvCell = (value: string | number): string => {
   let text = String(value);
 
   // Prevent spreadsheet formula execution.
-  if (/^\s*[=+@-]/.test(text)) {
+  if (/^[\s\u0000-\u001f\u007f]*[=+@\-＝＋＠－]/u.test(text) || /^[\t\r\n]/.test(text)) {
     text = `'${text}`;
   }
 

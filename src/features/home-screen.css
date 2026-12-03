@@ -2,3 +2,5 @@
 .tipout-home h1 { margin: 0 0 .6rem; color: var(--tea-ink); font-family: var(--tea-heading-font); font-size: clamp(2rem, 7vw, 3rem); }
 .tipout-home-actions { display: grid; width: min(100%, 24rem); gap: .6rem; }
 .tipout-home-actions .ui-button { min-height: 3.2rem; justify-content: center; }
+
+.tipout-home-logo { display: block; width: clamp(7rem, 32vw, 9rem); height: auto; object-fit: contain; margin: 0 auto .4rem; }
