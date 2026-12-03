@@ -89,3 +89,9 @@ export const backspaceMoney = (value: string): string => {
     return '';
   }
 };
+
+/** A calculated payout is visible until the user clears the field to enter a replacement.
+ * An empty manual override still means calculated payout in persisted service data. */
+export const moneyInputDisplayValue = (
+  value: string, calculatedValue: string | undefined, clearedWhileEditing: boolean,
+): string => formatDollarInput(value || (clearedWhileEditing ? '' : calculatedValue ?? ''));

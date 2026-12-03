@@ -25,33 +25,7 @@ export function ServerReportFields({
               .map(({ key, label, inputMode, placeholder, adornment }) =>
                 key === 'cocktailFoodSales' ? (
                   <MoneySumField key={key} label={label} value={server[key] ?? ''} onValueChange={value => onFieldChange(key, value)} />
-                ) : adornment === '
-                  <MoneyField
-                    key={key}
-                    className="report-money-field"
-                    label={label}
-                    value={server[key] ?? ''}
-                    onValueChange={value => onFieldChange(key, value)}
-                  />
-                ) : (
-                  <Field
-                    key={key}
-                    className={key === 'name' ? 'report-field-name' : undefined}
-                    label={label}
-                    value={server[key] ?? ''}
-                    inputMode={inputMode}
-                    placeholder={placeholder}
-                    onChange={event => onFieldChange(key, event.target.value)}
-                  />
-                )
-              )}
-          </div>
-        </section>
-      ))}
-    </Form>
-  );
-}
- ? (
+                ) : adornment === '$' ? (
                   <MoneyField
                     key={key}
                     className="report-money-field"

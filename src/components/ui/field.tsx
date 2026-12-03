@@ -1,5 +1,5 @@
-import { useId, useRef, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
-import { backspaceMoney, formatDollarInput, moneyFromDigits } from '@/lib/money';
+import { useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { backspaceMoney, moneyFromDigits, moneyInputDisplayValue } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
 interface FieldFrameProps {
@@ -45,17 +45,24 @@ type MoneyFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'val
   label: string;
   value: string;
   onValueChange: (value: string) => void;
+  calculatedValue?: string;
   hint?: string;
 };
 
 /** One mobile-first, fixed-decimal money control for POS, cocktails and payouts.
  * The *stored* value remains conventional dollars, preserving old backups. */
 export const MoneyField = ({
-  id, label, hint, className, value, onValueChange, onKeyDown, onFocus, ...props
+  id, label, hint, className, value, calculatedValue, onValueChange, onKeyDown, onFocus, onBlur, ...props
 }: MoneyFieldProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const inputRef = useRef<HTMLInputElement>(null);
+  const [cleared, setCleared] = useState(false);
+  const displayValue = moneyInputDisplayValue(value, calculatedValue, cleared);
+  const changeValue = (next: string) => {
+    setCleared(next === '');
+    onValueChange(next);
+  };
   const describedBy = [props['aria-describedby'], hint ? `${inputId}-hint` : undefined]
     .filter(Boolean)
     .join(' ') || undefined;
@@ -70,7 +77,7 @@ export const MoneyField = ({
   };
 
   const deleteOneDigit = () => {
-    onValueChange(backspaceMoney(value));
+    changeValue(backspaceMoney(displayValue));
     moveCaretToEnd();
   };
 
@@ -80,7 +87,7 @@ export const MoneyField = ({
       const input = event.currentTarget;
       if (input.selectionStart !== input.selectionEnd && input.selectionStart === 0 &&
           input.selectionEnd === input.value.length) {
-        onValueChange('');
+        changeValue('');
       } else {
         deleteOneDigit();
       }
@@ -101,12 +108,16 @@ export const MoneyField = ({
           autoComplete="off"
           aria-describedby={describedBy}
           placeholder={props.placeholder ?? '0.00'}
-          value={formatDollarInput(value)}
+          value={displayValue}
           onFocus={event => {
             // Allow a new payout to replace an existing amount in one gesture.
             // Subsequent digits are shifted as cents by the shared money formatter.
             event.currentTarget.select();
             onFocus?.(event);
+          }}
+          onBlur={event => {
+            setCleared(false);
+            onBlur?.(event);
           }}
           onKeyDown={handleKeyDown}
           onChange={event => {
@@ -114,11 +125,11 @@ export const MoneyField = ({
             const raw = event.currentTarget.value;
             if (nativeInput.inputType === 'deleteContentBackward' ||
                 nativeInput.inputType === 'deleteContentForward') {
-              if (!raw) onValueChange('');
+              if (!raw) changeValue('');
               else deleteOneDigit();
             } else {
               const formatted = moneyFromDigits(raw);
-              if (formatted !== null) onValueChange(formatted);
+              if (formatted !== null) changeValue(formatted);
             }
             moveCaretToEnd();
           }}
