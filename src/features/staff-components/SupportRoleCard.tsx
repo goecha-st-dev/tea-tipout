@@ -103,13 +103,13 @@ export const SupportRoleCard = ({
             />
           )}
         </div>
-        {runnerOptions?.equalDisabled && <small className="runner-control-note">Equal pay is off when a runner receives tea only.</small>}
-        {missingRunnerHours && <p className="runner-hours-note" role="status">Enter hours for each eligible runner. Equal split shown until hours are entered.</p>}
+        {runnerOptions?.equalDisabled && <small className="runner-control-note">Equal pay unavailable with tea-only runners.</small>}
+        {missingRunnerHours && <p className="runner-hours-note" role="status">Enter all eligible hours to finish the split.</p>}
       </div>
 
-      <div className="support-employee-list">
+      <div className={runnerOptions ? "support-employee-list runner-grid" : "support-employee-list"}>
         <div className="staff-grid-heading" aria-hidden="true">
-          <span>Name</span><span>Payout</span>
+          <span>Name</span><span>Payout</span>{runnerOptions && <span className="runner-tea-heading">Tea only</span>}
         </div>
         {employees.map(employee => {
           const calculated = calculatedById.get(employee.id);
@@ -160,7 +160,8 @@ export const SupportRoleCard = ({
                 )}
                 {requiresHours(employee) && (
                   <Field
-                    label={runnerOptions ? "Hours worked" : "Eligible hours"}
+                    className={runnerOptions ? "runner-hours-field" : undefined}
+                    label={runnerOptions ? "Hours" : "Eligible hours"}
                     value={employee.eligibleHours}
                     aria-invalid={invalidHours(employee.eligibleHours) || (!!runnerOptions && !employee.eligibleHours.trim())}
                     hint={invalidHours(employee.eligibleHours) ? 'Enter hours from 0 to 24 (up to 2 decimals).' : undefined}
