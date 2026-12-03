@@ -94,6 +94,30 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
 
   return (
     <div className="space-y-4">
+      {state.servers.length > 0 && (
+        <details className="cocktail-catalog-details">
+          <summary>
+            <span>
+              <strong className="cocktail-section-title">
+                <Martini size={24} strokeWidth={1.65} aria-hidden="true" />
+                Excluded cocktails
+              </strong>
+              <small>{state.drinks.length} drinks. Edit names and unit prices.</small>
+            </span>
+            <ChevronDown size={18} aria-hidden="true" />
+          </summary>
+          <CocktailCatalog
+            drinks={state.drinks}
+            onEdit={editCocktail}
+            onRemove={removeCocktail}
+            onAdd={() => onChange({
+              ...state,
+              drinks: [...state.drinks, { id: newId(), name: '', price: '' }],
+            })}
+          />
+        </details>
+      )}
+
       <section aria-label="Server reports">
         <div className="server-board-heading">
           <div>
@@ -151,29 +175,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
         </div>
       </section>
 
-      {state.servers.length > 0 && (
-        <details className="cocktail-catalog-details">
-          <summary>
-            <span>
-              <strong className="cocktail-section-title">
-                <Martini size={24} strokeWidth={1.65} aria-hidden="true" />
-                Excluded cocktails
-              </strong>
-              <small>{state.drinks.length} drinks. Edit names and unit prices.</small>
-            </span>
-            <ChevronDown size={18} aria-hidden="true" />
-          </summary>
-          <CocktailCatalog
-            drinks={state.drinks}
-            onEdit={editCocktail}
-            onRemove={removeCocktail}
-            onAdd={() => onChange({
-              ...state,
-              drinks: [...state.drinks, { id: newId(), name: '', price: '' }],
-            })}
-          />
-        </details>
-      )}
+
     </div>
   );
 };
