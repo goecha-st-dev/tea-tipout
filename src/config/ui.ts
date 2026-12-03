@@ -1,10 +1,6 @@
 /** Static labels and field metadata. Financial formulas live in lib/settlement.ts. */
 export const APP_TEXT = {
-  eyebrow: 'The Brown Palace · Afternoon Tea',
   title: 'Tipout Studio',
-  heroEyebrow: 'AFTERNOON TEA · SERVICE SETTLEMENT',
-  heroTitle: 'A polished finish to every service.',
-  heroDescription: "Record server sales, calculate support tipouts, and review the day's totals in one place.",
 } as const;
 
 export const WORKFLOW_STEPS: ReadonlyArray<{ id: WorkflowTab; label: string }> = [
@@ -15,13 +11,14 @@ export const WORKFLOW_STEPS: ReadonlyArray<{ id: WorkflowTab; label: string }> =
 ];
 
 export const OVERVIEW_METRICS: ReadonlyArray<{
-  key: 'tipsCents' | 'supportCents' | 'serverPoolCents';
+  key: 'salesCents' | 'tipsCents' | 'supportCents' | 'serverPoolCents';
   label: string;
   featured?: boolean;
 }> = [
+  { key: 'salesCents', label: 'Total server sales' },
   { key: 'tipsCents', label: 'Reported tips' },
-  { key: 'supportCents', label: 'Actual support tipout' },
-  { key: 'serverPoolCents', label: 'Server take-home pool', featured: true },
+  { key: 'supportCents', label: 'Support paid' },
+  { key: 'serverPoolCents', label: 'Take-home pool', featured: true },
 ];
 
 export const REPORT_FIELD_GROUPS = [

@@ -5,5 +5,6 @@ import App from './App';
 import './index.css';
 import './styles/app.css';
 import './styles/mobile.css';
+import './styles/service-overview.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

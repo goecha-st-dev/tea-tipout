@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ArrowUp, Download } from 'lucide-react';
-import { Layout, MetricOverview, WorkflowHeader, WorkflowTabs } from '@/components';
+import { ArrowRight, ArrowUp } from 'lucide-react';
+import { Layout, ServiceTotalsOverview, WorkflowHeader, WorkflowTabs } from '@/components';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
-import { Form } from '@/components/ui/form';
 import { HistoryPanel, Reports, Results, Staff } from '@/features';
 import { initialState } from '@/lib/defaults';
 import { calculateSettlement } from '@/lib/settlement';
@@ -192,11 +190,15 @@ const App = () => {
       }
       header={
         <WorkflowHeader
+          serviceDate={state.date}
+          onDateChange={date => setState(current => ({ ...current, date }))}
           onNewService={() => replace(initialState())}
+          onBackup={exportBackup}
+          onImport={() => importRef.current?.click()}
         />
       }
     >
-      <MetricOverview result={result} />
+      <ServiceTotalsOverview totals={result.totals} />
 
       {draftLocked && (
         <div className="notice" role="alert">
@@ -226,31 +228,14 @@ const App = () => {
         </div>
       )}
 
-      <Form className="toolbar no-print" aria-label="Service date and backups">
-        <Field
-          label="Service date"
-          className="date-field"
-          type="date"
-          value={state.date}
-          onChange={(event) => setState((current) => ({ ...current, date: event.target.value }))}
-        />
-        <div className="toolbar-right">
-          <Button variant="ghost" size="sm" onClick={exportBackup}>
-            <Download size={15} aria-hidden="true" /> Backup
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => importRef.current?.click()}>
-            Import
-          </Button>
-          <input
-            ref={importRef}
-            type="file"
-            className="sr-only"
-            aria-label="Import JSON backup"
-            accept="application/json,.json"
-            onChange={(event) => { void importBackup(event.target.files?.[0]); }}
-          />
-        </div>
-      </Form>
+      <input
+        ref={importRef}
+        type="file"
+        className="sr-only"
+        aria-label="Import JSON backup"
+        accept="application/json,.json"
+        onChange={(event) => { void importBackup(event.target.files?.[0]); }}
+      />
 
       <WorkflowTabs selected={tab} onSelect={setTab} />
 
