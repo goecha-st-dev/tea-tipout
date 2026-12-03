@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react';
+import { entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
@@ -20,6 +21,7 @@ export const CocktailCatalog = ({
       {drinks.map((drink, index) => (
         <div className="preset-row" key={drink.id}>
           <Field
+            id={entryId('cocktail', drink.id)}
             label={`Drink ${index + 1}`}
             value={drink.name}
             onChange={event => onEdit(drink.id, { name: event.target.value })}

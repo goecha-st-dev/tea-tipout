@@ -1,5 +1,6 @@
 import { type Dispatch, type SetStateAction } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { Choice, Field } from '@/components/ui/field';
 import { MoneySumField } from '@/components/ui/money-sum-field';
@@ -21,7 +22,7 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
       try { total = usd(miscTipoutCents(item, salesCents)); } catch { total = '—'; }
       return <div className="misc-tipout-row" key={item.id}>
         <div className="misc-tipout-identity">
-          <Field label="Recipient name" value={item.name} onChange={event => edit(item.id, { name: event.target.value })} />
+          <Field id={entryId('misc', item.id)} label="Recipient name" value={item.name} onChange={event => edit(item.id, { name: event.target.value })} />
           <Choice label="Calculation" value={item.mode} onChange={event => edit(item.id, { mode: event.target.value as MiscTipoutMode })}>
             <option value="fixed">Fixed amount</option><option value="percentage">% of net sales</option><option value="quantity">Qty × amount</option>
           </Choice>
@@ -40,7 +41,7 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
     })}
     <Button variant="outline" size="sm" disabled={(state.miscTipouts?.length ?? 0) >= 50} onClick={() => {
       const item = newMiscTipout();
-      onChange(current => ({ ...current, miscTipouts: [...(current.miscTipouts ?? []), item] }));
+      addAndFocus(() => onChange(current => ({ ...current, miscTipouts: [...(current.miscTipouts ?? []), item] })), entryId('misc', item.id));
     }}><Plus size={16} aria-hidden="true" /> Add misc</Button>
   </div>;
 };

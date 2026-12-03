@@ -2,6 +2,7 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 import { ChevronDown, Martini, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
+import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { newId, newServer } from '@/lib/defaults';
 import { roleAbsent } from '@/lib/attendance';
 import { activeSupportRate } from '@/lib/support-rates';
@@ -79,25 +80,20 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
   };
 
   const advanceServer = (serverId: string) => {
-    setSelectedServerId(serverId);
-    window.requestAnimationFrame(() => {
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.getElementById(`server-report-${serverId}`)?.scrollIntoView({
-        behavior: reducedMotion ? 'instant' : 'smooth',
-        block: 'start',
-      });
-    });
+    addAndFocus(() => setSelectedServerId(serverId), entryId('report', serverId));
   };
 
-  const addServer = () => {
+  const addServer = (area: 'roster' | 'report' = 'report') => {
     const server = newServer();
-    setSelectedServerId(server.id);
-    onChange(current => ({ ...current, servers: [...current.servers, server] }));
+    addAndFocus(() => {
+      if (area === 'report') setSelectedServerId(server.id);
+      onChange(current => ({ ...current, servers: [...current.servers, server] }));
+    }, entryId(area, server.id));
   };
 
   return (
     <div className="space-y-4">
-      <EmployeesWorkedToday state={state} onChange={onChange} onAddServer={addServer} />
+      <EmployeesWorkedToday state={state} onChange={onChange} onAddServer={() => addServer('roster')} />
       {state.servers.length > 0 && (
         <details className="cocktail-catalog-details">
           <summary>
@@ -114,10 +110,10 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
             drinks={state.drinks}
             onEdit={editCocktail}
             onRemove={removeCocktail}
-            onAdd={() => onChange({
-              ...state,
-              drinks: [...state.drinks, { id: newId(), name: '', price: '' }],
-            })}
+            onAdd={() => {
+              const drink = { id: newId(), name: '', price: '' };
+              addAndFocus(() => onChange(current => ({ ...current, drinks: [...current.drinks, drink] })), entryId('cocktail', drink.id));
+            }}
           />
         </details>
       )}
@@ -132,7 +128,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
               <span className="server-board-count">{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</span>
             )}
             {state.servers.length > 0 && (
-              <Button size="sm" variant="outline" className="server-add-button" onClick={addServer}>
+              <Button size="sm" variant="outline" className="server-add-button" onClick={() => addServer()}>
                 <Plus size={17} aria-hidden="true" /> Add server
               </Button>
             )}
@@ -141,7 +137,7 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
         {state.servers.length === 0 && (
           <div className="server-board-empty">
             <p>No server reports yet.</p>
-            <Button onClick={addServer} className="server-add-button">
+            <Button onClick={() => addServer()} className="server-add-button">
               <Plus size={18} aria-hidden="true" /> Add server
             </Button>
           </div>

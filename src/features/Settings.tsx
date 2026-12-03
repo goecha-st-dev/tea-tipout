@@ -1,5 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { ArrowLeft, Info, SlidersHorizontal, MapPin } from 'lucide-react';
+import { addAndFocus } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { addOutlet, outletCatalog, outletKey } from '@/lib/outlets';
@@ -85,11 +86,13 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
           {outlets.map(name => <li key={outletKey(name)}>{name}</li>)}
         </ul>
         <div className="settings-outlet-add">
-          <Field label="New outlet" value={newOutlet} maxLength={80}
+          <Field id="new-outlet-name" label="New outlet" value={newOutlet} maxLength={80}
             onChange={event => setNewOutlet(event.target.value)} placeholder="Outlet name" />
           <Button size="sm" disabled={!canAddOutlet} onClick={() => {
-            onChange(current => addOutlet(current, newOutlet));
-            setNewOutlet('');
+            addAndFocus(() => {
+              onChange(current => addOutlet(current, newOutlet));
+              setNewOutlet('');
+            }, 'new-outlet-name');
           }}>Add outlet</Button>
         </div>
       </section>

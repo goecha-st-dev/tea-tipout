@@ -35,7 +35,7 @@ export const Field = ({ id, label, hint, className, adornment, ...props }: Field
     <FieldFrame id={inputId} label={label} hint={hint} className={className}>
       <div className="field-control">
         {adornment && <span className="field-adornment" aria-hidden="true">{adornment}</span>}
-        <input {...props} id={inputId} aria-describedby={describedBy} />
+        <input enterKeyHint="next" {...props} data-entry-field={!['checkbox', 'radio', 'file', 'hidden', 'button', 'submit', 'reset'].includes(props.type ?? 'text') ? 'true' : undefined} id={inputId} aria-describedby={describedBy} />
       </div>
     </FieldFrame>
   );
@@ -100,7 +100,9 @@ export const MoneyField = ({
       <div className="field-control">
         <span className="field-adornment" aria-hidden="true">$</span>
         <input
+          enterKeyHint="next"
           {...props}
+          data-entry-field="true"
           id={inputId}
           ref={inputRef}
           type="text"
@@ -154,7 +156,7 @@ export const Choice = ({ id, label, hint, className, children, ...props }: Choic
 
   return (
     <FieldFrame id={selectId} label={label} hint={hint} className={className}>
-      <select {...props} id={selectId} aria-describedby={describedBy}>{children}</select>
+      <select {...props} data-entry-field="true" id={selectId} aria-describedby={describedBy}>{children}</select>
     </FieldFrame>
   );
 };
