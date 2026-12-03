@@ -56,7 +56,10 @@ test('caviar service quantities contribute 30 cents per item', () => {
   assert.deepEqual(result.errors, []);
   assert.equal(result.totals.caviarQty, 5);
   assert.equal(result.totals.runnerPoolCents, baseline.totals.runnerPoolCents + 150);
-  assert.equal(result.totals.supportCents, baseline.totals.supportCents);
+  assert.equal(result.totals.supportCents, baseline.totals.supportCents + 150);
+  assert.equal(result.totals.serverPoolCents, baseline.totals.serverPoolCents - 150);
+  assert.equal(result.totals.runnerFoodPoolCents, baseline.totals.runnerFoodPoolCents);
+  assert.equal(result.totals.supportCents + result.totals.serverPoolCents, result.totals.tipsCents);
   assert.ok(settlementCsv(state, result).includes('Caviar service quantity'));
   state.servers[0].caviarQty = '1.5';
   assert.ok(calculateSettlement(state).errors.some(error => error.includes('caviar service quantity') && error.includes('whole number')));
