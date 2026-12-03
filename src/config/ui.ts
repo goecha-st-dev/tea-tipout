@@ -1,6 +1,5 @@
 /** Static labels and field metadata. Financial formulas live in lib/settlement.ts. */
 export const APP_TEXT = {
-  eyebrow: 'The Brown Palace · Afternoon Tea',
   title: 'Tipout Studio',
 } as const;
 
@@ -18,8 +17,8 @@ export const OVERVIEW_METRICS: ReadonlyArray<{
 }> = [
   { key: 'salesCents', label: 'Total server sales' },
   { key: 'tipsCents', label: 'Reported tips' },
-  { key: 'supportCents', label: 'Actual support tipout' },
-  { key: 'serverPoolCents', label: 'Server take-home pool', featured: true },
+  { key: 'supportCents', label: 'Support paid' },
+  { key: 'serverPoolCents', label: 'Take-home pool', featured: true },
 ];
 
 export const REPORT_FIELD_GROUPS = [
