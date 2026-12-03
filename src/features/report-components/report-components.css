@@ -461,12 +461,15 @@
 @media(prefers-reduced-motion:reduce) { .roster-chevron { transition:none; } }
 
 @media screen {
-  .daily-roster-heading { background:var(--tea-brand); color:var(--tea-on-brand); }
-  .daily-roster-heading :is(.roster-heading-copy > strong,.roster-heading-copy small,.roster-heading-icon,.roster-summary,.roster-summary strong) { color:var(--tea-on-brand); }
-  .daily-roster-heading .roster-summary strong { color:var(--tea-champagne); }
-  .daily-roster-heading .bulk-disclosure-actions .ui-button-ghost { color:var(--tea-on-brand); border:1px solid rgb(255 255 255 / 60%); }
-  .daily-roster-heading .bulk-disclosure-actions .ui-button-ghost:not(:disabled):hover { background:var(--tea-brand-hover); }
-  .daily-roster-heading .ui-button-outline { background:var(--tea-panel); }
+  .daily-roster { border-color:var(--tea-outline); }
+  .daily-roster-heading { background:var(--tea-panel); color:var(--tea-ink); border-bottom:1px solid var(--tea-outline); padding:.8rem; }
+  .daily-roster-title { text-align:left; }
+  .daily-roster-title .roster-heading-copy > strong { color:var(--tea-ink); }
+  .daily-roster-title .roster-heading-copy small { color:var(--tea-muted); }
+  .roster-heading-icon { color:var(--tea-accent); }
+  .roster-summary { color:var(--tea-muted); }
+  .roster-summary strong { color:var(--tea-accent); }
+  .daily-roster-heading .bulk-disclosure-actions { margin-top:.15rem; }
   .roster-section-heading { background:var(--tea-canvas); border-radius:.35rem; padding-inline:.25rem; }
   .server-board-item .ui-card-header { background:var(--tea-accent-soft); }
   .server-board-item.is-active .ui-card { border-color:var(--tea-accent); }
