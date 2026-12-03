@@ -12,9 +12,9 @@ export const DEFAULT_DRINKS: DrinkPreset[] = [
 export function newId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `id-${Math.random().toString(36).slice(2)}`;
 }
-export function newServer(name = ''): ServerReport {
+export function newServer(name = '', id = newId()): ServerReport {
   return {
-    id: newId(), name, netSales: '', reportedTips: '', foodSales: '', cocktailFoodSales: '', liquorSales: '',
+    id, name, netSales: '', reportedTips: '', foodSales: '', cocktailFoodSales: '', liquorSales: '',
     signatureQty: '', signatureUpgradeQty: '', caviarQty: '', signatureSales: '', hours: '', excludedSales: {}, excludedQuantities: {},
   };
 }
