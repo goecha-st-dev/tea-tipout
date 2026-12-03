@@ -9,6 +9,7 @@ import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from
 import { cocktailTotalCents } from './cocktails.ts';
 import { rebalanceWaterfall } from './waterfall-rebalance.ts';
 import { allocateSupportPaydown } from './support-paydown.ts';
+import { optimizeTipoutSheets } from './tipout-allocation.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -162,7 +163,9 @@ export function calculateSettlement(state: ServiceState): Settlement {
     .map(staff => employeeById.get(staff.id))
     .filter((employee): employee is CalculatedEmployee => employee !== undefined);
   const initialWaterfall = allocateSupportPaydown(parsed, targets, orderedRecipients);
-  const { paid, assignments, transfers } = rebalanceWaterfall(parsed, targets, initialWaterfall);
+  const fallback = rebalanceWaterfall(parsed, targets, initialWaterfall);
+  const { paid, assignments, transfers } = state.tipoutAllocationVersion === 2 && !errors.length
+    ? optimizeTipoutSheets(parsed, targets, orderedRecipients, fallback) : fallback;
   if (sum(paid) !== supportCents ||
       sum(assignments.map(payment => payment.cents)) !== supportCents ||
       employees.some(person => {
