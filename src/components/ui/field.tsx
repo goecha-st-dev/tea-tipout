@@ -103,7 +103,9 @@ export const MoneyField = ({
           placeholder={props.placeholder ?? '0.00'}
           value={formatDollarInput(value)}
           onFocus={event => {
-            moveCaretToEnd();
+            // Allow a new payout to replace an existing amount in one gesture.
+            // Subsequent digits are shifted as cents by the shared money formatter.
+            event.currentTarget.select();
             onFocus?.(event);
           }}
           onKeyDown={handleKeyDown}

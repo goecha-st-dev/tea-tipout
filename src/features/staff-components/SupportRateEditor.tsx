@@ -13,6 +13,7 @@ interface SupportRateEditorProps {
   baseCents?: number;
   baseLabel?: string;
   compact?: boolean;
+  liveRate?: boolean;
   onPercentageChange: (percentage: string) => void;
   onResetPercentage: () => void;
 }
@@ -20,7 +21,7 @@ interface SupportRateEditorProps {
 /** Single validated rate editor shared by Support and Settings. */
 export const SupportRateEditor = ({
   role, percentage, defaultPercentage, hasOverride,
-  baseCents, baseLabel, compact = false, onPercentageChange, onResetPercentage,
+  baseCents, baseLabel, compact = false, liveRate = false, onPercentageChange, onResetPercentage,
 }: SupportRateEditorProps) => {
   let invalid = false;
   try {
@@ -33,12 +34,12 @@ export const SupportRateEditor = ({
     <Form className={compact ? 'support-rate-settings support-rate-settings--compact' : 'support-rate-settings'}
       aria-label={`${roleName[role]} tipout percentage`}>
       <Field
-        label={`${roleName[role]} rate`}
+        label={`${roleName[role]} ${liveRate ? "tipout rate" : "configured rate"}`}
         adornment="%"
         inputMode="decimal"
         value={percentage}
         placeholder={defaultPercentage}
-        hint={`Default: ${formattedRate(defaultPercentage)}${role === 'busser' ? ' (number of bussers + 1%)' : ''}.`}
+        hint={`Default: ${formattedRate(defaultPercentage)}${role === 'busser' ? ' (number of bussers + 1%)' : ''}.${liveRate ? ' Editing rate restores calculated payouts.' : ''}`}
         onFocus={event => event.currentTarget.select()}
         onChange={event => onPercentageChange(event.target.value)}
         onBlur={event => {

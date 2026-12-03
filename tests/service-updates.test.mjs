@@ -6,6 +6,8 @@ import { newSupport } from '../src/lib/defaults.ts';
 import { normalizeState } from '../src/lib/storage.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
 import { effectiveSupportRate } from '../src/lib/analytics.ts';
+import { activeSupportRate } from '../src/lib/support-rates.ts';
+import { moneyFromDigits } from '../src/lib/money.ts';
 import { demoState } from './fixtures.mjs';
 
 test('changing a service support rate does not mutate original data', () => {
@@ -89,6 +91,63 @@ test('effective percentage changes as matching manual payouts change', () => {
   assert.equal(effectiveSupportRate('runner', actualRunner, result.totals.foodCents, result.totals.signatureQty), '6.90%');
   assert.equal(effectiveSupportRate('bartender', 500, 0), '—');
   assert.equal(effectiveSupportRate('host', 0, 0), '0.0%');
+});
+
+test('editing an individual manual payout updates settlement, live role percent and server take-home', () => {
+  const beforeState = demoState();
+  const before = calculateSettlement(beforeState);
+  const bartender = beforeState.support.find(person => person.role === 'bartender');
+  assert.ok(bartender);
+
+  // Fixed-decimal mobile entry: pressing 1, 2, 3, 4 enters $12.34.
+  const amount = moneyFromDigits('1234');
+  assert.equal(amount, '12.34');
+  const editedState = updateSupportEmployee(beforeState, bartender.id, { override: amount });
+  const after = calculateSettlement(editedState);
+  assert.deepEqual(after.errors, []);
+  const oldEmployee = before.employees.find(person => person.id === bartender.id);
+  const newEmployee = after.employees.find(person => person.id === bartender.id);
+  assert.ok(oldEmployee && newEmployee);
+  assert.equal(newEmployee.actualCents, 1234);
+  assert.equal(editedState.support.find(person => person.id === bartender.id).override, '12.34');
+
+  const beforeRole = before.employees.filter(person => person.role === 'bartender')
+    .reduce((total, person) => total + person.actualCents, 0);
+  const afterRole = after.employees.filter(person => person.role === 'bartender')
+    .reduce((total, person) => total + person.actualCents, 0);
+  const beforeEffective = effectiveSupportRate('bartender', beforeRole, before.totals.eligibleLiquorCents);
+  const afterEffective = effectiveSupportRate('bartender', afterRole, after.totals.eligibleLiquorCents);
+  assert.notEqual(beforeEffective, afterEffective, 'Actual tipout percent must update with the manual payout');
+  assert.equal(after.totals.supportCents - before.totals.supportCents, 1234 - oldEmployee.actualCents);
+  assert.equal(after.totals.serverPoolCents - before.totals.serverPoolCents, oldEmployee.actualCents - 1234);
+  assert.equal(after.servers.reduce((sum, s) => sum + s.takeHomeCents, 0), after.totals.serverPoolCents);
+
+  // The configured 5% is the starting formula for staff without manual overrides.
+  // Updating it instead would unexpectedly change those other staff's payouts.
+  assert.equal(activeSupportRate(editedState, 'bartender'), '5');
+  const otherBartender = beforeState.support.find(person =>
+    person.role === 'bartender' && person.id !== bartender.id
+  );
+  assert.equal(
+    after.employees.find(person => person.id === otherBartender.id)?.actualCents,
+    before.employees.find(person => person.id === otherBartender.id)?.actualCents,
+  );
+  assert.equal(beforeState.support.find(person => person.id === bartender.id).override, '');
+});
+
+test('manual payout clearing restores calculated role payout and effective percentage', () => {
+  const state = demoState();
+  const runner = state.support.find(person => person.role === 'runner');
+  assert.ok(runner);
+  const original = calculateSettlement(state);
+  const edited = updateSupportEmployee(state, runner.id, { override: '10.00' });
+  assert.deepEqual(calculateSettlement(edited).errors, []);
+  const restored = updateSupportEmployee(edited, runner.id, { override: '' });
+  assert.deepEqual(calculateSettlement(restored).errors, []);
+  assert.equal(
+    calculateSettlement(restored).totals.supportCents,
+    original.totals.supportCents,
+  );
 });
 
 test('checking equal pay immediately synchronizes existing manual payouts', () => {

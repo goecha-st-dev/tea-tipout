@@ -31,6 +31,32 @@
 .support-role-pool { display: grid; gap: .12rem; text-align: right; flex: 0 0 auto; }
 .support-role-pool span { font-size: .65rem; color: var(--tea-muted); }
 .support-role-pool strong { font-size: 1rem; color: var(--tea-accent); font-variant-numeric: tabular-nums; }
+.support-effective-rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: .2rem .45rem;
+  padding-top: .2rem;
+}
+.support-effective-rate span {
+  color: var(--tea-muted);
+  font-size: .72rem;
+  font-weight: 700;
+}
+.support-effective-rate output {
+  color: var(--tea-accent);
+  font-size: 1.12rem;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.staff-effective-inline {
+  color: var(--tea-accent) !important;
+  font-size: .74rem !important;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .support-role-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -48,12 +48,15 @@ export const SupportRoleCard = ({
           <small>{baseLabel}: {usd(baseCents)}</small>
           {role === 'runner' && <small>Plus $0.30 per signature tea item</small>}
         </div>
-        <div className="support-role-pool">
+        <div className="support-role-pool" aria-live="polite" aria-atomic="true">
           <span>Actual payout</span>
           <strong>{usd(actualCents)}</strong>
-          <small>Effective rate: {effectivePercentage}</small>
+          <div className="support-effective-rate">
+            <span>Actual tipout %</span>
+            <output>{effectivePercentage}</output>
+          </div>
           {actualCents !== poolCents && (
-            <small>Standard calculation: {usd(poolCents)}</small>
+            <small>Formula payout: {usd(poolCents)}</small>
           )}
         </div>
       </div>
@@ -65,6 +68,7 @@ export const SupportRoleCard = ({
           defaultPercentage={defaultPercentage}
           hasOverride={hasOverride}
           compact
+          liveRate
           onPercentageChange={onPercentageChange}
           onResetPercentage={onResetPercentage}
         />
@@ -95,6 +99,27 @@ export const SupportRoleCard = ({
                   value={employee.name}
                   onChange={event => onEdit(employee.id, { name: event.target.value })}
                 />
+                <MoneyField
+                  label="Manual payout"
+                  value={employee.override}
+                  placeholder={calculated ? (calculated.suggestedCents / 100).toFixed(2) : '0.00'}
+                  hint="Blank = calculated"
+                  onValueChange={value => onEdit(employee.id, { override: value })}
+                />
+                <div className="staff-total">
+                <span>{calculated && employee.override.trim() ? 'Adjusted payout' : 'Calculated payout'}</span>
+                <strong aria-live="polite">{usd(calculated?.actualCents ?? 0)}</strong>
+                <span className="staff-effective-inline" aria-live="polite">
+                  Role tipout: {effectivePercentage}
+                </span>
+                <Button
+                  variant="ghost"
+                  aria-label={`Remove ${employee.name || ADD_ROLE_LABELS[role]}`}
+                  onClick={() => onRemove(employee.id)}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                </Button>
+                </div>
                 {(role === 'bartender' || role === 'host') && (
                   <Field
                     label="Outlet"
@@ -112,24 +137,6 @@ export const SupportRoleCard = ({
                     onChange={event => onEdit(employee.id, { eligibleHours: event.target.value })}
                   />
                 )}
-                <MoneyField
-                  label="Manual payout"
-                  value={employee.override}
-                  placeholder={calculated ? (calculated.suggestedCents / 100).toFixed(2) : '0.00'}
-                  hint="Blank = calculated"
-                  onValueChange={value => onEdit(employee.id, { override: value })}
-                />
-                <div className="staff-total">
-                <span>{calculated && employee.override.trim() ? 'Overridden payout' : 'Actual payout'}</span>
-                <strong>{usd(calculated?.actualCents ?? 0)}</strong>
-                <Button
-                  variant="ghost"
-                  aria-label={`Remove ${employee.name || ADD_ROLE_LABELS[role]}`}
-                  onClick={() => onRemove(employee.id)}
-                >
-                  <Trash2 size={16} aria-hidden="true" />
-                </Button>
-                </div>
               </Form>
             </div>
           );
