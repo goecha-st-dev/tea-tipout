@@ -159,123 +159,103 @@ export function exceedsServerPayerLimit(plan: Plan): boolean {
 }
 
 /**
- * Reserve server shortfalls before assigning support. Largest remaining surplus
- * pays first; fill that donor's residual with the largest whole payout that fits.
- * Search alternatives if the preferred choice would require a third payer.
- * The search is deterministic and bounded; no relay transfers or lost cents.
+ * Strict settlement: only original surplus can fund an obligation. A receiving
+ * server never pays support or another server. Search whole fits before splits,
+ * using largest original card tips for deficits and best-fit for support.
+ * No unsafe waterfall fallback is emitted if constraints cannot be reconciled.
  */
 export function allocateServerFirst(
   servers: readonly Server[], targets: readonly number[], recipients: readonly CalculatedEmployee[],
-  fallback: Plan, version?: 2,
+  _fallback: Plan, _version?: 2,
 ): Plan {
+  const empty = (): Plan => ({ paid: servers.map(() => 0), assignments: [], transfers: [] });
   if (servers.length !== targets.length || !servers.length ||
       new Set(servers.map(s => s.id)).size !== servers.length ||
       new Set(recipients.map(r => r.id)).size !== recipients.length ||
       servers.some(s => !Number.isSafeInteger(s.tips) || s.tips < 0) ||
       targets.some(t => !Number.isSafeInteger(t) || t < 0) ||
-      recipients.some(r => !Number.isSafeInteger(r.actualCents) || r.actualCents < 0)) return fallback;
+      recipients.some(r => !Number.isSafeInteger(r.actualCents) || r.actualCents < 0)) return empty();
   const balances = servers.map((s,i) => s.tips - targets[i]!);
   const remaining = balances.map(n => Math.max(0,n));
-  const deficits = balances.map((n,i) => ({ index:i, amount:Math.max(0,-n) }))
+  const deficits = balances.map((n,index) => ({index, amount:Math.max(0,-n)}))
     .filter(x => x.amount > 0).sort((a,b) => b.amount-a.amount || a.index-b.index);
-  const support = recipients.map(r => r.actualCents);
-  const required = deficits.reduce((n,r) => n+r.amount,0) + support.reduce((a,b) => a+b,0);
-  if (!Number.isSafeInteger(required) || remaining.reduce((a,b)=>a+b,0) !== required) return fallback;
-  if (!deficits.length && version === 2) return optimizeTipoutSheets(servers, targets, recipients, fallback);
+  const support = recipients.map((r,index) => ({index, amount:r.actualCents}))
+    .filter(x => x.amount > 0).sort((a,b) => b.amount-a.amount || a.index-b.index);
+  const required = [...deficits,...support].reduce((n,x) => n+x.amount,0);
+  if (!Number.isSafeInteger(required) || remaining.reduce((a,b)=>a+b,0)!==required) return empty();
+  if (servers.length>50 || recipients.length>101) return empty();
 
-  const transfers: Transfer[] = [];
-  const assignments: SupportAssignment[] = [];
-  const paid = servers.map(() => 0);
-  const supportPayers = recipients.map(() => 0);
-  const donorOrder = () => remaining.map((amount,index)=>({amount,index})).filter(x=>x.amount>0)
-    .sort((a,b)=>b.amount-a.amount || servers[b.index]!.tips-servers[a.index]!.tips || a.index-b.index);
+  const plan = empty();
   let attempts = 0;
-  const budget = 24000;
-  let supportAttempts = 0;
-  const visitSupport = (): boolean => {
-    if (++attempts > budget || ++supportAttempts > 1500) return false;
-    // Spend the first source's remaining balance before opening another sheet.
-    const donor = donorOrder().sort((a,b)=>balances[b.index]!-balances[a.index]! || a.index-b.index)[0];
-    if (!donor) return support.every(n=>n===0);
-    // Largest qualifying whole payment first, otherwise use the donor's
-    // entire remaining balance on the largest outstanding eligible payout.
-    const choices = support.map((amount,index)=>({amount,index}))
-      .filter(x=>x.amount>0 && supportPayers[x.index]!<2 &&
-        (supportPayers[x.index]===0 || x.amount<=donor.amount))
-      .sort((a,b)=>Number(b.amount<=donor.amount)-Number(a.amount<=donor.amount) || b.amount-a.amount || a.index-b.index);
-    for (const choice of choices) {
-      const n = Math.min(donor.amount,choice.amount), i=donor.index, j=choice.index;
-      const person=recipients[j]!, server=servers[i]!;
-      remaining[i]!-=n; support[j]!-=n; paid[i]!+=n; supportPayers[j]!++;
-      assignments.push({employeeId:person.id,employeeName:person.name,role:person.role,serverId:server.id,serverName:server.name,cents:n});
-      if (visitSupport()) return true;
-      assignments.pop(); remaining[i]!+=n; support[j]!+=n; paid[i]!-=n; supportPayers[j]!--;
-      if (attempts>budget || supportAttempts>1500) break;
+  const budget = 30000;
+  type Portion = { index:number; amount:number };
+  const sources = () => remaining.map((amount,index)=>({amount,index})).filter(x=>x.amount>0);
+  // Each split consumes one source's entire available surplus. Try both
+  // directions and every feasible partner, preferring a whole-fit partner
+  // with the least unused capacity. Never open a third source.
+  const choices = (need:number, server:boolean, allowSplit:boolean): Portion[][] => {
+    const donors = sources().sort((a,b)=>server
+      ? servers[b.index]!.tips-servers[a.index]!.tips || b.amount-a.amount || a.index-b.index
+      : a.amount-b.amount || a.index-b.index);
+    const result: Portion[][] = [];
+    const seen = new Set<number>();
+    for (const donor of donors) {
+      if (donor.amount<need || (!server && seen.has(donor.amount))) continue;
+      seen.add(donor.amount);
+      result.push([{index:donor.index,amount:need}]);
     }
-    return false;
-  };
-  // When no direct support packing exists, a remaining surplus may fund a
-  // support-paying server. That receiver never forwards server transfers.
-  // This retains the two-payer cap for support and receiving servers.
-  const fundSupport = (depth:number): boolean => {
-    if (++attempts>budget) return false;
-    supportAttempts=0;
-    if (visitSupport()) return true;
-    if (!depth || attempts>budget) return false;
-    const senders=donorOrder().filter(d=>!transfers.some(t=>t.toId===servers[d.index]!.id))
-      .sort((a,b)=>a.amount-b.amount || a.index-b.index);
-    const receivers=remaining.map((amount,index)=>({amount,index})).filter(d=>{
-      const id=servers[d.index]!.id;
-      return !transfers.some(t=>t.fromId===id) &&
-        new Set(transfers.filter(t=>t.toId===id).map(t=>t.fromId)).size<2;
-    }).sort((a,b)=>b.amount-a.amount || a.index-b.index);
-    for(const sender of senders) for(const receiver of receivers) {
-      if(sender.index===receiver.index) continue;
-      const i=sender.index,j=receiver.index,n=sender.amount;
-      // Don't add a duplicate payment instruction for an existing pair.
-      if(transfers.some(t=>t.fromId===servers[i]!.id && t.toId===servers[j]!.id)) continue;
-      remaining[i]!-=n; remaining[j]!+=n;
-      transfers.push({fromId:servers[i]!.id,toId:servers[j]!.id,cents:n});
-      if(fundSupport(depth-1)) return true;
-      transfers.pop(); remaining[i]!+=n; remaining[j]!-=n;
-      if(attempts>budget) return false;
-    }
-    return false;
-  };
-  const visitServers = (index:number, need:number, count:number, maxPayers:number): boolean => {
-    if (++attempts>budget) return false;
-    if (index===deficits.length) return fundSupport(servers.length<=12 && support.some(n=>n>0) ? 2 : 0);
-    const receiver=deficits[index]!;
-    for (const donor of donorOrder()) {
-      if (count+1===maxPayers && donor.amount<need) continue;
-      const n=Math.min(donor.amount,need), i=donor.index;
-      remaining[i]!-=n;
-      transfers.push({fromId:servers[i]!.id,toId:servers[receiver.index]!.id,cents:n});
-      const ok=n===need
-        ? visitServers(index+1,deficits[index+1]?.amount ?? 0,0,maxPayers)
-        : visitServers(index,need-n,count+1,maxPayers);
-      if(ok) return true;
-      transfers.pop(); remaining[i]!+=n;
-      if(attempts>budget) break;
-    }
-    return false;
-  };
-  // First try all single-payer receipts; only then permit two.
-  // Larger shifts get a bounded fallback rather than an unbounded search.
-  if (servers.length<=50 && recipients.length<=100) {
-    for (const maxPayers of [1,2]) {
-      attempts=0;
-      if (visitServers(0,deficits[0]?.amount ?? 0,0,maxPayers)) {
-        const recipientOrder=new Map(recipients.map((r,i)=>[r.id,i]));
-        const serverOrder=new Map(servers.map((s,i)=>[s.id,i]));
-        assignments.sort((a,b)=>recipientOrder.get(a.employeeId)!-recipientOrder.get(b.employeeId)! || serverOrder.get(a.serverId)!-serverOrder.get(b.serverId)!);
-        return {paid,assignments,transfers};
+    if (!allowSplit) return result;
+    for (const first of [...donors].sort((a,b)=>b.amount-a.amount || a.index-b.index)) {
+      if (first.amount>=need) continue;
+      const rest=need-first.amount;
+      for (const second of donors.filter(d=>d.index!==first.index && d.amount>=rest)
+        .sort((a,b)=>a.amount-b.amount || a.index-b.index)) {
+        result.push([first,{index:second.index,amount:rest}]);
       }
     }
+    return result;
+  };
+  const visit = (index:number, serverSplits:number, supportSplits:number): boolean => {
+    if (++attempts>budget) return false;
+    if (index===deficits.length+support.length) return remaining.every(n=>n===0);
+    const isServer=index<deficits.length;
+    const obligation=(isServer?deficits[index]:support[index-deficits.length])!;
+    const allowed=isServer?serverSplits:supportSplits;
+    for (const portions of choices(obligation.amount,isServer,allowed>0)) {
+      const split=portions.length-1;
+      for (const p of portions) {
+        remaining[p.index]!-=p.amount;
+        const donor=servers[p.index]!;
+        if (isServer) plan.transfers.push({fromId:donor.id,toId:servers[obligation.index]!.id,cents:p.amount});
+        else {
+          const person=recipients[obligation.index]!;
+          plan.paid[p.index]!+=p.amount;
+          plan.assignments.push({employeeId:person.id,employeeName:person.name,role:person.role,serverId:donor.id,serverName:donor.name,cents:p.amount});
+        }
+      }
+      if (visit(index+1,serverSplits-(isServer?split:0),supportSplits-(isServer?0:split))) return true;
+      for (const p of portions) {
+        remaining[p.index]!+=p.amount;
+        if (isServer) plan.transfers.pop();
+        else { plan.assignments.pop(); plan.paid[p.index]!-=p.amount; }
+      }
+      if (attempts>budget) break;
+    }
+    return false;
+  };
+  // Lexicographic objective: minimize split server receipts, then split
+  // support payouts. A deterministic bound keeps the mobile UI responsive.
+  for (let serverSplits=0;serverSplits<=deficits.length;serverSplits++) {
+    for (let supportSplits=0;supportSplits<=Math.min(support.length,servers.length);supportSplits++) {
+      attempts=0;
+      if (visit(0,serverSplits,supportSplits)) {
+        const recipientOrder=new Map(recipients.map((r,i)=>[r.id,i]));
+        const serverOrder=new Map(servers.map((s,i)=>[s.id,i]));
+        plan.assignments.sort((a,b)=>recipientOrder.get(a.employeeId)!-recipientOrder.get(b.employeeId)! || serverOrder.get(a.serverId)!-serverOrder.get(b.serverId)!);
+        return plan;
+      }
+      if (attempts>budget) return empty();
+    }
   }
-  // Some support distributions require a receiving server to fund a support
-  // payout. Retain a reconciled fallback only if it respects the server cap.
-  const previous=preferSinglePayerPlan(servers,targets,recipients,fallback,version);
-  if (!exceedsServerPayerLimit(previous)) return previous;
-  return !exceedsServerPayerLimit(fallback) ? fallback : previous;
+  return empty();
 }

@@ -20,19 +20,20 @@ const scenario = () => {
   for (const name of ['Alem','Victor','Nelson']) state = addSupportEmployee(state,newSupport('busser',name));
   return withKeepEqual({...state,supportRateOverrides:{busser:'4.32'}},'busser',true);
 };
-test('screenshot case: exactly equal support and the remaining cent stays with servers',()=>{
+test('screenshot case: exactly equal support and the remaining cent goes to the support pool',()=>{
   const state = scenario();
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors,[]);
   assert.equal(result.totals.busserPoolCents,144145);
-  assert.deepEqual(result.employees.map(e=>e.actualCents),[48048,48048,48048]);
-  assert.equal(result.totals.supportCents,144144);
-  assert.equal(result.totals.serverPoolCents,155856);
-  assert.equal(sum(result.assignments.map(a=>a.cents)),144144);
+  assert.deepEqual(result.employees.filter(e=>e.role==='busser').map(e=>e.actualCents),[48048,48048,48048]);
+  assert.equal(result.employees.find(e=>e.name==='Support pool (rounding remainder)').actualCents,1);
+  assert.equal(result.totals.supportCents,144145);
+  assert.equal(result.totals.serverPoolCents,155855);
+  assert.equal(sum(result.assignments.map(a=>a.cents)),144145);
   assert.equal(sum(result.servers.map(s=>s.takeHomeCents)),155856);
   const legacy = calculateSettlement({...state,supportRoundingVersion:undefined});
   assert.deepEqual(legacy.employees.map(e=>e.actualCents),[48049,48048,48048]);
-  assert.equal(result.totals.serverPoolCents,legacy.totals.serverPoolCents+1);
+  assert.equal(result.totals.serverPoolCents,legacy.totals.serverPoolCents);
   const backup = parseBackup(JSON.stringify(outletBackup(state,[{id:'old',at:'2026-12-03',state:{...state,supportRoundingVersion:undefined}}])));
   assert.equal(backup.state.supportRoundingVersion,1);
   assert.deepEqual(backup.result.totals,result.totals);
@@ -57,7 +58,7 @@ test('explicit manual equal pay stays synchronized and hourly allocation keeps i
   state.support=state.support.map(e=>({...e,eligibleHours:'1'}));
   assert.deepEqual(calculateSettlement(state).employees.map(e=>e.actualCents),[48049,48048,48048]);
 });
-test('independent runner pools and shared misc equal splits retain remainders for servers',()=>{
+test('independent runner pools and shared misc equal splits expose remainders for the support pool',()=>{
   const staff=[newSupport('runner','A'),newSupport('runner','B'),{...newSupport('runner','C'),runnerFoodEligible:false}];
   const shares=independentRunnerShares(staff,100,101,false,false,()=>assert.fail('unexpected issue'),true);
   assert.deepEqual(shares.tea,[33,33,33]);
