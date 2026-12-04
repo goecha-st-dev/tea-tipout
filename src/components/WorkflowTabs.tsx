@@ -47,7 +47,7 @@ export const WorkflowTabs = ({ selected, onSelect, canUndo, onUndo }: WorkflowTa
       );
     })}
     <Button variant="ghost" size="sm" className="workflow-undo" disabled={!canUndo} onClick={onUndo}
-      aria-label="Undo last service edit" title="Undo last service edit">
+      aria-label="Undo last change" title="Undo last change">
       <Undo2 size={18} aria-hidden="true" />
       <span>Undo</span>
     </Button>

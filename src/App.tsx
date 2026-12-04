@@ -84,7 +84,7 @@ const App = () => {
       <HomeScreen
         date={service.state.date}
         canResume={canResume}
-        canOpenHistory={service.history.length > 0}
+        canOpenHistory={service.history.length > 0 || service.canUndo}
         onResume={() => resume()}
         onNewService={() => {
           if (service.draftLocked) { toast.error('Resolve the unreadable draft above first.'); return; }
@@ -128,7 +128,7 @@ const App = () => {
       {backupInput}
       <WorkflowTabs
         selected={utilityView ? undefined : tab}
-        canUndo={service.canUndo && (utilityView === 'settings' || (!utilityView && tab !== 'history'))}
+        canUndo={service.canUndo}
         onUndo={service.undo}
         onSelect={next => {
           setUtilityView(null);
