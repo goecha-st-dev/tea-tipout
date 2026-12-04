@@ -7,7 +7,7 @@
   outline: none;
 }
 .dropdown-menu-checkbox-item {
-  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  display: flex; align-items: center; justify-content: flex-start; gap: .65rem;
   min-height: 44px; padding: .5rem .65rem; border-radius: .45rem; cursor: pointer;
   color: var(--tea-ink); outline: none;
 }
@@ -15,3 +15,14 @@
 .dropdown-menu-checkbox-item[data-highlighted] { background: var(--tea-accent-soft); }
 .dropdown-menu-checkbox-item[data-disabled] { opacity: .55; pointer-events: none; }
 .dropdown-menu-checkbox-item svg { flex-shrink: 0; pointer-events: none; }
+
+/* The menu item owns its checked state and keyboard interaction; the box is visual only. */
+.dropdown-menu-checkbox-box {
+  flex: 0 0 20px; width: 20px; height: 20px; display: grid; place-items: center;
+  border: 1px solid var(--tea-input-outline); border-radius: .3rem;
+  background: var(--tea-glass-control, var(--tea-panel)); color: var(--tea-on-brand);
+}
+.dropdown-menu-checkbox-item[data-checked] .dropdown-menu-checkbox-box {
+  background: var(--tea-accent); border-color: var(--tea-accent);
+}
+.dropdown-menu-checkbox-box > span { display: grid; place-items: center; }

@@ -11,16 +11,17 @@ interface DisclosureToggleProps {
   open: boolean;
   className?: string;
   label?: string;
+  toggleText?: string;
 }
 
 /** Shared visual trigger; Base UI owns activation, aria-expanded and aria-controls. */
 export const WorkspaceDisclosureToggle = ({
-  title, description, icon: Icon, open, className, label,
+  title, description, icon: Icon, open, className, label, toggleText,
 }: DisclosureToggleProps) => (
   <CollapsibleTrigger className={cn('workspace-disclosure-toggle', className)} aria-label={label}>
     {Icon && <Icon className="workspace-disclosure-icon" size={20} aria-hidden="true" />}
     <span className="workspace-disclosure-copy"><strong>{title}</strong>{description && <small>{description}</small>}</span>
-    <ChevronDown size={18} className={open ? 'workspace-chevron is-open' : 'workspace-chevron'} aria-hidden="true" />
+    {toggleText ? <span className="workspace-disclosure-action" aria-hidden="true">{toggleText}<ChevronDown size={18} className={open ? 'workspace-chevron is-open' : 'workspace-chevron'} aria-hidden="true" /></span> : <ChevronDown size={18} className={open ? 'workspace-chevron is-open' : 'workspace-chevron'} aria-hidden="true" />}
   </CollapsibleTrigger>
 );
 
@@ -33,10 +34,10 @@ interface WorkspaceDisclosureProps extends Omit<DisclosureToggleProps, 'label'> 
 
 /** Controlled disclosure: separate action buttons and print-safe mounted content. */
 export const WorkspaceDisclosure = ({
-  id, title, description, icon, open, onToggle, children, className, action,
+  id, title, description, icon, open, onToggle, children, className, action, toggleText,
 }: WorkspaceDisclosureProps) => {
   const toggle = <WorkspaceDisclosureToggle title={title} description={description} icon={icon}
-    open={open} className="no-print" />;
+    open={open} toggleText={toggleText} className="no-print" />;
   return (
     <Collapsible render={<section />} id={id} className={cn('workspace-disclosure', className)}
       data-workspace-open={open} open={open} onOpenChange={next => { if (next !== open) onToggle(); }}>
