@@ -388,7 +388,7 @@
 .roster-duplicate { grid-column: 1 / -1; font-size: .75rem; color: var(--tea-ink); padding: 0 .15rem .25rem; font-weight: 650; }
 
 .daily-roster-title { display: flex; align-items: center; gap: .4rem; width: 100%; text-align: left; flex-wrap: wrap; }
-.daily-roster-title small { color: var(--tea-muted); font-size: .75rem; margin-left: auto; }
+.daily-roster-title small { color: var(--tea-muted); font-size: .75rem; margin: 0; }
 .roster-section { border-top: 1px solid var(--tea-outline); padding-top: .35rem; }
 .roster-section-heading { display: flex; justify-content: space-between; gap: .35rem; align-items: center; }
 .roster-section-heading > button:first-child { display:flex; align-items:center; gap:.45rem; flex:1; min-height:2.5rem; text-align:left; }
@@ -448,10 +448,8 @@
 .cocktail-preview-item > strong { font-size: .9rem; color: var(--tea-accent); font-variant-numeric: tabular-nums; text-align: right; }
 .cocktail-catalog-preview > p { margin: .35rem 0 0; font-size: .8rem; color: var(--tea-muted); }
 .server-board-heading { align-items: center; }
-.server-board-heading > .bulk-disclosure-actions { margin-inline-start: auto; }
 @media (max-width: 640px) {
   .server-board-heading { gap: .45rem; }
-  .server-board-heading > .bulk-disclosure-actions { flex: 0 0 auto; margin-inline-start: auto; }
   .daily-roster-heading .bulk-disclosure-actions { width: auto; justify-self: end; }
 }
 
@@ -475,7 +473,6 @@
   .server-report-group > .server-board-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
   .server-report-group .server-board-heading > div:first-child { min-width: 0; }
   .server-report-group .server-board-controls { justify-content: flex-end; }
-  .server-report-group .server-board-heading > .bulk-disclosure-actions { grid-column: 2; justify-self: end; }
   .server-report-group .server-board-controls:has(.inline-employee-picker) { grid-column: 1 / -1; justify-content: stretch; }
   .server-report-group .server-card-actions { gap: .15rem; }
   .server-report-group .server-card-actions > .ui-button { flex: 0 0 44px; min-width: 44px; padding-inline: 0; }
@@ -568,5 +565,45 @@
   .server-card-collapse-top:hover { background: var(--tea-glass-inset); }
   @media (max-width: 640px) {
     .server-report-group .server-board-item.is-active .server-card-collapse-top { margin-inline-end: auto; flex: 0 0 44px; }
+  }
+}
+
+/* Report header alignment: one text column, one compact action group. */
+@media screen {
+  .daily-roster-heading {
+    gap: .15rem .5rem;
+    padding: .65rem .75rem;
+  }
+  .daily-roster-heading > .daily-roster-title {
+    gap: var(--report-header-icon-gap);
+    min-height: 44px;
+  }
+  .daily-roster-heading > .roster-summary {
+    padding: .1rem 0 .1rem calc(var(--report-header-icon-width) + var(--report-header-icon-gap));
+    gap: .3rem .65rem;
+    align-items: baseline;
+  }
+  .daily-roster-heading > .bulk-disclosure-actions { margin-top: 0; }
+  .server-report-group > .server-board-heading {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: .35rem .5rem;
+    padding: 0; margin: 0;
+  }
+  .server-board-heading > div:first-child { min-width: 0; }
+  .server-board-heading h2 {
+    display: flex; align-items: flex-start; gap: var(--report-header-icon-gap);
+  }
+  .server-board-heading h2 > .theme-section-icon {
+    margin: 0; width: var(--report-header-icon-width); height: var(--report-header-icon-width); flex: 0 0 auto;
+  }
+  .server-board-heading p { margin: .15rem 0 0; padding-inline-start: calc(var(--report-header-icon-width) + var(--report-header-icon-gap)); }
+  .server-report-group .server-board-controls {
+    flex: 0 0 auto; flex-wrap: nowrap; align-items: center; justify-content: flex-end;
+    gap: .35rem; margin-inline-start: auto; max-width: 100%;
+  }
+  .server-board-controls > .bulk-disclosure-actions { margin: 0; }
+  .server-board-controls > .ui-button { padding-inline: .55rem; white-space: nowrap; }
+  @media (max-width: 350px) {
+    .server-board-controls > .ui-button { padding-inline: .4rem; font-size: .78rem; }
   }
 }

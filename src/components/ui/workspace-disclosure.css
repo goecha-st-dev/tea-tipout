@@ -71,3 +71,32 @@
 
 /* Inline totals match the middle-dot count convention used in selection menus. */
 .workspace-disclosure-count { font-weight: 650; color: var(--tea-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Match the report heading icon geometry without offset transforms. */
+@media screen {
+  :root {
+    --report-header-icon-width: 24px;
+    --report-header-icon-gap: .5rem;
+  }
+  :is(.daily-roster-title.workspace-disclosure-toggle, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) {
+    display: grid;
+    grid-template-columns: var(--report-header-icon-width) minmax(0, 1fr) auto;
+    align-items: start;
+    align-content: center;
+    gap: var(--report-header-icon-gap);
+  }
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) > .workspace-disclosure-icon {
+    width: var(--report-header-icon-width);
+    height: var(--report-header-icon-width);
+    align-self: start;
+  }
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) > .workspace-disclosure-copy {
+    text-align: left; justify-items: start; align-self: start;
+  }
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) > .workspace-disclosure-copy > small {
+    margin: 0; justify-self: start; text-align: left;
+  }
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) > .workspace-chevron {
+    align-self: center;
+  }
+}
