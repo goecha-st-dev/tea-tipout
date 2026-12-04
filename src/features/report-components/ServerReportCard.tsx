@@ -73,6 +73,9 @@ export const ServerReportCard = ({
           {!expanded && <WorkspaceDisclosureToggle className="server-card-toggle disclosure-compact no-print"
             title="Expand" open={false}
             label={`Expand ${server.name.trim() || `Server ${index + 1}`} report`} />}
+          {expanded && <WorkspaceDisclosureToggle className="server-card-toggle server-card-collapse-top disclosure-compact no-print"
+            title="" open={true} indicator="arrow"
+            label={`Collapse ${server.name.trim() || `Server ${index + 1}`} report from top`} />}
           {expanded && <Button variant="ghost" size="sm" className="server-clear-action no-print" onClick={onClearReport}>
             <RotateCcw size={16} aria-hidden="true" /> Clear report
           </Button>}
