@@ -46,6 +46,8 @@ interface DirectoryEntry { role: DirectoryRole; name: string }
 interface ServiceState {
   /** Device-local saved names, independent of today's roster. */
   employeeDirectory?: DirectoryEntry[];
+  /** One-time built-in roster refresh marker, independent of service attendance. */
+  employeeDirectoryPresetVersion?: 1;
   version: 6;
   /** Default: original reconciled waterfall. Version 2 retained only to reproduce previously optimized services. */
   tipoutAllocationVersion?: 2;

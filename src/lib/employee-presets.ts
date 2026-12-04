@@ -4,7 +4,7 @@ const PRESET_NAMES: Record<DirectoryRole, readonly string[]> = {
   server: ['Jocey', 'Hiwat', 'Chantal', 'Forrest', 'Desi', 'Scoops', 'Kayla', 'Mariana', 'Tina'],
   busser: ['Alem', 'Victor', 'Nelson', 'Asnaku'],
   host: ['Lynne', 'Annie', 'Desi'],
-  runner: ['Ricky'],
+  runner: ['Ricky', 'Margaret'],
   bartender: ['Christina', 'Caleb', 'Kyle', 'Ibrahima', 'Brooke', 'Chuck'],
 };
 
@@ -22,4 +22,17 @@ export function mergeEmployeeDirectories(...lists: readonly (readonly DirectoryE
   }
   if (entries.size > 200) throw new Error('Combined employee directory exceeds 200 names. Remove unused custom names before importing.');
   return [...entries.values()];
+}
+
+/** One-time upgrade of existing device rosters without restoring other removed presets. */
+export function refreshEmployeePresets(state: ServiceState): ServiceState {
+  if (state.employeeDirectoryPresetVersion === 1) return state;
+  const directory = state.employeeDirectory ?? defaultEmployeeDirectory();
+  const hasMargaret = directory.some(entry => entry.role === 'runner' && entry.name.trim().toLowerCase() === 'margaret');
+  if (!hasMargaret && directory.length >= 200) return state;
+  return {
+    ...state,
+    employeeDirectory: hasMargaret ? directory : [...directory, { role: 'runner', name: 'Margaret' }],
+    employeeDirectoryPresetVersion: 1,
+  };
 }

@@ -26,6 +26,7 @@ test('known legacy aliases normalize without changing payouts, and CSV records a
   const legacy = demoState();
   delete legacy.bartenderOutlets;
   const bar = legacy.support.find(person => person.role === 'bartender');
+  bar.name = 'Tavern AM'; // Simulate an actual historical record, not a new default.
   bar.outlet = 'ship TAVERN';
   const restored = normalizeState(legacy);
   assert.equal(restored.support.find(person => person.id === bar.id).outlet, 'Ship Tavern');
@@ -108,4 +109,13 @@ test('direct outlet creation assigns bartender, preserves payouts and carries ca
   for (const invalid of ['', '   ', 'x'.repeat(81), 'Lobby\nBar']) assert.equal(addAndSelectOutlet(banquet, bar.id, invalid), banquet);
   assert.equal(addAndSelectOutlet(banquet, 'unknown', 'New Bar'), banquet);
   assert.equal(addAndSelectOutlet(banquet, state.support.find(person => person.role === 'busser').id, 'New Bar'), banquet);
+});
+
+test('legacy default bartender labels are generic and live outlet choices remain independent', () => {
+  const state = initialState();
+  const bars = state.support.filter(person => person.role === 'bartender');
+  assert.deepEqual(bars.map(person => person.name), ['Bartender 1','Bartender 2']);
+  const next = addAndSelectOutlet(state, bars[0].id, 'Lobby Bar');
+  assert.equal(next.support.find(person => person.id === bars[0].id).name, 'Bartender 1');
+  assert.equal(next.support.find(person => person.id === bars[0].id).outlet, 'Lobby Bar');
 });

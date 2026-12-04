@@ -64,6 +64,8 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
 
   const names = new Map(result.servers.map(server => [server.id, server.name]));
   const nameFor = (id: string) => names.get(id) ?? 'Server';
+  const outletsById = new Map(result.employees.filter(employee => employee.role === 'bartender').map(employee => [employee.id, employee.outlet]));
+  const outletFor = (id: string) => outletsById.get(id);
   const byServer = <T extends { serverId: string }>(items: readonly T[], id: string) =>
     items.filter(item => item.serverId === id);
 
@@ -112,6 +114,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
                 assignments={byServer(result.assignments, server.id)}
                 {...serverTransferDetails(result.transfers, server.id)}
                 nameFor={nameFor}
+                outletFor={outletFor}
                 showHours={state.serverSplit === 'hours'}
                 expanded={expandedServerIds.has(server.id)}
                 onToggle={() => setExpandedServerIds(current => toggleDisclosure(current, server.id))}
@@ -130,7 +133,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
         open={expandedSections.has('payouts')}
         onToggle={() => toggleSection('payouts')}
       >
-        <SupportPayoutChecklist assignments={result.assignments} />
+        <SupportPayoutChecklist assignments={result.assignments} outletFor={outletFor} />
         <div className="settlement-payout-total summary-lines">
           <SettlementLine label="Total support paid" amountCents={result.totals.supportCents} emphasis />
         </div>

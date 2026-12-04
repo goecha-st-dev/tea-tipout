@@ -119,7 +119,7 @@ export const SupportRoleCard = ({
         <div className="staff-grid-heading" aria-hidden="true">
           <span>Name</span>{bartenderOptions && <span>Outlet</span>}<span>Payout</span>{runnerOptions && <span className="runner-tea-heading">Tea only</span>}{bartenderOptions && divideByHours && <span>Hours</span>}
         </div>
-        {employees.map(employee => {
+        {employees.map((employee, index) => {
           const calculated = calculatedById.get(employee.id);
           return (
             <div className="staff-row" key={employee.id}>
@@ -130,6 +130,7 @@ export const SupportRoleCard = ({
                     className="staff-main-field"
                     label={`Name for ${employee.name || ADD_ROLE_LABELS[role]}`}
                     value={employee.name}
+                    placeholder={role === 'bartender' ? `Bartender ${index + 1}` : undefined}
                     onChange={event => onEdit(employee.id, { name: event.target.value })}
                   />
                   <Button
