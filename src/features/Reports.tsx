@@ -132,6 +132,11 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
     const remaining = state.servers.filter(server => server.id !== serverId);
     setExpandedServerIds(current => new Set([...current].filter(id => id !== serverId)));
     onChange({ ...state, servers: remaining });
+    if (activeServerId === serverId) {
+      const next = remaining[Math.min(state.servers.findIndex(server => server.id === serverId), remaining.length - 1)];
+      if (next) selectReport(next.id);
+      else setSelectedServerId('');
+    }
   };
 
   const selectServer = (serverId: string) => {
