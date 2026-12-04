@@ -37,9 +37,11 @@ test('liquid glass text contrast over a black source pixel with nominal composit
     assert.ok(ratio(hex('muted'),header)>=4.5);
   }
 });
-test('licensed canyon photo and blur are screen-only, with print reset and Safari support', () => {
-  assert.match(css,/https:\/\/thumb\.wikimedia\.org\/[^"\n]+USA_Page_Upper_Antelope_Canyon\.jpg/);
-  assert.match(css,/Guallendra[^\n]+CC0 1\.0/);
+test('local abstract background and blur are screen-only, with print reset and Safari support', () => {
+  assert.ok(css.includes('url("../assets/tea-liquid-background.webp")'));
+  const art = readFileSync(new URL('../src/assets/tea-liquid-background.webp', import.meta.url));
+  assert.equal(art.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(art.toString('ascii', 8, 12), 'WEBP');
   assert.match(css,/var\(--tea-canvas\);\s*\}/);
   assert.match(css,/-webkit-backdrop-filter: blur\(16px\)/);
   assert.match(css,/@media print[\s\S]*body::before \{ display: none !important; \}/);
@@ -130,4 +132,22 @@ test('larger floating dock and cocktail header use distinct dark chrome with acc
   assert.match(css, /\.cocktail-catalog-details > \.workspace-disclosure-header > \.workspace-disclosure-toggle \{\s*background: transparent; color: var\(--tea-glass-outer-ink\)/);
   assert.match(css, /\.cocktail-catalog-details > \.workspace-disclosure-body\[data-workspace-open="true"\] \{[^}]*background: var\(--tea-glass-sheen\), var\(--tea-glass-inset\)/);
   assert.match(css, /html \{ scroll-padding-bottom: calc\(6\.5rem \+ env\(safe-area-inset-bottom\)\)/);
+});
+
+test('approved liquid hierarchy uses separate shared shell, heading, champagne and input tokens', () => {
+  for (const token of ['shell','heading','champagne','input','edge']) assert.ok(css.includes('--tea-liquid-' + token + ':'));
+  assert.ok(css.includes('background: var(--tea-liquid-shell)'));
+  assert.ok(css.includes('background: var(--tea-liquid-input)'));
+  assert.ok(css.includes('mask-composite: exclude;'));
+  assert.ok(css.includes('prefers-contrast: more'));
+});
+
+test('standalone actions align to their full container without changing contextual row actions', () => {
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const shared = readFileSync(new URL('../src/styles/app.css', import.meta.url), 'utf8');
+  assert.ok(app.includes('className="centered-actions back-to-top-actions"'));
+  assert.match(shared, /\.centered-actions \{[^}]*justify-content: center;[^}]*width: 100%/);
+  assert.match(css, /\.settlement-save-footer > \.ui-button \{[^}]*justify-self: center/);
+  assert.match(css, /\.settings-outlet-reset \{ justify-content: center/);
+  assert.match(css, /\.server-board-empty \{ justify-items: center/);
 });

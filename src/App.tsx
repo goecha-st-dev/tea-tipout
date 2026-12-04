@@ -116,7 +116,7 @@ const App = () => {
         />
       }
       footer={
-        <div className="flex justify-center py-4">
+        <div className="centered-actions back-to-top-actions">
           <Button type="button" variant="ghost" onClick={scrollToTop}>
             <ArrowUp size={16} aria-hidden="true" /> Back to top
           </Button>

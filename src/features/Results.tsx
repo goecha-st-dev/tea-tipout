@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Printer, Share2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Printer, Share2, AlertCircle, CheckCircle2, UsersRound, ListChecks, FileText, Layers } from 'lucide-react';
 import { ValidationList } from '@/components/ui/validation';
 import { serverTransferDetails } from '@/lib/analytics';
 import { SaveCelebration } from '@/components/ui/save-celebration';
@@ -51,7 +51,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
           </CardContent>
         </Card>
         <WorkspaceDisclosure
-          title="Daily support breakdown"
+          title="Daily support breakdown" icon={FileText}
           description="Tea counts · excluded cocktails · support reconciliation"
           open={expandedSections.has('daily')}
           onToggle={() => toggleSection('daily')}
@@ -88,12 +88,12 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
 
       <section className="settlement-details-group" aria-label="Settlement details">
       <div className="settlement-section-controls no-print">
-        <h2>Settlement details</h2>
+        <h2><Layers className="theme-section-icon" aria-hidden="true" />Settlement details</h2>
         <BulkDisclosureActions label="Settlement sections and server receipts" ids={detailScope.ids} expanded={detailScope.expanded}
           onExpandAll={() => { setExpandedSections(new Set(sectionIds)); setExpandedServerIds(new Set(serverIds)); }}
           onCloseAll={() => { setExpandedSections(new Set()); setExpandedServerIds(new Set()); }} />
       </div>
-      <WorkspaceDisclosure title="Support tipout breakdown" description={`${result.servers.length} servers · ${usd(result.totals.supportCents)} total support tipout`}
+      <WorkspaceDisclosure title="Support tipout breakdown" icon={UsersRound} description={`${result.servers.length} servers · ${usd(result.totals.supportCents)} total support tipout`}
         className="settlement-checkouts" open={expandedSections.has('checkouts')} onToggle={() => toggleSection('checkouts')}
         action={expandedSections.has('checkouts') && <BulkDisclosureActions label="Support tipout breakdown by server" ids={serverIds} expanded={expandedServerIds}
           onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
@@ -128,7 +128,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
       </WorkspaceDisclosure>
 
       <WorkspaceDisclosure
-        title="Support payout checklist"
+        title="Support payout checklist" icon={ListChecks}
         description={`${new Set(result.assignments.map(a => a.employeeId)).size} support · ${result.assignments.length} payments · ${usd(result.totals.supportCents)} total`}
         open={expandedSections.has('payouts')}
         onToggle={() => toggleSection('payouts')}
@@ -140,7 +140,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
       </WorkspaceDisclosure>
 
       <WorkspaceDisclosure
-        title="Full daily report"
+        title="Full daily report" icon={FileText}
         description="Tea, cocktail and support totals"
         open={expandedSections.has('daily')}
         onToggle={() => toggleSection('daily')}

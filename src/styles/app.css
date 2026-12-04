@@ -388,6 +388,7 @@ body {
 .app-footer {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   margin-top: 1.75rem;
   padding-top: 1.2rem;
@@ -511,3 +512,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   input[type=checkbox] { accent-color:var(--tea-teal); }
   .ui-button[aria-pressed=true]:not(.support-role-tab) { background:var(--tea-brand); color:var(--tea-on-brand); }
 }
+
+/* Center standalone actions in their full available width, not a shrink-wrapped wrapper. */
+.centered-actions { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-width: 0; flex-wrap: wrap; }
+.centered-actions > .ui-button { max-width: 100%; }

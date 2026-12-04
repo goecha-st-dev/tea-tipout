@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2, UsersRound, Martini, ConciergeBell } from 'lucide-react';
 import { LocationErrors } from '@/components/ui/validation';
 import { supportFieldId } from '@/lib/validation-targets';
 import { entryId } from '@/components/ui/entry-focus';
@@ -52,6 +52,7 @@ export const SupportRoleCard = ({
   onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, addControl,
 }: SupportRoleCardProps) => {
+  const RoleIcon = role === 'bartender' ? Martini : role === 'host' ? ConciergeBell : UsersRound;
   const calculatedById = new Map(calculatedEmployees.map(employee => [employee.id, employee]));
 
   const requiresHours = (employee: SupportEmployee) => runnerOptions
@@ -65,7 +66,7 @@ export const SupportRoleCard = ({
   return (
     <section className="support-role-card" aria-labelledby={`support-title-${role}`}>
       <div className="support-card-heading">
-        <h2 className="support-title" id={`support-title-${role}`} tabIndex={-1}>{roleName[role]}</h2>
+        <h2 className="support-title" id={`support-title-${role}`} tabIndex={-1}><RoleIcon className="theme-section-icon" aria-hidden="true" />{roleName[role]}</h2>
         <div className="support-sales-base">
           <span>{baseLabel}</span>
           <strong>{usd(baseCents)}</strong>

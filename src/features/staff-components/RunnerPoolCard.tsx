@@ -1,6 +1,6 @@
 import { confirmAction } from '@/lib/confirmation';
 import type { Dispatch, SetStateAction, ReactNode } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2, Utensils } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field, MoneyField } from '@/components/ui/field';
 import { CheckboxField } from '@/components/ui/checkbox-field';
@@ -28,7 +28,7 @@ export function RunnerPoolCard({state,result,onChange,percentage,hasOverride,onP
   const teaHours=runnerTeaByHours(state), foodHours=state.supportSplitByHours.runner;
   const editPool=(id:string,changes:Partial<SupportEmployee>)=>onChange(current=>withRunnerPoolEmployee(current,id,changes));
   return <section className="support-role-card runner-pool-card" aria-labelledby="support-title-runner">
-    <h2 className="support-title" id="support-title-runner" tabIndex={-1}>Food runners</h2>
+    <h2 className="support-title" id="support-title-runner" tabIndex={-1}><Utensils className="theme-section-icon" aria-hidden="true" />Food runners</h2>
     <LocationErrors id="support-title-runner"/>
     <div className="runner-pool-summary">
       <div><small>Cocktail food sales</small><strong>{usd(t.foodCents)}</strong></div>

@@ -1,3 +1,4 @@
+import { UsersRound, Wallet } from 'lucide-react';
 import { confirmAction } from '@/lib/confirmation';
 import { flushSync } from 'react-dom';
 import { CategoryNavigation } from '@/components/ui/category-navigation';
@@ -92,7 +93,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
   return (
     <div className="support-workspace">
       <div className="support-apply-all">
-        <strong>Support payouts</strong>
+        <strong><UsersRound className="theme-section-icon" aria-hidden="true" />Support payouts</strong>
         <Button size="sm" disabled={!pendingRoles.length || !pendingRoles.every(role => isApplicableSupportRate(rateDrafts[role]!))}
           onClick={applyAll}>Apply all</Button>
       </div>
@@ -169,7 +170,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
           mobileActive={activeRole === 'misc'} aria-label="Miscellaneous" expanded>
           <section className="support-role-card" aria-labelledby="support-title-misc">
             <div className="support-card-heading">
-              <h2 className="support-title" id="support-title-misc" tabIndex={-1}>Miscellaneous</h2>
+              <h2 className="support-title" id="support-title-misc" tabIndex={-1}><Wallet className="theme-section-icon" aria-hidden="true" />Miscellaneous</h2>
               <div className="support-sales-base"><span>Net sales</span><strong>{usd(result.totals.salesCents)}</strong></div>
             </div>
             <MiscTipoutGrid state={state} onChange={onChange} salesCents={result.totals.salesCents} />
