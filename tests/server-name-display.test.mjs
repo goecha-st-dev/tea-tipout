@@ -12,7 +12,7 @@ test('server card uses its one name picker as the title and keeps print identity
   assert.ok(fields.includes("field.key !== 'name'"));
   assert.ok(!fields.includes('nameField'));
   assert.ok(shared.includes('section-card-print-title'));
-  assert.ok(css.includes('.section-card-print-title { display: none; }'));
+  assert.ok(css.includes('.ui-card-title.section-card-print-title,\n.ui-card-title.settlement-print-title { display: none; }'));
   assert.ok(css.includes('.section-card-title-content { display: none !important; }'));
 });
 test('roster and report name pickers share the same record by stable server ID',()=>{

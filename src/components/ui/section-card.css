@@ -1,7 +1,10 @@
-/* Interactive title replaces the visible heading; the static heading remains printable. */
-.section-card-print-title { display: none; }
+/* Interactive title replaces the visible heading; static headings remain printable.
+ * Match the card title class as well so later app-wide heading styles cannot override visibility. */
+.ui-card-title.section-card-print-title,
+.ui-card-title.settlement-print-title { display: none; }
 .section-card-title-content { min-width: 0; }
 @media print {
-  .section-card-print-title { display: flex; }
+  .ui-card-title.section-card-print-title,
+  .ui-card-title.settlement-print-title { display: flex; }
   .section-card-title-content { display: none !important; }
 }
