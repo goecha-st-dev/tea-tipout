@@ -62,3 +62,9 @@
 .server-report-disclosure, .server-settlement-disclosure { min-width: 0; height: 100%; }
 
 .workspace-disclosure-toggle > .workspace-disclosure-copy { text-align: left; }
+
+.workspace-disclosure-toggle > .workspace-disclosure-action {
+  display: inline-flex; align-items: center; gap: .35rem; flex: 0 0 auto;
+  margin-inline-start: auto; font-size: .8rem; font-weight: 650;
+  white-space: nowrap; color: var(--tea-accent);
+}

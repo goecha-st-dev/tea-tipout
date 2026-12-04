@@ -30,7 +30,7 @@ export function ServerSettlementCard({
           <div className="settlement-server-title-row">
             <CardTitle className="settlement-print-title">{server.name}</CardTitle>
             <WorkspaceDisclosureToggle className="settlement-receipt-trigger no-print"
-              title={server.name} open={expanded}
+              title={server.name} open={expanded} toggleText="Details"
               label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`} />
           </div>
           <div className="settlement-server-figures" aria-label="Reported tips and support tipout">

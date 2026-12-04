@@ -37,3 +37,11 @@ test('bulk disclosure actions use distinct directional Lucide icons with accessi
   assert.ok(actions.includes('title="Collapse all"'));
   assert.doesNotMatch(actions, /ChevronsUpDown|ChevronsDownUp/);
 });
+
+test('individual tipout sheets show a Details label alongside the shared disclosure chevron', () => {
+  const card = read('src/features/settlement-components/ServerSettlementCard.tsx');
+  const shared = read('src/components/ui/workspace-disclosure.tsx');
+  assert.ok(card.includes('toggleText="Details"'));
+  assert.ok(shared.includes('className="workspace-disclosure-action"'));
+  assert.ok(shared.includes('{toggleText}<ChevronDown'));
+});
