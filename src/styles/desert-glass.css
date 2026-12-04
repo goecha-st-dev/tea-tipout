@@ -6,7 +6,7 @@
     --tea-canvas: #dfc7aa;
     --tea-panel: #f7ecdd;
     --tea-ink: #261b18;
-    --tea-muted: #422d24;
+    --tea-muted: #39291f;
     --tea-accent: #481c20;
     --tea-accent-hover: #291619;
     --tea-accent-soft: #ead6c2;
@@ -16,17 +16,22 @@
     --tea-metric-outline: #99704e;
     --tea-success: #205b45;
     --tea-danger: #922c23;
-    --tea-glass: rgb(255 239 216 / 76%);
-    --tea-glass-sheen: linear-gradient(145deg, rgb(255 255 255 / 48%), transparent 38%, rgb(255 221 178 / 12%));
-    --tea-glass-liquid: radial-gradient(ellipse at 14% 0%, rgb(255 251 229 / 54%), transparent 43%), radial-gradient(ellipse at 95% 80%, rgb(160 87 32 / 15%), transparent 56%), linear-gradient(165deg, transparent 26%, rgb(192 119 45 / 10%) 68%, rgb(107 32 30 / 14%));
-    --tea-glass-reflection: inset 0 2px 3px rgb(255 255 255 / 92%), inset 3px 1px 7px rgb(255 245 217 / 68%), inset -2px -3px 5px rgb(91 37 17 / 25%), inset 0 -12px 22px rgb(125 63 24 / 9%);
+    --tea-radius-card: 17px;
+    --tea-radius-section: 19px;
+    --tea-radius-control: 13px;
+    --tea-radius-nav: 19px;
+    --tea-glass-rim-width: 1px;
+    --tea-glass: rgb(255 239 216 / 73%);
+    --tea-glass-sheen: linear-gradient(145deg, rgb(255 255 255 / 28%), transparent 38%, rgb(255 221 178 / 8%));
+    --tea-glass-liquid: radial-gradient(ellipse at 12% 0%, rgb(255 251 229 / 44%), transparent 46%), radial-gradient(ellipse at 96% 84%, rgb(160 87 32 / 16%), transparent 60%), linear-gradient(168deg, transparent 22%, rgb(192 119 45 / 10%) 64%, rgb(107 32 30 / 15%));
+    --tea-glass-reflection: inset 0 1px 2px rgb(255 255 255 / 68%), inset 1px 0 4px rgb(255 245 217 / 42%), inset 0 -1px 3px rgb(91 37 17 / 16%), inset 0 -16px 25px rgb(125 63 24 / 8%);
     --tea-glass-header: rgb(250 222 187 / 82%);
     --tea-glass-selected: radial-gradient(ellipse at 16% 0%, rgb(255 223 177 / 19%), transparent 52%), radial-gradient(ellipse at 90% 100%, rgb(27 9 12 / 45%), transparent 65%), linear-gradient(155deg, #78352e, #581f23 52%, #351419);
     --tea-glass-inset: rgb(255 247 232 / 64%);
     --tea-glass-control: rgb(255 250 241 / 86%);
-    --tea-glass-edge: rgb(255 249 235 / 82%);
+    --tea-glass-edge: rgb(255 249 235 / 56%);
     --tea-glass-rim: conic-gradient(from 18deg, #fff7d9 0deg, #d79b55 34deg, rgb(130 51 37 / 78%) 74deg, #e9ba79 110deg, #fff8e5 146deg, #af692c 187deg, #693024 226deg, #f8cf91 267deg, #fffbeb 312deg, #fff7d9 360deg);
-    --tea-shadow: 0 12px 30px rgb(59 34 17 / 22%), 0 2px 5px rgb(59 34 17 / 14%), var(--tea-glass-reflection);
+    --tea-shadow: 0 8px 24px rgb(59 34 17 / 16%), 0 1px 3px rgb(59 34 17 / 10%), var(--tea-glass-reflection);
     --primary: var(--tea-brand);
     --primary-foreground: var(--tea-on-brand);
     --chart-1: var(--tea-accent);
@@ -54,7 +59,7 @@
   .settings-workspace {
     background: var(--tea-panel);
     border: 1px solid var(--tea-glass-edge);
-    border-radius: 1.55rem;
+    border-radius: var(--tea-radius-card);
     box-shadow: var(--tea-shadow);
   }
 
@@ -150,7 +155,7 @@
     background: transparent; border-bottom: 1px solid var(--tea-outline);
     border-radius: 0; color: var(--tea-accent); padding-inline: 0;
   }
-  .ui-button { border-radius: 1.15rem; }
+  .ui-button { border-radius: var(--tea-radius-control); }
   .tabs .ui-button:not(.selected) { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-control); }
   .ui-button-outline, .support-role-tab:not(.is-selected) { box-shadow: var(--tea-glass-reflection); }
   .ui-button-default, .tabs .ui-button.selected, .support-role-tab.is-selected {
@@ -158,7 +163,7 @@
     box-shadow: var(--tea-glass-reflection);
   }
   .tabs { padding: .45rem; }
-  .tabs .ui-button { border-radius: 1.1rem; }
+  .tabs .ui-button { border-radius: var(--tea-radius-control); }
   .settlement-workspace > .settlement-checkouts { border-color: transparent; }
   .server-board-item.is-active .ui-card { border-color: var(--tea-accent); box-shadow: var(--tea-shadow); }
   .settlement-workspace > .settlement-checkouts > .workspace-disclosure-toggle { border-radius: 1rem; border: 1px solid var(--tea-glass-edge); }
@@ -173,7 +178,7 @@
     background: var(--tea-panel); background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass);
     border-radius: 1rem; padding: .65rem .8rem; box-shadow: var(--tea-shadow);
   }
-  .tipout-home { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass); border-radius: 1.6rem; box-shadow: var(--tea-shadow); }
+  .tipout-home { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass); border-radius: var(--tea-radius-section); box-shadow: var(--tea-shadow); }
   .tipout-home-actions .ui-button-ghost { background: var(--tea-glass-control); color: var(--tea-ink); }
   .settlement-instruction, .settlement-grid-heading small, .server-board-heading p, .app-footer { color: var(--tea-ink); }
   .settlement-status { color: var(--tea-success); }
@@ -185,9 +190,24 @@
     color: var(--tea-ink);
     border-color: var(--tea-input-outline);
   }
-  .field :is(input, select) { border-radius: .8rem; }
+  .field :is(input, select), .header-date-field input, .service-actions > summary { border-radius: var(--tea-radius-control); }
   .field select option { background: var(--tea-panel); color: var(--tea-ink); }
   .service-actions-menu, .confirmation-toast { background: var(--tea-panel); }
+  .site-header, .daily-roster, .settings-workspace, .cocktail-catalog-details,
+  .settlement-workspace > .workspace-disclosure { border-radius: var(--tea-radius-section); }
+  .support-role-tab, .cocktail-catalog-summary-heading { border-radius: var(--tea-radius-control); }
+  .roster-section, .settings-section { border-radius: var(--tea-radius-card); }
+  .roster-section-heading { border-radius: var(--tea-radius-control); }
+  /* Keep inset sections lighter than the outer glass, not another opaque card. */
+  .roster-section, .settings-section, .cocktail-catalog-preview {
+    background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-inset);
+  }
+  @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+    .ui-card, .server-board-item .ui-card, .support-role-card, .daily-roster, .cocktail-catalog-details {
+      -webkit-backdrop-filter: blur(11px) saturate(170%);
+      backdrop-filter: blur(11px) saturate(170%);
+    }
+  }
   .settings-workspace { padding: 1rem; }
   .app-shell > main { gap: 1rem; }
   .tipout-home { min-height: 65vh; }
@@ -198,7 +218,7 @@
   .app-footer { color: var(--tea-ink); }
 
   /* Specular reflections follow the actual corner radius, not a rectangular overlay.
-     Mask only the 2px rim; never obscure text, trap taps, or affect layout. */
+     Mask only the fine rim; never obscure text, trap taps, or affect layout. */
   :is(.site-header, .service-totals-grid > .metric, .ui-card, .support-role-card,
     .daily-roster, .cocktail-catalog-details, .settlement-toolbar, .workspace-disclosure,
     .settings-workspace, .tipout-home, .ui-button-default, .ui-button-outline, .support-role-tab, .tabs .ui-button, .settlement-checkouts > .workspace-disclosure-toggle) { position: relative; }
@@ -211,8 +231,9 @@
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      padding: 2px;
+      padding: var(--tea-glass-rim-width);
       background: var(--tea-glass-rim);
+      opacity: .7;
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -220,7 +241,7 @@
       pointer-events: none;
     }
     .settlement-checkouts::after, .settlement-detail-report .ui-card::after { display: none; }
-    :is(.ui-button, .support-role-tab)::after { opacity: .85; }
+    :is(.ui-button, .support-role-tab)::after { opacity: .6; }
     :is(.ui-button, .support-role-tab):disabled::after { opacity: .35; }
   }
   @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
@@ -237,7 +258,7 @@
     .site-header { padding: .6rem; gap: .4rem; }
     .site-header .header-actions { gap: .35rem; }
     .tabs { position: fixed; left: .65rem; right: .65rem; bottom: max(.6rem, env(safe-area-inset-bottom));
-      border-radius: 1.65rem; padding: .4rem; gap: .2rem; }
+      border-radius: var(--tea-radius-nav); padding: .4rem; gap: .2rem; }
     .app-shell { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
     .service-totals-grid > .metric, .service-totals-grid > .metric.featured { padding: .7rem .65rem; }
   }
