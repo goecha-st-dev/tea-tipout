@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/confirmation';
 import { flushSync } from 'react-dom';
 import { CategoryNavigation } from '@/components/ui/category-navigation';
 import { useValidationJump } from '@/components/ui/validation';
@@ -157,7 +158,9 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
               keepEqual={state.supportKeepEqual?.[role] ?? false}
               onToggleKeepEqual={enabled => onChange(current => withKeepEqual(current, role, enabled))}
               onEdit={edit}
-              onRemove={id => onChange(current => removeRosterSupport(current, id))}
+              onRemove={async id => {
+                if (await confirmAction('Remove this employee and their current support entries? You can undo this change.', { title: 'Remove support employee?', confirmLabel: 'Remove employee' })) onChange(current => removeRosterSupport(current, id));
+              }}
               addControl={<EmployeeAddControl state={state} role={role} onChange={onChange} />}
             />}
           </WorkspaceGridItem>

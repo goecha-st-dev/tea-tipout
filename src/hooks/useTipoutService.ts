@@ -1,3 +1,5 @@
+import { toast } from 'sonner';
+import { confirmAction } from '@/lib/confirmation';
 import { defaultEmployeeDirectory } from '@/lib/employee-presets';
 import { carryEmployeeDirectory, restoreEmployeeDirectory } from '@/lib/employee-directory';
 import { useCallback, useEffect, useMemo, useReducer, useState, type Dispatch, type SetStateAction } from 'react';
@@ -38,7 +40,10 @@ export const useTipoutService = () => {
   const setState: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'edit', update }), []);
   const resetDraft: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'replace', update }), []);
   const undo = () => {
-    if (!draftLocked) dispatchDraft({ type: 'undo' });
+    if (!draftLocked && draft.past.length) {
+      dispatchDraft({ type: 'undo' });
+      toast.info('Last change undone', { id: 'undo' });
+    }
   };
   const [history, setHistory] = useState<SavedSettlement[]>(() => historyRead.value ?? []);
   const [draftLocked, setDraftLocked] = useState(draftRead.status === 'invalid');
@@ -60,54 +65,65 @@ export const useTipoutService = () => {
 
   const downloadDamaged = (kind: 'draft' | 'history') => {
     const raw = kind === 'draft' ? draftRead.raw : historyRead.raw;
-    if (raw !== null) downloadText(`tea-tipout-unreadable-${kind}.txt`, raw, 'text/plain');
+    if (raw !== null) {
+      downloadText(`tea-tipout-unreadable-${kind}.txt`, raw, 'text/plain');
+      toast.info('Recovery file prepared', { description: 'Check your browser downloads.' });
+    }
   };
 
-  const discardDamaged = (kind: 'draft' | 'history') => {
-    if (!window.confirm(`Replace the unreadable saved ${kind}? Download its raw data first if recovery may be needed.`)) return;
+  const discardDamaged = async (kind: 'draft' | 'history') => {
+    if (!await confirmAction(`Replace the unreadable saved ${kind}? Download its raw data first if recovery may be needed.`, { title: 'Replace unreadable data?', confirmLabel: 'Replace' })) return;
     if (kind === 'draft') {
       const empty = newServiceState();
       if (!saveState(empty)) {
         setStorageFailed(true);
-        window.alert('Could not replace the saved draft. The original data has not been overwritten.');
+        toast.error('Could not replace the saved draft. The original data has not been overwritten.');
         return;
       }
       resetDraft(empty);
       setDraftLocked(false);
+      toast.success('New draft started');
     } else {
       if (!writePersisted(storageKeys().history, [])) {
         setStorageFailed(true);
-        window.alert('Could not replace saved history. The original data has not been overwritten.');
+        toast.error('Could not replace saved history. The original data has not been overwritten.');
         return;
       }
       setHistory([]);
       setHistoryLocked(false);
+      toast.success('Saved history reset');
     }
   };
 
-  const replace = (next: ServiceState): boolean => {
-    if (!window.confirm('Replace the current draft? Export a backup first if needed.')) return false;
+  const replace = async (next: ServiceState): Promise<boolean> => {
+    if (!await confirmAction('Replace the current draft? Export a backup first if needed.', { title: 'Replace current draft?', confirmLabel: 'Replace draft' })) return false;
     resetDraft(current => carryEmployeeDirectory(current, carryOutlets(current, next)));
     return true;
   };
 
-  const deleteHistory = (id: string) => {
-    if (window.confirm('Delete this saved settlement?')) {
-      setHistory(items => items.filter(item => item.id !== id));
+  const deleteHistory = async (id: string) => {
+    if (historyLocked || !await confirmAction('This removes the settlement from this browser’s saved history.', { title: 'Delete saved settlement?', confirmLabel: 'Delete settlement' })) return;
+    const nextHistory = history.filter(item => item.id !== id);
+    if (!writePersisted(storageKeys().history, nextHistory)) {
+      setStorageFailed(true);
+      toast.error('Settlement was not deleted', { description: 'Saved history was retained.' });
+      return;
     }
+    setHistory(nextHistory);
+    toast.success('Saved settlement deleted');
   };
 
-  const finalize = (): boolean => {
+  const finalize = async (): Promise<boolean> => {
     if (result.errors.length || draftLocked) return false;
     // Directory edits are device preferences, not a new financial service.
     const serviceKey = (value: ServiceState) => JSON.stringify({ ...value, employeeDirectory: undefined });
     if (history.some(item => serviceKey(item.state) === serviceKey(state))) {
-      window.alert('This service has already been saved.');
+      toast.info('This service has already been saved.', { id: 'already-saved' });
       return false;
     }
-    if (!window.confirm(`Save the finalized ${state.date} settlement to this browser?`)) return false;
+    if (!await confirmAction(`Save the finalized ${state.date} settlement to this browser?`, { title: 'Save settlement?', confirmLabel: 'Save settlement', intent: 'normal' })) return false;
     if (historyLocked) {
-      window.alert('Saved history is unreadable. Download or resolve it before finalizing.');
+      toast.error('Saved history is unreadable. Download or resolve it before finalizing.');
       return false;
     }
     const nextHistory = [
@@ -116,11 +132,12 @@ export const useTipoutService = () => {
     ].slice(0, 50);
     if (!writePersisted(storageKeys().history, nextHistory)) {
       setStorageFailed(true);
-      window.alert('The settlement was NOT saved. Export a backup before leaving this page.');
+      toast.error('The settlement was NOT saved. Export a backup before leaving this page.');
       return false;
     }
     setHistory(nextHistory);
     dispatchDraft({ type: 'clear' });
+    toast.success('Settlement saved!', { description: 'Saved to this device. Export a backup for a portable copy.', id: 'settlement-saved' });
     return true;
   };
 
@@ -131,7 +148,7 @@ export const useTipoutService = () => {
       if (!/\.json$/i.test(file.name)) throw new Error('Select a JSON backup file.');
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup is larger than 5 MB.');
       const backup = parseBackup(await file.text());
-      if (!window.confirm(importPreview(backup, history.length))) return false;
+      if (!await confirmAction(importPreview(backup, history.length), { title: 'Import JSON backup?', confirmLabel: 'Import backup' })) return false;
       const nextState = restoreEmployeeDirectory(state, restoreOutletBackup(state, backup.state));
       const outcome = replaceBackupStorage(localStorage, storageKeys(), nextState, backup.history);
       if (outcome !== 'saved') {
@@ -147,9 +164,10 @@ export const useTipoutService = () => {
       setHistory(backup.history);
       setDraftLocked(false);
       setHistoryLocked(false);
+      toast.success('Backup imported', { description: 'The service and saved history were restored.' });
       return true;
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Could not import backup.');
+      toast.error(error instanceof Error ? error.message : 'Could not import backup.');
       return false;
     }
   };

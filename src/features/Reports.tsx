@@ -3,7 +3,8 @@ import { ChevronDown, Martini } from 'lucide-react';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { toggleDisclosure } from '@/lib/disclosure-state';
 import { LocationErrors, useValidationJump } from '@/components/ui/validation';
-import { ConfirmationToast } from '@/components/ui/confirmation-toast';
+import { confirmAction } from '@/lib/confirmation';
+import { toast } from 'sonner';
 import { clearServerReport } from '@/lib/service-updates';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
@@ -23,8 +24,6 @@ interface ReportsProps {
 }
 
 export const Reports = ({ state, onChange, validationRequest }: ReportsProps) => {
-  const [clearId, setClearId] = useState<string | null>(null);
-  const clearTarget = state.servers.find(server => server.id === clearId);
   const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
   useValidationJump(validationRequest,'reports',location => {
     if (location.serverId) setExpandedServerIds(current => new Set([...current,location.serverId!]));
@@ -39,13 +38,13 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
     });
   };
 
-  const removeCocktail = (drink: DrinkPreset) => {
+  const removeCocktail = async (drink: DrinkPreset) => {
     const hasEntries = state.servers.some(server =>
       (server.excludedQuantities[drink.id] ?? '').trim() !== '' ||
       (server.excludedSales[drink.id] ?? '').trim() !== ''
     );
 
-    if (hasEntries && !window.confirm(
+    if (hasEntries && !await confirmAction(
       `Remove ${drink.name} and its saved exclusions from all server calculations?`
     )) return;
 
@@ -77,7 +76,8 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
     });
   };
 
-  const removeServer = (serverId: string) => {
+  const removeServer = async (serverId: string) => {
+    if (!await confirmAction('Remove this server and their current report? You can undo this change.', { title: 'Remove server?', confirmLabel: 'Remove server' })) return;
     const remaining = state.servers.filter(server => server.id !== serverId);
     setExpandedServerIds(current => new Set([...current].filter(id => id !== serverId)));
     onChange({ ...state, servers: remaining });
@@ -176,10 +176,14 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
                 includeCaviar
                 bartenderRate={activeSupportRate(state, 'bartender')}
                 onRemove={() => removeServer(server.id)}
-                onClearReport={() => setClearId(server.id)}
+                onClearReport={async () => {
+                  if (!await confirmAction('All report entries, hours and cocktail exclusions will be cleared. The employee stays on today’s roster.', { title: `Clear ${server.name.trim() || 'this server'}'s report?`, confirmLabel: 'Clear report' })) return;
+                  onChange(current => clearServerReport(current, server.id));
+                  toast.info('Server report cleared', { description: 'Use Undo if needed.' });
+                }}
                 onFieldChange={(field, value) => editServer(server.id, { [field]: value })}
-                onClearSavedExclusions={() => {
-                  if (window.confirm('Clear all previously saved dollar exclusions for this server? Cocktail quantities and prices will not change.')) {
+                onClearSavedExclusions={async () => {
+                  if (await confirmAction('Clear all previously saved dollar exclusions for this server? Cocktail quantities and prices will not change.')) {
                     editServer(server.id, { excludedSales: {} });
                   }
                 }}
@@ -189,15 +193,7 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
           ))}
         </WorkspaceGrid>
       </section>
-      {clearTarget && <ConfirmationToast
-        title={`Clear ${clearTarget.name.trim() || 'this server'}'s report?`}
-        message="Are you sure? All report entries, hours and cocktail exclusions will be cleared. The employee stays on today’s roster."
-        confirmLabel="Clear report"
-        onCancel={() => setClearId(null)}
-        onConfirm={() => {
-          onChange(current => clearServerReport(current, clearTarget.id));
-          setClearId(null);
-        }} />}
+
     </div>
   );
 };

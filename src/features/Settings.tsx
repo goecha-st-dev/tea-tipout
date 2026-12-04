@@ -1,3 +1,5 @@
+import { toast } from 'sonner';
+import { confirmAction } from '@/lib/confirmation';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { ArrowLeft, Info, SlidersHorizontal, MapPin, Trash2 } from 'lucide-react';
 import { addAndFocus } from '@/components/ui/entry-focus';
@@ -28,7 +30,6 @@ const RATE_DESCRIPTIONS: Record<Role, string> = {
 export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
   const [newOutlet, setNewOutlet] = useState('');
   const [rateDrafts, setRateDrafts] = useState<Partial<Record<Role, string>>>({});
-  const [rateStatus, setRateStatus] = useState('');
   const outlets = outletCatalog(state);
   const isDefaultCatalog = outlets.length === DEFAULT_OUTLETS.length && DEFAULT_OUTLETS.every((name, index) => name === outlets[index]);
   const canAddOutlet = !!newOutlet.trim() && newOutlet.trim().length <= 80 && outlets.length < 100 && !outlets.some(name => outletKey(name) === outletKey(newOutlet));
@@ -44,24 +45,24 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
     for (const role of roles) delete next[role];
     return next;
   });
-  const confirmManual = (roles: Role[]) => {
+  const confirmManual = async (roles: Role[]) => {
     const affected = roles.filter(hasManual);
-    return !affected.length || window.confirm(
+    return !affected.length || await confirmAction(
       `This replaces manually entered payouts for ${affected.map(role => roleName[role]).join(', ')} with calculated payouts. Continue?`
     );
   };
-  const applyRates = (rates: Partial<Record<Role, string>>) => {
+  const applyRates = async (rates: Partial<Record<Role, string>>) => {
     const roles = ROLE_ORDER.filter(role => rates[role] !== undefined);
-    if (!roles.length || !roles.every(role => isApplicableSupportRate(rates[role]!)) || !confirmManual(roles)) return;
+    if (!roles.length || !roles.every(role => isApplicableSupportRate(rates[role]!)) || !await confirmManual(roles)) return;
     onChange(current => applySupportRates(current, rates));
     clearDrafts(roles);
-    setRateStatus(roles.length === 1 ? `${roleName[roles[0]!]} rate applied.` : 'All pending rates applied.');
+    toast.info(roles.length === 1 ? `${roleName[roles[0]!]} rate applied.` : 'All pending rates applied.');
   };
-  const resetRates = (roles: Role[]) => {
-    if (!roles.length || !confirmManual(roles)) return;
+  const resetRates = async (roles: Role[]) => {
+    if (!roles.length || !await confirmManual(roles)) return;
     onChange(current => resetSupportRates(current, roles));
     clearDrafts(roles);
-    setRateStatus(roles.length === 1 ? `${roleName[roles[0]!]} reset to default.` : 'All rates reset to defaults.');
+    toast.info(roles.length === 1 ? `${roleName[roles[0]!]} reset to default.` : 'All rates reset to defaults.');
   };
 
   return (
@@ -106,7 +107,6 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
                 defaultPercentage={standardSupportRate(role, busserCount)}
                 hasOverride={resettableRoles.includes(role)}
                 onPercentageChange={value => {
-                  setRateStatus('');
                   setRateDrafts(current => ({ ...current, [role]: value }));
                 }}
                 onApplyPercentage={value => applyRates({ [role]: value })}
@@ -116,7 +116,6 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
             </div>
           ))}
         </div>
-        <p className="settings-rate-status" role="status">{rateStatus}</p>
       </section>
 
       <section className="settings-section" aria-labelledby="outlet-settings-heading">
@@ -128,8 +127,8 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
         <ul className="settings-outlet-list">
           {outlets.map(name => <li key={outletKey(name)}>
             <span>{name}</span>
-            <Button variant="ghost" size="sm" aria-label={`Delete ${name}`} onClick={() => {
-              if (window.confirm(`Remove ${name} from active outlet choices? Existing records will keep their outlet.`)) {
+            <Button variant="ghost" size="sm" aria-label={`Delete ${name}`} onClick={async () => {
+              if (await confirmAction(`Remove ${name} from active outlet choices? Existing records will keep their outlet.`)) {
                 onChange(current => removeOutlet(current, name));
               }
             }}><Trash2 size={16} aria-hidden="true" /></Button>
@@ -147,8 +146,8 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
           }}>Add outlet</Button>
         </div>
         <div className="settings-outlet-reset">
-          <Button variant="outline" size="sm" disabled={isDefaultCatalog} onClick={() => {
-            if (window.confirm('Restore Ship Tavern and Churchill as the only active outlets? Existing employee and historical records will not change.')) {
+          <Button variant="outline" size="sm" disabled={isDefaultCatalog} onClick={async () => {
+            if (await confirmAction('Restore Ship Tavern and Churchill as the only active outlets? Existing employee and historical records will not change.')) {
               onChange(current => resetOutlets(current));
             }
           }}>Reset to defaults</Button>

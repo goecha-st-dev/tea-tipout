@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { Choice } from './field';
 import { canonicalOutlet, outletKey, validOutletName } from '@/lib/outlets';
 
@@ -26,13 +27,13 @@ export const OutletField = ({ name, value, outlets, onValueChange, onAddOutlet, 
         const entered = window.prompt('New outlet name (e.g. Banquet Bar or Lobby Bar)');
         if (entered === null || !entered.trim()) return;
         if (!validOutletName(entered)) {
-          window.alert('Enter an outlet name of up to 80 characters, on one line.');
+          toast.error('Enter an outlet name of up to 80 characters, on one line.');
           return;
         }
         const existing = outlets.find(outlet => outletKey(outlet) === outletKey(entered));
         if (existing) { onValueChange(existing); return; }
         if (outlets.length >= 100) {
-          window.alert('The outlet list is full. Remove an unused outlet in Settings first.');
+          toast.error('The outlet list is full. Remove an unused outlet in Settings first.');
           return;
         }
         onAddOutlet(canonicalOutlet(entered));

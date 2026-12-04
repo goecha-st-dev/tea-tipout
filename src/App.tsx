@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import {
@@ -32,8 +33,8 @@ const App = () => {
     setTab(next);
     window.requestAnimationFrame(scrollToTop);
   };
-  const replaceService = (next: ServiceState) => {
-    if (service.replace(next)) {
+  const replaceService = async (next: ServiceState) => {
+    if (await service.replace(next)) {
       setHome(false);
       setHasStarted(true);
       setTab('reports');
@@ -88,7 +89,7 @@ const App = () => {
         canOpenHistory={service.history.length > 0}
         onResume={() => resume()}
         onNewService={() => {
-          if (service.draftLocked) { window.alert('Resolve the unreadable draft above first.'); return; }
+          if (service.draftLocked) { toast.error('Resolve the unreadable draft above first.'); return; }
           if (canResume) replaceService(newServiceState());
           else { service.resetDraft(newServiceState()); resume(); }
         }}

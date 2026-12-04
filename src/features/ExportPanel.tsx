@@ -1,3 +1,5 @@
+import { toast } from 'sonner';
+import { confirmAction } from '@/lib/confirmation';
 import { useState } from 'react';
 import { ArrowLeft, Download, FileJson, FileSpreadsheet, FileText, Image, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -21,6 +23,7 @@ type ExportAction = {
   detail: string;
   icon: typeof Share2;
   requiresSettlement?: boolean;
+  privateBackup?: boolean;
   run: () => Promise<ExportResult>;
 };
 
@@ -33,7 +36,6 @@ const exportStatus: Record<ExportResult, string> = {
 
 /** One export surface reused from More and Settlement. No per-screen file logic. */
 export const ExportPanel = ({ state, result, history, onClose }: ExportPanelProps) => {
-  const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
   const valid = result.errors.length === 0;
   const basename = `tea-tipout-${state.date}`;
@@ -43,14 +45,12 @@ export const ExportPanel = ({ state, result, history, onClose }: ExportPanelProp
       label: 'Share JSON backup',
       detail: 'Entire service and local history · Unencrypted private data',
       icon: FileJson,
-      run: () => {
-        if (!window.confirm('This unencrypted JSON contains employee names, financial records and all saved services. Share only with trusted recipients. Continue?')) return Promise.resolve('cancelled');
-        return shareFile(
+      privateBackup: true,
+      run: () => shareFile(
           `${basename}-backup.json`,
           JSON.stringify(outletBackup(state, history), null, 2),
           'application/json',
-        );
-      },
+        ),
     },
     {
       label: 'Share CSV spreadsheet',
@@ -84,14 +84,15 @@ export const ExportPanel = ({ state, result, history, onClose }: ExportPanelProp
 
   const perform = async (action: ExportAction) => {
     if (busy) return;
-    setStatus('');
     setBusy(true);
+    const pending = toast.loading('Preparing export…');
     try {
       // Each builder is synchronous until navigator.share starts: iOS requires direct user activation.
       const outcome = await action.run();
-      setStatus(exportStatus[outcome]);
+      if (outcome === 'cancelled') toast.dismiss(pending);
+      else toast.success(exportStatus[outcome], { id: pending });
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : 'Could not prepare the export.');
+      toast.error(error instanceof Error ? error.message : 'Could not prepare the export.', { id: pending });
     } finally {
       setBusy(false);
     }
@@ -119,7 +120,14 @@ export const ExportPanel = ({ state, result, history, onClose }: ExportPanelProp
             variant="outline"
             className="export-option"
             disabled={busy || (!!action.requiresSettlement && !valid)}
-            onClick={() => { void perform(action); }}
+            onClick={() => {
+              if (action.privateBackup) {
+                void confirmAction('This unencrypted JSON contains employee names, financial records and all saved services. Share only with trusted recipients.', {
+                  title: 'Share private backup?', confirmLabel: 'Share backup', intent: 'normal',
+                  onConfirm: () => { void perform(action); },
+                });
+              } else void perform(action);
+            }}
           >
             <action.icon size={23} strokeWidth={1.6} aria-hidden="true" />
             <span>
@@ -136,7 +144,6 @@ export const ExportPanel = ({ state, result, history, onClose }: ExportPanelProp
       <p className="export-print">
         The separate Print / PDF button on Settlement still prints the full on-screen report.
       </p>
-      <p className="export-status" aria-live="polite" role="status">{status}</p>
     </div>
   );
 };

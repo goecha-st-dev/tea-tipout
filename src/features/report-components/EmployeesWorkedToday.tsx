@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/confirmation';
 import { useId, useState, type Dispatch, type SetStateAction } from 'react';
 import { Plus, ChevronDown, Trash2, UsersRound } from 'lucide-react';
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
@@ -47,10 +48,10 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
       setPickingRole(role);
     }
   };
-  const toggle = (role: RosterRole, checked: boolean) => {
+  const toggle = async (role: RosterRole, checked: boolean) => {
     if (checked) { add(role); return; }
     if (role === pickingRole && !count(role)) { setPickingRole(null); return; }
-    if (!window.confirm(`Mark ${title(role).toLowerCase()} as not working today? This removes their current entries and payouts.`)) return;
+    if (!await confirmAction(`Mark ${title(role).toLowerCase()} as not working today? This removes their current entries and payouts.`)) return;
     if (role === 'server') onChange(current => ({ ...current, servers: [] }));
     else if (role === 'misc') onChange(current => ({ ...current, miscTipouts: [] }));
     else onChange(current => withRoleAttendance(current, role, false));
@@ -99,8 +100,8 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
                   {role === 'bartender' && 'outlet' in person && <OutletField name={person.name} value={person.outlet} outlets={outlets}
                     onValueChange={name => onChange(current => selectOutlet(current, person.id, name))}
                     onAddOutlet={name => onChange(current => addAndSelectOutlet(current, person.id, name))} />}
-                  <Button size="sm" variant="ghost" aria-label={`Remove ${person.name || title(role)}`} onClick={() => {
-                    if (!window.confirm('Remove this employee and their current service entries?')) return;
+                  <Button size="sm" variant="ghost" aria-label={`Remove ${person.name || title(role)}`} onClick={async () => {
+                    if (!await confirmAction('Remove this employee and their current service entries?')) return;
                     if (role === 'server') onChange(current => ({ ...current, servers: current.servers.filter(row => row.id !== person.id) }));
                     else onChange(current => removeRosterSupport(current, person.id));
                   }}><Trash2 size={16} aria-hidden="true" /></Button>
