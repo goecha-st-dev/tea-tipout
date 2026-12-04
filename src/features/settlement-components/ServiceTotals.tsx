@@ -65,10 +65,10 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
             <section className="daily-total-section">
               <h3>A. Signature tea items</h3>
               <div className="daily-quantity-breakdown">
-                <div className="daily-quantity"><span>Total signature items</span><strong>{t.signatureQty}</strong></div>
                 <div className="daily-quantity"><span>Standard</span><strong>{t.signatureStandardQty}</strong></div>
                 <div className="daily-quantity"><span>Upgraded</span><strong>{t.signatureUpgradeQty}</strong></div>
                 <div className="daily-quantity"><span>Caviar service</span><strong>{t.caviarQty}</strong></div>
+                <div className="daily-quantity daily-quantity-total"><span>Total signature items</span><strong>{t.signatureQty}</strong></div>
               </div>
               <div className="daily-total-lines">
                 <div className="daily-total-emphasis">
