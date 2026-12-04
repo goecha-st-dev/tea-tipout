@@ -91,10 +91,10 @@ test('mobile dock is one continuous glass surface with safe area clearance and a
   assert.match(css, /left: max\(8px, env\(safe-area-inset-left\)\)/);
   assert.match(css, /right: max\(8px, env\(safe-area-inset-right\)\)/);
   assert.match(css, /bottom: calc\(4px \+ env\(safe-area-inset-bottom\)\)/);
-  assert.match(css, /\.tabs \.ui-button \{ min-height: 48px/);
+  assert.match(css, /\.tabs \.ui-button \{ min-height: 64px/);
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\) \{ background: transparent; border: 1px solid transparent; box-shadow: none/);
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\)::after \{ display: none; \}/);
-  assert.match(css, /\.app-shell \{ padding-bottom: calc\(5\.5rem \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(css, /\.app-shell \{ padding-bottom: calc\(6\.5rem \+ env\(safe-area-inset-bottom\)\)/);
 });
 
 test('distinct oxblood parent and champagne inner glass retain text contrast', () => {
@@ -118,4 +118,16 @@ test('repeated champagne cards have varied static specular shapes and rim angles
   }
   assert.match(css,/conic-gradient\(from var\(--tea-glass-rim-angle\)/);
   assert.match(css,/background: var\(--tea-glass-card-sheen\), var\(--tea-glass-liquid\), var\(--tea-glass-inset\)/);
+});
+
+test('larger floating dock and cocktail header use distinct dark chrome with accessible contrast', () => {
+  const bright = blend(tokenLayer('glass-chrome'), [255,255,255]);
+  const highlighted = blend(layer('rgb(255 226 186 / 22%)'), bright);
+  assert.ok(ratio(hex('glass-outer-ink'), highlighted) >= 4.5);
+  assert.match(css, /:is\(\.tabs, \.cocktail-catalog-details\) \{\s*background: var\(--tea-glass-chrome-gloss\), var\(--tea-glass-chrome\)/);
+  assert.match(css, /\.tabs \.ui-button svg \{ width: 24px; height: 24px/);
+  assert.match(css, /\.tabs \.ui-button:not\(\.selected\) \{ color: var\(--tea-glass-outer-ink\)/);
+  assert.match(css, /\.cocktail-catalog-details > \.workspace-disclosure-header > \.workspace-disclosure-toggle \{\s*background: transparent; color: var\(--tea-glass-outer-ink\)/);
+  assert.match(css, /\.cocktail-catalog-details > \.workspace-disclosure-body\[data-workspace-open="true"\] \{[^}]*background: var\(--tea-glass-sheen\), var\(--tea-glass-inset\)/);
+  assert.match(css, /html \{ scroll-padding-bottom: calc\(6\.5rem \+ env\(safe-area-inset-bottom\)\)/);
 });

@@ -25,6 +25,9 @@
     --tea-glass: rgb(255 242 225 / 63%);
     --tea-glass-oxblood: rgb(55 14 23 / 64%);
     --tea-glass-outer-ink: #fff8ee;
+    --tea-glass-chrome: rgb(55 14 23 / 86%);
+    --tea-glass-chrome-gloss: radial-gradient(ellipse 64% 42% at 8% -22%, rgb(255 226 186 / 22%), transparent 76%), radial-gradient(ellipse 42% 58% at 112% 124%, rgb(216 117 59 / 17%), transparent 76%);
+    --tea-glass-chrome-rim: inset 0 1px 2px rgb(255 232 196 / 65%), inset 0 -2px 4px rgb(215 132 77 / 24%), 0 7px 22px rgb(37 10 17 / 28%);
     --tea-glass-outer-gloss: radial-gradient(ellipse 80% 24% at 16% -16%, rgb(255 214 176 / 38%), transparent 73%), radial-gradient(ellipse 48% 58% at 103% 113%, rgb(218 124 72 / 22%), transparent 74%);
     --tea-glass-sheen: linear-gradient(145deg, rgb(255 255 255 / 12%), transparent 35%, rgb(255 221 178 / 3%)), radial-gradient(ellipse 76% 54% at -8% -20%, transparent 56%, rgb(255 255 255 / 62%) 63%, rgb(255 248 226 / 22%) 67%, transparent 74%), radial-gradient(ellipse 58% 72% at 108% 117%, transparent 59%, rgb(255 255 255 / 27%) 66%, transparent 75%);
     --tea-glass-sheen-b: radial-gradient(ellipse 60% 92% at 119% -25%, transparent 50%, rgb(255 255 255 / 73%) 57%, rgb(255 238 209 / 22%) 64%, transparent 75%), radial-gradient(ellipse 92% 24% at 13% 112%, transparent 42%, rgb(255 240 210 / 42%) 58%, transparent 76%);
@@ -235,10 +238,12 @@
     .site-header .header-actions { gap: .35rem; }
     .tabs { position: fixed; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
       bottom: calc(4px + env(safe-area-inset-bottom)); border-radius: var(--tea-radius-nav);
-      padding: 4px; gap: 2px; }
-    .tabs .ui-button { min-height: 48px; padding: 5px 1px; font-size: .72rem; }
+      padding: 6px; gap: 2px; }
+    .tabs .ui-button { min-height: 64px; padding: 7px 1px; gap: 4px; font-size: .78rem; line-height: 1.15; font-weight: 700; }
+    .tabs .ui-button svg { width: 24px; height: 24px; flex: 0 0 auto; }
     .tabs .ui-button:focus-visible { outline-offset: -3px; }
-    .app-shell { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    .app-shell { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+    html { scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
     .service-totals-grid > .metric, .service-totals-grid > .metric.featured { padding: .7rem .65rem; }
   }
 }
@@ -347,5 +352,36 @@
     :is(.service-totals-grid > .metric, .server-board-item, .settlement-server-grid > *, .daily-roster-body > .roster-section) {
       --tea-glass-card-sheen: none;
     }
+  }
+}
+
+/* Persistent navigation and cocktail catalog are distinct dark-glass chrome.
+ * No extra inactive tab boxes or extra overlay layers. Keep cocktail editor light. */
+@media screen {
+  :is(.tabs, .cocktail-catalog-details) {
+    background: var(--tea-glass-chrome-gloss), var(--tea-glass-chrome);
+    border-color: var(--tea-glass-edge); box-shadow: var(--tea-glass-chrome-rim);
+    color: var(--tea-glass-outer-ink);
+  }
+  .tabs .ui-button:not(.selected) { color: var(--tea-glass-outer-ink); }
+  .tabs .ui-button:not(.selected):not(:disabled):hover { background: rgb(255 248 238 / 12%); color: var(--tea-glass-outer-ink); }
+  .tabs .ui-button.selected { border-color: #e2ba83; box-shadow: inset 0 1px 2px rgb(255 235 204 / 70%), 0 2px 8px rgb(30 4 12 / 35%); }
+  .tabs .ui-button:focus-visible, .cocktail-catalog-details .workspace-disclosure-toggle:focus-visible { outline-color: var(--tea-glass-outer-ink); }
+  .cocktail-catalog-details > .workspace-disclosure-header {
+    background: transparent; min-height: 64px; padding-inline-end: .6rem;
+  }
+  .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle {
+    background: transparent; color: var(--tea-glass-outer-ink); min-height: 64px;
+  }
+  .cocktail-catalog-details .workspace-disclosure-toggle :is(small, .workspace-disclosure-icon, .workspace-chevron) { color: var(--tea-glass-outer-ink); }
+  .cocktail-catalog-details > .workspace-disclosure-body[data-workspace-open="true"] {
+    margin: 0 .5rem .5rem; padding: .65rem .75rem; border: 1px solid var(--tea-glass-edge);
+    border-radius: var(--tea-radius-control); background: var(--tea-glass-sheen), var(--tea-glass-inset); color: var(--tea-ink);
+  }
+  @media (prefers-contrast: more) {
+    :is(.tabs, .cocktail-catalog-details) { background: #370e17; }
+  }
+  @media (max-width: 350px) {
+    .tabs .ui-button { font-size: .72rem; }
   }
 }
