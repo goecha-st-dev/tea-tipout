@@ -47,7 +47,7 @@ interface ServiceState {
   /** Device-local saved names, independent of today's roster. */
   employeeDirectory?: DirectoryEntry[];
   version: 6;
-  /** Missing means legacy waterfall; version 2 opts into whole-payout packing. */
+  /** Default: original reconciled waterfall. Version 2 retained only to reproduce previously optimized services. */
   tipoutAllocationVersion?: 2;
   date: string;
   handoffTime: string;

@@ -164,6 +164,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
     .filter((employee): employee is CalculatedEmployee => employee !== undefined);
   const initialWaterfall = allocateSupportPaydown(parsed, targets, orderedRecipients);
   const fallback = rebalanceWaterfall(parsed, targets, initialWaterfall);
+  // Replay explicitly versioned older services without rewriting payment instructions.
+  // New services use the original reconciled waterfall, prioritizing single-payer transfers.
   const { paid, assignments, transfers } = state.tipoutAllocationVersion === 2 && !errors.length
     ? optimizeTipoutSheets(parsed, targets, orderedRecipients, fallback) : fallback;
   if (sum(paid) !== supportCents ||
