@@ -133,7 +133,6 @@
   .support-card-heading, .support-payout-footer, .staff-grid-heading { background: var(--tea-glass-inset); }
   .support-role-tab:not(.is-selected) { background: var(--tea-glass-control); }
   .settings-section-heading, .daily-roster-heading { box-shadow: none; }
-  .server-board-heading,
   .settlement-instruction, .support-apply-all, .app-footer, .server-report-bulk {
     background: var(--tea-panel); background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass);
     border-radius: 1rem; padding: .65rem .8rem; box-shadow: var(--tea-shadow);
@@ -205,8 +204,7 @@
     :is(.ui-button, .support-role-tab):disabled::after { opacity: .35; }
   }
   @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
-    :is(.server-board-heading,
-      .settlement-instruction, .support-apply-all, .app-footer, .server-report-bulk, .tipout-home) {
+    :is(.settlement-instruction, .support-apply-all, .app-footer, .server-report-bulk, .tipout-home) {
       -webkit-backdrop-filter: blur(16px) saturate(185%);
       backdrop-filter: blur(16px) saturate(185%);
     }
@@ -255,20 +253,26 @@
 }
 
 @media screen {
-  .settlement-details-group {
+  :is(.server-report-group, .settlement-details-group) {
     background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass);
     box-shadow: var(--tea-shadow);
     border-radius: var(--tea-radius-section);
   }
+  .server-report-group .server-board-item .ui-card {
+    background: var(--tea-glass-control); border: 1px solid var(--tea-outline);
+    border-radius: var(--tea-radius-control); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+  }
+  .server-report-group .server-board-item.is-active .ui-card { border-color: var(--tea-accent); }
   .settlement-details-group > .workspace-disclosure,
   .settlement-details-group .settlement-server-card {
     -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
   }
+  .server-report-group .server-board-item .ui-card::after,
   .settlement-details-group > .workspace-disclosure::after,
   .settlement-details-group .settlement-server-card::after { display: none; }
   .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle,
   .settlement-details-group .workspace-disclosure-header { background: transparent; }
   @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
-    .settlement-details-group { -webkit-backdrop-filter: blur(16px) saturate(185%); backdrop-filter: blur(16px) saturate(185%); }
+    :is(.server-report-group, .settlement-details-group) { -webkit-backdrop-filter: blur(16px) saturate(185%); backdrop-filter: blur(16px) saturate(185%); }
   }
 }

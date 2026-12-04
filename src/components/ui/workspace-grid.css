@@ -52,3 +52,23 @@
 @media (max-width: 350px) {
   .entry-form-grid { gap: .55rem .5rem; }
 }
+
+/* Connected report and settlement workspaces share a single outer surface. */
+:is(.server-report-group, .settlement-details-group) { display: grid; gap: .65rem; min-width: 0; }
+@media screen {
+  :is(.server-report-group, .settlement-details-group) {
+    padding: .8rem; border: 1px solid var(--tea-glass-edge, var(--tea-outline));
+    border-radius: var(--tea-radius-section, .85rem); background: var(--tea-panel);
+  }
+  :is(.server-report-group .server-board, .settlement-details-group .settlement-server-grid) { gap: .5rem; }
+  :is(.server-report-group .server-board-item .ui-card, .settlement-details-group .settlement-server-card) {
+    border: 1px solid var(--tea-outline); border-radius: var(--tea-radius-control, .7rem);
+    background: var(--tea-glass-control, var(--tea-panel)); box-shadow: none;
+  }
+}
+@media screen and (max-width: 760px) {
+  :is(.server-report-group, .settlement-details-group) { padding: .6rem; }
+}
+@media print {
+  :is(.server-report-group, .settlement-details-group) { display: block; padding: 0; border: 0; background: transparent; }
+}
