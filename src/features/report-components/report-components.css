@@ -537,3 +537,22 @@
 }
 .report-tea-grid > .report-shift-hours { grid-column: 1 / -1; }
 .report-tea-grid > .report-shift-hours > label { min-height: 0; }
+
+/* Report-only name selector and compact editable form toolbar. */
+.server-report-group .server-name-picker--compact .native-select-icon { display: none; }
+.server-report-group .server-name-picker--compact .native-select-control { padding-inline-end: .65rem; }
+.server-report-group .server-board-item.is-active .ui-card-header { gap: .35rem; padding-bottom: .35rem; }
+.server-report-group .server-card-actions { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
+.server-report-group .server-card-toggle.workspace-disclosure-toggle {
+  width: auto; min-height: 44px; padding: .35rem .45rem; gap: .35rem;
+  background: transparent; border: 0; box-shadow: none; color: var(--tea-ink);
+}
+.server-report-group .server-card-toggle .workspace-disclosure-copy { flex: 0 1 auto; }
+.server-report-group .server-card-actions > .server-clear-action.ui-button { flex: 0 1 auto; padding-inline: .4rem; }
+.server-report-group .server-board-item.is-active .ui-card-content { padding-top: .55rem; }
+.server-report-group .report-fields { gap: .75rem; }
+.server-report-group .report-field-section + .report-field-section { margin-top: 0; padding-top: .65rem; }
+@media screen and (max-width: 640px) {
+  .server-report-group .server-board-item.is-active .server-card-actions { width: 100%; margin: 0; justify-content: flex-end; }
+  .server-report-group .server-board-item.is-active .server-card-toggle { margin-inline-end: auto; flex: 0 1 auto; }
+}
