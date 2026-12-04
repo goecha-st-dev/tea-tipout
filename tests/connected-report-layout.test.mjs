@@ -39,3 +39,30 @@ test('all three report headers use larger matching icons aligned to the title to
   assert.match(css, /\.server-board-heading h2 > \.theme-section-icon\s*\{[^}]*width: var\(--report-header-icon-width\)/);
   assert.doesNotMatch(disclosure, /translateY\(-\.52rem\)/);
 });
+
+test('reports and support share category tiles with stable controlled panel IDs', () => {
+  const reports = read('src/features/Reports.tsx');
+  const staff = read('src/features/Staff.tsx');
+  const navigation = read('src/components/ui/category-navigation.tsx');
+  assert.match(reports, /const reportSections = \['employees', 'cocktails', 'reports'\] as const/);
+  assert.match(reports, /<CategoryTabs categories=\{reportSections\}/);
+  assert.match(staff, /<CategoryTabs categories=\{categories\}/);
+  assert.match(navigation, /aria-pressed=\{active === category\} aria-controls=\{panelId\(category\)\}/);
+  assert.match(reports, /<CategoryNavigation categories=\{reportSections\}/);
+  assert.match(reports, /<EmployeesWorkedToday state=\{state\} onChange=\{onChange\}/);
+  assert.equal(reports.match(/data-report-active=\{section === '/g)?.length, 3);
+});
+
+test('server selection uses stable IDs and opens the correct report without mutating names', () => {
+  const reports = read('src/features/Reports.tsx');
+  const css = read('src/features/report-components/report-components.css');
+  assert.match(reports, /serverIds.includes\(selectedServerId\) \? selectedServerId : serverIds\[0\]/);
+  assert.match(reports, /const selectReport = \(id: string\) => \{\s*setSelectedServerId\(id\);\s*setExpandedServerIds/);
+  assert.match(reports, /mobileActive=\{activeServerId === server.id\}/);
+  assert.match(reports, /setSelectedServerId\(location.serverId\)/);
+  assert.match(reports, /setSection\('reports'\)/);
+  assert.match(reports, /selectReport\(server.id\);/);
+  assert.match(reports, /<CategoryNavigation categories=\{serverIds\}/);
+  assert.match(css, /\.report-section-panel\[data-report-active="false"\] \{ display: none; \}/);
+  assert.match(css, /@media print \{\s*\.report-section-panel \{ display: block !important; \}/);
+});
