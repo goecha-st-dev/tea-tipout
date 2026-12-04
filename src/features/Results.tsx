@@ -25,11 +25,11 @@ interface Props {
   onFix: (location: ValidationLocation) => void;
 }
 
-/** The screen starts with compact actionable summaries; full detail is always printable. */
+/** Open all settlement details on arrival; user toggles remain independent until the next visit. */
 export function Results({ state, result, onChange, onFinalize, onExport, onFix }: Props) {
-  const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set(result.servers.map(server => server.id)));
   const sectionIds = ['checkouts', 'transfers', 'payouts', 'daily'] as const;
-  const [expandedSections, setExpandedSections] = useState<ReadonlySet<string>>(() => new Set(['checkouts']));
+  const [expandedSections, setExpandedSections] = useState<ReadonlySet<string>>(() => new Set(sectionIds));
   const toggleSection = (id: string) => setExpandedSections(current => toggleDisclosure(current, id));
   const [saved, setSaved] = useState<{ state: ServiceState; sequence: number } | null>(null);
 

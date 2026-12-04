@@ -45,3 +45,11 @@ test('individual tipout sheets show a Details label alongside the shared disclos
   assert.ok(shared.includes('className="workspace-disclosure-action"'));
   assert.ok(shared.includes('{toggleText}<ChevronDown'));
 });
+
+test('settlement initializes every section and receipt as expanded without resetting user toggles on render', () => {
+  const view = read('src/features/Results.tsx');
+  assert.ok(view.includes('useState<ReadonlySet<string>>(() => new Set(result.servers.map(server => server.id)))'));
+  assert.ok(view.includes('useState<ReadonlySet<string>>(() => new Set(sectionIds))'));
+  assert.ok(view.includes('onCloseAll={() => { setExpandedSections(new Set()); setExpandedServerIds(new Set()); }}'));
+  assert.ok(view.includes('onToggle={() => setExpandedServerIds(current => toggleDisclosure(current, server.id))}'));
+});
