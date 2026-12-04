@@ -11,7 +11,7 @@ export const buttonVariants = cva('ui-button', {
       ghost: 'ui-button-ghost',
       danger: 'ui-button-danger',
     },
-    size: { default: 'ui-button-default', sm: 'ui-button-sm' },
+    size: { default: '', sm: 'ui-button-sm' },
   },
   defaultVariants: { variant: 'default', size: 'default' },
 });
