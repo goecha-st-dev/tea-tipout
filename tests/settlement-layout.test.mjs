@@ -28,3 +28,12 @@ test('global bulk actions use the same scope as their expand and collapse callba
   assert.ok(view.includes('nestedDisclosureScope<string, string>(sectionIds, expandedSections, \'checkouts\', serverIds, expandedServerIds)'));
   assert.ok(view.includes('ids={detailScope.ids} expanded={detailScope.expanded}'));
 });
+
+test('bulk disclosure actions use distinct directional Lucide icons with accessible names', () => {
+  const actions = read('src/components/ui/bulk-disclosure-actions.tsx');
+  assert.match(actions, /onClick=\{onExpandAll\}>\s*<ChevronsDown\b/);
+  assert.match(actions, /onClick=\{onCloseAll\}>\s*<ChevronsUp\b/);
+  assert.ok(actions.includes('title="Expand all"'));
+  assert.ok(actions.includes('title="Collapse all"'));
+  assert.doesNotMatch(actions, /ChevronsUpDown|ChevronsDownUp/);
+});

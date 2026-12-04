@@ -1,4 +1,4 @@
-import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
+import { ChevronsUp, ChevronsDown } from 'lucide-react';
 import { Button } from './button';
 import { bulkDisclosureAvailability } from '@/lib/disclosure-state';
 import './bulk-disclosure-actions.css';
@@ -18,10 +18,10 @@ export function BulkDisclosureActions<T extends string>({ label, ids, expanded, 
   return (
     <div className="bulk-disclosure-actions no-print" role="group" aria-label={label}>
       {canExpand && <Button key="expand" variant="ghost" size="sm" aria-label={`Expand all · ${label}`} title="Expand all" onClick={onExpandAll}>
-        <ChevronsUpDown size={20} aria-hidden="true" />
+        <ChevronsDown size={20} aria-hidden="true" />
       </Button>}
       {canCollapse && <Button key="collapse" variant="ghost" size="sm" aria-label={`Collapse all · ${label}`} title="Collapse all" onClick={onCloseAll}>
-        <ChevronsDownUp size={20} aria-hidden="true" />
+        <ChevronsUp size={20} aria-hidden="true" />
       </Button>}
     </div>
   );
