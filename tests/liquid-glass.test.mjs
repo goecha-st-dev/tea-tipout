@@ -108,3 +108,14 @@ test('distinct oxblood parent and champagne inner glass retain text contrast', (
   for(const token of ['ink','muted','accent']) assert.ok(ratio(hex(token),champagne)>=4.5,token);
   assert.match(css,/\.server-report-group, \.settlement-details-group, \.daily-roster\) \{\s*background: var\(--tea-glass-outer-gloss\), var\(--tea-glass-oxblood\)/);
 });
+
+test('repeated champagne cards have varied static specular shapes and rim angles', () => {
+  for (const [suffix, angle, position] of [['b',113,2],['c',227,3],['d',302,4]]) {
+    assert.ok(css.includes('--tea-glass-sheen-'+suffix+': radial-gradient'));
+    assert.ok(css.includes(':nth-child(4n+'+position+')'));
+    assert.ok(css.includes('--tea-glass-card-sheen: var(--tea-glass-sheen-'+suffix+')'));
+    assert.ok(css.includes('--tea-glass-rim-angle: '+angle+'deg'));
+  }
+  assert.match(css,/conic-gradient\(from var\(--tea-glass-rim-angle\)/);
+  assert.match(css,/background: var\(--tea-glass-card-sheen\), var\(--tea-glass-liquid\), var\(--tea-glass-inset\)/);
+});
