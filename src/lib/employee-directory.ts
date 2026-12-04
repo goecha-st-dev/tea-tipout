@@ -44,8 +44,13 @@ export const workingNames = (state: ServiceState, role: DirectoryRole): string[]
   (role === 'server' ? state.servers : state.support.filter(person => person.role === role)).map(person => person.name);
 
 export const availableNames = (state: ServiceState, role: DirectoryRole): string[] => {
-  const working = new Set(workingNames(state, role).map(employeeNameKey));
-  return directoryNames(state, role).filter(name => !working.has(employeeNameKey(name)));
+  const seen = new Set(workingNames(state, role).map(employeeNameKey));
+  return directoryNames(state, role).filter(name => {
+    const key = employeeNameKey(name);
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 };
 
 export function addDirectoryEmployee(state: ServiceState, role: DirectoryRole, raw: string): ServiceState {

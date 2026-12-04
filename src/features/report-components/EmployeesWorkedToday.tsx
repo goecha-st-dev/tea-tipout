@@ -110,7 +110,7 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
                     if (role === 'server') onChange(current => ({ ...current, servers: current.servers.filter(row => row.id !== person.id) }));
                     else onChange(current => removeRosterSupport(current, person.id));
                   }}><Trash2 size={16} aria-hidden="true" /></Button>
-                  {duplicates.has(person.id) && <small className="roster-duplicate">{duplicates.get(person.id)} · Possible duplicate</small>}
+                  {duplicates.has(person.id) && <small className="roster-duplicate">Possible duplicate name</small>}
                 </div>)}
               </div>)}
             </CollapsibleContent>

@@ -1,0 +1,7 @@
+/* Interactive title replaces the visible heading; the static heading remains printable. */
+.section-card-print-title { display: none; }
+.section-card-title-content { min-width: 0; }
+@media print {
+  .section-card-print-title { display: flex; }
+  .section-card-title-content { display: none !important; }
+}

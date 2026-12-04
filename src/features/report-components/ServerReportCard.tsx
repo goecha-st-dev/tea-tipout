@@ -69,6 +69,7 @@ export const ServerReportCard = ({
       title={server.name.trim() || `Server ${index + 1}`}
 
       icon={ReceiptText}
+      titleContent={nameField}
       action={
         <div className="server-card-actions">
           <WorkspaceDisclosureToggle className="server-card-toggle disclosure-compact no-print"
@@ -98,7 +99,6 @@ export const ServerReportCard = ({
         <ServerReportFields
           server={server}
           index={index}
-          nameField={nameField}
           splitByHours={splitByHours}
           onFieldChange={onFieldChange}
         />
