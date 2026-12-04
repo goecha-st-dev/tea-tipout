@@ -1,7 +1,11 @@
 /* Support workspaces: compact controls, shared employee rows, live total. */
 .support-workspace { display: grid; gap: .7rem; min-width: 0; }
-.support-apply-all { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.support-apply-all strong { font-size: 1.05rem; color: var(--tea-ink); }
+.support-workspace-heading {
+  display: flex; align-items: center; gap: .5rem; margin: 0;
+  padding: .65rem .8rem; min-height: 48px;
+  font: 700 1.3rem/1.2 var(--tea-heading-font); color: var(--tea-ink);
+}
+.support-workspace-heading > .theme-section-icon { margin: 0; flex: 0 0 auto; }
 .support-role-tabs { display: none; }
 .support-role-card { display: grid; gap: .65rem; min-width: 0; padding: 1rem; border: 1px solid var(--tea-outline); border-radius: .75rem; background: var(--tea-panel); }
 .support-card-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .35rem .75rem; }
