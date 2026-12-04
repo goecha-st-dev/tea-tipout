@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { reportFieldId } from '@/lib/validation-targets';
 import { REPORT_FIELDS, REPORT_FIELD_GROUPS } from '@/config/ui';
 import { Field, MoneyField } from '@/components/ui/field';
@@ -6,13 +7,14 @@ import { Form } from '@/components/ui/form';
 interface ServerReportFieldsProps {
   server: ServerReport;
   index: number;
+  nameField: ReactNode;
   splitByHours: boolean;
   onFieldChange: (field: ServerFieldKey, value: string) => void;
 }
 
 /** Metadata-driven POS and tea sections using the same shared field components. */
 export function ServerReportFields({
-  server, index, splitByHours, onFieldChange,
+  server, index, nameField, splitByHours, onFieldChange,
 }: ServerReportFieldsProps) {
   return (
     <Form className="report-fields" aria-label={`Server ${index + 1} POS report`}>
@@ -23,7 +25,7 @@ export function ServerReportFields({
             {REPORT_FIELDS
               .filter(field => field.group === group.id && (field.key !== 'hours' || splitByHours))
               .map(({ key, label, inputMode, placeholder, adornment }) =>
-                adornment === '$' ? (
+                key === 'name' ? <div key={key} className="report-field-name">{nameField}</div> : adornment === '$' ? (
                   <MoneyField
                     key={key}
                     id={reportFieldId(server.id,key)}
@@ -36,7 +38,6 @@ export function ServerReportFields({
                   <Field
                     key={key}
                     id={reportFieldId(server.id,key)}
-                    className={key === 'name' ? 'report-field-name' : undefined}
                     label={label}
                     value={server[key] ?? ''}
                     inputMode={inputMode}

@@ -12,6 +12,8 @@ import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { newId } from '@/lib/defaults';
 import { EmployeeAddControl } from './InlineEmployeePicker';
+import { ServerNamePicker } from './ServerNamePicker';
+import { reportFieldId } from '@/lib/validation-targets';
 import { roleAbsent } from '@/lib/attendance';
 import { activeSupportRate } from '@/lib/support-rates';
 import { CocktailCatalog, ServerReportCard } from './report-components';
@@ -154,6 +156,7 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
               <ServerReportCard
                 server={server}
                 index={index}
+                nameField={<ServerNamePicker id={reportFieldId(server.id, 'name')} state={state} serverId={server.id} index={index} onChange={onChange} />}
                 drinks={state.drinks}
                 expanded={expandedServerIds.has(server.id)}
                 onToggle={() => selectServer(server.id)}

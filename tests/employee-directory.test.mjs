@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { defaultEmployeeDirectory } from '../src/lib/employee-presets.ts';
 import { newServiceState } from '../src/lib/defaults.ts';
 import { availableNames, directoryNames, saveEmployeeName, removeEmployeeName, addDirectoryEmployee,
-  carryEmployeeDirectory, restoreEmployeeDirectory, saveWorkingNames, validEmployeeDirectory } from '../src/lib/employee-directory.ts';
+  carryEmployeeDirectory, restoreEmployeeDirectory, saveWorkingNames, validEmployeeDirectory, addServerSlot, assignServerSlotName } from '../src/lib/employee-directory.ts';
 import { outletBackup } from '../src/lib/outlets.ts';
 import { parseBackup } from '../src/lib/backup-security.ts';
 import { normalizeState } from '../src/lib/storage.ts';
@@ -95,4 +95,26 @@ test('older backups cannot overwrite latest defaults; keep custom names from bot
   assert.ok(directoryNames(backup.state,'server').includes('Tina'));
   const full = {...current, employeeDirectory: Array.from({length:200},(_,i)=>({role:'server',name:'Custom '+i}))};
   assert.throws(()=>restoreEmployeeDirectory(full,old), /exceeds 200/);
+});
+
+test('numbered server slots do not create directory placeholders; naming preserves the report', () => {
+  const initial = newServiceState('2026-12-03');
+  const draft = addServerSlot(addServerSlot(initial));
+  assert.equal(initial.servers.length, 0);
+  assert.equal(draft.servers.length, 2);
+  assert.ok(draft.servers.every(server => server.name === ''));
+  assert.deepEqual(draft.employeeDirectory, initial.employeeDirectory);
+  const first = draft.servers[0];
+  first.reportedTips = '125.00';
+  first.netSales = '800.00';
+  const named = assignServerSlotName(draft, first.id, 'Kayla');
+  assert.deepEqual(named.servers[0], {...first, name:'Kayla'});
+  assert.equal(named.servers.length,2);
+  assert.equal(assignServerSlotName(named, named.servers[1].id, 'kayla'), named);
+  assert.equal(assignServerSlotName(named, first.id, ''), named);
+  const custom = assignServerSlotName(named, named.servers[1].id, '  New Server  ');
+  assert.equal(custom.servers[1].name, 'New Server');
+  assert.ok(directoryNames(custom,'server').includes('New Server'));
+  assert.equal(custom.servers[1].id, named.servers[1].id);
+  assert.ok(calculateSettlement(draft).issues.some(issue => issue.location?.fieldId === 'entry-report-' + first.id));
 });

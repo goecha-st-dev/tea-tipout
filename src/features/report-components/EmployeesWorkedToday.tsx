@@ -18,6 +18,8 @@ import { updateSupportEmployee } from '@/lib/service-updates';
 import { cents } from '@/lib/money';
 import { MiscTipoutGrid } from './MiscTipoutGrid';
 import { InlineEmployeePicker } from '../InlineEmployeePicker';
+import { ServerNamePicker } from '../ServerNamePicker';
+import { addServerSlot } from '@/lib/employee-directory';
 
 interface EmployeesWorkedTodayProps {
   state: ServiceState;
@@ -45,6 +47,8 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
     if (role === 'misc') {
       const item = newMiscTipout();
       addAndFocus(() => onChange(current => ({ ...current, miscTipouts: [...(current.miscTipouts ?? []), item] })), entryId('misc', item.id));
+    } else if (role === 'server') {
+      onChange(addServerSlot);
     } else {
       setPickingRole(role);
     }
@@ -92,12 +96,12 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
             {isOpen && role !== 'misc' && pickingRole === role && <InlineEmployeePicker key={role} state={state} role={role} onChange={onChange} onClose={() => setPickingRole(null)} />}
             {isOpen && (role === 'misc' ? <MiscTipoutGrid state={state} onChange={onChange} salesCents={salesCents} /> :
               <div className={`roster-name-grid${role === 'bartender' ? ' roster-name-grid--bar' : ''}`}>
-                {rows.map(person => <div key={person.id} className="roster-person">
-                  <Field id={entryId('roster', person.id)} label="Name" value={person.name} onChange={event => {
-                    const name = event.target.value;
-                    if (role === 'server') onChange(current => ({ ...current, servers: current.servers.map(row => row.id === person.id ? { ...row, name } : row) }));
-                    else onChange(current => updateSupportEmployee(current, person.id, { name }));
-                  }} />
+                {rows.map((person, index) => <div key={person.id} className="roster-person">
+                  {role === 'server' ? <ServerNamePicker id={entryId('roster', person.id)} state={state}
+                    serverId={person.id} index={index} onChange={onChange} compact /> :
+                    <Field id={entryId('roster', person.id)} label="Name" value={person.name} onChange={event => {
+                      onChange(current => updateSupportEmployee(current, person.id, { name: event.target.value }));
+                    }} />}
                   {role === 'bartender' && 'outlet' in person && <OutletField name={person.name} value={person.outlet} outlets={outlets}
                     onValueChange={name => onChange(current => selectOutlet(current, person.id, name))}
                     onAddOutlet={name => onChange(current => addAndSelectOutlet(current, person.id, name))} />}

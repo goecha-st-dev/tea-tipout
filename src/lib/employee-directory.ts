@@ -82,3 +82,20 @@ export function saveWorkingNames(state: ServiceState, role: DirectoryRole): Serv
   if ((state.employeeDirectory?.length ?? 0) + names.length > DIRECTORY_LIMIT) return state;
   return names.reduce((next, name) => saveEmployeeName(next, role, name), state);
 }
+
+/** An unnamed slot is a real draft report, not a saved employee name. */
+export function addServerSlot(state: ServiceState): ServiceState {
+  return { ...state, servers: [...state.servers, newServer()] };
+}
+
+/** Assign a saved or new name in place, keeping all POS entries and the report ID. */
+export function assignServerSlotName(state: ServiceState, id: string, raw: string): ServiceState {
+  const slot = state.servers.find(server => server.id === id);
+  if (!slot || !validEmployeeName(raw) || state.servers.some(server =>
+    server.id !== id && employeeNameKey(server.name) === employeeNameKey(raw))) return state;
+  const saved = saveEmployeeName(state, 'server', raw);
+  const name = directoryNames(saved, 'server').find(value => employeeNameKey(value) === employeeNameKey(raw));
+  if (!name) return state;
+  if (saved === state && slot.name === name) return state;
+  return { ...saved, servers: saved.servers.map(server => server.id === id ? { ...server, name } : server) };
+}

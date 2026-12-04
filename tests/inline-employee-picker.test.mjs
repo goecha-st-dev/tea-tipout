@@ -15,9 +15,11 @@ test('role-specific picker shares the existing immutable named-add path', () => 
   assert.equal(host.support[0].name,'New Host');
   assert.ok(!host.absentRoles.includes('host'));
 });
-test('roster uses one inline picker instead of the standalone directory or blank employees', () => {
+test('roster uses a numbered server slot and retains the inline support picker', () => {
   const roster = readFileSync(new URL('../src/features/report-components/EmployeesWorkedToday.tsx', import.meta.url),'utf8');
   assert.match(roster, /<InlineEmployeePicker/);
+  assert.ok(roster.includes('<ServerNamePicker'));
+  assert.ok(roster.includes('onChange(addServerSlot)'));
   assert.doesNotMatch(roster, /<EmployeeDirectory|newSupport\(|onAddServer/);
   const picker = readFileSync(new URL('../src/features/InlineEmployeePicker.tsx', import.meta.url),'utf8');
   assert.match(picker, /availableNames\(state, role\)/);
