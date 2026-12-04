@@ -466,3 +466,10 @@
   .settlement-receipt-group { break-inside: avoid; }
   .settlement-receipt-group h4 { color: #111; }
 }
+
+/* Calculated runner pool detail belongs to the combined role, not an additional payout. */
+.daily-support-table > .daily-support-subrow { padding-block: .4rem; border-bottom: 0; align-items: baseline; }
+.daily-support-subrow > .daily-support-role { padding-inline-start: .55rem; border-inline-start: 2px solid var(--tea-outline); }
+.daily-support-subrow > .daily-support-role > strong { font-weight: 650; }
+.daily-support-unsplit { color: var(--tea-muted); text-align: right; font-size: .82rem; }
+.daily-support-table > .daily-support-subrow + .daily-support-subrow { border-bottom: 1px solid var(--tea-outline); padding-bottom: .65rem; }
