@@ -30,15 +30,15 @@ test('confirm callback runs immediately on the user action and cannot run twice'
 test('app has one host and no browser alert or confirm calls in source', () => {
   const root = new URL('../src', import.meta.url);
   const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
-    entry.isDirectory() ? walk(join(dir, entry.name)) : /\\.tsx?$/.test(entry.name) ? [join(dir, entry.name)] : []);
+    entry.isDirectory() ? walk(join(dir, entry.name)) : /\.tsx?$/.test(entry.name) ? [join(dir, entry.name)] : []);
   const paths = walk(decodeURIComponent(root.pathname));
   const sources = paths.map(path => [path, readFileSync(path, 'utf8')]);
-  for (const [path, code] of sources) assert.doesNotMatch(code, /\\bwindow\\.(?:alert|confirm)\\s*\\(/, path);
-  assert.equal(sources.reduce((sum, [, code]) => sum + (code.match(/<NotificationHost\\s*\\/>/g) ?? []).length, 0), 1);
-  assert.equal(sources.reduce((sum, [, code]) => sum + (code.match(/<Toaster\\s/g) ?? []).length, 0), 1);
+  for (const [path, code] of sources) assert.doesNotMatch(code, /\bwindow\.(?:alert|confirm)\s*\(/, path);
+  assert.equal(sources.reduce((sum, [, code]) => sum + (code.match(/<NotificationHost\s*\/>/g) ?? []).length, 0), 1);
+  assert.equal(sources.reduce((sum, [, code]) => sum + (code.match(/<Toaster\s/g) ?? []).length, 0), 1);
 });
 test('share backup starts from confirmation callback and cancellation is silent', () => {
   const source = readFileSync(new URL('../src/features/ExportPanel.tsx', import.meta.url), 'utf8');
-  assert.match(source, /onConfirm: \\(\\) => \\{ void perform\\(action\\); \\}/);
-  assert.match(source, /outcome === 'cancelled'\\) toast.dismiss/);
+  assert.match(source, /onConfirm: \(\) => \{ void perform\(action\); \}/);
+  assert.match(source, /outcome === 'cancelled'\) toast.dismiss/);
 });
