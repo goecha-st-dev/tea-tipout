@@ -186,3 +186,18 @@ test('three direct payers cannot be silently accepted as a finalizable plan',()=
   const r=allocateServerFirst(servers,targets,[],baseline);
   assert.ok(exceedsServerPayerLimit(r));
 });
+
+test('seven server shift reserves Test first while funding large support payouts with at most two payers',()=>{
+  const servers=[106563,155002,151299,112940,67630,102300,18500].map((n,i)=>server(String(i),n));
+  const targets=[81320,81319,81319,81319,81319,81319,81319];
+  // Illustrative support distribution with the reported $1,450 total.
+  const recipients=[48000,48000,48000,1000].map((n,i)=>employee(String(i),n));
+  const r=checkServerFirst(servers,targets,recipients);
+  assert.deepEqual(r.transfers.filter(t=>t.toId==='6'),[{fromId:'1',toId:'6',cents:62819}]);
+});
+test('settlement blocks a genuinely impossible direct three-payer receipt',()=>{
+  const state=newServiceState('2026-12-01');
+  const template=demoState().servers[0];
+  state.servers=[120,120,120,40].map((n,i)=>({...template,id:String(i),name:'Server '+i,reportedTips:String(n)}));
+  assert.ok(calculateSettlement(state).errors.some(e=>e.includes('at most two incoming payers')));
+});

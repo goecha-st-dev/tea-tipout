@@ -51,7 +51,8 @@ test('PDF is a valid self-contained file with correct cross-reference offsets', 
 });
 
 test('long settlement PDF is paginated and carries every server checkout', async () => {
-  const state = demoState();
+  // Pagination is independent of the two-payer constraint on support funding.
+  const state = newServiceState('2026-12-01');
   state.servers = Array.from({ length: 26 }, (_, i) => ({
     ...newServer(`Server ${i + 1}`), netSales: '400.00', reportedTips: '110.00',
     foodSales: '150.00', cocktailFoodSales: '65.00', liquorSales: '100.00',
