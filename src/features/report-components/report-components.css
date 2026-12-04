@@ -495,11 +495,14 @@
   .server-report-reset { display: flex; justify-content: flex-end; margin-bottom: .8rem; }
   .server-report-reset > .ui-button { min-height: 44px; }
   .server-card-collapse.workspace-disclosure-toggle {
-    width: 100%; min-height: 44px; margin-top: 1rem;
-    border: 1px solid var(--tea-outline); border-radius: var(--tea-radius-control);
-    background: var(--tea-panel); color: var(--tea-ink);
+    width: fit-content; min-height: 44px; margin: .8rem auto 0;
+    padding: .5rem 1rem; gap: .4rem;
+    border: 0; border-radius: var(--tea-radius-control);
+    background: transparent; color: var(--tea-ink);
     justify-content: center;
   }
+  .server-card-collapse:hover { background: var(--tea-glass-inset); }
+  .server-card-collapse strong { font-weight: 650; }
   .server-card-collapse > .workspace-disclosure-copy { flex: 0 1 auto; }
   .server-card-collapse > .workspace-chevron { margin-inline-start: 0; }
 }

@@ -122,7 +122,7 @@ export const ServerReportCard = ({
           bartenderRate={bartenderRate}
         />
         {expanded && <WorkspaceDisclosureToggle className="server-card-collapse no-print"
-          title="Collapse report" open={true}
+          title="Collapse" open={true} indicator="arrow"
           label={`Collapse ${server.name.trim() || `Server ${index + 1}`} report`} />}
       </CollapsibleContent>
     </SectionCard>
