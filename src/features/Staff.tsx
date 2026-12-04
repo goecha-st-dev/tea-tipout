@@ -3,7 +3,6 @@ import { confirmAction } from '@/lib/confirmation';
 import { flushSync } from 'react-dom';
 import { CategoryNavigation } from '@/components/ui/category-navigation';
 import { useValidationJump } from '@/components/ui/validation';
-import { Button } from '@/components/ui/button';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { ROLE_ORDER, roleName } from '@/lib/defaults';
@@ -11,7 +10,7 @@ import { usd } from '@/lib/money';
 import { addAndSelectOutlet, outletCatalog, selectOutlet } from '@/lib/outlets';
 import { effectiveSupportRate } from '@/lib/analytics';
 import { standardSupportRate } from '@/lib/support-rates';
-import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, displayedSupportRate, applySupportRates, isApplicableSupportRate } from '@/lib/service-updates';
+import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, displayedSupportRate, applySupportRates } from '@/lib/service-updates';
 import { roleAbsent, removeRosterSupport } from '@/lib/attendance';
 import { MiscTipoutGrid } from './report-components/MiscTipoutGrid';
 import { EmployeeAddControl } from './InlineEmployeePicker';
@@ -83,20 +82,9 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
     return next;
   });
 
-  const pendingRoles = ROLE_ORDER.filter(role => rateDrafts[role] !== undefined);
-  const applyAll = () => {
-    if (!pendingRoles.length || !pendingRoles.every(role => isApplicableSupportRate(rateDrafts[role]!))) return;
-    onChange(current => applySupportRates(current, rateDrafts));
-    setRateDrafts({});
-  };
-
   return (
     <div className="support-workspace">
-      <div className="support-apply-all">
-        <strong><UsersRound className="theme-section-icon" aria-hidden="true" />Support payouts</strong>
-        <Button size="sm" disabled={!pendingRoles.length || !pendingRoles.every(role => isApplicableSupportRate(rateDrafts[role]!))}
-          onClick={applyAll}>Apply all</Button>
-      </div>
+      <h2 className="support-workspace-heading"><UsersRound className="theme-section-icon" aria-hidden="true" />Support tipout</h2>
       <nav className="support-role-tabs no-print" data-has-misc={miscCount > 0} aria-label="Support categories">
         {categories.map(role => (
           <button

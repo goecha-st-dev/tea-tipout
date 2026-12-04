@@ -149,7 +149,7 @@
   .support-card-heading, .support-payout-footer, .staff-grid-heading { background: var(--tea-glass-inset); }
   .support-role-tab:not(.is-selected) { background: var(--tea-glass-control); }
   .settings-section-heading, .daily-roster-heading { box-shadow: none; }
-  .settlement-instruction, .support-apply-all, .app-footer, .server-report-bulk {
+  .settlement-instruction, .support-workspace-heading, .app-footer, .server-report-bulk {
     background: var(--tea-panel); background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass);
     border-radius: 1rem; padding: .65rem .8rem; box-shadow: var(--tea-shadow);
   }
@@ -224,7 +224,7 @@
     .tabs .ui-button:not(.selected)::after { display: none; }
   }
   @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
-    :is(.settlement-instruction, .support-apply-all, .app-footer, .server-report-bulk, .tipout-home) {
+    :is(.settlement-instruction, .support-workspace-heading, .app-footer, .server-report-bulk, .tipout-home) {
       -webkit-backdrop-filter: blur(16px) saturate(185%);
       backdrop-filter: blur(16px) saturate(185%);
     }
@@ -439,7 +439,7 @@
   :is(.server-report-group, .settlement-details-group, .daily-roster) {
     background: var(--tea-liquid-shell);
   }
-  :is(.support-apply-all, .support-card-heading, .settings-section-heading, .history-workspace > .ui-card-header,
+  :is(.support-workspace-heading, .support-card-heading, .settings-section-heading, .history-workspace > .ui-card-header,
       .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle,
       .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header) {
     background: var(--tea-liquid-heading);
@@ -524,4 +524,9 @@
   .settings-outlet-reset { justify-content: center; }
   .server-card-collapse.workspace-disclosure-toggle { justify-content: center; margin-inline: auto; }
   .server-card-collapse.workspace-disclosure-toggle > .workspace-disclosure-copy { text-align: center; }
+}
+
+@media screen {
+  .support-workspace-heading { color: var(--tea-glass-outer-ink); }
+  .theme-section-icon { display: inline-block; }
 }
