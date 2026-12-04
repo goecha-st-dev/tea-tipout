@@ -104,7 +104,7 @@
   .settlement-server-card { border-color: var(--tea-glass-edge); }
   .settlement-server-card .ui-card-header { background: transparent; }
   .settlement-server-summary, .settlement-server-details .sum-emphasis,
-  .daily-total-section, .server-transfer-total, .roster-section-heading {
+  .daily-total-section, .roster-section-heading {
     background: var(--tea-glass-inset);
   }
   .settlement-server-summary strong { color: var(--tea-accent); }

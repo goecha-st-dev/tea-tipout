@@ -80,3 +80,15 @@ export function groupSupportPayments(assignments: readonly SupportAssignment[]) 
   }
   return [...groups.values()];
 }
+
+/** Receipt-only transfer grouping: no placeholders or zero-value incoming rows. */
+export function serverTransferDetails(transfers: readonly Transfer[], serverId: string) {
+  const outgoing: Transfer[] = [];
+  const incoming: Transfer[] = [];
+  for (const transfer of transfers) {
+    if (transfer.cents <= 0) continue;
+    if (transfer.fromId === serverId) outgoing.push(transfer);
+    if (transfer.toId === serverId) incoming.push(transfer);
+  }
+  return { outgoing, incoming };
+}
