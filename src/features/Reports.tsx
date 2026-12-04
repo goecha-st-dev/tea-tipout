@@ -121,7 +121,7 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
         </WorkspaceDisclosure>
       )}
 
-      <section id="server-report-list" tabIndex={-1} aria-label="Server reports">
+      <section id="server-report-list" className="server-report-group" tabIndex={-1} aria-label="Server reports">
         <LocationErrors id="server-report-list" />
         <div className="server-board-heading">
           <div>

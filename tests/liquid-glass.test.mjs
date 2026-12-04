@@ -71,7 +71,16 @@ test('modern glass uses compact shared radii and a fine reflective edge', () => 
   for (const [token, value] of [['card',17],['section',19],['control',13],['nav',19]]) {
     assert.match(css,new RegExp('--tea-radius-' + token + ': ' + value + 'px'));
   }
-  assert.match(css,/--tea-glass-rim-width: 1px/);
+  assert.match(css,/--tea-glass-rim-width: 2px/);
   assert.match(css,/border-radius: var\(--tea-radius-card\)/);
   assert.match(css,/backdrop-filter: blur\(11px\) saturate\(170%\)/);
+});
+
+test('liquid glass uses curved specular highlights and a luminous outer rim on connected workspaces', () => {
+  assert.match(css,/--tea-glass-sheen:[^;]*radial-gradient\(ellipse 76% 54%[^;]*radial-gradient\(ellipse 58% 72%/);
+  assert.match(css,/--tea-glass-rim:[^;]*#ffffff/);
+  assert.match(css,/\.server-report-group, \.settlement-details-group\)::after/);
+  assert.match(css,/--tea-glass-rim-width: 1px; opacity: \.78/);
+  assert.match(css,/\.ui-button-outline \{ background: var\(--tea-glass-sheen\), var\(--tea-glass-control\); \}/);
+  assert.match(css,/\.field :is\(input, select\)[\s\S]*background: var\(--tea-glass-control\);/);
 });

@@ -437,21 +437,17 @@
 .daily-support-table > .daily-support-subrow + .daily-support-subrow { border-bottom: 1px solid var(--tea-outline); padding-bottom: .65rem; }
 
 /* A single connected settlement workspace, with inset disclosures and receipt rows. */
-.settlement-details-group { display: grid; gap: .65rem; min-width: 0; }
 .settlement-print-title { display: none; }
 .settlement-receipt-trigger.workspace-disclosure-toggle { padding: 0; background: transparent; min-height: 44px; }
 .settlement-receipt-trigger.workspace-disclosure-toggle strong { font-size: 1rem; }
 .settlement-details-group .workspace-disclosure-header > .bulk-disclosure-actions { flex: 0 0 auto; }
 @media screen {
-  .settlement-details-group { padding: .8rem; border: 1px solid var(--tea-glass-edge, var(--tea-outline)); border-radius: var(--tea-radius-section, .85rem); background: var(--tea-panel); }
   .settlement-details-group > .settlement-section-controls { padding: 0 0 .15rem; margin: 0; background: transparent; border: 0; box-shadow: none; }
   .settlement-details-group > .workspace-disclosure { border: 1px solid var(--tea-outline); border-radius: var(--tea-radius-control, .7rem); background: var(--tea-glass-inset, var(--tea-panel)); box-shadow: none; }
   .settlement-details-group > .workspace-disclosure > .workspace-disclosure-body { padding: .65rem; border-top: 1px solid var(--tea-outline); }
   .settlement-details-group .workspace-disclosure-header { padding-inline-end: .45rem; }
   .settlement-details-group .workspace-disclosure-header > .workspace-disclosure-toggle { padding-inline: .65rem .35rem; }
   .settlement-details-group .workspace-disclosure-header > .workspace-disclosure-toggle .workspace-chevron { width: 16px; }
-  .settlement-details-group .settlement-server-grid { gap: .5rem; }
-  .settlement-details-group .settlement-server-card { border: 1px solid var(--tea-outline); border-radius: var(--tea-radius-control, .7rem); background: var(--tea-glass-control, var(--tea-panel)); box-shadow: none; }
   .settlement-details-group .settlement-server-card .ui-card-header { gap: .45rem; padding: .65rem; }
   .settlement-details-group .settlement-server-summary { background: transparent; border-top: 1px solid var(--tea-outline); border-radius: 0; padding: .5rem 0 0; }
   .settlement-details-group .settlement-server-summary > div { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
@@ -459,12 +455,10 @@
   .settlement-details-group .settlement-server-details[data-receipt-open="true"] { background: transparent; padding: .65rem; }
 }
 @media (max-width: 760px) {
-  .settlement-details-group { padding: .6rem; }
   .settlement-details-group .settlement-server-grid { grid-template-columns: minmax(0, 1fr); }
   .settlement-details-group .settlement-server-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 }
 @media print {
   .settlement-print-title { display: block; }
-  .settlement-details-group { display: block; padding: 0; border: 0; background: transparent; }
   .settlement-details-group > .workspace-disclosure { margin-block: .5rem; }
 }
