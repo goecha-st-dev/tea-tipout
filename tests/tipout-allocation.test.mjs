@@ -149,6 +149,7 @@ function checkServerFirst(servers,targets,recipients) {
     const incoming=result.transfers.filter(t=>t.toId===s.id);
     const outgoing=result.transfers.filter(t=>t.fromId===s.id);
     assert.ok(!(incoming.length&&outgoing.length));
+    assert.ok(!incoming.length || result.paid[i]===0, 'no receiving server pays support');
     assert.equal(s.tips-result.paid[i]+sum(incoming.map(t=>t.cents))-sum(outgoing.map(t=>t.cents)),targets[i]);
     assert.equal(sum(result.assignments.filter(a=>a.serverId===s.id).map(a=>a.cents)),result.paid[i]);
   }
@@ -184,7 +185,8 @@ test('three direct payers cannot be silently accepted as a finalizable plan',()=
   const targets=[10000,10000,10000,10000];
   const baseline=rebalanceWaterfall(servers,targets,allocateSupportPaydown(servers,targets,[]));
   const r=allocateServerFirst(servers,targets,[],baseline);
-  assert.ok(exceedsServerPayerLimit(r));
+  assert.deepEqual(r.transfers, []);
+  assert.deepEqual(r.assignments, []);
 });
 
 test('seven server shift reserves Test first while funding large support payouts with at most two payers',()=>{
@@ -200,4 +202,21 @@ test('settlement blocks a genuinely impossible direct three-payer receipt',()=>{
   const template=demoState().servers[0];
   state.servers=[120,120,120,40].map((n,i)=>({...template,id:String(i),name:'Server '+i,reportedTips:String(n)}));
   assert.ok(calculateSettlement(state).errors.some(e=>e.includes('at most two incoming payers')));
+});
+
+test('never transfer to a support-paying server; block the impossible three-source payout',()=>{
+  const servers=[server('Chantal',12000),server('B',12000),server('C',12000)];
+  const targets=[10000,10000,10000];
+  const recipients=[employee('support',6000)];
+  const fallback=rebalanceWaterfall(servers,targets,allocateSupportPaydown(servers,targets,recipients));
+  const r=allocateServerFirst(servers,targets,recipients,fallback);
+  assert.deepEqual(r,{paid:[0,0,0],assignments:[],transfers:[]});
+});
+test('fit whole support payments in smaller balances before splitting',()=>{
+  const r=checkServerFirst([server('Chantal',20000),server('B',17000),server('C',15000)],
+    [10000,10000,10000],[employee('large',10000),employee('small',5000),employee('medium',7000)]);
+  assert.equal(r.assignments.length,3);
+  assert.deepEqual(r.assignments.map(a=>[a.employeeId,a.serverId,a.cents]),
+    [['large','Chantal',10000],['small','C',5000],['medium','B',7000]]);
+  assert.deepEqual(r.transfers,[]);
 });

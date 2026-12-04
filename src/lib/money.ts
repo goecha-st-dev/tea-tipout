@@ -101,7 +101,7 @@ export const moneyInputDisplayValue = (
 ): string => formatDollarInput(value || (clearedWhileEditing ? '' : calculatedValue ?? ''));
 
 /** Equal support payouts never award a remainder cent to a support recipient.
- * Unallocated cents stay in the server pool; eligible=false receives zero. */
+ * Settlement records unallocated cents in the support pool; eligible=false receives zero. */
 export function equalSupportShares(total: number, eligible: readonly boolean[]): number[] {
   if (!Number.isSafeInteger(total) || total < 0) throw new Error('Invalid support pool.');
   const count = eligible.filter(Boolean).length;

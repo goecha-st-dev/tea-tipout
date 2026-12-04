@@ -7,8 +7,6 @@ import { duplicateDisplayNames } from './employee-names.ts';
 import { allocate, cents, equalSupportShares, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
-import { rebalanceWaterfall } from './waterfall-rebalance.ts';
-import { allocateSupportPaydown } from './support-paydown.ts';
 import { allocateServerFirst, exceedsServerPayerLimit } from './tipout-allocation.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
@@ -105,6 +103,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
   };
   const strictEqual = state.supportRoundingVersion === 1;
   const employees: CalculatedEmployee[] = [];
+  let supportRemainderCents = 0;
   const actualByRole: Record<Role, number> = { busser: 0, runner: 0, bartender: 0, host: 0 };
   for (const role of ROLES) {
     const staff = state.support.filter(e => e.role === role);
@@ -129,6 +128,11 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const shares = independent
       ? independent.tea.map((value, index) => value + independent.food[index]!)
       : strictEqual && !divideByHours ? equalSupportShares(pools[role], staff.map(() => true)) : allocate(pools[role], weights);
+    // Preserve equal calculated shares; reserve only genuine rounding residue,
+    // not differences created by intentional manual overrides.
+    if (strictEqual && staff.every(person => !person.override.trim())) {
+      supportRemainderCents += Math.max(0, pools[role] - sum(shares));
+    }
     const roleStart = employees.length;
     for (const [index, employee] of staff.entries()) {
       if (!employee.name.trim()) addIssue(`Enter a name for each ${role} recipient.`, employeeLoc(employee,'name','Name'));
@@ -154,6 +158,21 @@ export function calculateSettlement(state: ServiceState): Settlement {
     employees.push({ id: item.id, role: 'misc', name: displayNames.get(item.id) ?? item.name,
       outlet: '', eligibleHours: '', override: '', suggestedCents: amount, actualCents: amount });
   }
+  if (strictEqual) {
+    const groups = new Set<string>();
+    for (const item of state.miscTipouts ?? []) {
+      if (!item.splitGroupId || groups.has(item.splitGroupId)) continue;
+      groups.add(item.splitGroupId);
+      const share = miscAmounts.get(item.id);
+      if (share && !share.error) supportRemainderCents += share.poolCents % share.count;
+    }
+  }
+  if (supportRemainderCents > 0) {
+    let id = 'support-pool-rounding';
+    while (employees.some(person => person.id === id)) id += '-';
+    employees.push({id, name:'Support pool (rounding remainder)',role:'misc',outlet:'',eligibleHours:'',override:'',
+      suggestedCents:supportRemainderCents,actualCents:supportRemainderCents});
+  }
   const supportCents = sum(employees.map(e => e.actualCents));
   const serverPoolCents = tips - supportCents;
   if (serverPoolCents < 0) addIssue('Actual support tipouts exceed reported server tips. Review support payouts and reported card tips.');
@@ -166,13 +185,23 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const orderedRecipients = [...ROLE_ORDER.flatMap(role => state.support.filter(person => person.role === role)), ...(state.miscTipouts ?? [])]
     .map(staff => employeeById.get(staff.id))
     .filter((employee): employee is CalculatedEmployee => employee !== undefined);
-  const initialWaterfall = allocateSupportPaydown(parsed, targets, orderedRecipients);
-  const fallback = rebalanceWaterfall(parsed, targets, initialWaterfall);
-  const plan = errors.length ? fallback
-    : allocateServerFirst(parsed, targets, orderedRecipients, fallback, state.tipoutAllocationVersion);
+  // Include the explicitly reserved support rounding amount in the same
+  // allocation and reconciliation as every other support obligation.
+  for (const person of employees) if (!orderedRecipients.includes(person)) orderedRecipients.push(person);
+  const emptyPlan = {paid: parsed.map(() => 0), assignments: [], transfers: []};
+  const plan = errors.length ? emptyPlan : allocateServerFirst(parsed, targets, orderedRecipients, emptyPlan);
   const { paid, assignments, transfers } = plan;
-  if (!errors.length && exceedsServerPayerLimit(plan)) {
-    addIssue('A balanced settlement with at most two incoming payers per server was not found. Review server tips and support payouts before finalizing.');
+  const invalidTransfer = transfers.some(transfer => {
+    const from = parsed.findIndex(server => server.id === transfer.fromId);
+    const to = parsed.findIndex(server => server.id === transfer.toId);
+    return from < 0 || to < 0 || from === to || parsed[from]!.tips <= targets[from]! ||
+      parsed[to]!.tips >= targets[to]! || paid[to]! > 0 ||
+      transfers.some(other => other.fromId === transfer.toId);
+  });
+  if (!errors.length && (invalidTransfer || exceedsServerPayerLimit(plan) ||
+      (supportCents > 0 || parsed.some((server,i) => server.tips !== targets[i])) &&
+      !assignments.length && !transfers.length)) {
+    addIssue('No valid settlement found: pay only genuine server shortfalls, never fund another server’s support payments, and use at most two incoming payers per recipient. Review amounts before finalizing.');
   }
   if (sum(paid) !== supportCents ||
       sum(assignments.map(payment => payment.cents)) !== supportCents ||

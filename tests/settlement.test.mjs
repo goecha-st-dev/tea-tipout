@@ -667,16 +667,15 @@ test('unused legacy cocktail food quantities do not affect settlement or migrate
   assert.doesNotMatch(csv, /not a number/);
 });
 
- test('support payout splits across two available surpluses before server transfers', () => {
+ test('block support payouts that require a third surplus or an indirect server transfer', () => {
   const state = demoState();
   state.servers.forEach(s => { s.reportedTips = '100.00'; });
   state.support.forEach(e => { e.override = '0'; });
   state.support[0].override = '60.00';
   const r = calculateSettlement(state);
-  assert.deepEqual(r.errors, []);
-  assert.equal(r.assignments.length, 2);
-  assert.equal(total(r.assignments.map(a => a.cents)), 6000);
-  assert.ok(r.servers.every(s => s.takeHomeCents === 8000));
+  assert.ok(r.errors.some(error=>error.includes('No valid settlement found')));
+  assert.deepEqual(r.assignments, []);
+  assert.deepEqual(r.transfers, []);
 });
 
 test('checkout report excludes incoming transfers and preserves settlement take-home', () => {
