@@ -2,8 +2,8 @@ import { toast } from 'sonner';
 import { confirmAction } from '@/lib/confirmation';
 import { refreshEmployeePresets } from '@/lib/employee-presets';
 import { carryEmployeeDirectory, restoreEmployeeDirectory } from '@/lib/employee-directory';
-import { useCallback, useEffect, useMemo, useReducer, useState, type Dispatch, type SetStateAction } from 'react';
-import { createDraftUndo, draftUndoReducer } from '@/lib/draft-undo';
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { createServiceUndo, editService, recordServiceChange, undoServiceChange, type ServiceUndo } from '@/lib/service-undo';
 import { newServiceState, useExactSupportRounding } from '@/lib/defaults';
 import { carryOutlets, restoreOutletBackup } from '@/lib/outlets';
 import { MAX_BACKUP_BYTES, parseBackup, importPreview, replaceBackupStorage } from '@/lib/backup-security';
@@ -35,22 +35,51 @@ const readHistory = () => readPersisted(storageKeys().history, normalizeHistory)
 export const useTipoutService = () => {
   const [draftRead] = useState(readSavedDraft);
   const [historyRead] = useState(readHistory);
-  const [draft, dispatchDraft] = useReducer(draftUndoReducer, draftRead.value, value => createDraftUndo(value ? useExactSupportRounding(refreshEmployeePresets(value)) : newServiceState()));
-  const state = draft.present;
-  const setState: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'edit', update }), []);
-  const resetDraft: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'replace', update }), []);
-  const undo = () => {
-    if (!draftLocked && draft.past.length) {
-      dispatchDraft({ type: 'undo' });
-      toast.info('Last change undone', { id: 'undo' });
-    }
-  };
-  const [history, setHistory] = useState<SavedSettlement[]>(() => historyRead.value ?? []);
+  const [timeline, setTimeline] = useState(() => createServiceUndo({
+    state: draftRead.value ? useExactSupportRounding(refreshEmployeePresets(draftRead.value)) : newServiceState(),
+    history: historyRead.value ?? [],
+  }));
+  const current = useRef(timeline);
+  const publish = useCallback((next: ServiceUndo) => {
+    current.current = next;
+    setTimeline(next);
+  }, []);
+  const {state, history} = timeline.present;
+  const setState: Dispatch<SetStateAction<ServiceState>> = useCallback(update =>
+    publish(editService(current.current, update)), [publish]);
+  const resetDraft = setState;
   const [draftLocked, setDraftLocked] = useState(draftRead.status === 'invalid');
   const [historyLocked, setHistoryLocked] = useState(historyRead.status === 'invalid');
   const [storageFailed, setStorageFailed] = useState(
     draftRead.status === 'unavailable' || historyRead.status === 'unavailable'
   );
+  const undo = () => {
+    const before = current.current;
+    const next = undoServiceChange(before);
+    if (next === before) return;
+    const draftChanged = next.present.state !== before.present.state;
+    const historyChanged = next.present.history !== before.present.history;
+    if ((draftChanged && draftLocked) || (historyChanged && historyLocked)) return;
+    let outcome: 'saved' | 'failed' | 'rollback-failed' = 'saved';
+    if (draftChanged && historyChanged) {
+      outcome = replaceBackupStorage(localStorage, storageKeys(), next.present.state, next.present.history);
+    } else if (draftChanged) {
+      outcome = saveState(next.present.state) ? 'saved' : 'failed';
+    } else if (historyChanged) {
+      outcome = writePersisted(storageKeys().history, next.present.history) ? 'saved' : 'failed';
+    }
+    if (outcome !== 'saved') {
+      setStorageFailed(true);
+      if (outcome === 'rollback-failed') { setDraftLocked(true); setHistoryLocked(true); }
+      toast.error('Undo could not be saved', {description:'Your undo history was retained. Check device storage.'});
+      return;
+    }
+    publish(next);
+    toast.info('Last change undone', { id: 'undo' });
+  };
+  const previous = timeline.past.at(-1);
+  const canUndo = !!previous && (!draftLocked || previous.state === state) &&
+    (!historyLocked || previous.history === history);
   const result = useMemo(() => calculateSettlement(state), [state]);
 
   useEffect(() => {
@@ -80,7 +109,8 @@ export const useTipoutService = () => {
         toast.error('Could not replace the saved draft. The original data has not been overwritten.');
         return;
       }
-      resetDraft(empty);
+      // Unreadable raw data cannot safely be restored through normal undo.
+      publish(createServiceUndo({...current.current.present,state:empty}));
       setDraftLocked(false);
       toast.success('New draft started');
     } else {
@@ -89,7 +119,7 @@ export const useTipoutService = () => {
         toast.error('Could not replace saved history. The original data has not been overwritten.');
         return;
       }
-      setHistory([]);
+      publish(createServiceUndo({...current.current.present,history:[]}));
       setHistoryLocked(false);
       toast.success('Saved history reset');
     }
@@ -103,14 +133,16 @@ export const useTipoutService = () => {
 
   const deleteHistory = async (id: string) => {
     if (historyLocked || !await confirmAction('This removes the settlement from this browser’s saved history.', { title: 'Delete saved settlement?', confirmLabel: 'Delete settlement' })) return;
-    const nextHistory = history.filter(item => item.id !== id);
+    const before = current.current;
+    const nextHistory = before.present.history.filter(item => item.id !== id);
+    if (nextHistory.length === before.present.history.length) return;
     if (!writePersisted(storageKeys().history, nextHistory)) {
       setStorageFailed(true);
       toast.error('Settlement was not deleted', { description: 'Saved history was retained.' });
       return;
     }
-    setHistory(nextHistory);
-    toast.success('Saved settlement deleted');
+    publish(recordServiceChange(before,{...before.present,history:nextHistory}));
+    toast.success('Saved settlement deleted', {description:'Use Undo to restore it.'});
   };
 
   const finalize = async (): Promise<boolean> => {
@@ -126,17 +158,19 @@ export const useTipoutService = () => {
       toast.error('Saved history is unreadable. Download or resolve it before finalizing.');
       return false;
     }
+    const before = current.current;
+    // Recheck the service after confirmation; do not save a stale draft.
+    if (before.present.state !== state) { toast.info('Service changed. Please save again.'); return false; }
     const nextHistory = [
       { id: crypto.randomUUID(), at: new Date().toISOString(), state: structuredClone(state) },
-      ...history,
+      ...before.present.history,
     ].slice(0, 50);
     if (!writePersisted(storageKeys().history, nextHistory)) {
       setStorageFailed(true);
       toast.error('The settlement was NOT saved. Export a backup before leaving this page.');
       return false;
     }
-    setHistory(nextHistory);
-    dispatchDraft({ type: 'clear' });
+    publish(recordServiceChange(before,{...before.present,history:nextHistory}));
     toast.success('Settlement saved!', { description: 'Saved to this device. Export a backup for a portable copy.', id: 'settlement-saved' });
     return true;
   };
@@ -151,7 +185,9 @@ export const useTipoutService = () => {
       const active = useExactSupportRounding(parsed.state);
       const backup = { ...parsed, state: active, result: calculateSettlement(active) };
       if (!await confirmAction(importPreview(backup, history.length), { title: 'Import JSON backup?', confirmLabel: 'Import backup' })) return false;
-      const nextState = restoreEmployeeDirectory(state, restoreOutletBackup(state, backup.state));
+      const before = current.current;
+      const priorState = before.present.state;
+      const nextState = restoreEmployeeDirectory(priorState, restoreOutletBackup(priorState, backup.state));
       const outcome = replaceBackupStorage(localStorage, storageKeys(), nextState, backup.history);
       if (outcome !== 'saved') {
         setStorageFailed(true);
@@ -162,8 +198,8 @@ export const useTipoutService = () => {
         }
         throw new Error('Could not save the imported backup. Previous data was retained.');
       }
-      resetDraft(nextState);
-      setHistory(backup.history);
+      const imported = {state:nextState,history:backup.history};
+      publish(draftLocked || historyLocked ? createServiceUndo(imported) : recordServiceChange(before,imported));
       setDraftLocked(false);
       setHistoryLocked(false);
       toast.success('Backup imported', { description: 'The service and saved history were restored.' });
@@ -175,7 +211,7 @@ export const useTipoutService = () => {
   };
 
   return {
-    state, setState, resetDraft, undo, canUndo: !draftLocked && draft.past.length > 0, result, history,
+    state, setState, resetDraft, undo, canUndo, result, history,
     hasSavedDraft: draftRead.status === 'loaded',
     draftLocked, historyLocked, storageFailed,
     downloadDamaged, discardDamaged,
