@@ -1,6 +1,7 @@
-import { ArrowRight, ChevronDown, ReceiptText, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowRight, ReceiptText, RotateCcw, Trash2 } from 'lucide-react';
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
+import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
 import { SectionCard } from '@/components/ui/section-card';
 import { cents, usd } from '@/lib/money';
 import { CocktailExclusions } from './CocktailExclusions';
@@ -68,21 +69,10 @@ export const ServerReportCard = ({
       icon={ReceiptText}
       action={
         <div className="server-card-actions">
-          <Button
-            variant="outline"
-            className="server-card-toggle"
-            aria-expanded={expanded}
-            aria-controls={contentId}
-            aria-label={`${expanded ? 'Close' : 'Edit'} ${server.name.trim() || `Server ${index + 1}`} report`}
-            onClick={onToggle}
-          >
-            {expanded ? 'Close' : 'Edit'}
-            <ChevronDown
-              className={expanded ? 'server-chevron expanded' : 'server-chevron'}
-              size={16}
-              aria-hidden="true"
-            />
-          </Button>
+          <WorkspaceDisclosureToggle className="server-card-toggle disclosure-compact no-print"
+            title={expanded ? 'Close' : 'Edit'} open={expanded} controls={contentId}
+            label={`${expanded ? 'Close' : 'Edit'} ${server.name.trim() || `Server ${index + 1}`} report`}
+            onToggle={onToggle} />
           <Button
             variant="ghost"
             aria-label={`Remove ${server.name || `Server ${index + 1}`}`}

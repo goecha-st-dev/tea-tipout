@@ -1,10 +1,11 @@
 import { confirmAction } from '@/lib/confirmation';
 import { useId, useState, type Dispatch, type SetStateAction } from 'react';
-import { Plus, ChevronDown, Trash2, UsersRound } from 'lucide-react';
+import { Plus, Trash2, UsersRound } from 'lucide-react';
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { toggleDisclosure } from '@/lib/disclosure-state';
 import { Button } from '@/components/ui/button';
+import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
 import { Field } from '@/components/ui/field';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { OutletField } from '@/components/ui/outlet-field';
@@ -61,11 +62,8 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
   return (
     <section className="daily-roster" aria-label="Employees worked today">
       <div className="daily-roster-heading">
-        <button className="daily-roster-title" type="button" aria-expanded={!collapsed} aria-controls={bodyId} onClick={() => setCollapsed(value => !value)}>
-          <UsersRound size={23} aria-hidden="true" className="roster-heading-icon" />
-          <span className="roster-heading-copy"><strong>Employees worked today</strong><small>Manage today's team</small></span>
-          <ChevronDown size={19} className={collapsed ? 'roster-chevron' : 'roster-chevron is-open'} aria-hidden="true" />
-        </button>
+        <WorkspaceDisclosureToggle className="daily-roster-title" title="Employees worked today" description="Manage today's team"
+          icon={UsersRound} open={!collapsed} controls={bodyId} onToggle={() => setCollapsed(value => !value)} />
         <div className="roster-summary">
           <span><strong>{state.servers.length}</strong> {state.servers.length === 1 ? 'server' : 'servers'}</span>
           <span><strong>{supportCount}</strong> support</span>
@@ -85,9 +83,11 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
           const rows = role === 'server' ? state.servers : role === 'misc' ? [] : state.support.filter(person => person.role === role);
           return <section key={role} className="roster-section">
             <div className="roster-section-heading">
-              <button type="button" aria-expanded={isOpen} onClick={() => setExpanded(current => toggleDisclosure(current, role))}><strong>{title(role)}</strong><small className="roster-role-count">{count(role)}</small><ChevronDown size={16} className={isOpen ? 'roster-chevron is-open' : 'roster-chevron'} aria-hidden="true" /></button>
+              <WorkspaceDisclosureToggle title={title(role)} description={String(count(role))} open={isOpen}
+                controls={bodyId + '-' + role} onToggle={() => setExpanded(current => toggleDisclosure(current, role))} />
               <Button size="sm" variant="ghost" aria-label={`Add ${title(role)}`} onClick={() => add(role)}><Plus size={17} aria-hidden="true" /> Add</Button>
             </div>
+            <div id={bodyId + '-' + role} hidden={!isOpen}>
             {isOpen && role !== 'misc' && pickingRole === role && <InlineEmployeePicker key={role} state={state} role={role} onChange={onChange} onClose={() => setPickingRole(null)} />}
             {isOpen && (role === 'misc' ? <MiscTipoutGrid state={state} onChange={onChange} salesCents={salesCents} /> :
               <div className={`roster-name-grid${role === 'bartender' ? ' roster-name-grid--bar' : ''}`}>
@@ -108,6 +108,7 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
                   {duplicates.has(person.id) && <small className="roster-duplicate">{duplicates.get(person.id)} · Possible duplicate</small>}
                 </div>)}
               </div>)}
+            </div>
           </section>;
         })}
       </div>}

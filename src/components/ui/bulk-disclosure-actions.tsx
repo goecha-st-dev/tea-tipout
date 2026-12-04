@@ -15,11 +15,11 @@ interface BulkDisclosureProps<T extends string> {
 export function BulkDisclosureActions<T extends string>({ label, ids, expanded, onExpandAll, onCloseAll }: BulkDisclosureProps<T>) {
   return (
     <div className="bulk-disclosure-actions no-print" role="group" aria-label={label}>
-      <Button variant="outline" size="sm" disabled={!ids.length || allDisclosuresExpanded(ids, expanded)} onClick={onExpandAll}>
+      <Button variant="ghost" size="sm" aria-label={`Expand all · ${label}`} disabled={!ids.length || allDisclosuresExpanded(ids, expanded)} onClick={onExpandAll}>
         <ChevronsUpDown size={16} aria-hidden="true" /> Expand all
       </Button>
-      <Button variant="ghost" size="sm" disabled={!anyDisclosureExpanded(ids, expanded)} onClick={onCloseAll}>
-        <ChevronsDownUp size={16} aria-hidden="true" /> Close all
+      <Button variant="ghost" size="sm" aria-label={`Collapse all · ${label}`} disabled={!anyDisclosureExpanded(ids, expanded)} onClick={onCloseAll}>
+        <ChevronsDownUp size={16} aria-hidden="true" /> Collapse all
       </Button>
     </div>
   );

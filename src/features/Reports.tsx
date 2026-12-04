@@ -1,5 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { ChevronDown, Martini } from 'lucide-react';
+import { Martini, Pencil } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { toggleDisclosure } from '@/lib/disclosure-state';
 import { LocationErrors, useValidationJump } from '@/components/ui/validation';
@@ -24,10 +26,11 @@ interface ReportsProps {
 }
 
 export const Reports = ({ state, onChange, validationRequest }: ReportsProps) => {
+  const [catalogMode, setCatalogMode] = useState<'closed' | 'view' | 'edit'>('closed');
   const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
   useValidationJump(validationRequest,'reports',location => {
     if (location.serverId) setExpandedServerIds(current => new Set([...current,location.serverId!]));
-    if (location.catalog) { const catalog = document.getElementById('cocktail-catalog'); if (catalog instanceof HTMLDetailsElement) catalog.open = true; }
+    if (location.catalog) setCatalogMode('edit');
   });
   const serverIds = state.servers.map(server => server.id);
 
@@ -96,24 +99,16 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
     <div className="space-y-4">
       <EmployeesWorkedToday state={state} onChange={onChange} />
       {state.servers.length > 0 && (
-        <details id="cocktail-catalog" className="cocktail-catalog-details">
-          <summary>
-            <div className="cocktail-catalog-summary-heading">
-              <div className="cocktail-catalog-summary-title">
-                <Martini size={23} strokeWidth={1.8} aria-hidden="true" />
-                <div>
-                  <strong>Excluded cocktails</strong>
-                  <small>Shared drink list · {state.drinks.length} {state.drinks.length === 1 ? 'drink' : 'drinks'}</small>
-                </div>
-              </div>
-              <span className="cocktail-catalog-edit">
-                <span className="cocktail-edit-closed">Edit</span>
-                <span className="cocktail-edit-open">Close</span>
-                <ChevronDown size={18} aria-hidden="true" />
-              </span>
-            </div>
-            <CocktailCatalogSummary drinks={state.drinks} />
-          </summary>
+        <WorkspaceDisclosure id="cocktail-catalog" className="cocktail-catalog-details"
+          title="Excluded cocktails" icon={Martini}
+          description={`Shared drink list · ${state.drinks.length} ${state.drinks.length === 1 ? 'drink' : 'drinks'}`}
+          open={catalogMode !== 'closed'}
+          onToggle={() => setCatalogMode(current => current === 'closed' ? 'view' : 'closed')}
+          action={<Button variant="outline" size="sm" aria-label={catalogMode === 'edit' ? 'Done editing excluded cocktails' : 'Edit excluded cocktails'}
+            onClick={() => setCatalogMode(current => current === 'edit' ? 'view' : 'edit')}>
+            <Pencil size={15} aria-hidden="true" /> {catalogMode === 'edit' ? 'Done' : 'Edit'}
+          </Button>}>
+          {catalogMode !== 'edit' ? <CocktailCatalogSummary drinks={state.drinks} /> : (
           <CocktailCatalog
             drinks={state.drinks}
             onEdit={editCocktail}
@@ -122,8 +117,8 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
               const drink = { id: newId(), name: '', price: '' };
               addAndFocus(() => onChange(current => ({ ...current, drinks: [...current.drinks, drink] })), entryId('cocktail', drink.id));
             }}
-          />
-        </details>
+          />)}
+        </WorkspaceDisclosure>
       )}
 
       <section id="server-report-list" tabIndex={-1} aria-label="Server reports">
@@ -131,21 +126,17 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
         <div className="server-board-heading">
           <div>
             <h2>Server reports</h2>
+            <p>{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</p>
           </div>
           <div className="server-board-controls">
-            {state.servers.length > 0 && (
-              <span className="server-board-count">{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</span>
-            )}
             {state.servers.length > 0 && (
               <EmployeeAddControl state={state} role="server" onChange={onChange} />
             )}
           </div>
-        </div>
-        {state.servers.length > 0 && <div className="server-report-bulk">
-          <BulkDisclosureActions label="Server reports" ids={serverIds} expanded={expandedServerIds}
+          {state.servers.length > 0 && <BulkDisclosureActions label="Server reports" ids={serverIds} expanded={expandedServerIds}
             onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
-            onCloseAll={() => setExpandedServerIds(new Set())} />
-        </div>}
+            onCloseAll={() => setExpandedServerIds(new Set())} />}
+        </div>
         {state.servers.length === 0 && (
           <div className="server-board-empty">
             <p>No server reports yet.</p>

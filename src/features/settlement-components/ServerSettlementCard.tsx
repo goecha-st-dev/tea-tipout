@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import { ArrowUpRight, ChevronDown, Users } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowUpRight, Users } from 'lucide-react';
+import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { checkoutTotals } from '@/lib/analytics';
 import { usd } from '@/lib/money';
@@ -29,13 +29,10 @@ export function ServerSettlementCard({
         <div className="settlement-server-identity">
           <div className="settlement-server-title-row">
             <CardTitle>{server.name}</CardTitle>
-            <Button variant="ghost" size="sm" className="settlement-details-toggle no-print"
-              aria-expanded={expanded} aria-controls={detailsId}
-              aria-label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`}
-              onClick={onToggle}>
-              {expanded ? 'Close' : 'Details'}
-              <ChevronDown size={15} className={expanded ? 'settlement-chevron is-open' : 'settlement-chevron'} aria-hidden="true" />
-            </Button>
+            <WorkspaceDisclosureToggle className="settlement-details-toggle disclosure-compact no-print"
+              title={expanded ? 'Close' : 'Details'} open={expanded} controls={detailsId}
+              label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`}
+              onToggle={onToggle} />
           </div>
           <div className="settlement-server-figures" aria-label="Reported tips and support tipout">
             <span><small>Card tips</small><strong>{usd(server.reportedCents)}</strong></span>
