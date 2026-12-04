@@ -77,6 +77,7 @@ export function ServerSettlementCard({
               ))}
               <SettlementLine label="Total outgoing tipouts" amountCents={totals.outgoingCents} />
               {incoming.length > 0 && <>
+                {incoming.length > 1 && <p className="fineprint">Split incoming payment: no single-payer allocation was found under the current settlement rules.</p>}
                 <SettlementLine label="Report take-home (before incoming)" amountCents={totals.reportTakeHomeCents} />
                 {incoming.map(transfer => (
                   <SettlementLine

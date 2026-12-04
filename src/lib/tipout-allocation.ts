@@ -15,10 +15,11 @@ const splitCount = (ids: readonly string[]): number => {
   return [...counts.values()].filter(n => n > 1).length;
 };
 
-const score = (plan: Plan): number[] => {
+type AllocationPriority = 'overall' | 'server-first';
+const score = (plan: Plan, priority: AllocationPriority): number[] => {
   const support = splitCount(plan.assignments.map(row => row.employeeId));
   const servers = splitCount(plan.transfers.map(row => row.toId));
-  return [support + servers, support, plan.assignments.length + plan.transfers.length];
+  return [priority === 'server-first' ? servers : support + servers, support, plan.assignments.length + plan.transfers.length];
 };
 const better = (a: number[], b: number[]): boolean =>
   a[0]! < b[0]! || (a[0] === b[0] && (a[1]! < b[1]! ||
@@ -26,7 +27,7 @@ const better = (a: number[], b: number[]): boolean =>
 
 export function optimizeTipoutSheets(
   servers: readonly Server[], targets: readonly number[],
-  recipients: readonly CalculatedEmployee[], fallback: Plan,
+  recipients: readonly CalculatedEmployee[], fallback: Plan, priority: AllocationPriority = 'overall',
 ): Plan {
   if (servers.length !== targets.length || !servers.length ||
       new Set(servers.map(s => s.id)).size !== servers.length ||
@@ -41,6 +42,7 @@ export function optimizeTipoutSheets(
     ...recipients.map((r, index): Obligation => ({ index, kind: 'support', amount: r.actualCents })),
     ...balances.map((n, index): Obligation => ({ index, kind: 'server', amount: Math.max(0, -n) })),
   ].filter(r => r.amount > 0).sort((a, b) =>
+    (priority === 'server-first' ? Number(b.kind === 'server') - Number(a.kind === 'server') : 0) ||
     b.amount - a.amount || Number(a.kind === 'server') - Number(b.kind === 'server') || a.index - b.index);
   const available = capacity.reduce((sum, n) => sum + n, 0);
   const required = obligations.reduce((sum, r) => sum + r.amount, 0);
@@ -48,8 +50,8 @@ export function optimizeTipoutSheets(
       !obligations.length || obligations.length > 60 || servers.length > 40) return fallback;
 
   let best = fallback;
-  let bestScore = score(fallback);
-  const optimal = () => bestScore[0] === 0 && bestScore[2] === obligations.length;
+  let bestScore = score(fallback, priority);
+  const optimal = () => bestScore[0] === 0 && (priority === 'server-first' || bestScore[2] === obligations.length);
   if (optimal()) return best;
 
   const payments: Payment[] = [];
@@ -78,7 +80,7 @@ export function optimizeTipoutSheets(
       serverOrder.get(a.serverId)! - serverOrder.get(b.serverId)!);
     candidate.transfers.sort((a, b) => serverOrder.get(a.fromId)! - serverOrder.get(b.fromId)! ||
       serverOrder.get(a.toId)! - serverOrder.get(b.toId)!);
-    const candidateScore = score(candidate);
+    const candidateScore = score(candidate, priority);
     if (better(candidateScore, bestScore)) {
       best = candidate;
       bestScore = candidateScore;
@@ -107,14 +109,15 @@ export function optimizeTipoutSheets(
       seen.add(amount);
       const cents = Math.min(amount, need);
       const extraSplit = payerCount === 1 ? 1 : 0;
+      const prioritySplit = priority === 'server-first' && obligation.kind === 'support' ? 0 : extraSplit;
       remaining[donor]! -= cents;
       payments.push({ donor, obligation, cents });
       if (cents === need) {
         visit(index + 1, obligations[index + 1]?.amount ?? 0, 0,
-          splits + extraSplit, supportSplits + (obligation.kind === 'support' ? extraSplit : 0));
+          splits + prioritySplit, supportSplits + (obligation.kind === 'support' ? extraSplit : 0));
       } else {
         visit(index, need - cents, payerCount + 1,
-          splits + extraSplit, supportSplits + (obligation.kind === 'support' ? extraSplit : 0));
+          splits + prioritySplit, supportSplits + (obligation.kind === 'support' ? extraSplit : 0));
       }
       payments.pop();
       remaining[donor]! += cents;
@@ -123,4 +126,21 @@ export function optimizeTipoutSheets(
   };
   visit(0, obligations[0]!.amount, 0, 0, 0);
   return best;
+}
+
+/** Keep the reconciled original waterfall when each receiving server has one payer.
+ * Only search a different support allocation to reduce actual split server receipts.
+ * Historical explicit optimizer plans cannot reintroduce a split the waterfall avoided.
+ * A split can be unavoidable under the existing no-relay and two-support-payer constraints.
+ */
+export function preferSinglePayerPlan(
+  servers: readonly Server[], targets: readonly number[], recipients: readonly CalculatedEmployee[],
+  waterfall: Plan, version?: 2,
+): Plan {
+  const splits = (plan: Plan) => splitCount(plan.transfers.map(row => row.toId));
+  const legacy = version === 2 ? optimizeTipoutSheets(servers, targets, recipients, waterfall) : waterfall;
+  const baseline = splits(legacy) <= splits(waterfall) ? legacy : waterfall;
+  if (!splits(baseline)) return baseline;
+  const candidate = optimizeTipoutSheets(servers, targets, recipients, baseline, 'server-first');
+  return splits(candidate) < splits(baseline) ? candidate : baseline;
 }

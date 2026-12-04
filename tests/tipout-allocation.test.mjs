@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { optimizeTipoutSheets } from '../src/lib/tipout-allocation.ts';
+import { optimizeTipoutSheets, preferSinglePayerPlan } from '../src/lib/tipout-allocation.ts';
 import { allocateSupportPaydown } from '../src/lib/support-paydown.ts';
 import { rebalanceWaterfall } from '../src/lib/waterfall-rebalance.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
@@ -115,4 +115,27 @@ test('new services default to original allocation and no settlement action enabl
   const workflow = readFileSync(new URL('../src/components/WorkflowContent.tsx', import.meta.url), 'utf8');
   assert.ok(!workflow.includes('Optimize tipout sheets'));
   assert.ok(!workflow.includes('tipoutAllocationVersion'));
+});
+
+test('targeted fallback moves support only to eliminate a split server receipt', () => {
+  const servers=[server('A',19000),server('B',15000),server('C',1000)];
+  const targets=[10000,10000,10000];
+  const recipients=[employee('one',2500),employee('two',2500)];
+  const baseline={paid:[5000,0,0],assignments:recipients.map(r=>({employeeId:r.id,employeeName:r.name,role:r.role,serverId:'A',serverName:'A',cents:r.actualCents})),transfers:[{fromId:'A',toId:'C',cents:4000},{fromId:'B',toId:'C',cents:5000}]};
+  const snapshot=structuredClone(baseline);
+  const result=preferSinglePayerPlan(servers,targets,recipients,baseline);
+  assert.deepEqual(result.transfers,[{fromId:'A',toId:'C',cents:9000}]);
+  assert.deepEqual(result.paid,[0,5000,0]);
+  assert.deepEqual(baseline,snapshot);
+  assert.equal(preferSinglePayerPlan(servers,targets,recipients,result),result);
+  for(const [i,s] of servers.entries()) {
+    assert.equal(s.tips-result.paid[i]+sum(result.transfers.filter(t=>t.toId===s.id).map(t=>t.cents))-sum(result.transfers.filter(t=>t.fromId===s.id).map(t=>t.cents)),targets[i]);
+  }
+  for(const recipient of recipients) assert.equal(sum(result.assignments.filter(a=>a.employeeId===recipient.id).map(a=>a.cents)),recipient.actualCents);
+});
+test('unavoidable direct split is retained rather than hiding or inventing payment instructions',()=>{
+  const servers=[server('A',13000),server('B',12000),server('C',5000)];
+  const targets=[10000,10000,10000];
+  const baseline={paid:[0,0,0],assignments:[],transfers:[{fromId:'A',toId:'C',cents:3000},{fromId:'B',toId:'C',cents:2000}]};
+  assert.equal(preferSinglePayerPlan(servers,targets,[],baseline),baseline);
 });
