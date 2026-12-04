@@ -9,7 +9,7 @@ import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from
 import { cocktailTotalCents } from './cocktails.ts';
 import { rebalanceWaterfall } from './waterfall-rebalance.ts';
 import { allocateSupportPaydown } from './support-paydown.ts';
-import { optimizeTipoutSheets } from './tipout-allocation.ts';
+import { preferSinglePayerPlan } from './tipout-allocation.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -164,10 +164,10 @@ export function calculateSettlement(state: ServiceState): Settlement {
     .filter((employee): employee is CalculatedEmployee => employee !== undefined);
   const initialWaterfall = allocateSupportPaydown(parsed, targets, orderedRecipients);
   const fallback = rebalanceWaterfall(parsed, targets, initialWaterfall);
-  // Replay explicitly versioned older services without rewriting payment instructions.
-  // New services use the original reconciled waterfall, prioritizing single-payer transfers.
-  const { paid, assignments, transfers } = state.tipoutAllocationVersion === 2 && !errors.length
-    ? optimizeTipoutSheets(parsed, targets, orderedRecipients, fallback) : fallback;
+  // Retain the original reconciled waterfall unless a targeted reassignment
+  // reduces split server receipts. Never enable the old general optimizer on new services.
+  const { paid, assignments, transfers } = errors.length ? fallback
+    : preferSinglePayerPlan(parsed, targets, orderedRecipients, fallback, state.tipoutAllocationVersion);
   if (sum(paid) !== supportCents ||
       sum(assignments.map(payment => payment.cents)) !== supportCents ||
       employees.some(person => {
