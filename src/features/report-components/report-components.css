@@ -463,3 +463,25 @@
 .daily-roster-heading { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
 .daily-roster-heading > .daily-roster-title { grid-column: 1 / -1; }
 .daily-roster-heading > .roster-summary { min-width: 0; }
+
+/* Keep the report heading, add control and grid on the shared workspace surface. */
+@media screen {
+  .server-report-group > .server-board-heading { padding: 0 0 .15rem; margin: 0; background: transparent; border: 0; box-shadow: none; }
+  .server-report-group .server-board-heading h2 { font-size: 1.05rem; }
+  .server-report-group .server-board-controls { min-width: 0; }
+  .server-report-group .server-board-controls .ui-button { min-height: 44px; }
+  .server-report-group .server-board-item.is-active .ui-card { border-color: var(--tea-accent); }
+  .server-report-group .server-board-item .ui-card-header { background: transparent; }
+  .server-report-group .server-board-item:not(.is-active) .ui-card-header { padding: .6rem; }
+  .server-report-group .server-board-item:not(.is-active) .ui-card-content { padding: .6rem; }
+}
+@media screen and (max-width: 640px) {
+  .server-report-group > .server-board-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+  .server-report-group .server-board-heading > div:first-child { min-width: 0; }
+  .server-report-group .server-board-controls { justify-content: flex-end; }
+  .server-report-group .server-board-heading > .bulk-disclosure-actions { grid-column: 2; justify-self: end; }
+  .server-report-group .server-board-controls:has(.inline-employee-picker) { grid-column: 1 / -1; justify-content: stretch; }
+  .server-report-group .server-card-actions { gap: .15rem; }
+  .server-report-group .server-card-actions > .ui-button { flex: 0 0 44px; min-width: 44px; padding-inline: 0; }
+  .server-report-group .server-card-toggle { min-width: 0; }
+}

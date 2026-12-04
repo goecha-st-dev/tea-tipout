@@ -25,8 +25,10 @@ export function DropdownMenuCheckboxItem({ className, children, ...props }:
   Omit<MenuPrimitive.CheckboxItem.Props, 'className'> & { className?: string }) {
   return (
     <MenuPrimitive.CheckboxItem data-slot="dropdown-menu-checkbox-item" className={cn('dropdown-menu-checkbox-item', className)} {...props}>
+      <span className="dropdown-menu-checkbox-box" aria-hidden="true">
+        <MenuPrimitive.CheckboxItemIndicator><Check size={14} strokeWidth={2.5} /></MenuPrimitive.CheckboxItemIndicator>
+      </span>
       <span>{children}</span>
-      <MenuPrimitive.CheckboxItemIndicator><Check size={18} aria-hidden="true" /></MenuPrimitive.CheckboxItemIndicator>
     </MenuPrimitive.CheckboxItem>
   );
 }

@@ -116,41 +116,6 @@
 .settlement-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
 .settlement-actions .ui-button { min-height: 2.65rem; padding: .48rem .65rem; font-size: .77rem; }
 .settlement-instruction { margin: -.35rem 0 0; color: var(--tea-muted); font-size: .71rem; line-height: 1.4; }
-.settlement-grid-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .25rem .5rem;
-  margin-bottom: .6rem;
-}
-.settlement-grid-heading h2 {
-  margin: 0;
-  color: var(--tea-ink);
-  font: 700 1.14rem/1.2 var(--tea-heading-font);
-}
-.settlement-grid-heading small { color: var(--tea-muted); font-size: .71rem; }
-.settlement-grid-title { display: grid; gap: .15rem; min-width: 0; }
-.settlement-grid-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
-.settlement-grid-controls .ui-button {
-  min-height: 2.55rem;
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
-  padding: .45rem .65rem;
-  white-space: nowrap;
-  font-size: .76rem;
-}
-.settlement-grid-controls .ui-button svg { flex: 0 0 auto; }
-@media (max-width: 540px) {
-  .settlement-grid-heading { align-items: stretch; gap: .55rem; }
-  .settlement-grid-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .settlement-grid-controls .ui-button { width: 100%; justify-content: center; }
-}
-
-
-
-
 .settlement-server-card {
   min-width: 0;
   border-radius: .75rem;
@@ -269,7 +234,7 @@
   .settlement-server-summary { display: none !important; }
   .settlement-server-details { display: block !important; padding: .65rem !important; border-top: 1px solid var(--tea-outline); }
   .settlement-payout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .settlement-grid-heading small, .settlement-instruction { display: none !important; }
+  .settlement-instruction { display: none !important; }
 }
 
 /* Readable checkout comparisons without expanding every receipt. */
@@ -419,9 +384,6 @@
 }
 
 /* A distinct receipt section makes payees and support subtotals easy to scan. */
-.settlement-grid-heading .settlement-grid-title { gap: .25rem; }
-.settlement-grid-heading .settlement-grid-title h2 { font-size: 1.05rem; }
-.settlement-grid-heading .settlement-grid-title small { font-size: .8rem; line-height: 1.4; }
 .settlement-receipt-group {
   display: grid;
   gap: .6rem;
@@ -459,7 +421,6 @@
   .settlement-transfer-group { background: transparent; }
 }
 @media (max-width: 640px) {
-  .settlement-grid-heading { flex-direction: column; align-items: stretch; gap: .6rem; }
   .settlement-receipt-group h4 { font-size: .9rem; }
 }
 @media print {
@@ -467,11 +428,6 @@
   .settlement-receipt-group h4 { color: #111; }
 }
 
-@media (max-width: 640px) {
-  .settlement-grid-heading { flex-direction: row; align-items: center; flex-wrap: wrap; }
-  .settlement-grid-title { flex: 1 1 10rem; }
-  .settlement-grid-heading > .bulk-disclosure-actions { margin-inline-start: auto; }
-}
 
 /* Calculated runner pool detail belongs to the combined role, not an additional payout. */
 .daily-support-table > .daily-support-subrow { padding-block: .4rem; border-bottom: 0; align-items: baseline; }
@@ -479,3 +435,30 @@
 .daily-support-subrow > .daily-support-role > strong { font-weight: 650; }
 .daily-support-unsplit { color: var(--tea-muted); text-align: right; font-size: .82rem; }
 .daily-support-table > .daily-support-subrow + .daily-support-subrow { border-bottom: 1px solid var(--tea-outline); padding-bottom: .65rem; }
+
+/* A single connected settlement workspace, with inset disclosures and receipt rows. */
+.settlement-print-title { display: none; }
+.settlement-receipt-trigger.workspace-disclosure-toggle { padding: 0; background: transparent; min-height: 44px; }
+.settlement-receipt-trigger.workspace-disclosure-toggle strong { font-size: 1rem; }
+.settlement-details-group .workspace-disclosure-header > .bulk-disclosure-actions { flex: 0 0 auto; }
+@media screen {
+  .settlement-details-group > .settlement-section-controls { padding: 0 0 .15rem; margin: 0; background: transparent; border: 0; box-shadow: none; }
+  .settlement-details-group > .workspace-disclosure { border: 1px solid var(--tea-outline); border-radius: var(--tea-radius-control, .7rem); background: var(--tea-glass-inset, var(--tea-panel)); box-shadow: none; }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-body { padding: .65rem; border-top: 1px solid var(--tea-outline); }
+  .settlement-details-group .workspace-disclosure-header { padding-inline-end: .45rem; }
+  .settlement-details-group .workspace-disclosure-header > .workspace-disclosure-toggle { padding-inline: .65rem .35rem; }
+  .settlement-details-group .workspace-disclosure-header > .workspace-disclosure-toggle .workspace-chevron { width: 16px; }
+  .settlement-details-group .settlement-server-card .ui-card-header { gap: .45rem; padding: .65rem; }
+  .settlement-details-group .settlement-server-summary { background: transparent; border-top: 1px solid var(--tea-outline); border-radius: 0; padding: .5rem 0 0; }
+  .settlement-details-group .settlement-server-summary > div { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+  .settlement-details-group .settlement-server-summary strong { font-size: 1.1rem; }
+  .settlement-details-group .settlement-server-details[data-receipt-open="true"] { background: transparent; padding: .65rem; }
+}
+@media (max-width: 760px) {
+  .settlement-details-group .settlement-server-grid { grid-template-columns: minmax(0, 1fr); }
+  .settlement-details-group .settlement-server-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+}
+@media print {
+  .settlement-print-title { display: block; }
+  .settlement-details-group > .workspace-disclosure { margin-block: .5rem; }
+}

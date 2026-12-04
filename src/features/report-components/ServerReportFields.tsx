@@ -25,7 +25,7 @@ export function ServerReportFields({
             {REPORT_FIELDS
               .filter(field => field.group === group.id && (field.key !== 'hours' || splitByHours))
               .map(({ key, label, inputMode, placeholder, adornment }) =>
-                key === 'name' ? <div key={key} className="report-field-name">{nameField}</div> : adornment === '
+                key === 'name' ? <div key={key} className="report-field-name">{nameField}</div> : adornment === '$' ? (
                   <MoneyField
                     key={key}
                     id={reportFieldId(server.id,key)}
@@ -38,34 +38,6 @@ export function ServerReportFields({
                   <Field
                     key={key}
                     id={reportFieldId(server.id,key)}
-                    label={label}
-                    value={server[key] ?? ''}
-                    inputMode={inputMode}
-                    placeholder={placeholder}
-                    onChange={event => onFieldChange(key, event.target.value)}
-                  />
-                )
-              )}
-          </div>
-        </section>
-      ))}
-    </Form>
-  );
-}
- ? (
-                  <MoneyField
-                    key={key}
-                    id={reportFieldId(server.id,key)}
-                    className="report-money-field"
-                    label={label}
-                    value={server[key] ?? ''}
-                    onValueChange={value => onFieldChange(key, value)}
-                  />
-                ) : (
-                  <Field
-                    key={key}
-                    id={reportFieldId(server.id,key)}
-                    className={key === 'name' ? 'report-field-name' : undefined}
                     label={label}
                     value={server[key] ?? ''}
                     inputMode={inputMode}
