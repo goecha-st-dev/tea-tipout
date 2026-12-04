@@ -93,7 +93,8 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
   };
 
   const advanceServer = (serverId: string) => {
-    addAndFocus(() => setExpandedServerIds(current => new Set([...current, serverId])), entryId('report', serverId));
+    // Advance to the first POS amount, never the interactive employee name.
+    addAndFocus(() => setExpandedServerIds(current => new Set([...current, serverId])), reportFieldId(serverId, 'reportedTips'));
   };
 
 
