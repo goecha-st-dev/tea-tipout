@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Choice, Field } from '@/components/ui/field';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { availableNames, addDirectoryEmployee, validEmployeeName, employeeNameKey, workingNames,
-  directoryNames, DIRECTORY_LIMIT, unsavedWorkingNames, saveWorkingNames } from '@/lib/employee-directory';
+  directoryNames, DIRECTORY_LIMIT, unsavedWorkingNames, saveWorkingNames, addServerSlot } from '@/lib/employee-directory';
 import './inline-employee-picker.css';
 
 interface PickerProps {
@@ -48,6 +48,7 @@ export function InlineEmployeePicker({ state, role, onChange, onClose }: PickerP
 
 export function EmployeeAddControl(props: PickerProps) {
   const [open, setOpen] = useState(false);
+  if (props.role === 'server') return <Button variant="outline" size="sm" onClick={() => props.onChange(addServerSlot)}><Plus size={16} aria-hidden="true" /> Add server</Button>;
   return <div className="employee-add-control">
     {open ? <InlineEmployeePicker {...props} onClose={() => setOpen(false)} /> :
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}><Plus size={16} aria-hidden="true" /> Add {roleLabel(props.role)}</Button>}

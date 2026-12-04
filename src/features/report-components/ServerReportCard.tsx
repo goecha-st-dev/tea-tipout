@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ArrowRight, ReceiptText, RotateCcw, Trash2 } from 'lucide-react';
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import { ServerReportFields } from './ServerReportFields';
 interface ServerReportCardProps {
   server: ServerReport;
   index: number;
+  nameField: ReactNode;
   drinks: DrinkPreset[];
   expanded: boolean;
   onToggle: () => void;
@@ -44,6 +46,7 @@ const previewMoney = (value: string): string => {
 export const ServerReportCard = ({
   server,
   index,
+  nameField,
   drinks,
   expanded,
   onToggle,
@@ -95,6 +98,7 @@ export const ServerReportCard = ({
         <ServerReportFields
           server={server}
           index={index}
+          nameField={nameField}
           splitByHours={splitByHours}
           onFieldChange={onFieldChange}
         />

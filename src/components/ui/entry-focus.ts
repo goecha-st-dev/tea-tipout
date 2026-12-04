@@ -6,6 +6,6 @@ export function addAndFocus(update: () => void, id: string): void {
 }
 export function focusEntry(id: string): void {
   const input = document.getElementById(id);
-  if (input instanceof HTMLInputElement && !input.disabled && input.getClientRects().length) input.focus();
+  if ((input instanceof HTMLInputElement || input instanceof HTMLSelectElement) && !input.disabled && input.getClientRects().length) input.focus();
 }
 export const entryId = (area: string, recordId: string) => `entry-${area}-${recordId}`;

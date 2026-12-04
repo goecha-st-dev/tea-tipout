@@ -157,13 +157,15 @@ type ChoiceProps = SelectHTMLAttributes<HTMLSelectElement> & {
 export const Choice = ({ id, label, hint, className, children, ...props }: ChoiceProps) => {
   const generatedId = useId();
   const selectId = id ?? generatedId;
+  const issue = useFieldValidation(selectId);
+  hint = [hint, issue].filter(Boolean).join(' ') || undefined;
   const describedBy = [props['aria-describedby'], hint ? `${selectId}-hint` : undefined]
     .filter(Boolean)
     .join(' ') || undefined;
 
   return (
     <FieldFrame id={selectId} label={label} hint={hint} className={className}>
-      <NativeSelect {...props} data-entry-field="true" id={selectId} aria-describedby={describedBy}>{children}</NativeSelect>
+      <NativeSelect {...props} data-entry-field="true" id={selectId} aria-invalid={issue ? true : props['aria-invalid']} aria-describedby={describedBy}>{children}</NativeSelect>
     </FieldFrame>
   );
 };

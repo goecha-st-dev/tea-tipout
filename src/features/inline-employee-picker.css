@@ -13,3 +13,10 @@
 .server-board-controls:has(.inline-employee-picker) { flex: 1 1 100%; }
 .server-board-controls:has(.inline-employee-picker) .employee-add-control { flex: 1 1 100%; }
 @media print { .employee-add-control, .inline-employee-picker { display: none !important; } }
+
+.server-name-picker { display: grid; min-width: 0; gap: .4rem; }
+.server-name-picker--compact > .field:first-child > label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.server-name-picker .field select { width: 100%; min-width: 0; }
+.server-name-new { display: grid; gap: .35rem; min-width: 0; }
+.server-name-actions { display: flex; flex-wrap: wrap; gap: .25rem; }
+.server-name-actions .ui-button { flex: 1 1 auto; min-height: 44px; }
