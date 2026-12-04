@@ -1,11 +1,12 @@
 import { confirmAction } from '@/lib/confirmation';
-import { useId, useState, type Dispatch, type SetStateAction } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Plus, Trash2, UsersRound } from 'lucide-react';
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { toggleDisclosure } from '@/lib/disclosure-state';
 import { Button } from '@/components/ui/button';
 import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { Field } from '@/components/ui/field';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 import { OutletField } from '@/components/ui/outlet-field';
@@ -30,7 +31,6 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
   const [expanded, setExpanded] = useState<ReadonlySet<RosterRole>>(() => new Set(order.filter(role => role === 'server' ? state.servers.length > 0 : role === 'misc' ? !!state.miscTipouts?.length : state.support.some(person => person.role === role))));
   const [pickingRole, setPickingRole] = useState<DirectoryRole | null>(null);
   const [collapsed, setCollapsed] = useState(false);
-  const bodyId = useId();
   const outlets = outletCatalog(state);
   const duplicates = duplicateDisplayNames(state);
   const count = (role: RosterRole) => role === 'server' ? state.servers.length : role === 'misc' ? state.miscTipouts?.length ?? 0 : state.support.filter(person => person.role === role).length;
@@ -60,10 +60,10 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
     setExpanded(current => new Set([...current].filter(item => item !== role)));
   };
   return (
-    <section className="daily-roster" aria-label="Employees worked today">
+    <Collapsible render={<section />} className="daily-roster" aria-label="Employees worked today" open={!collapsed} onOpenChange={next => setCollapsed(!next)}>
       <div className="daily-roster-heading">
         <WorkspaceDisclosureToggle className="daily-roster-title" title="Employees worked today" description="Manage today's team"
-          icon={UsersRound} open={!collapsed} controls={bodyId} onToggle={() => setCollapsed(value => !value)} />
+          icon={UsersRound} open={!collapsed} />
         <div className="roster-summary">
           <span><strong>{state.servers.length}</strong> {state.servers.length === 1 ? 'server' : 'servers'}</span>
           <span><strong>{supportCount}</strong> support</span>
@@ -73,7 +73,7 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
           onExpandAll={() => { setCollapsed(false); setExpanded(new Set(activeRoles)); }}
           onCloseAll={() => { setPickingRole(null); setExpanded(new Set()); }} />}
       </div>
-      {!collapsed && <div id={bodyId} className="daily-roster-body">
+      <CollapsibleContent className="daily-roster-body">
         <MultiSelectDropdown label="Working roles" placeholder="Select roles for today"
           options={order.map(role => ({ value: role, label: title(role) }))}
           selected={activeRoles}
@@ -82,13 +82,13 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
         {activeRoles.map(role => {
           const isOpen = expanded.has(role);
           const rows = role === 'server' ? state.servers : role === 'misc' ? [] : state.support.filter(person => person.role === role);
-          return <section key={role} className="roster-section">
+          return <Collapsible key={role} render={<section />} className="roster-section" open={isOpen}
+            onOpenChange={next => { if (next !== isOpen) setExpanded(current => toggleDisclosure(current, role)); }}>
             <div className="roster-section-heading">
-              <WorkspaceDisclosureToggle title={title(role)} description={String(count(role))} open={isOpen}
-                controls={bodyId + '-' + role} onToggle={() => setExpanded(current => toggleDisclosure(current, role))} />
+              <WorkspaceDisclosureToggle title={title(role)} description={String(count(role))} open={isOpen} />
               <Button size="sm" variant="ghost" aria-label={`Add ${title(role)}`} onClick={() => add(role)}><Plus size={17} aria-hidden="true" /> Add</Button>
             </div>
-            <div id={bodyId + '-' + role} hidden={!isOpen}>
+            <CollapsibleContent>
             {isOpen && role !== 'misc' && pickingRole === role && <InlineEmployeePicker key={role} state={state} role={role} onChange={onChange} onClose={() => setPickingRole(null)} />}
             {isOpen && (role === 'misc' ? <MiscTipoutGrid state={state} onChange={onChange} salesCents={salesCents} /> :
               <div className={`roster-name-grid${role === 'bartender' ? ' roster-name-grid--bar' : ''}`}>
@@ -109,10 +109,10 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
                   {duplicates.has(person.id) && <small className="roster-duplicate">{duplicates.get(person.id)} · Possible duplicate</small>}
                 </div>)}
               </div>)}
-            </div>
-          </section>;
+            </CollapsibleContent>
+          </Collapsible>;
         })}
-      </div>}
-    </section>
+      </CollapsibleContent>
+    </Collapsible>
   );
 };

@@ -23,15 +23,15 @@
 .workspace-disclosure-toggle strong { font-size: .85rem; font-weight: 800; }
 .workspace-disclosure-toggle small { color: var(--tea-muted); font-size: .71rem; line-height: 1.3; }
 .workspace-disclosure-toggle:focus-visible { outline: 3px solid var(--tea-accent); outline-offset: -3px; }
-.workspace-disclosure-body[data-open="false"] { display: none; }
-.workspace-disclosure-body[data-open="true"] { display: block; padding: .3rem .8rem .9rem; border-top: 1px solid var(--tea-outline); }
+.workspace-disclosure-body[data-workspace-open="false"] { display: none; }
+.workspace-disclosure-body[data-workspace-open="true"] { display: block; padding: .3rem .8rem .9rem; border-top: 1px solid var(--tea-outline); }
 
 .workspace-chevron { flex: 0 0 auto; transition: transform 150ms ease; }
 .workspace-chevron.is-open { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .workspace-chevron { transition: none; } }
 @media print {
   .workspace-disclosure { border: 0; overflow: visible; }
-  .workspace-disclosure-body[data-open="false"] { display: block !important; }
+  .workspace-disclosure-body[data-workspace-open="false"] { display: block !important; }
   .workspace-disclosure-body { padding: .5rem 0 !important; border-top: 0 !important; }
 }
 
@@ -57,3 +57,6 @@
 .roster-section-heading > .workspace-disclosure-toggle { padding: .35rem .5rem; min-height: 44px; background: transparent; }
 .roster-section-heading > .workspace-disclosure-toggle > .workspace-disclosure-copy { display: flex; align-items: baseline; gap: .4rem; }
 .server-card-actions > .workspace-disclosure-toggle { border: 1px solid var(--tea-outline); }
+
+/* The panel stays mounted for browser print; CSS handles screen visibility. */
+.server-report-disclosure, .server-settlement-disclosure { min-width: 0; height: 100%; }

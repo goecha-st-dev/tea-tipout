@@ -1,0 +1,17 @@
+.dropdown-menu-positioner { z-index: 60; outline: none; }
+.dropdown-menu-content {
+  min-width: min(100%, 10rem); width: var(--anchor-width); max-width: var(--available-width);
+  max-height: var(--available-height); overflow: auto; padding: .3rem;
+  border: 1px solid var(--tea-outline); border-radius: var(--tea-radius-control, .7rem);
+  background: var(--tea-panel); color: var(--tea-ink); box-shadow: var(--tea-shadow);
+  outline: none;
+}
+.dropdown-menu-checkbox-item {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  min-height: 44px; padding: .5rem .65rem; border-radius: .45rem; cursor: pointer;
+  color: var(--tea-ink); outline: none;
+}
+.dropdown-menu-checkbox-item[data-checked] { color: var(--tea-accent); font-weight: 750; }
+.dropdown-menu-checkbox-item[data-highlighted] { background: var(--tea-accent-soft); }
+.dropdown-menu-checkbox-item[data-disabled] { opacity: .55; pointer-events: none; }
+.dropdown-menu-checkbox-item svg { flex-shrink: 0; pointer-events: none; }

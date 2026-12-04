@@ -32,6 +32,8 @@ test('attendance uses one shared multi-select without changing role removal conf
   assert.ok(roster.includes('void toggle(role, checked)'));
   assert.ok(roster.includes('if (!await confirmAction('));
   assert.ok(!roster.includes('roster-attendance-grid'));
-  assert.ok(dropdown.includes('aria-expanded={open}'));
-  assert.ok(dropdown.includes('aria-pressed={checked}'));
+  assert.ok(dropdown.includes('<DropdownMenuTrigger'));
+  assert.ok(dropdown.includes('<DropdownMenuCheckboxItem'));
+  assert.ok(dropdown.includes('checked={checked}'));
+  assert.ok(dropdown.includes('onCheckedChange={next => onChange(option.value, next)}'));
 });

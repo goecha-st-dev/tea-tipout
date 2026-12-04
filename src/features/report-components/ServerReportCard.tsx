@@ -1,5 +1,5 @@
 import { ArrowRight, ReceiptText, RotateCcw, Trash2 } from 'lucide-react';
-import { useId } from 'react';
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
 import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
 import { SectionCard } from '@/components/ui/section-card';
@@ -60,9 +60,8 @@ export const ServerReportCard = ({
   onClearSavedExclusions,
   onExcludedChange,
 }: ServerReportCardProps) => {
-  const contentId = useId();
-
   return (
+    <Collapsible className="server-report-disclosure" open={expanded} onOpenChange={next => { if (next !== expanded) onToggle(); }}>
     <SectionCard
       title={server.name.trim() || `Server ${index + 1}`}
 
@@ -70,9 +69,8 @@ export const ServerReportCard = ({
       action={
         <div className="server-card-actions">
           <WorkspaceDisclosureToggle className="server-card-toggle disclosure-compact no-print"
-            title={expanded ? 'Close' : 'Edit'} open={expanded} controls={contentId}
-            label={`${expanded ? 'Close' : 'Edit'} ${server.name.trim() || `Server ${index + 1}`} report`}
-            onToggle={onToggle} />
+            title={expanded ? 'Close' : 'Edit'} open={expanded}
+            label={`${expanded ? 'Close' : 'Edit'} ${server.name.trim() || `Server ${index + 1}`} report`} />
           <Button
             variant="ghost"
             aria-label={`Remove ${server.name || `Server ${index + 1}`}`}
@@ -93,7 +91,7 @@ export const ServerReportCard = ({
           <strong>{previewMoney(server.netSales)}</strong>
         </div>
       </div>
-      <div id={contentId} className="server-card-body" data-mobile-open={expanded}>
+      <CollapsibleContent keepMounted hidden={false} className="server-card-body" data-mobile-open={expanded}>
         <ServerReportFields
           server={server}
           index={index}
@@ -124,7 +122,8 @@ export const ServerReportCard = ({
             Next server <ArrowRight size={16} aria-hidden="true" />
           </Button>
         )}
-      </div>
+      </CollapsibleContent>
     </SectionCard>
+    </Collapsible>
   );
 };

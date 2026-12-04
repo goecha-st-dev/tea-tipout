@@ -189,8 +189,8 @@
   font-variant-numeric: tabular-nums;
 }
 .settlement-server-summary .ui-button { min-height: 2.5rem; font-size: .74rem; padding: .35rem .4rem; }
-.settlement-server-details[data-open="false"] { display: none; }
-.settlement-server-details[data-open="true"] {
+.settlement-server-details[data-receipt-open="false"] { display: none; }
+.settlement-server-details[data-receipt-open="true"] {
   display: block;
   padding: .75rem;
   border-top: 1px solid var(--tea-outline);
@@ -349,13 +349,13 @@
     padding: .85rem 1rem; min-height: 3.5rem;
     background: var(--tea-accent-soft);
   }
-  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle {
+  .settlement-workspace > .workspace-disclosure[data-workspace-open="true"] > .workspace-disclosure-toggle {
     background: var(--tea-brand); color: var(--tea-on-brand);
   }
-  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle small {
+  .settlement-workspace > .workspace-disclosure[data-workspace-open="true"] > .workspace-disclosure-toggle small {
     color: var(--tea-on-brand);
   }
-  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle:focus-visible {
+  .settlement-workspace > .workspace-disclosure[data-workspace-open="true"] > .workspace-disclosure-toggle:focus-visible {
     outline-color: var(--tea-on-brand);
   }
   .settlement-workspace > .workspace-disclosure > .workspace-disclosure-body {
@@ -393,7 +393,7 @@
   .settlement-server-summary > div { width: 100%; min-width: 0; }
   .settlement-server-summary small { font-size: .74rem; }
   .settlement-server-summary strong { font-size: 1.22rem; overflow-wrap: anywhere; }
-  .settlement-server-details[data-open="true"] { padding: .85rem; background: var(--tea-panel); }
+  .settlement-server-details[data-receipt-open="true"] { padding: .85rem; background: var(--tea-panel); }
   .settlement-server-details .summary-lines > div { font-size: .84rem; }
   .server-transfer-summary { gap: .8rem; }
   .server-transfer-total {

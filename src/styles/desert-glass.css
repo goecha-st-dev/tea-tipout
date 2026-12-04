@@ -105,17 +105,17 @@
     background: transparent;
     color: var(--tea-ink);
   }
-  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle {
+  .settlement-workspace > .workspace-disclosure[data-workspace-open="true"] > .workspace-disclosure-toggle {
     background: var(--tea-glass-header);
     color: var(--tea-ink);
   }
-  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle small { color: var(--tea-muted); }
-  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle:focus-visible { outline-color: var(--tea-accent); }
+  .settlement-workspace > .workspace-disclosure[data-workspace-open="true"] > .workspace-disclosure-toggle small { color: var(--tea-muted); }
+  .settlement-workspace > .workspace-disclosure[data-workspace-open="true"] > .workspace-disclosure-toggle:focus-visible { outline-color: var(--tea-accent); }
   .settlement-workspace > .settlement-checkouts > .workspace-disclosure-body,
-  .settlement-server-details[data-open="true"] { background: transparent; }
-  .settlement-workspace > .settlement-checkouts[data-open="false"] { background: var(--tea-glass); }
-  .settlement-workspace > .settlement-checkouts[data-open="false"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass); }
-  .settlement-workspace > .settlement-checkouts[data-open="true"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-header); }
+  .settlement-server-details[data-receipt-open="true"] { background: transparent; }
+  .settlement-workspace > .settlement-checkouts[data-workspace-open="false"] { background: var(--tea-glass); }
+  .settlement-workspace > .settlement-checkouts[data-workspace-open="false"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass); }
+  .settlement-workspace > .settlement-checkouts[data-workspace-open="true"] > .workspace-disclosure-toggle { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-header); }
   .settlement-server-card { border-color: var(--tea-glass-edge); }
   .settlement-server-card .ui-card-header { background: transparent; }
   .settlement-server-summary, .settlement-server-details .sum-emphasis,
@@ -262,9 +262,9 @@
 @media screen {
   .workspace-disclosure-header,
   .workspace-disclosure > .workspace-disclosure-toggle,
-  .settlement-workspace > .workspace-disclosure[data-open="true"] > .workspace-disclosure-toggle,
-  .settlement-workspace > .settlement-checkouts[data-open="false"] > .workspace-disclosure-toggle,
-  .settlement-workspace > .settlement-checkouts[data-open="true"] > .workspace-disclosure-toggle {
+  .settlement-workspace > .workspace-disclosure[data-workspace-open="true"] > .workspace-disclosure-toggle,
+  .settlement-workspace > .settlement-checkouts[data-workspace-open="false"] > .workspace-disclosure-toggle,
+  .settlement-workspace > .settlement-checkouts[data-workspace-open="true"] > .workspace-disclosure-toggle {
     background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-header);
     color: var(--tea-ink);
     border-radius: var(--tea-radius-control);
