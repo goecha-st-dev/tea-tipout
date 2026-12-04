@@ -387,3 +387,41 @@
     .tabs .ui-button { font-size: .72rem; }
   }
 }
+
+/* Settlement-specific glass: dark disclosure chrome, legible champagne report sections. */
+@media screen {
+  .settlement-details-group > .workspace-disclosure {
+    border: 1px solid var(--tea-glass-edge);
+    border-radius: var(--tea-radius-card);
+    box-shadow: var(--tea-glass-reflection);
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle,
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header {
+    background: var(--tea-glass-chrome-gloss), var(--tea-glass-chrome);
+    color: var(--tea-glass-outer-ink);
+    border-radius: 0;
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header > .workspace-disclosure-toggle {
+    background: transparent;
+    color: var(--tea-glass-outer-ink);
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle :is(small, .workspace-chevron),
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header > .workspace-disclosure-toggle :is(small, .workspace-chevron) {
+    color: var(--tea-glass-outer-ink);
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle:focus-visible,
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header > .workspace-disclosure-toggle:focus-visible {
+    outline-color: var(--tea-glass-outer-ink);
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header > .bulk-disclosure-actions {
+    background: var(--tea-glass-control);
+  }
+  .settlement-workspace .settlement-detail-report .daily-total-section {
+    background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-control);
+    border-color: var(--tea-glass-edge);
+    box-shadow: var(--tea-glass-reflection);
+  }
+  .settlement-detail-report .daily-total-emphasis {
+    color: var(--tea-accent);
+  }
+}

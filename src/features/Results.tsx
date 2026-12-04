@@ -83,9 +83,6 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
           </Button>
         </div>
       </div>
-      <p className="settlement-instruction no-print">
-        Complete incoming transfers before assigned support payments if a server needs the funds. The app does not move money.
-      </p>
 
       <section className="settlement-details-group" aria-label="Settlement details">
       <div className="settlement-section-controls no-print">
