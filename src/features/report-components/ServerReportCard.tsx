@@ -1,6 +1,7 @@
-import { ArrowRight, ChevronDown, ReceiptText, RotateCcw, Trash2 } from 'lucide-react';
-import { useId } from 'react';
+import { ArrowRight, ReceiptText, RotateCcw, Trash2 } from 'lucide-react';
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
+import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
 import { SectionCard } from '@/components/ui/section-card';
 import { cents, usd } from '@/lib/money';
 import { CocktailExclusions } from './CocktailExclusions';
@@ -59,30 +60,17 @@ export const ServerReportCard = ({
   onClearSavedExclusions,
   onExcludedChange,
 }: ServerReportCardProps) => {
-  const contentId = useId();
-
   return (
+    <Collapsible className="server-report-disclosure" open={expanded} onOpenChange={next => { if (next !== expanded) onToggle(); }}>
     <SectionCard
       title={server.name.trim() || `Server ${index + 1}`}
 
       icon={ReceiptText}
       action={
         <div className="server-card-actions">
-          <Button
-            variant="outline"
-            className="server-card-toggle"
-            aria-expanded={expanded}
-            aria-controls={contentId}
-            aria-label={`${expanded ? 'Close' : 'Edit'} ${server.name.trim() || `Server ${index + 1}`} report`}
-            onClick={onToggle}
-          >
-            {expanded ? 'Close' : 'Edit'}
-            <ChevronDown
-              className={expanded ? 'server-chevron expanded' : 'server-chevron'}
-              size={16}
-              aria-hidden="true"
-            />
-          </Button>
+          <WorkspaceDisclosureToggle className="server-card-toggle disclosure-compact no-print"
+            title={expanded ? 'Close' : 'Edit'} open={expanded}
+            label={`${expanded ? 'Close' : 'Edit'} ${server.name.trim() || `Server ${index + 1}`} report`} />
           <Button
             variant="ghost"
             aria-label={`Remove ${server.name || `Server ${index + 1}`}`}
@@ -103,7 +91,7 @@ export const ServerReportCard = ({
           <strong>{previewMoney(server.netSales)}</strong>
         </div>
       </div>
-      <div id={contentId} className="server-card-body" data-mobile-open={expanded}>
+      <CollapsibleContent keepMounted hidden={false} className="server-card-body" data-mobile-open={expanded}>
         <ServerReportFields
           server={server}
           index={index}
@@ -134,7 +122,8 @@ export const ServerReportCard = ({
             Next server <ArrowRight size={16} aria-hidden="true" />
           </Button>
         )}
-      </div>
+      </CollapsibleContent>
     </SectionCard>
+    </Collapsible>
   );
 };

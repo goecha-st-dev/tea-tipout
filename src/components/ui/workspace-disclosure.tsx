@@ -1,42 +1,49 @@
-import { useId, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { type ReactNode } from 'react';
+import { ChevronDown, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible';
 import './workspace-disclosure.css';
 
-interface WorkspaceDisclosureProps {
+interface DisclosureToggleProps {
   title: string;
-  description: string;
-  className?: string;
+  description?: string;
+  icon?: LucideIcon;
   open: boolean;
+  className?: string;
+  label?: string;
+}
+
+/** Shared visual trigger; Base UI owns activation, aria-expanded and aria-controls. */
+export const WorkspaceDisclosureToggle = ({
+  title, description, icon: Icon, open, className, label,
+}: DisclosureToggleProps) => (
+  <CollapsibleTrigger className={cn('workspace-disclosure-toggle', className)} aria-label={label}>
+    {Icon && <Icon className="workspace-disclosure-icon" size={20} aria-hidden="true" />}
+    <span className="workspace-disclosure-copy"><strong>{title}</strong>{description && <small>{description}</small>}</span>
+    <ChevronDown size={18} className={open ? 'workspace-chevron is-open' : 'workspace-chevron'} aria-hidden="true" />
+  </CollapsibleTrigger>
+);
+
+interface WorkspaceDisclosureProps extends Omit<DisclosureToggleProps, 'label'> {
+  id?: string;
   onToggle: () => void;
+  action?: ReactNode;
   children: ReactNode;
 }
 
-/** Accessible reusable disclosure; expanded contents always print. */
+/** Controlled disclosure: separate action buttons and print-safe mounted content. */
 export const WorkspaceDisclosure = ({
-  title, description, open, onToggle, children, className,
+  id, title, description, icon, open, onToggle, children, className, action,
 }: WorkspaceDisclosureProps) => {
-  const detailsId = useId();
-
+  const toggle = <WorkspaceDisclosureToggle title={title} description={description} icon={icon}
+    open={open} className="no-print" />;
   return (
-    <section className={cn("workspace-disclosure", className)} data-open={open}>
-      <button
-        type="button"
-        className="workspace-disclosure-toggle no-print"
-        aria-expanded={open}
-        aria-controls={detailsId}
-        onClick={onToggle}
-      >
-        <span><strong>{title}</strong><small>{description}</small></span>
-        <ChevronDown
-          size={18}
-          className={open ? 'workspace-chevron is-open' : 'workspace-chevron'}
-          aria-hidden="true"
-        />
-      </button>
-      <div id={detailsId} className="workspace-disclosure-body" data-open={open}>
+    <Collapsible render={<section />} id={id} className={cn('workspace-disclosure', className)}
+      data-workspace-open={open} open={open} onOpenChange={next => { if (next !== open) onToggle(); }}>
+      {action ? <div className="workspace-disclosure-header no-print">{toggle}{action}</div> : toggle}
+      <CollapsibleContent keepMounted hidden={false} className="workspace-disclosure-body" data-workspace-open={open}>
         {children}
-      </div>
-    </section>
+      </CollapsibleContent>
+    </Collapsible>
   );
 };

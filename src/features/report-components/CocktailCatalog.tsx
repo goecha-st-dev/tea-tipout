@@ -59,7 +59,7 @@ export const CocktailCatalogSummary = ({ drinks }: { drinks: readonly DrinkPrese
     <div className="cocktail-catalog-preview">
       {drinks.length ? (
         <div className="cocktail-preview-grid">
-          {drinks.slice(0, 4).map(drink => (
+          {drinks.map(drink => (
             <div className="cocktail-preview-item" key={drink.id}>
               <span>{drink.name.trim() || 'Unnamed drink'}</span>
               <strong>{priceLabel(drink.price)}</strong>
@@ -67,7 +67,6 @@ export const CocktailCatalogSummary = ({ drinks }: { drinks: readonly DrinkPrese
           ))}
         </div>
       ) : <p>No excluded cocktails. Tap Edit to add one.</p>}
-      {drinks.length > 4 && <p>+{drinks.length - 4} more · Edit to view all</p>}
     </div>
   );
 };

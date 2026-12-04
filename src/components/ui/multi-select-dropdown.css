@@ -1,0 +1,10 @@
+.multi-select-trigger {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: .65rem;
+  padding: .65rem .75rem; text-align: left; color: var(--tea-ink);
+  border: 1px solid var(--tea-input-outline); border-radius: var(--tea-radius-control, .7rem);
+  background: var(--tea-glass-control, var(--tea-panel)); cursor: pointer;
+}
+.multi-select-copy { flex: 1; min-width: 0; display: grid; gap: .2rem; }
+.multi-select-copy strong { font-size: .88rem; font-weight: 750; }
+.multi-select-copy small { color: var(--tea-muted); font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; }
+.multi-select-trigger:focus-visible { outline: 2px solid var(--tea-accent); outline-offset: -2px; }

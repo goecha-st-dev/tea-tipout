@@ -2,6 +2,7 @@ import { useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, 
 import { backspaceMoney, moneyFromDigits, moneyInputDisplayValue } from '@/lib/money';
 import { useFieldValidation } from './validation';
 import { cn } from '@/lib/utils';
+import { NativeSelect } from './native-select';
 
 interface FieldFrameProps {
   id: string;
@@ -162,7 +163,7 @@ export const Choice = ({ id, label, hint, className, children, ...props }: Choic
 
   return (
     <FieldFrame id={selectId} label={label} hint={hint} className={className}>
-      <select {...props} data-entry-field="true" id={selectId} aria-describedby={describedBy}>{children}</select>
+      <NativeSelect {...props} data-entry-field="true" id={selectId} aria-describedby={describedBy}>{children}</NativeSelect>
     </FieldFrame>
   );
 };

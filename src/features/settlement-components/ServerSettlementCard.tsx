@@ -1,7 +1,7 @@
-import { useId } from 'react';
-import { ArrowUpRight, ChevronDown, Users } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
+import { ArrowUpRight, Users } from 'lucide-react';
+import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
+import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { checkoutTotals } from '@/lib/analytics';
 import { usd } from '@/lib/money';
 import { SettlementLine } from './SettlementLine';
@@ -21,21 +21,17 @@ export function ServerSettlementCard({
   server, assignments, outgoing, nameFor, showHours, expanded, onToggle,
 }: ServerSettlementCardProps) {
   const totals = checkoutTotals(server);
-  const detailsId = useId();
 
   return (
+    <Collapsible className="server-settlement-disclosure" open={expanded} onOpenChange={next => { if (next !== expanded) onToggle(); }}>
     <Card className="paper settlement-server-card">
       <CardHeader>
         <div className="settlement-server-identity">
           <div className="settlement-server-title-row">
             <CardTitle>{server.name}</CardTitle>
-            <Button variant="ghost" size="sm" className="settlement-details-toggle no-print"
-              aria-expanded={expanded} aria-controls={detailsId}
-              aria-label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`}
-              onClick={onToggle}>
-              {expanded ? 'Close' : 'Details'}
-              <ChevronDown size={15} className={expanded ? 'settlement-chevron is-open' : 'settlement-chevron'} aria-hidden="true" />
-            </Button>
+            <WorkspaceDisclosureToggle className="settlement-details-toggle disclosure-compact no-print"
+              title={expanded ? 'Close' : 'Details'} open={expanded}
+              label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`} />
           </div>
           <div className="settlement-server-figures" aria-label="Reported tips and support tipout">
             <span><small>Card tips</small><strong>{usd(server.reportedCents)}</strong></span>
@@ -46,7 +42,7 @@ export function ServerSettlementCard({
           <div><small>Report take-home</small><strong>{usd(totals.reportTakeHomeCents)}</strong></div>
         </div>
       </CardHeader>
-      <CardContent id={detailsId} className="settlement-server-details" data-open={expanded}>
+      <CollapsibleContent keepMounted hidden={false} className="ui-card-content settlement-server-details" data-receipt-open={expanded}>
         <div className="summary-lines">
           <SettlementLine label="Reported credit-card tips" amountCents={server.reportedCents} />
           <section className="settlement-receipt-group" aria-label="Support tipout breakdown">
@@ -86,7 +82,8 @@ export function ServerSettlementCard({
           <SettlementLine label="Report take-home (excludes incoming)" amountCents={totals.reportTakeHomeCents} emphasis />
         </div>
         {showHours && <p className="fineprint">Allocated using {server.hours} hours.</p>}
-      </CardContent>
+      </CollapsibleContent>
     </Card>
+    </Collapsible>
   );
 }
