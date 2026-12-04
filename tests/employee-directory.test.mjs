@@ -134,7 +134,7 @@ test('name choices exclude assigned names and normalize duplicate directory labe
   assert.deepEqual(assigned.employeeDirectory,state.employeeDirectory);
 });
 
-test('Margaret is added once to existing device directories without modifying today's roster or restoring removed names', () => {
+test('Margaret is added once to existing device directories without modifying the current roster or restoring removed names', () => {
   const old = {...newServiceState(), employeeDirectoryPresetVersion: undefined, employeeDirectory: [{role:'runner',name:'Ricky'},{role:'host',name:'Custom Host'}]};
   const refreshed = refreshEmployeePresets(old);
   assert.deepEqual(directoryNames(refreshed,'runner'), ['Margaret','Ricky']);
