@@ -1,5 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { Martini, Pencil } from 'lucide-react';
+import { Martini, Pencil, ReceiptText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
@@ -123,7 +123,7 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
         <LocationErrors id="server-report-list" />
         <div className="server-board-heading">
           <div>
-            <h2>Server reports</h2>
+            <h2><ReceiptText className="theme-section-icon" aria-hidden="true" />Server reports</h2>
             <p>{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</p>
           </div>
           <div className="server-board-controls">
