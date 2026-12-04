@@ -70,9 +70,9 @@ export const ServerReportCard = ({
       titleContent={nameField}
       action={
         <div className="server-card-actions">
-          <WorkspaceDisclosureToggle className="server-card-toggle disclosure-compact no-print"
-            title={expanded ? 'Close' : 'Edit'} open={expanded}
-            label={`${expanded ? 'Close' : 'Edit'} ${server.name.trim() || `Server ${index + 1}`} report`} />
+          {!expanded && <WorkspaceDisclosureToggle className="server-card-toggle disclosure-compact no-print"
+            title="Expand" open={false}
+            label={`Expand ${server.name.trim() || `Server ${index + 1}`} report`} />}
           <Button
             variant="ghost"
             aria-label={`Remove ${server.name || `Server ${index + 1}`}`}
@@ -94,6 +94,11 @@ export const ServerReportCard = ({
         </div>
       </div>
       <CollapsibleContent keepMounted hidden={false} className="server-card-body" data-mobile-open={expanded}>
+        {expanded && <div className="server-report-reset no-print">
+          <Button variant="outline" size="sm" className="no-print" onClick={onClearReport}>
+            <RotateCcw size={16} aria-hidden="true" /> Clear report
+          </Button>
+        </div>}
         <ServerReportFields
           server={server}
           index={index}
@@ -116,9 +121,9 @@ export const ServerReportCard = ({
           includeCaviar={includeCaviar}
           bartenderRate={bartenderRate}
         />
-        <Button variant="outline" size="sm" className="no-print" onClick={onClearReport}>
-          <RotateCcw size={16} aria-hidden="true" /> Clear report
-        </Button>
+        {expanded && <WorkspaceDisclosureToggle className="server-card-collapse no-print"
+          title="Collapse" open={true} indicator="arrow"
+          label={`Collapse ${server.name.trim() || `Server ${index + 1}`} report`} />}
       </CollapsibleContent>
     </SectionCard>
     </Collapsible>

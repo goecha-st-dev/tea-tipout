@@ -32,7 +32,32 @@ test('report navigation remains manual while Next server is removed',()=>{
   assert.doesNotMatch(reports,/advanceServer|onNext=/);
   assert.doesNotMatch(card,/Next server|server-next-button|onNext/);
   assert.ok(reports.includes('onToggle={() => selectServer(server.id)}'));
-  assert.ok(card.includes("title={expanded ? 'Close' : 'Edit'}"));
+  assert.ok(card.includes('title="Expand" open={false}'));
+  assert.ok(card.includes('title="Collapse" open={true}'));
   assert.ok(card.includes('Clear report'));
   assert.ok(reports.includes("entryId('cocktail', drink.id)"));
+});
+
+test('report disclosure shows expand only in the collapsed header and collapse only after expanded fields',()=>{
+  const card=read('src/features/report-components/ServerReportCard.tsx');
+  const css=read('src/features/report-components/report-components.css');
+  assert.ok(card.includes('{!expanded && <WorkspaceDisclosureToggle'));
+  assert.ok(card.includes('{expanded && <WorkspaceDisclosureToggle className="server-card-collapse no-print"'));
+  assert.ok(card.indexOf('Clear report')<card.indexOf('<ServerReportFields'));
+  assert.ok(card.indexOf('title="Collapse"')>card.indexOf('<ServerTipCalculator'));
+  assert.ok(card.includes('onClick={onClearReport}'));
+  assert.ok(css.includes('.server-card-collapse.workspace-disclosure-toggle'));
+});
+
+test('collapse footer uses the shared directional arrow and a quiet compact touch target',()=>{
+  const card=read('src/features/report-components/ServerReportCard.tsx');
+  const shared=read('src/components/ui/workspace-disclosure.tsx');
+  const css=read('src/features/report-components/report-components.css');
+  assert.ok(card.includes('title="Collapse" open={true} indicator="arrow"'));
+  assert.ok(shared.includes("indicator = 'chevron'"));
+  assert.ok(shared.includes("indicator === 'arrow' ? (open ? <ArrowUp"));
+  const rule=css.slice(css.indexOf('.server-card-collapse.workspace-disclosure-toggle {'));
+  assert.match(rule,/width: fit-content; min-height: 44px/);
+  assert.match(rule,/border: 0;/);
+  assert.match(rule,/background: transparent/);
 });
