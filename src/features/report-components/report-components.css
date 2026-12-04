@@ -556,3 +556,17 @@
   .server-report-group .server-board-item.is-active .server-card-actions { width: 100%; margin: 0; justify-content: flex-end; }
   .server-report-group .server-board-item.is-active .server-card-toggle { margin-inline-end: auto; flex: 0 1 auto; }
 }
+
+/* Expanded reports offer a compact top shortcut as well as the existing footer. */
+@media screen {
+  .server-report-group .server-card-collapse-top.workspace-disclosure-toggle {
+    flex: 0 0 44px; width: 44px; min-height: 44px;
+    justify-content: center; padding: .35rem;
+  }
+  .server-card-collapse-top > .workspace-disclosure-copy { display: none; }
+  .server-card-collapse-top > .workspace-chevron { margin: 0; }
+  .server-card-collapse-top:hover { background: var(--tea-glass-inset); }
+  @media (max-width: 640px) {
+    .server-report-group .server-board-item.is-active .server-card-collapse-top { margin-inline-end: auto; flex: 0 0 44px; }
+  }
+}

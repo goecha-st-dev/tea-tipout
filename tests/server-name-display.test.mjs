@@ -38,7 +38,7 @@ test('report navigation remains manual while Next server is removed',()=>{
   assert.ok(reports.includes("entryId('cocktail', drink.id)"));
 });
 
-test('report disclosure shows expand only in the collapsed header and collapse only after expanded fields',()=>{
+test('report disclosure shows expand when collapsed and collapse at both ends when expanded',()=>{
   const card=read('src/features/report-components/ServerReportCard.tsx');
   const css=read('src/features/report-components/report-components.css');
   assert.ok(card.includes('{!expanded && <WorkspaceDisclosureToggle'));
@@ -60,4 +60,14 @@ test('collapse footer uses the shared directional arrow and a quiet compact touc
   assert.match(rule,/width: fit-content; min-height: 44px/);
   assert.match(rule,/border: 0;/);
   assert.match(rule,/background: transparent/);
+});
+
+test('expanded report has a top collapse arrow before Clear report and retains the bottom collapse control', () => {
+  const card = read('src/features/report-components/ServerReportCard.tsx');
+  const css = read('src/features/report-components/report-components.css');
+  assert.ok(card.includes('{expanded && <WorkspaceDisclosureToggle className="server-card-toggle server-card-collapse-top'));
+  assert.ok(card.indexOf('server-card-collapse-top') < card.indexOf('Clear report'));
+  assert.ok(card.includes('title="" open={true} indicator="arrow"'));
+  assert.ok(card.indexOf('className="server-card-collapse no-print"') > card.indexOf('<ServerTipCalculator'));
+  assert.match(css, /server-card-collapse-top\.workspace-disclosure-toggle\s*\{[^}]*min-height: 44px/);
 });
