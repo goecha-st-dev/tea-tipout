@@ -8,7 +8,7 @@ const css = read('src/features/report-components/report-components.css');
 test('cocktail reference uses the live catalog, shared disclosure and separate edit action', () => {
   assert.ok(reports.includes('<WorkspaceDisclosure id="cocktail-catalog"'));
   assert.ok(reports.includes("useState<'closed' | 'view' | 'edit'>('closed')"));
-  assert.ok(reports.includes("if (location.catalog) setCatalogMode('edit')"));
+  assert.match(reports, /if \(location\.catalog\) \{\s*setSection\('cocktails'\);\s*setCatalogMode\('edit'\)/);
   assert.ok(reports.includes('<CocktailCatalogSummary drinks={state.drinks} />'));
   assert.ok(reports.includes('Edit excluded cocktails'));
   assert.ok(catalog.includes('drinks.map'));

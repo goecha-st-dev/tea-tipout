@@ -620,3 +620,32 @@
   .server-card-details-trigger > .workspace-disclosure-action { margin-inline-start: 0; }
   .server-report-group .server-card-details-trigger:hover { background: var(--tea-glass-inset); }
 }
+
+/* Report categories reuse support tiles; keep inactive forms mounted for state and print. */
+.report-workspace { display: grid; gap: .7rem; min-width: 0; }
+.report-section-panel { min-width: 0; scroll-margin-top: 1rem; }
+.report-workspace .support-role-tab span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.report-workspace .support-role-tab small { font-size: .7rem; line-height: 1.2; text-align: center; }
+@media screen {
+  .report-workspace .report-section-tabs {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem;
+  }
+  .report-section-panel[data-report-active="false"] { display: none; }
+  .report-workspace > .category-navigation {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem;
+  }
+  .report-workspace > .category-navigation .ui-button { min-height: 44px; justify-content: space-between; }
+}
+@media screen and (max-width: 760px) {
+  .report-workspace .report-server-tabs {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem;
+  }
+  .report-server-tabs .support-role-tab { min-height: 44px; padding: .4rem .25rem; }
+  .report-workspace .server-board-controls > .bulk-disclosure-actions { display: none; }
+  .report-workspace .server-board > .workspace-grid-item[data-mobile-active="false"] { display: none; }
+  .report-workspace .category-navigation .ui-button span { min-width: 0; overflow-wrap: anywhere; }
+}
+@media print {
+  .report-section-panel { display: block !important; }
+  .report-workspace .report-section-tabs, .report-workspace .report-server-tabs { display: none !important; }
+}

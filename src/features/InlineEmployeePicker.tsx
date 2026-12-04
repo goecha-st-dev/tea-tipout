@@ -46,9 +46,9 @@ export function InlineEmployeePicker({ state, role, onChange, onClose }: PickerP
   </div>;
 }
 
-export function EmployeeAddControl(props: PickerProps) {
+export function EmployeeAddControl(props: PickerProps & { onAddServer?: () => void }) {
   const [open, setOpen] = useState(false);
-  if (props.role === 'server') return <Button variant="outline" size="sm" onClick={() => props.onChange(addServerSlot)}><Plus size={16} aria-hidden="true" /> Add server</Button>;
+  if (props.role === 'server') return <Button variant="outline" size="sm" onClick={() => props.onAddServer ? props.onAddServer() : props.onChange(addServerSlot)}><Plus size={16} aria-hidden="true" /> Add server</Button>;
   return <div className="employee-add-control">
     {open ? <InlineEmployeePicker {...props} onClose={() => setOpen(false)} /> :
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}><Plus size={16} aria-hidden="true" /> Add {roleLabel(props.role)}</Button>}
