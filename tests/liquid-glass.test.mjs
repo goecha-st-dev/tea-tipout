@@ -141,3 +141,13 @@ test('approved liquid hierarchy uses separate shared shell, heading, champagne a
   assert.ok(css.includes('mask-composite: exclude;'));
   assert.ok(css.includes('prefers-contrast: more'));
 });
+
+test('standalone actions align to their full container without changing contextual row actions', () => {
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const shared = readFileSync(new URL('../src/styles/app.css', import.meta.url), 'utf8');
+  assert.ok(app.includes('className="centered-actions back-to-top-actions"'));
+  assert.match(shared, /\.centered-actions \{[^}]*justify-content: center;[^}]*width: 100%/);
+  assert.match(css, /\.settlement-save-footer > \.ui-button \{[^}]*justify-self: center/);
+  assert.match(css, /\.settings-outlet-reset \{ justify-content: center/);
+  assert.match(css, /\.server-board-empty \{ justify-items: center/);
+});
