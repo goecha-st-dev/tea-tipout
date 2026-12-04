@@ -71,3 +71,19 @@
 
 /* Inline totals match the middle-dot count convention used in selection menus. */
 .workspace-disclosure-count { font-weight: 650; color: var(--tea-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Align the icon with the title line rather than the title/subtitle block. */
+@media screen {
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) > .workspace-disclosure-icon {
+    align-self: center;
+  }
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) > .workspace-disclosure-copy {
+    text-align: left; justify-items: start; align-content: center;
+  }
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) > .workspace-disclosure-copy > small {
+    margin: 0; justify-self: start; text-align: left;
+  }
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle):has(.workspace-disclosure-copy > small) > .workspace-disclosure-icon {
+    transform: translateY(-.52rem);
+  }
+}

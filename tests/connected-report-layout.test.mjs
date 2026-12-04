@@ -16,3 +16,15 @@ test('server reports share one connected workspace surface with settlement', () 
   assert.ok(layout.includes('.workspace-grid-item[data-expanded="true"] { grid-column: 1 / -1; }'));
   assert.ok(reports.includes('<BulkDisclosureActions label="Server reports"'));
 });
+
+test('report header groups Add server and bulk arrows and aligns roster copy and counts', () => {
+  const reports = read('src/features/Reports.tsx');
+  const css = read('src/features/report-components/report-components.css');
+  const disclosure = read('src/components/ui/workspace-disclosure.css');
+  const controls = reports.slice(reports.indexOf('className="server-board-controls"'), reports.indexOf('<WorkspaceGrid columns="three"'));
+  assert.ok(controls.indexOf('<EmployeeAddControl') < controls.indexOf('<BulkDisclosureActions label="Server reports"'));
+  assert.match(controls, /<BulkDisclosureActions[\s\S]*?\/>\s*<\/div>/);
+  assert.match(css, /\.server-report-group \.server-board-controls\s*\{[^}]*flex-wrap: nowrap/);
+  assert.match(css, /\.daily-roster-heading > \.roster-summary\s*\{[^}]*calc\(var\(--report-header-icon-width\)/);
+  assert.match(disclosure, /workspace-disclosure-copy > small\s*\{[^}]*justify-self: start/);
+});

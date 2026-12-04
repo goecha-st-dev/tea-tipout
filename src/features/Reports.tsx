@@ -126,14 +126,12 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
             <h2><ReceiptText className="theme-section-icon" aria-hidden="true" />Server reports</h2>
             <p>{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</p>
           </div>
-          <div className="server-board-controls">
-            {state.servers.length > 0 && (
-              <EmployeeAddControl state={state} role="server" onChange={onChange} />
-            )}
-          </div>
-          {state.servers.length > 0 && <BulkDisclosureActions label="Server reports" ids={serverIds} expanded={expandedServerIds}
-            onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
-            onCloseAll={() => setExpandedServerIds(new Set())} />}
+          {state.servers.length > 0 && <div className="server-board-controls">
+            <EmployeeAddControl state={state} role="server" onChange={onChange} />
+            <BulkDisclosureActions label="Server reports" ids={serverIds} expanded={expandedServerIds}
+              onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
+              onCloseAll={() => setExpandedServerIds(new Set())} />
+          </div>}
         </div>
         {state.servers.length === 0 && (
           <div className="server-board-empty">
