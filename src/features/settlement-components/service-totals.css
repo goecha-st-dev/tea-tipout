@@ -113,7 +113,8 @@
 .settlement-status > div { display: grid; gap: .1rem; }
 .settlement-status strong { font-size: .86rem; line-height: 1.2; }
 .settlement-status small { color: var(--tea-muted); font-size: .7rem; }
-.settlement-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.settlement-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; width: 100%; }
+.settlement-actions > .ui-button { flex: 1 1 0; }
 .settlement-actions .ui-button { min-height: 2.65rem; padding: .48rem .65rem; font-size: .77rem; }
 .settlement-instruction { margin: -.35rem 0 0; color: var(--tea-muted); font-size: .71rem; line-height: 1.4; }
 .settlement-server-card {
@@ -452,6 +453,7 @@
 }
 
 /* The final save action follows review; the receipt ends with a single actual take-home. */
+.settlement-save-footer { display: grid; gap: .65rem; }
 .settlement-save-footer > .ui-button { width: 100%; min-height: 44px; }
 .settlement-transfer-group .settlement-receipt-payments > .sum-emphasis {
   display: flex; justify-content: space-between; align-items: baseline;

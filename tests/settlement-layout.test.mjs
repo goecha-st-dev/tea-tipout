@@ -75,3 +75,25 @@ test('server receipts contain their own totals and transfers without duplicate t
   assert.ok(card.indexOf('Receive from') < card.indexOf('label="Actual take-home" amountCents={server.takeHomeCents} emphasis'));
   assert.ok(view.includes('amountCents={result.totals.serverPoolCents}'));
 });
+
+test('balanced status and save feedback are in the final save panel, not the export toolbar', () => {
+  const view=read('src/features/Results.tsx');
+  const footer=view.indexOf('className="settlement-toolbar settlement-save-footer no-print"');
+  assert.ok(footer>view.indexOf('title="Full daily report"'));
+  assert.ok(view.indexOf('Balanced settlement')>footer);
+  assert.ok(view.indexOf('Balanced settlement')<view.indexOf('Save settlement</Button>'));
+  assert.ok(view.indexOf('<SaveCelebration')>footer);
+  assert.equal(view.match(/Balanced settlement/g)?.length,1);
+});
+test('duplicate-name instruction banner is removed but roster identification and input validation remain',()=>{
+  const app=read('src/App.tsx');
+  const notices=read('src/components/ServiceNotices.tsx');
+  const roster=read('src/features/report-components/EmployeesWorkedToday.tsx');
+  const names=read('src/lib/employee-names.ts');
+  assert.doesNotMatch(app,/duplicateNames=/);
+  assert.doesNotMatch(notices,/duplicateNames|Check the roster|Same-name employees are allowed/);
+  assert.ok(notices.includes('issues.length > 0'));
+  assert.ok(notices.includes('storageFailed'));
+  assert.ok(roster.includes('Possible duplicate name'));
+  assert.ok(names.includes('duplicateDisplayNames'));
+});

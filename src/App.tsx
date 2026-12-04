@@ -9,7 +9,6 @@ import { ValidationContext } from '@/components/ui/validation';
 import { Button } from '@/components/ui/button';
 import { useTipoutService } from '@/hooks/useTipoutService';
 import { newServiceState } from '@/lib/defaults';
-import { duplicateEmployeeGroups } from '@/lib/employee-names';
 import { HomeScreen } from '@/features/HomeScreen';
 
 /** App composes the layout and navigation. Data and domain work live elsewhere. */
@@ -67,7 +66,6 @@ const App = () => {
       draftLocked={service.draftLocked}
       historyLocked={service.historyLocked}
       storageFailed={service.storageFailed}
-      duplicateNames={home ? [] : duplicateEmployeeGroups(service.state).map(group => group[0]!.name)}
       issues={home ? [] : service.result.issues}
       hasServers={service.state.servers.length > 0}
       onDownloadDamaged={service.downloadDamaged}

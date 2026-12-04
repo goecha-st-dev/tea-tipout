@@ -74,13 +74,6 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
   return (
     <div className="settlement-workspace">
       <div className="settlement-toolbar no-print">
-        <div className="settlement-status">
-          <CheckCircle2 size={19} aria-hidden="true" />
-          <div>
-            <strong>Balanced settlement</strong>
-            <small>{result.servers.length} servers · {result.assignments.length} support payments</small>
-          </div>
-        </div>
         <div className="settlement-actions">
           <Button variant="outline" onClick={() => window.print()}>
             <Printer size={16} aria-hidden="true" /> Print / PDF
@@ -90,7 +83,6 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
           </Button>
         </div>
       </div>
-      {saved?.state === state && <SaveCelebration key={saved.sequence} />}
       <p className="settlement-instruction no-print">
         Complete incoming transfers before assigned support payments if a server needs the funds. The app does not move money.
       </p>
@@ -157,6 +149,14 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
       </WorkspaceDisclosure>
       </section>
       <div className="settlement-toolbar settlement-save-footer no-print">
+        <div className="settlement-status">
+          <CheckCircle2 size={19} aria-hidden="true" />
+          <div>
+            <strong>Balanced settlement</strong>
+            <small>{result.servers.length} servers · {result.assignments.length} support payments</small>
+          </div>
+        </div>
+        {saved?.state === state && <SaveCelebration key={saved.sequence} />}
         <Button onClick={async () => { if (await onFinalize()) setSaved(current => ({ state, sequence: (current?.sequence ?? 0) + 1 })); }}>Save settlement</Button>
       </div>
     </div>
