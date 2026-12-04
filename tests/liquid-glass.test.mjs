@@ -23,16 +23,18 @@ const luminance = rgb => rgb.map(n => n/255).map(n => n<=.04045?n/12.92:((n+.055
   .reduce((total,n,i) => total+n*[.2126,.7152,.0722][i],0);
 const ratio = (a,b) => (Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
 
-// The opaque gradient stops bound the background; componentwise minima provide
-// a conservative lower bound for contrast even where gradient layers overlap.
+// Conservatively test the image with an all-black underlying pixel as well as
+// the gradient fallback. The translucent warm tint bounds the darkest image area.
 const backgroundRule = css.match(/body::before\s*\{([^}]+)\}/)[1];
 const gradientStops = [...backgroundRule.matchAll(/#([0-9a-f]{6})\b/gi)].map(m => m[1].match(/../g).map(n => parseInt(n,16)));
 const darkestBackdrop = () => {
   assert.ok(gradientStops.length >= 3, 'expected multiple opaque gradient stops');
-  return [0,1,2].map(i => Math.min(...gradientStops.map(rgb => rgb[i]), hex('canvas')[i]));
+  const tint = layer(backgroundRule.match(/background-image:\s*linear-gradient\((rgb\([^)]*\))/)[1]);
+  const tintedBlack = blend(tint,[0,0,0]);
+  return [0,1,2].map(i => Math.min(tintedBlack[i], ...gradientStops.map(rgb => rgb[i]), hex('canvas')[i]));
 };
 
-test('liquid glass text contrast over the darkest gradient backdrop', () => {
+test('liquid glass text contrast over the darkest tinted artwork backdrop', () => {
   const backdrop = darkestBackdrop();
   const surface = blend(tokenLayer('glass'),backdrop);
   for(const token of ['ink','muted','accent']) assert.ok(ratio(hex(token),surface)>=4.5,token);
@@ -41,10 +43,22 @@ test('liquid glass text contrast over the darkest gradient backdrop', () => {
   assert.ok(ratio(hex('accent'),header)>=4.5);
   assert.ok(ratio(hex('muted'),header)>=4.5);
 });
-test('resolution-independent gradient and blur are screen-only, with print reset and Safari support', () => {
+test('high-resolution artwork and gradient fallback are screen-only, with print reset and Safari support', () => {
   assert.match(backgroundRule,/background:\s*radial-gradient/);
   assert.match(backgroundRule,/linear-gradient\([^;]+#[0-9a-f]{6} 100%\)/i);
-  assert.doesNotMatch(backgroundRule,/url\(/);
+  assert.match(backgroundRule,/url\('\.\.\/assets\/tea-liquid-background\.webp'\)/);
+  assert.match(backgroundRule,/background-size: cover/);
+  assert.match(backgroundRule,/background-position: center/);
+  assert.match(css,/@media \(prefers-contrast: more\)[\s\S]*?body::before \{ background: var\(--tea-canvas\); \}/);
+  const image=readFileSync(new URL('../src/assets/tea-liquid-background.webp', import.meta.url));
+  assert.equal(image.toString('ascii',0,4),'RIFF');
+  assert.equal(image.toString('ascii',8,12),'WEBP');
+  assert.equal(image.toString('ascii',12,16),'VP8 ');
+  const width=image.readUInt16LE(26)&0x3fff;
+  const height=image.readUInt16LE(28)&0x3fff;
+  assert.equal(width,1448);
+  assert.equal(height,1086);
+  assert.ok(image.length<300000,'keep mobile background lightweight');
   assert.match(css,/body \{ background: var\(--tea-canvas\)/);
   assert.match(css,/-webkit-backdrop-filter: blur\(16px\)/);
   assert.match(css,/@media print[\s\S]*body::before \{ display: none !important; \}/);
