@@ -1,9 +1,9 @@
-/* Lobby glass: the supplied photograph is a fixed, screen-only backdrop.
+/* Canyon glass: a bundled original sandstone illustration is a fixed, screen-only backdrop.
  * Use one shared glass treatment; dense inputs and menus remain more opaque. */
 @media screen {
   :root, .dark {
     color-scheme: light;
-    --tea-canvas: #dfc7aa;
+    --tea-canvas: #e6cdb3;
     --tea-panel: #f7ecdd;
     --tea-ink: #261b18;
     --tea-muted: #39291f;
@@ -21,11 +21,11 @@
     --tea-radius-control: 13px;
     --tea-radius-nav: 19px;
     --tea-glass-rim-width: 2px;
-    --tea-glass: rgb(255 239 216 / 70%);
+    --tea-glass: rgb(255 242 225 / 70%);
     --tea-glass-sheen: linear-gradient(145deg, rgb(255 255 255 / 42%), transparent 33%, rgb(255 221 178 / 12%)), radial-gradient(ellipse 76% 54% at -8% -20%, transparent 57%, rgb(255 255 255 / 88%) 64%, rgb(255 248 226 / 48%) 68%, transparent 77%), radial-gradient(ellipse 58% 72% at 108% 117%, transparent 55%, rgb(255 255 255 / 67%) 66%, rgb(255 230 182 / 44%) 71%, transparent 79%);
     --tea-glass-liquid: radial-gradient(ellipse at 12% 0%, rgb(255 251 229 / 56%), transparent 46%), radial-gradient(ellipse at 96% 84%, rgb(171 90 30 / 12%), transparent 60%), linear-gradient(168deg, transparent 22%, rgb(192 119 45 / 8%) 64%, rgb(107 32 30 / 13%));
     --tea-glass-reflection: inset 0 2px 3px rgb(255 255 255 / 88%), inset 2px 0 5px rgb(255 247 226 / 65%), inset -2px -3px 5px rgb(255 240 199 / 48%), inset 0 -6px 10px rgb(91 37 17 / 13%);
-    --tea-glass-header: rgb(250 222 187 / 82%);
+    --tea-glass-header: rgb(251 229 204 / 82%);
     --tea-glass-selected: radial-gradient(ellipse 82% 55% at 12% -19%, rgb(255 231 192 / 44%), transparent 74%), radial-gradient(ellipse 65% 65% at 108% 122%, rgb(237 161 82 / 33%), transparent 80%), radial-gradient(ellipse at 90% 100%, rgb(27 9 12 / 42%), transparent 65%), linear-gradient(155deg, #78352e, #581f23 52%, #351419);
     --tea-glass-inset: rgb(255 247 232 / 64%);
     --tea-glass-control: rgb(255 250 241 / 86%);
@@ -45,8 +45,9 @@
     z-index: -1;
     pointer-events: none;
     background:
-      linear-gradient(155deg, rgb(255 232 201 / 20%), rgb(255 241 223 / 28%)),
-      url("https://images.squarespace-cdn.com/content/v1/56d605770442629982c30313/1464023795299-361GSHRNWBI70SEZ998S/Lobby_Chandelier+CMYK.jpg?format=1000w") center center / cover no-repeat,
+      radial-gradient(ellipse at 50% 42%, rgb(255 249 238 / 40%), transparent 72%),
+      linear-gradient(155deg, rgb(255 232 201 / 34%), rgb(255 241 223 / 42%)),
+      url("../assets/canyon-sandstone.svg") center center / cover no-repeat,
       var(--tea-canvas);
   }
 
@@ -119,7 +120,9 @@
     border-radius: 0; color: var(--tea-accent); padding-inline: 0;
   }
   .ui-button { border-radius: var(--tea-radius-control); }
-  .tabs .ui-button:not(.selected) { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-control); }
+  .tabs .ui-button:not(.selected) { background: transparent; border: 1px solid transparent; box-shadow: none; color: var(--tea-ink); }
+  .tabs .ui-button:not(.selected):not(:disabled):hover { background: var(--tea-glass-inset); }
+  .tabs .ui-button.selected:not(:disabled):hover { background: var(--tea-glass-selected); color: var(--tea-on-brand); }
   .ui-button-outline, .support-role-tab:not(.is-selected) { box-shadow: var(--tea-glass-reflection); }
   .ui-button-default, .tabs .ui-button.selected, .support-role-tab.is-selected {
     background: var(--tea-glass-selected); color: var(--tea-on-brand);
@@ -205,6 +208,7 @@
     .settlement-checkouts::after, .settlement-detail-report .ui-card::after { display: none; }
     :is(.ui-button, .support-role-tab)::after { opacity: .85; }
     :is(.ui-button, .support-role-tab):disabled::after { opacity: .35; }
+    .tabs .ui-button:not(.selected)::after { display: none; }
   }
   @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
     :is(.settlement-instruction, .support-apply-all, .app-footer, .server-report-bulk, .tipout-home) {
@@ -213,14 +217,18 @@
     }
   }
   @media (prefers-contrast: more) {
-    :root, .dark { --tea-glass: rgb(255 241 222 / 94%); --tea-glass-header: rgb(250 219 184 / 96%); --tea-glass-liquid: none; }
+    :root, .dark { --tea-glass: rgb(255 241 222 / 94%); --tea-glass-header: rgb(250 219 184 / 96%); --tea-glass-liquid: none; --tea-glass-inset: rgb(255 247 232 / 92%); }
+    body::before { background: var(--tea-canvas); }
   }
   @media (max-width: 640px) {
     .site-header { padding: .6rem; gap: .4rem; }
     .site-header .header-actions { gap: .35rem; }
-    .tabs { position: fixed; left: .65rem; right: .65rem; bottom: max(.6rem, env(safe-area-inset-bottom));
-      border-radius: var(--tea-radius-nav); padding: .4rem; gap: .2rem; }
-    .app-shell { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+    .tabs { position: fixed; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+      bottom: calc(4px + env(safe-area-inset-bottom)); border-radius: var(--tea-radius-nav);
+      padding: 4px; gap: 2px; }
+    .tabs .ui-button { min-height: 48px; padding: 5px 1px; font-size: .72rem; }
+    .tabs .ui-button:focus-visible { outline-offset: -3px; }
+    .app-shell { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
     .service-totals-grid > .metric, .service-totals-grid > .metric.featured { padding: .7rem .65rem; }
   }
 }
