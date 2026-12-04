@@ -1,5 +1,5 @@
 /* Amber and champagne liquid glass hierarchy.
- * Background: resolution-independent warm amber and champagne gradients.
+ * Background: high-resolution amber, ivory and teal liquid silk artwork with contrast tint.
  * Reflections follow edges; no bubble shapes or textures inside surfaces. */
 @media screen {
   :root, .dark {
@@ -62,6 +62,14 @@
       radial-gradient(ellipse at 12% 81%, #a66a4b 0%, transparent 49%),
       radial-gradient(ellipse at 89% 95%, #f4dbb6 0%, transparent 53%),
       linear-gradient(145deg, #e9d7bd 0%, #b98060 48%, #e9c69a 100%);
+    /* The existing warm gradients remain behind the image as a loading fallback. */
+    background-image:
+      linear-gradient(rgb(255 239 218 / 40%), rgb(255 239 218 / 40%)),
+      url('../assets/tea-liquid-background.webp'),
+      linear-gradient(145deg, #e9d7bd 0%, #b98060 48%, #e9c69a 100%);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
   }
 
   /* Solid fallback for browsers without backdrop-filter. */
