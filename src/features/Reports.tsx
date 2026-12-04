@@ -1,5 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { Martini, Pencil, ReceiptText } from 'lucide-react';
+import { Martini, Pencil, ReceiptText, UsersRound } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import { CategoryTabs, CategoryNavigation } from '@/components/ui/category-navigation';
 import { Button } from '@/components/ui/button';
 import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
@@ -10,7 +12,7 @@ import { toast } from 'sonner';
 import { clearServerReport } from '@/lib/service-updates';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
-import { newId } from '@/lib/defaults';
+import { newId, newServer } from '@/lib/defaults';
 import { EmployeeAddControl } from './InlineEmployeePicker';
 import { ServerNamePicker } from './ServerNamePicker';
 import { reportFieldId } from '@/lib/validation-targets';
@@ -27,14 +29,58 @@ interface ReportsProps {
   validationRequest?: ValidationLocation | null;
 }
 
+const reportSections = ['employees', 'cocktails', 'reports'] as const;
+type ReportSection = typeof reportSections[number];
+const sectionLabels: Record<ReportSection, string> = { employees: 'Employees', cocktails: 'Cocktails', reports: 'Reports' };
+const sectionIcons = { employees: UsersRound, cocktails: Martini, reports: ReceiptText };
+
 export const Reports = ({ state, onChange, validationRequest }: ReportsProps) => {
   const [catalogMode, setCatalogMode] = useState<'closed' | 'view' | 'edit'>('closed');
-  const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [section, setSection] = useState<ReportSection>('employees');
+  const [selectedServerId, setSelectedServerId] = useState(() => state.servers[0]?.id ?? '');
+  const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set(state.servers.slice(0, 1).map(server => server.id)));
   useValidationJump(validationRequest,'reports',location => {
-    if (location.serverId) setExpandedServerIds(current => new Set([...current,location.serverId!]));
-    if (location.catalog) setCatalogMode('edit');
+    if (location.catalog) {
+      setSection('cocktails');
+      setCatalogMode('edit');
+    } else {
+      setSection('reports');
+      if (location.serverId) {
+        setSelectedServerId(location.serverId);
+        setExpandedServerIds(current => new Set([...current, location.serverId!]));
+      }
+    }
   });
   const serverIds = state.servers.map(server => server.id);
+  const activeServerId = serverIds.includes(selectedServerId) ? selectedServerId : serverIds[0] ?? '';
+  const serverLabels = Object.fromEntries(state.servers.map((server, index) => [server.id, server.name.trim() || `Server ${index + 1}`]));
+  const sectionPanelId = (item: ReportSection) => `report-panel-${item}`;
+  const selectSection = (item: ReportSection) => {
+    setSection(item);
+    if (item === 'cocktails') setCatalogMode(current => current === 'closed' ? 'view' : current);
+    if (item === 'reports' && activeServerId) setExpandedServerIds(current => new Set([...current, activeServerId]));
+  };
+  const selectReport = (id: string) => {
+    setSelectedServerId(id);
+    setExpandedServerIds(current => new Set([...current, id]));
+  };
+  const navigateSection = (item: ReportSection) => {
+    flushSync(() => selectSection(item));
+    const panel = document.getElementById(sectionPanelId(item));
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  };
+  const navigateReport = (id: string) => {
+    flushSync(() => selectReport(id));
+    const panel = document.getElementById(`server-report-${id}`);
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  };
+  const addReportServer = () => {
+    const server = newServer();
+    onChange(current => ({ ...current, servers: [...current.servers, server] }));
+    selectReport(server.id);
+  };
 
   const editCocktail = (id: string, values: Partial<Pick<DrinkPreset, 'name' | 'price'>>) => {
     onChange({
@@ -94,9 +140,18 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
 
 
   return (
-    <div className="space-y-4">
-      <EmployeesWorkedToday state={state} onChange={onChange} />
-      {state.servers.length > 0 && (
+    <div className="report-workspace">
+      <h2 className="support-workspace-heading"><ReceiptText className="theme-section-icon" aria-hidden="true" />Service reports</h2>
+      <CategoryTabs categories={reportSections} active={section} onSelect={selectSection}
+        label="Report categories" panelId={sectionPanelId} className="report-section-tabs"
+        renderCategory={item => {
+          const Icon = sectionIcons[item];
+          return <><Icon size={22} aria-hidden="true" /><span>{sectionLabels[item]}</span><small>{item === 'employees' ? "Today's team" : item === 'cocktails' ? 'Exclusions' : 'POS entries'}</small></>;
+        }} />
+      <div id={sectionPanelId('employees')} className="report-section-panel" data-report-active={section === 'employees'} tabIndex={-1}>
+        <EmployeesWorkedToday state={state} onChange={onChange} />
+      </div>
+      <div id={sectionPanelId('cocktails')} className="report-section-panel" data-report-active={section === 'cocktails'} tabIndex={-1}>
         <WorkspaceDisclosure id="cocktail-catalog" className="cocktail-catalog-details"
           title="Excluded cocktails" icon={Martini}
           description={`Shared drink list · ${state.drinks.length} ${state.drinks.length === 1 ? 'drink' : 'drinks'}`}
@@ -117,8 +172,8 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
             }}
           />)}
         </WorkspaceDisclosure>
-      )}
-
+      </div>
+      <div id={sectionPanelId('reports')} className="report-section-panel" data-report-active={section === 'reports'} tabIndex={-1}>
       <section id="server-report-list" className="server-report-group" tabIndex={-1} aria-label="Server reports">
         <LocationErrors id="server-report-list" />
         <div className="server-board-heading">
@@ -127,7 +182,7 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
             <p>{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</p>
           </div>
           {state.servers.length > 0 && <div className="server-board-controls">
-            <EmployeeAddControl state={state} role="server" onChange={onChange} />
+            <EmployeeAddControl state={state} role="server" onChange={onChange} onAddServer={addReportServer} />
             <BulkDisclosureActions label="Server reports" ids={serverIds} expanded={expandedServerIds}
               onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
               onCloseAll={() => setExpandedServerIds(new Set())} />
@@ -136,15 +191,20 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
         {state.servers.length === 0 && (
           <div className="server-board-empty">
             <p>No server reports yet.</p>
-            <EmployeeAddControl state={state} role="server" onChange={onChange} />
+            <EmployeeAddControl state={state} role="server" onChange={onChange} onAddServer={addReportServer} />
           </div>
         )}
-        <WorkspaceGrid columns="three" className="server-board">
+        {serverIds.length > 1 && <CategoryTabs categories={serverIds} active={activeServerId} onSelect={selectReport}
+          label="Server reports by employee" panelId={id => `server-report-${id}`} className="report-server-tabs"
+          renderCategory={id => <span>{serverLabels[id]}</span>} />}
+        <WorkspaceGrid columns="three" className="server-board" mobileSingle>
           {state.servers.map((server, index) => (
             <WorkspaceGridItem
               key={server.id}
               id={`server-report-${server.id}`}
               expanded={expandedServerIds.has(server.id)}
+              mobileActive={activeServerId === server.id}
+              tabIndex={-1}
               className={expandedServerIds.has(server.id) ? 'server-board-item is-active' : 'server-board-item'}
             >
               <ServerReportCard
@@ -174,11 +234,14 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
                 }}
                 onExcludedChange={(drinkId, value, field) => editExcluded(server.id, drinkId, value, field)}
               />
+              {serverIds.length > 1 && <CategoryNavigation categories={serverIds} active={server.id} labels={serverLabels}
+                onSelect={navigateReport} label="Adjacent server reports" />}
             </WorkspaceGridItem>
           ))}
         </WorkspaceGrid>
       </section>
-
+      </div>
+      <CategoryNavigation categories={reportSections} active={section} labels={sectionLabels} onSelect={navigateSection} label="Adjacent report sections" />
     </div>
   );
 };
