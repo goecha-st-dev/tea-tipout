@@ -32,7 +32,19 @@ test('report navigation remains manual while Next server is removed',()=>{
   assert.doesNotMatch(reports,/advanceServer|onNext=/);
   assert.doesNotMatch(card,/Next server|server-next-button|onNext/);
   assert.ok(reports.includes('onToggle={() => selectServer(server.id)}'));
-  assert.ok(card.includes("title={expanded ? 'Close' : 'Edit'}"));
+  assert.ok(card.includes('title="Expand" open={false}'));
+  assert.ok(card.includes('title="Collapse report" open={true}'));
   assert.ok(card.includes('Clear report'));
   assert.ok(reports.includes("entryId('cocktail', drink.id)"));
+});
+
+test('report disclosure shows expand only in the collapsed header and collapse only after expanded fields',()=>{
+  const card=read('src/features/report-components/ServerReportCard.tsx');
+  const css=read('src/features/report-components/report-components.css');
+  assert.ok(card.includes('{!expanded && <WorkspaceDisclosureToggle'));
+  assert.ok(card.includes('{expanded && <WorkspaceDisclosureToggle className="server-card-collapse no-print"'));
+  assert.ok(card.indexOf('Clear report')<card.indexOf('<ServerReportFields'));
+  assert.ok(card.indexOf('title="Collapse report"')>card.indexOf('<ServerTipCalculator'));
+  assert.ok(card.includes('onClick={onClearReport}'));
+  assert.ok(css.includes('.server-card-collapse.workspace-disclosure-toggle'));
 });

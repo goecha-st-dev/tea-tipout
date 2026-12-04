@@ -328,7 +328,6 @@
   .server-board-item.is-active .ui-card-title { font-size: 1.15rem; }
   .server-board-item.is-active .inline-icon { display: block; }
   .server-board-item.is-active .server-card-actions { width: auto; margin-left: auto; }
-  .server-board-item.is-active .server-card-actions .server-card-toggle { flex: 0 1 auto; }
   .server-board-item.is-active .ui-card-content { padding: .9rem; }
 
 }
@@ -489,4 +488,18 @@
 @media screen and (max-width: 640px) {
   .server-report-group .server-board-item .ui-card-header > div:first-child { flex: 0 0 auto; width: 100%; }
   .server-report-group .server-board-item.is-active .ui-card-header > div:first-child { flex: 1 1 100%; }
+}
+
+/* Destructive reset stays separate from the primary end-of-report disclosure action. */
+@media screen {
+  .server-report-reset { display: flex; justify-content: flex-end; margin-bottom: .8rem; }
+  .server-report-reset > .ui-button { min-height: 44px; }
+  .server-card-collapse.workspace-disclosure-toggle {
+    width: 100%; min-height: 44px; margin-top: 1rem;
+    border: 1px solid var(--tea-outline); border-radius: var(--tea-radius-control);
+    background: var(--tea-panel); color: var(--tea-ink);
+    justify-content: center;
+  }
+  .server-card-collapse > .workspace-disclosure-copy { flex: 0 1 auto; }
+  .server-card-collapse > .workspace-chevron { margin-inline-start: 0; }
 }
