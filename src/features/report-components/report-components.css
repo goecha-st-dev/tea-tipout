@@ -607,3 +607,16 @@
     .server-board-controls > .ui-button { padding-inline: .4rem; font-size: .78rem; }
   }
 }
+
+/* Match the shared settlement Details action: label and chevron stay together. */
+@media screen {
+  .server-report-group .server-card-details-trigger.workspace-disclosure-toggle {
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: .25rem;
+  }
+  .server-card-details-trigger > .workspace-disclosure-copy { display: none; }
+  .server-card-details-trigger > .workspace-disclosure-action { margin-inline-start: 0; }
+  .server-report-group .server-card-details-trigger:hover { background: var(--tea-glass-inset); }
+}
