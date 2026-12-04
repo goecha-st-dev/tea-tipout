@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { optimizeTipoutSheets } from '../src/lib/tipout-allocation.ts';
 import { allocateSupportPaydown } from '../src/lib/support-paydown.ts';
 import { rebalanceWaterfall } from '../src/lib/waterfall-rebalance.ts';
@@ -99,10 +100,19 @@ test('settlement uses optimized allocation only when explicitly versioned, prese
   assert.deepEqual(result.totals, old.totals);
   assert.deepEqual(result.servers.map(s=>s.takeHomeCents), old.servers.map(s=>s.takeHomeCents));
   assert.deepEqual(score(result), [0,0,5]);
-  assert.equal(newServiceState().tipoutAllocationVersion,2);
+  assert.equal(newServiceState().tipoutAllocationVersion,undefined);
   const backup = parseBackup(JSON.stringify(outletBackup(state,[{id:'old',at:'2026-12-01T00:00:00Z',state:legacy}])));
   assert.equal(backup.state.tipoutAllocationVersion,2);
   assert.equal(backup.history[0].state.tipoutAllocationVersion,undefined);
   assert.deepEqual(calculateSettlement(backup.history[0].state).assignments,old.assignments);
   assert.deepEqual(backup.result.assignments,result.assignments);
+});
+
+test('new services default to original allocation and no settlement action enables version 2', () => {
+  const fresh = newServiceState();
+  assert.equal(fresh.tipoutAllocationVersion, undefined);
+  assert.equal(fresh.runnerPoolsV2, true);
+  const workflow = readFileSync(new URL('../src/components/WorkflowContent.tsx', import.meta.url), 'utf8');
+  assert.ok(!workflow.includes('Optimize tipout sheets'));
+  assert.ok(!workflow.includes('tipoutAllocationVersion'));
 });

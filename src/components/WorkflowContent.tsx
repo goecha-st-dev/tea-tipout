@@ -1,5 +1,3 @@
-import { confirmAction } from '@/lib/confirmation';
-import { toast } from 'sonner';
 import type { Dispatch, SetStateAction } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -64,21 +62,7 @@ export const WorkflowContent = ({
         </>
       );
     case 'settlement':
-      return (
-        <>
-          {state.tipoutAllocationVersion !== 2 && state.servers.length > 0 && (
-            <div className="next-row print:hidden">
-              <Button variant="outline" onClick={async () => {
-                if (await confirmAction('Optimize these tipout sheets? Payers may change, but payout amounts stay the same. Only continue if this service has not been paid.', { title: 'Optimize tipout sheets?', confirmLabel: 'Optimize' })) {
-                  onChange(current => ({ ...current, tipoutAllocationVersion: 2 }));
-                  toast.info('Tipout sheets updated');
-                }
-              }}>Optimize tipout sheets</Button>
-            </div>
-          )}
-          <Results state={state} result={result} onChange={onChange} onFinalize={onFinalize} onExport={onOpenExport} onFix={onFix} />
-        </>
-      );
+      return <Results state={state} result={result} onChange={onChange} onFinalize={onFinalize} onExport={onOpenExport} onFix={onFix} />;
     case 'history':
       return <HistoryPanel items={history} onOpen={onOpenHistory} onDelete={onDeleteHistory} />;
   }
