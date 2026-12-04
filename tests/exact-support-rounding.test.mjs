@@ -30,7 +30,8 @@ test('screenshot case: exactly equal support and the remaining cent goes to the 
   assert.equal(result.totals.supportCents,144145);
   assert.equal(result.totals.serverPoolCents,155855);
   assert.equal(sum(result.assignments.map(a=>a.cents)),144145);
-  assert.equal(sum(result.servers.map(s=>s.takeHomeCents)),155856);
+  assert.equal(sum(result.servers.map(s=>s.takeHomeCents)),155855);
+  assert.equal(result.totals.supportCents+result.totals.serverPoolCents,result.totals.tipsCents);
   const legacy = calculateSettlement({...state,supportRoundingVersion:undefined});
   assert.deepEqual(legacy.employees.map(e=>e.actualCents),[48049,48048,48048]);
   assert.equal(result.totals.serverPoolCents,legacy.totals.serverPoolCents);
@@ -42,12 +43,23 @@ test('screenshot case: exactly equal support and the remaining cent goes to the 
 });
 test('server equal targets still conserve every cent and differ by at most one',()=>{
   const state=scenario();
-  state.servers[0].reportedTips='1000.01';
-  const result=calculateSettlement(state);
-  assert.deepEqual(result.errors,[]);
-  const targets=result.servers.map(s=>s.targetCents);
-  assert.equal(sum(targets),result.totals.serverPoolCents);
-  assert.equal(Math.max(...targets)-Math.min(...targets),1);
+  for (const [tips,expectedPool,expectedTargets] of [
+    ['1000.00',155855,[51952,51952,51951]],
+    ['1000.01',155856,[51952,51952,51952]],
+    ['1000.02',155857,[51953,51952,51952]],
+  ]) {
+    state.servers[0].reportedTips=tips;
+    const result=calculateSettlement(state);
+    assert.deepEqual(result.errors,[]);
+    const targets=result.servers.map(s=>s.targetCents);
+    assert.equal(result.totals.serverPoolCents,expectedPool);
+    assert.deepEqual(targets,expectedTargets);
+    assert.equal(sum(targets),expectedPool);
+    assert.deepEqual(result.servers.map(s=>s.takeHomeCents),targets);
+    assert.ok(Math.max(...targets)-Math.min(...targets)<=1);
+    assert.equal(result.totals.supportCents,144145);
+    assert.equal(result.totals.supportCents+expectedPool,result.totals.tipsCents);
+  }
 });
 test('explicit manual equal pay stays synchronized and hourly allocation keeps its original rules',()=>{
   let state=scenario();
