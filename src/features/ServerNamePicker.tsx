@@ -19,7 +19,7 @@ const nameValue = (name: string) => 'name:' + name;
 export function ServerNamePicker({ id, state, serverId, index, onChange, compact = false }: ServerNamePickerProps) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
-  const current = state.servers.find(server => server.id === serverId)?.name ?? '';
+  const current = state.servers.find(server => server.id === serverId)?.name.trim() ?? '';
   const available = availableNames(state, 'server');
   const slotLabel = `Server ${index + 1}`;
   const duplicate = state.servers.some(server => server.id !== serverId && employeeNameKey(server.name) === employeeNameKey(name));
@@ -32,7 +32,7 @@ export function ServerNamePicker({ id, state, serverId, index, onChange, compact
     setName('');
   };
   return <div className={compact ? 'server-name-picker server-name-picker--compact' : 'server-name-picker'}>
-    <Choice id={id} label={compact ? slotLabel : 'Server name'} value={current ? nameValue(current) : ''}
+    <Choice id={id} label={compact ? `${slotLabel} name` : 'Server name'} value={current ? nameValue(current) : ''}
       onChange={event => {
         const value = event.target.value;
         if (value === 'add-name') { setAdding(true); setName(''); }

@@ -115,7 +115,6 @@
   border-radius: 99px;
   background: var(--tea-gold);
 }
-.report-field-name { grid-column: 1 / -1; }
 .report-fields input:focus-visible {
   background: var(--tea-panel);
   border-color: var(--tea-accent);
@@ -484,4 +483,12 @@
   .server-report-group .server-card-actions { gap: .15rem; }
   .server-report-group .server-card-actions > .ui-button { flex: 0 0 44px; min-width: 44px; padding-inline: 0; }
   .server-report-group .server-card-toggle { min-width: 0; }
+}
+
+/* The name selector is the report header, not another field in POS totals. */
+.server-report-group .server-board-item .ui-card-header > div:first-child { flex: 1 1 0; min-width: 0; }
+.server-report-group .section-card-title-content .native-select-control { font-weight: 750; }
+@media screen and (max-width: 640px) {
+  .server-report-group .server-board-item .ui-card-header > div:first-child { flex: 0 0 auto; width: 100%; }
+  .server-report-group .server-board-item.is-active .ui-card-header > div:first-child { flex: 1 1 100%; }
 }

@@ -118,3 +118,18 @@ test('numbered server slots do not create directory placeholders; naming preserv
   assert.equal(custom.servers[1].id, named.servers[1].id);
   assert.ok(calculateSettlement(draft).issues.some(issue => issue.location?.fieldId === 'entry-report-' + first.id));
 });
+
+test('name choices exclude assigned names and normalize duplicate directory labels without changing records', () => {
+  const state = {...newServiceState(), employeeDirectory: [
+    {role:'server',name:'Kayla'}, {role:'server',name:'KAYLA'},
+    {role:'server',name:'Tina'}, {role:'server',name:'tina'},
+    {role:'host',name:'Kayla'},
+  ]};
+  const slot = addServerSlot(state);
+  const assigned = assignServerSlotName(slot, slot.servers[0].id, 'Kayla');
+  assert.deepEqual(availableNames(assigned,'server').map(name=>name.toLowerCase()), ['tina']);
+  assert.deepEqual(availableNames(assigned,'host'), ['Kayla']);
+  assert.equal(assigned.servers.length,1);
+  assert.equal(assigned.servers[0].id,slot.servers[0].id);
+  assert.deepEqual(assigned.employeeDirectory,state.employeeDirectory);
+});

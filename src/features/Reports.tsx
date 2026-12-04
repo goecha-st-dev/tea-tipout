@@ -156,7 +156,7 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
               <ServerReportCard
                 server={server}
                 index={index}
-                nameField={<ServerNamePicker id={reportFieldId(server.id, 'name')} state={state} serverId={server.id} index={index} onChange={onChange} />}
+                nameField={<ServerNamePicker id={reportFieldId(server.id, 'name')} state={state} serverId={server.id} index={index} onChange={onChange} compact />}
                 drinks={state.drinks}
                 expanded={expandedServerIds.has(server.id)}
                 onToggle={() => selectServer(server.id)}
