@@ -1,5 +1,9 @@
+import { validEmployeeDirectory } from './employee-directory.ts';
+import { validMiscGroups } from './misc-tipouts.ts';
+import { roleAbsent } from './attendance.ts';
+import { normalizeOutlets, canonicalOutlet, outletKey } from './outlets.ts';
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
-import { checkoutTotals } from './analytics.ts';
+import { checkoutTotals, effectiveSupportRate } from './analytics.ts';
 import { cents } from './money.ts';
 import { activeSupportRate, formattedRate } from './support-rates.ts';
 import type { calculateSettlement } from './settlement.ts';
@@ -74,14 +78,18 @@ const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: bo
     isStringMap(value.excludedSales) &&
     (legacy || isStringMap(value.excludedQuantities)) &&
     (!requireCocktailFood || typeof value.cocktailFoodSales === 'string') &&
-    (!requireSignatureUpgrade || typeof value.signatureUpgradeQty === 'string');
+    (!requireSignatureUpgrade || typeof value.signatureUpgradeQty === 'string') &&
+    (value.caviarQty === undefined || typeof value.caviarQty === 'string');
 };
 
 const isSupportEmployee = (value: unknown): boolean =>
   isRecord(value) &&
   ['id', 'name', 'outlet', 'eligibleHours', 'override']
     .every(key => typeof value[key] === 'string') &&
-  ['busser', 'runner', 'bartender', 'host'].includes(String(value.role));
+  ['busser', 'runner', 'bartender', 'host'].includes(String(value.role)) &&
+  (value.runnerTeaOnly === undefined || (value.role === 'runner' && typeof value.runnerTeaOnly === 'boolean')) &&
+  ['runnerTeaEligible','runnerFoodEligible'].every(key => value[key] === undefined || (value.role === 'runner' && typeof value[key] === 'boolean')) &&
+  ['runnerTeaHours','runnerFoodHours'].every(key => value[key] === undefined || (value.role === 'runner' && typeof value[key] === 'string'));
 
 const isDrinkPreset = (value: unknown, legacy: boolean): boolean =>
   isRecord(value) &&
@@ -107,17 +115,41 @@ const isSplitConfiguration = (value: unknown): value is Record<Role, boolean> =>
   isRecord(value) &&
   ['busser', 'runner', 'bartender', 'host'].every(role => typeof value[role] === 'boolean');
 
+const isKeepEqual = (value: unknown): boolean =>
+  value === undefined || (isRecord(value) &&
+    Object.entries(value).every(([role, enabled]) =>
+      ['busser', 'runner', 'bartender', 'host'].includes(role) && typeof enabled === 'boolean'));
+
 const isRateOverrides = (value: unknown): value is Partial<Record<Role, string>> =>
   isRecord(value) && Object.entries(value).every(([role, rate]) =>
     ['busser', 'runner', 'bartender', 'host'].includes(role) && typeof rate === 'string');
 
+const isMiscTipout = (value: unknown): boolean => isRecord(value) &&
+  ['id', 'name', 'percentage', 'amount', 'quantity', 'unitAmount'].every(key => typeof value[key] === 'string') &&
+  ['percentage', 'fixed', 'quantity'].includes(String(value.mode)) &&
+  (value.description === undefined || (typeof value.description === 'string' && value.description.length <= 200 && !/[\x00-\x1f\x7f]/.test(value.description))) &&
+  (value.roleLabel === undefined || (typeof value.roleLabel === 'string' && value.roleLabel.length <= 80 && !/[\x00-\x1f\x7f]/.test(value.roleLabel))) &&
+  (value.splitGroupId === undefined || (typeof value.splitGroupId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value.splitGroupId)));
+
 export const validState = (value: unknown): value is ServiceState =>
   isRecord(value) &&
   value.version === 6 &&
+  (value.employeeDirectory === undefined || validEmployeeDirectory(value.employeeDirectory)) &&
+  (value.employeeDirectoryPresetVersion === undefined || value.employeeDirectoryPresetVersion === 1) &&
+  (value.tipoutAllocationVersion === undefined || value.tipoutAllocationVersion === 2) &&
+  (value.supportRoundingVersion === undefined || value.supportRoundingVersion === 1) &&
   typeof value.signatureTotalSales === 'string' &&
   validShape(value, false, true, true) &&
   isSplitConfiguration(value.supportSplitByHours) &&
-  isRateOverrides(value.supportRateOverrides);
+  isRateOverrides(value.supportRateOverrides) &&
+  isKeepEqual(value.supportKeepEqual) &&
+  (value.absentRoles === undefined || (Array.isArray(value.absentRoles) && value.absentRoles.length <= 4 && value.absentRoles.every(role => ['busser', 'host', 'bartender', 'runner'].includes(String(role))))) &&
+  (value.miscTipouts === undefined || (Array.isArray(value.miscTipouts) && value.miscTipouts.length <= 50 && value.miscTipouts.every(isMiscTipout) && validMiscGroups(value.miscTipouts as MiscTipout[]))) &&
+  (value.bartenderOutletsManaged === undefined || typeof value.bartenderOutletsManaged === 'boolean') &&
+  (value.bartenderOutletsManaged !== true || Array.isArray(value.bartenderOutlets)) &&
+  (value.bartenderOutlets === undefined || (Array.isArray(value.bartenderOutlets) && value.bartenderOutlets.every(item => typeof item === 'string' && !!item.trim()))) &&
+  (value.runnerTeaSplitByHours === undefined || typeof value.runnerTeaSplitByHours === 'boolean') &&
+  (value.runnerPoolsV2 === undefined || typeof value.runnerPoolsV2 === 'boolean');
 
 /** Derive the old 5%-eligible food base without treating full food sales as cocktail food sales. */
 const legacyCocktailFoodSales = (server: Record<string, unknown>): string => {
@@ -157,7 +189,17 @@ const preserveSupportDistribution = (staff: SupportEmployee[]): Record<Role, boo
 
 /** Upgrade saved v1-v5 services, history and backups while retaining historical sales. */
 export const normalizeState = (value: unknown): ServiceState | null => {
-  if (validState(value)) return value;
+  if (validState(value)) {
+    const defaults = initialState(value.date).supportKeepEqual ?? {};
+    return normalizeOutlets({
+      ...value,
+      supportKeepEqual: { ...defaults, ...value.supportKeepEqual },
+      servers: value.servers.map(server => ({
+        ...server,
+        caviarQty: server.caviarQty ?? '',
+      })),
+    });
+  }
   if (!isRecord(value)) return null;
 
   let oldV5: Record<string, unknown>;
@@ -228,14 +270,16 @@ export const normalizeState = (value: unknown): ServiceState | null => {
   const upgraded = {
     ...oldV5,
     version: 6,
+    supportKeepEqual: { busser: false, runner: false, bartender: false, host: false },
     signaturePrice: '',
     signatureUpgradePrice: '',
     servers: (oldV5.servers as Array<Record<string, unknown>>).map(server => ({
       ...server,
       signatureUpgradeQty: '',
+      caviarQty: '',
     })),
   };
-  return validState(upgraded) ? upgraded : null;
+  return validState(upgraded) ? normalizeOutlets(upgraded) : null;
 };
 
 // Local storage
@@ -281,7 +325,7 @@ const escapeCsvCell = (value: string | number): string => {
   let text = String(value);
 
   // Prevent spreadsheet formula execution.
-  if (/^\s*[=+@-]/.test(text)) {
+  if (/^[\s\u0000-\u001f\u007f]*[=+@\-＝＋＠－]/u.test(text) || /^[\t\r\n]/.test(text)) {
     text = `'${text}`;
   }
 
@@ -300,20 +344,12 @@ export const settlementCsv = (
     result.servers.map(server => [server.id, server.name])
   );
 
+  const employeeById = new Map(result.employees.map(employee => [employee.id, employee]));
+  const miscById = new Map((state.miscTipouts ?? []).map(item => [item.id, item]));
   const rows: CsvRow[] = [
     ['Date', 'Server', 'Entry', 'Recipient', 'Amount ($)'],
 
     ...result.servers.flatMap((server): CsvRow[] => {
-      const incoming: CsvRow[] = result.transfers
-        .filter(transfer => transfer.toId === server.id)
-        .map(transfer => [
-          state.date,
-          server.name,
-          'Transfer in',
-          serverNames.get(transfer.fromId) ?? '',
-          formatCents(transfer.cents),
-        ]);
-
       const supportPayments: CsvRow[] = result.assignments
         .filter(assignment => assignment.serverId === server.id)
         .map(assignment => [
@@ -321,7 +357,10 @@ export const settlementCsv = (
           server.name,
           'Pay support',
           assignment.employeeName,
-          formatCents(-assignment.cents),
+          formatCents(-assignment.cents), '', '',
+          employeeById.get(assignment.employeeId)?.role === 'bartender' ? canonicalOutlet(employeeById.get(assignment.employeeId)?.outlet ?? '') : '',
+          employeeById.get(assignment.employeeId)?.role === 'bartender' ? outletKey(employeeById.get(assignment.employeeId)?.outlet ?? '') : '',
+          miscById.get(assignment.employeeId)?.description ?? '', miscById.get(assignment.employeeId)?.roleLabel ?? '', miscById.get(assignment.employeeId)?.splitGroupId ?? '',
         ]);
 
       const outgoing: CsvRow[] = result.transfers
@@ -342,19 +381,11 @@ export const settlementCsv = (
           '',
           formatCents(server.reportedCents),
         ],
-        ...incoming,
         ...supportPayments,
         ...outgoing,
         [state.date, server.name, 'Total support tipouts', '', formatCents(server.supportPaidCents)],
         [state.date, server.name, 'Total outgoing tipouts', '', formatCents(checkoutTotals(server).outgoingCents)],
         [state.date, server.name, 'Report take-home (excludes incoming)', '', formatCents(checkoutTotals(server).reportTakeHomeCents)],
-        [
-          state.date,
-          server.name,
-          'FINAL TAKE HOME',
-          '',
-          formatCents(server.takeHomeCents),
-        ],
       ];
     }),
   ];
@@ -362,7 +393,7 @@ export const settlementCsv = (
   // Append the printable end-of-day support totals in the same CSV export.
   // Quantity and rate have dedicated columns to avoid treating counts as dollars.
   const totals = result.totals;
-  const signatureRunnerCents = totals.signatureQty * 30;
+  const signatureRunnerCents = totals.runnerTeaPoolCents;
   const cocktailRunnerCents = totals.runnerPoolCents - signatureRunnerCents;
   const rates = Object.fromEntries((['busser', 'runner', 'bartender', 'host'] as Role[])
     .map(role => [role, formattedRate(activeSupportRate(state, role))])) as Record<Role, string>;
@@ -373,13 +404,20 @@ export const settlementCsv = (
     host: totals.hostPoolCents,
   };
   const roles: Role[] = ['busser', 'runner', 'bartender', 'host'];
+  const eligibleSalesByRole: Record<Role, number> = {
+    busser: totals.salesCents,
+    runner: totals.foodCents,
+    bartender: totals.eligibleLiquorCents,
+    host: totals.salesCents,
+  };
   const summaryRows: CsvRow[] = [
     ...(['busser', 'runner', 'bartender', 'host'] as Role[]).map(role =>
       [state.date, 'ALL SERVERS', `${role} tipout rate`, '', '', '', rates[role]] as CsvRow),
     [state.date, 'ALL SERVERS', 'Signature tea quantity', '', '', totals.signatureQty],
     [state.date, 'ALL SERVERS', 'Standard signature item quantity', '', '', totals.signatureStandardQty],
     [state.date, 'ALL SERVERS', 'Upgraded signature item quantity', '', '', totals.signatureUpgradeQty],
-    [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.signatureQty, '0.30 per item'],
+    [state.date, 'ALL SERVERS', 'Caviar service quantity', '', '', totals.caviarQty],
+    [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.runnerTeaQty, '0.30 per item'],
     [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Total food runner tipout', '', formatCents(totals.runnerPoolCents)],
@@ -393,16 +431,32 @@ export const settlementCsv = (
       return [
         [state.date, 'ALL SERVERS', `Calculated ${role} support tipout`, '', formatCents(roleCalculated[role])],
         [state.date, 'ALL SERVERS', `Actual ${role} support tipout`, '', formatCents(actual)],
+        [state.date, 'ALL SERVERS', `Effective ${role} percentage after overrides`, '', '', '',
+          roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.runnerTeaQty)],
       ];
+    }),
+    ...result.employees.filter(employee => employee.role === 'bartender').map(employee =>
+      [state.date, 'ALL SERVERS', 'Actual bartender payout', employee.name, formatCents(employee.actualCents), '', '', canonicalOutlet(employee.outlet), outletKey(employee.outlet)] as CsvRow),
+    ...result.employees.filter(employee => employee.role === 'misc').map(employee => {
+      const item = miscById.get(employee.id);
+      return [state.date, 'ALL SERVERS', 'Actual miscellaneous payout', employee.name, formatCents(employee.actualCents),
+        item?.mode === 'quantity' ? item.quantity : '', item?.mode === 'percentage' ? item.percentage + '%' : item?.mode === 'quantity' ? item.unitAmount + ' per item' : 'fixed', '', '', item?.description ?? '', item?.roleLabel ?? '', item?.splitGroupId ?? ''] as CsvRow;
     }),
     [state.date, 'ALL SERVERS', 'Total net sales (all servers)', '', formatCents(totals.salesCents)],
     [state.date, 'ALL SERVERS', 'Total reported card tips before support tipout', '', formatCents(totals.tipsCents)],
     [state.date, 'ALL SERVERS', 'Actual support tipout', '', formatCents(totals.supportCents)],
     [state.date, 'ALL SERVERS', 'Server take-home after support', '', formatCents(totals.serverPoolCents)],
   ];
-  rows[0] = ['Date', 'Server', 'Entry', 'Recipient', 'Amount ($)', 'Quantity', 'Rate'];
+  rows[0] = ['Date', 'Server', 'Entry', 'Recipient', 'Amount ($)', 'Quantity', 'Rate', 'Outlet', 'Outlet key', 'Description', 'Misc role', 'Misc split group'];
   rows.push(...summaryRows);
+  // Separate settlement summary: never treat incoming amounts as report tips.
+  for (const server of result.servers) {
+    for (const transfer of result.transfers.filter(item => item.toId === server.id)) {
+      rows.push([state.date, server.name, 'Server totals: incoming transfer', serverNames.get(transfer.fromId) ?? '', formatCents(transfer.cents)]);
+    }
+    rows.push([state.date, server.name, 'Server totals: actual settlement', '', formatCents(server.takeHomeCents)]);
+  }
   return rows
-    .map(row => [...row, ...Array(Math.max(0, 7 - row.length)).fill('')].map(escapeCsvCell).join(','))
+    .map(row => [...row, ...Array(Math.max(0, 12 - row.length)).fill('')].map(escapeCsvCell).join(','))
     .join('\r\n');
 };

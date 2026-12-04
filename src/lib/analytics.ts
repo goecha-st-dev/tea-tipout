@@ -1,5 +1,5 @@
 import { cents, numberOf } from './money.ts';
-import { percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
+import { percentageTipoutCents, supportRateBasisPoints, signatureRunnerTipoutCents } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 
 /** Informational ratio only. Never used to allocate or round tipout payments. */
@@ -13,8 +13,8 @@ export const tipToSalesRatio = (reportedTips: string, netSales: string): string 
   }
 };
 
-export const runnerTipPreview = (signatureQty: string, cocktailFoodSales: string, rate = '5') => {
-  const signatureCents = numberOf(signatureQty, 'Signature tea quantity') * 30;
+export const runnerTipPreview = (signatureQty: string, cocktailFoodSales: string, rate = '5', caviarQty = '0', upgradeQty = '0') => {
+  const signatureCents = signatureRunnerTipoutCents(numberOf(signatureQty, 'Standard signature tea quantity') + numberOf(upgradeQty, 'Upgraded tea quantity') + numberOf(caviarQty,'Caviar service quantity'));
   const cocktailFoodCents = percentageTipoutCents(cents(cocktailFoodSales, 'Cocktail food sales'), supportRateBasisPoints(rate));
   return { signatureCents, cocktailFoodCents, totalCents: signatureCents + cocktailFoodCents };
 };
@@ -45,3 +45,50 @@ export const checkoutTotals = (server: Pick<ServerSettlement, 'reportedCents' | 
   const outgoingCents = server.supportPaidCents + server.transferOutCents;
   return { outgoingCents, reportTakeHomeCents: server.reportedCents - outgoingCents };
 };
+
+/** Effective role-specific tipout rate based on actual payments, including overrides.
+ * Runner's fixed $0.30 per signature item is excluded from the percentage portion.
+ * This is display-only and never overwrites the configured role rate. */
+export const effectiveSupportRate = (
+  role: Role, actualCents: number, eligibleBaseCents: number, signatureQty = 0,
+): string => {
+  const fixedCents = role === 'runner' ? signatureRunnerTipoutCents(signatureQty) : 0;
+  const variableCents = actualCents - fixedCents;
+  if (![actualCents, eligibleBaseCents, signatureQty].every(Number.isSafeInteger) ||
+      actualCents < 0 || eligibleBaseCents < 0 || signatureQty < 0 || variableCents < 0) {
+    return '—';
+  }
+  if (eligibleBaseCents === 0) return variableCents === 0 ? '0.0%' : '—';
+  return `${((variableCents / eligibleBaseCents) * 100).toFixed(2)}%`;
+};
+
+/** Presentation-only grouping: preserve recipient identity, order and every payer amount. */
+export function groupSupportPayments(assignments: readonly SupportAssignment[]) {
+  const groups = new Map<string, {
+    employeeId: string; employeeName: string; role: PayoutRole;
+    totalCents: number; payments: SupportAssignment[];
+  }>();
+  for (const assignment of assignments) {
+    let group = groups.get(assignment.employeeId);
+    if (!group) {
+      group = { employeeId: assignment.employeeId, employeeName: assignment.employeeName,
+        role: assignment.role, totalCents: 0, payments: [] };
+      groups.set(assignment.employeeId, group);
+    }
+    group.totalCents += assignment.cents;
+    group.payments.push(assignment);
+  }
+  return [...groups.values()];
+}
+
+/** Receipt-only transfer grouping: no placeholders or zero-value incoming rows. */
+export function serverTransferDetails(transfers: readonly Transfer[], serverId: string) {
+  const outgoing: Transfer[] = [];
+  const incoming: Transfer[] = [];
+  for (const transfer of transfers) {
+    if (transfer.cents <= 0) continue;
+    if (transfer.fromId === serverId) outgoing.push(transfer);
+    if (transfer.toId === serverId) incoming.push(transfer);
+  }
+  return { outgoing, incoming };
+}

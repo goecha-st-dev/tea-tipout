@@ -1,7 +1,9 @@
 import { Plus, Trash2 } from 'lucide-react';
+import { cocktailFieldId } from '@/lib/validation-targets';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
+import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
+import { cents, usd } from '@/lib/money';
 
 interface CocktailCatalogProps {
   drinks: DrinkPreset[];
@@ -14,23 +16,22 @@ interface CocktailCatalogProps {
 export const CocktailCatalog = ({
   drinks, onEdit, onRemove, onAdd,
 }: CocktailCatalogProps) => (
-  <section className="cocktail-catalog" aria-label="Shared cocktail catalog">
-    <p className="catalog-intro">Set a name and unit price once. Each server enters quantities below.</p>
-    <Form className="preset-grid" aria-label="Cocktail names and shared prices">
+  <section className="cocktail-catalog" aria-label="Excluded cocktail definitions">
+    <p className="catalog-intro">Set excluded drink names and prices once. Enter quantities on each server report.</p>
+    <Form className="preset-grid" aria-label="Excluded cocktail names and unit prices">
       {drinks.map((drink, index) => (
         <div className="preset-row" key={drink.id}>
           <Field
+            id={cocktailFieldId(drink.id,'name')}
             label={`Drink ${index + 1}`}
             value={drink.name}
             onChange={event => onEdit(drink.id, { name: event.target.value })}
           />
-          <Field
+          <MoneyField
+            id={cocktailFieldId(drink.id,'price')}
             label="Unit price"
-            adornment="$"
-            inputMode="decimal"
-            placeholder="0.00"
             value={drink.price}
-            onChange={event => onEdit(drink.id, { price: event.target.value })}
+            onValueChange={value => onEdit(drink.id, { price: value })}
           />
           <Button
             variant="ghost"
@@ -47,3 +48,25 @@ export const CocktailCatalog = ({
     </Button>
   </section>
 );
+
+/** Read-only catalog preview. Uses the live service definitions, not the defaults. */
+export const CocktailCatalogSummary = ({ drinks }: { drinks: readonly DrinkPreset[] }) => {
+  const priceLabel = (price: string) => {
+    if (!price.trim()) return 'Set price';
+    try { return usd(cents(price)); } catch { return 'Check price'; }
+  };
+  return (
+    <div className="cocktail-catalog-preview">
+      {drinks.length ? (
+        <div className="cocktail-preview-grid">
+          {drinks.map(drink => (
+            <div className="cocktail-preview-item" key={drink.id}>
+              <span>{drink.name.trim() || 'Unnamed drink'}</span>
+              <strong>{priceLabel(drink.price)}</strong>
+            </div>
+          ))}
+        </div>
+      ) : <p>No excluded cocktails. Tap Edit to add one.</p>}
+    </div>
+  );
+};

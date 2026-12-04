@@ -1,0 +1,102 @@
+.workspace-disclosure {
+  min-width: 0;
+  border: 1px solid var(--tea-outline);
+  border-radius: .7rem;
+  background: var(--tea-panel);
+  overflow: hidden;
+}
+.workspace-disclosure-toggle {
+  width: 100%;
+  min-height: 3.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  padding: .65rem .8rem;
+  border: 0;
+  background: transparent;
+  color: var(--tea-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.workspace-disclosure-toggle > span { display: grid; gap: .12rem; min-width: 0; }
+.workspace-disclosure-toggle strong { font-size: .85rem; font-weight: 800; }
+.workspace-disclosure-toggle small { color: var(--tea-muted); font-size: .71rem; line-height: 1.3; }
+.workspace-disclosure-toggle:focus-visible { outline: 3px solid var(--tea-accent); outline-offset: -3px; }
+.workspace-disclosure-body[data-workspace-open="false"] { display: none; }
+.workspace-disclosure-body[data-workspace-open="true"] { display: block; padding: .3rem .8rem .9rem; border-top: 1px solid var(--tea-outline); }
+
+.workspace-chevron { flex: 0 0 auto; transition: transform 150ms ease; }
+.workspace-chevron.is-open { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .workspace-chevron { transition: none; } }
+@media print {
+  .workspace-disclosure { border: 0; overflow: visible; }
+  .workspace-disclosure-body[data-workspace-open="false"] { display: block !important; }
+  .workspace-disclosure-body { padding: .5rem 0 !important; border-top: 0 !important; }
+}
+
+@media screen {
+  .workspace-disclosure-toggle { background:var(--tea-accent-soft); min-height:3.25rem; }
+  .workspace-disclosure-toggle strong { font-size:.96rem; }
+  .workspace-disclosure-toggle small { font-size:.8rem; }
+}
+
+.workspace-disclosure { width: 100%; border-radius: var(--tea-radius-card, .85rem); }
+.workspace-disclosure-toggle { min-width: 0; min-height: 44px; justify-content: flex-start; }
+.workspace-disclosure-toggle > .workspace-disclosure-copy { flex: 1 1 auto; overflow-wrap: anywhere; }
+.workspace-disclosure-icon { flex: 0 0 auto; color: var(--tea-accent); }
+.workspace-disclosure-toggle > .workspace-chevron { margin-inline-start: auto; }
+.workspace-disclosure-header { display: flex; align-items: center; min-width: 0; gap: .3rem; padding-inline-end: .55rem; }
+.workspace-disclosure-header > .workspace-disclosure-toggle { flex: 1 1 0; width: auto; }
+.workspace-disclosure-header > .ui-button { flex: 0 0 auto; min-height: 44px; }
+.workspace-disclosure-body { min-width: 0; }
+.workspace-disclosure-toggle.disclosure-compact { width: auto; min-height: 44px; gap: .35rem; padding: .35rem .5rem; border-radius: var(--tea-radius-control, .6rem); }
+.workspace-disclosure-toggle.disclosure-compact strong { font-size: .8rem; }
+.workspace-disclosure-toggle.disclosure-compact > .workspace-chevron { width: 16px; height: 16px; }
+.daily-roster-title.workspace-disclosure-toggle { display: flex; padding: 0; background: transparent; }
+.roster-section-heading > .workspace-disclosure-toggle { padding: .35rem .5rem; min-height: 44px; background: transparent; }
+.roster-section-heading > .workspace-disclosure-toggle > .workspace-disclosure-copy { display: flex; align-items: baseline; gap: .4rem; }
+.server-card-actions > .workspace-disclosure-toggle { border: 1px solid var(--tea-outline); }
+
+/* The panel stays mounted for browser print; CSS handles screen visibility. */
+.server-report-disclosure, .server-settlement-disclosure { min-width: 0; height: 100%; }
+
+.workspace-disclosure-toggle > .workspace-disclosure-copy { text-align: left; }
+
+.workspace-disclosure-toggle > .workspace-disclosure-action {
+  display: inline-flex; align-items: center; gap: .35rem; flex: 0 0 auto;
+  margin-inline-start: auto; font-size: .8rem; font-weight: 650;
+  white-space: nowrap; color: var(--tea-accent);
+}
+
+/* Inline totals match the middle-dot count convention used in selection menus. */
+.workspace-disclosure-count { font-weight: 650; color: var(--tea-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Match the report heading icon geometry without offset transforms. */
+@media screen {
+  :root {
+    --report-header-icon-width: 24px;
+    --report-header-icon-gap: .5rem;
+  }
+  :is(.daily-roster-title.workspace-disclosure-toggle, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) {
+    display: grid;
+    grid-template-columns: var(--report-header-icon-width) minmax(0, 1fr) auto;
+    align-items: start;
+    align-content: center;
+    gap: var(--report-header-icon-gap);
+  }
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) > .workspace-disclosure-icon {
+    width: var(--report-header-icon-width);
+    height: var(--report-header-icon-width);
+    align-self: start;
+  }
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) > .workspace-disclosure-copy {
+    text-align: left; justify-items: start; align-self: start;
+  }
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) > .workspace-disclosure-copy > small {
+    margin: 0; justify-self: start; text-align: left;
+  }
+  :is(.daily-roster-title, .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle) > .workspace-chevron {
+    align-self: center;
+  }
+}

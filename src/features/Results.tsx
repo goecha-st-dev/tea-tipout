@@ -1,66 +1,164 @@
-import { Printer, FileDown, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
+import { Printer, Share2, AlertCircle, CheckCircle2, UsersRound, ListChecks, FileText, Layers } from 'lucide-react';
+import { ValidationList } from '@/components/ui/validation';
+import { serverTransferDetails } from '@/lib/analytics';
+import { SaveCelebration } from '@/components/ui/save-celebration';
 import { usd } from '@/lib/money';
-import { supportToServerTipsRatio } from '@/lib/analytics';
+import { allDisclosuresExpanded, nestedDisclosureScope, toggleDisclosure } from '@/lib/disclosure-state';
+import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { Button } from '@/components/ui/button';
+import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { downloadText, settlementCsv } from '@/lib/storage';
 import { ServiceTotals } from './settlement-components/ServiceTotals';
 import { ServerSettlementCard } from './settlement-components/ServerSettlementCard';
 import { SettlementLine } from './settlement-components/SettlementLine';
+import { SupportPayoutChecklist } from './settlement-components/SupportPayoutChecklist';
+import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
 import './settlement-components/service-totals.css';
-interface Props { state: ServiceState; result: Settlement; onChange: (state: ServiceState) => void; onFinalize: () => void }
-export function Results({ state, result, onChange, onFinalize }: Props) {
+
+interface Props {
+  state: ServiceState;
+  result: Settlement;
+  onChange: (state: ServiceState) => void;
+  onFinalize: () => Promise<boolean>;
+  onExport: () => void;
+  onFix: (location: ValidationLocation) => void;
+}
+
+/** Open all settlement details on arrival; user toggles remain independent until the next visit. */
+export function Results({ state, result, onChange, onFinalize, onExport, onFix }: Props) {
+  const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set(result.servers.map(server => server.id)));
+  const sectionIds = ['checkouts', 'payouts', 'daily'] as const;
+  const [expandedSections, setExpandedSections] = useState<ReadonlySet<string>>(() => new Set(sectionIds));
+  const toggleSection = (id: string) => setExpandedSections(current => toggleDisclosure(current, id));
+  const [saved, setSaved] = useState<{ state: ServiceState; sequence: number } | null>(null);
+
+
+  const dailyReport = (
+    <div className="settlement-detail-report">
+      <ServiceTotals state={state} result={result} onChange={onChange} />
+    </div>
+  );
+
   if (result.errors.length) {
     return (
-      <div className="space-y-4">
-        <Card>
-          <CardHeader><CardTitle><AlertCircle className="inline-icon"/> Resolve report errors first</CardTitle></CardHeader>
+      <div className="settlement-workspace">
+        <Card className="settlement-error-card">
+          <CardHeader><CardTitle><AlertCircle className="inline-icon" /> Resolve report errors</CardTitle></CardHeader>
           <CardContent>
-            <p>The settlement cannot be finalized or exported until these issues are resolved.</p>
-            <ul className="errors">{result.errors.map((error, i) => <li key={i}>{error}</li>)}</ul>
+            <p>Fix these entries before finalizing or exporting.</p>
+            <ValidationList issues={result.issues} onFix={onFix} />
           </CardContent>
         </Card>
-        <ServiceTotals state={state} result={result} onChange={onChange} />
+        <WorkspaceDisclosure
+          title="Daily support breakdown" icon={FileText}
+          description="Tea counts · excluded cocktails · support reconciliation"
+          open={expandedSections.has('daily')}
+          onToggle={() => toggleSection('daily')}
+        >
+          {dailyReport}
+        </WorkspaceDisclosure>
       </div>
     );
   }
+
   const names = new Map(result.servers.map(server => [server.id, server.name]));
   const nameFor = (id: string) => names.get(id) ?? 'Server';
+  const outletsById = new Map(result.employees.filter(employee => employee.role === 'bartender').map(employee => [employee.id, employee.outlet]));
+  const outletFor = (id: string) => outletsById.get(id);
   const byServer = <T extends { serverId: string }>(items: readonly T[], id: string) =>
     items.filter(item => item.serverId === id);
 
-  return <div className="space-y-4">
-    <Card className="no-print"><CardHeader><div><CardTitle><CheckCircle2 className="inline-icon"/> Balanced settlement</CardTitle><p>Support payouts are assigned to at most two servers per recipient. Transfers balance take-home amounts.</p></div></CardHeader>
-      <CardContent><div className="action-row"><Button onClick={onFinalize}>Save finalized settlement</Button>
-        <Button variant="outline" onClick={() => window.print()}><Printer size={15}/> Print / PDF</Button>
-        <Button variant="outline" onClick={() => downloadText(`tea-tipout-${state.date}.csv`, settlementCsv(state, result), 'text/csv')}><FileDown size={15}/> Export CSV</Button></div>
-        <p className="fineprint">Pay transfers before support tipouts if a server needs an incoming transfer to cover an assigned payout. The app does not move money.</p></CardContent>
-    </Card>
-    <Card><CardHeader><CardTitle>Pool summary · {state.date}</CardTitle></CardHeader><CardContent>
-      <div className="summary-lines">
-        <SettlementLine label="Total net sales (all servers)" amountCents={result.totals.salesCents} />
-        <SettlementLine label="Total credit-card tips" amountCents={result.totals.tipsCents} />
-        <SettlementLine label="Actual support tipouts" amountCents={result.totals.supportCents} prefix="−" />
-        <div><span>Support as % of reported server tips</span><strong>{supportToServerTipsRatio(result.totals.supportCents, result.totals.tipsCents)}</strong></div>
-        <SettlementLine label="Server take-home pool" amountCents={result.totals.serverPoolCents} emphasis />
-      </div></CardContent></Card>
-    <div className="report-grid">
-      {result.servers.map(server => (
-        <ServerSettlementCard
-          key={server.id}
-          server={server}
-          assignments={byServer(result.assignments, server.id)}
-          incoming={result.transfers.filter(transfer => transfer.toId === server.id)}
-          outgoing={result.transfers.filter(transfer => transfer.fromId === server.id)}
-          nameFor={nameFor}
-          showHours={state.serverSplit === 'hours'}
-        />
-      ))}
+  const serverIds = result.servers.map(server => server.id);
+  const allExpanded = allDisclosuresExpanded(serverIds, expandedServerIds);
+  const detailScope = nestedDisclosureScope<string, string>(sectionIds, expandedSections, 'checkouts', serverIds, expandedServerIds);
+
+  return (
+    <div className="settlement-workspace">
+      <div className="settlement-toolbar no-print">
+        <div className="settlement-actions">
+          <Button variant="outline" onClick={() => window.print()}>
+            <Printer size={16} aria-hidden="true" /> Print / PDF
+          </Button>
+          <Button variant="outline" onClick={onExport}>
+            <Share2 size={16} aria-hidden="true" /> Share / Export
+          </Button>
+        </div>
+      </div>
+
+      <section className="settlement-details-group" aria-label="Settlement details">
+      <div className="settlement-section-controls no-print">
+        <h2><Layers className="theme-section-icon" aria-hidden="true" />Settlement details</h2>
+        <BulkDisclosureActions label="Settlement sections and server receipts" ids={detailScope.ids} expanded={detailScope.expanded}
+          onExpandAll={() => { setExpandedSections(new Set(sectionIds)); setExpandedServerIds(new Set(serverIds)); }}
+          onCloseAll={() => { setExpandedSections(new Set()); setExpandedServerIds(new Set()); }} />
+      </div>
+      <WorkspaceDisclosure title="Support tipout breakdown" icon={UsersRound} description={`${result.servers.length} servers · ${usd(result.totals.supportCents)} total support tipout`}
+        className="settlement-checkouts" open={expandedSections.has('checkouts')} onToggle={() => toggleSection('checkouts')}
+        action={expandedSections.has('checkouts') && <BulkDisclosureActions label="Support tipout breakdown by server" ids={serverIds} expanded={expandedServerIds}
+          onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
+          onCloseAll={() => setExpandedServerIds(new Set())} />}>
+        <WorkspaceGrid
+          columns={allExpanded ? 'two' : 'three'}
+          mobileSingle={allExpanded}
+          className="settlement-server-grid"
+        >
+          {result.servers.map(server => (
+            <WorkspaceGridItem
+              className="settlement-server-item"
+              expanded={!allExpanded && expandedServerIds.has(server.id)}
+              key={server.id}
+            >
+              <ServerSettlementCard
+                server={server}
+                assignments={byServer(result.assignments, server.id)}
+                {...serverTransferDetails(result.transfers, server.id)}
+                nameFor={nameFor}
+                outletFor={outletFor}
+                showHours={state.serverSplit === 'hours'}
+                expanded={expandedServerIds.has(server.id)}
+                onToggle={() => setExpandedServerIds(current => toggleDisclosure(current, server.id))}
+              />
+            </WorkspaceGridItem>
+          ))}
+        </WorkspaceGrid>
+        <div className="summary-lines settlement-payout-total">
+          <SettlementLine label="Total actual server settlement" amountCents={result.totals.serverPoolCents} emphasis />
+        </div>
+      </WorkspaceDisclosure>
+
+      <WorkspaceDisclosure
+        title="Support payout checklist" icon={ListChecks}
+        description={`${new Set(result.assignments.map(a => a.employeeId)).size} support · ${result.assignments.length} payments · ${usd(result.totals.supportCents)} total`}
+        open={expandedSections.has('payouts')}
+        onToggle={() => toggleSection('payouts')}
+      >
+        <SupportPayoutChecklist assignments={result.assignments} outletFor={outletFor} />
+        <div className="settlement-payout-total summary-lines">
+          <SettlementLine label="Total support paid" amountCents={result.totals.supportCents} emphasis />
+        </div>
+      </WorkspaceDisclosure>
+
+      <WorkspaceDisclosure
+        title="Full daily report" icon={FileText}
+        description="Tea, cocktail and support totals"
+        open={expandedSections.has('daily')}
+        onToggle={() => toggleSection('daily')}
+      >
+        {dailyReport}
+      </WorkspaceDisclosure>
+      </section>
+      <div className="settlement-toolbar settlement-save-footer no-print">
+        <div className="settlement-status">
+          <CheckCircle2 size={19} aria-hidden="true" />
+          <div>
+            <strong>Balanced settlement</strong>
+            <small>{result.servers.length} servers · {result.assignments.length} support payments</small>
+          </div>
+        </div>
+        {saved?.state === state && <SaveCelebration key={saved.sequence} />}
+        <Button onClick={async () => { if (await onFinalize()) setSaved(current => ({ state, sequence: (current?.sequence ?? 0) + 1 })); }}>Save settlement</Button>
+      </div>
     </div>
-    <Card><CardHeader><CardTitle>Support payout checklist</CardTitle></CardHeader><CardContent><div className="summary-lines">
-      {result.assignments.map(a => <div key={`${a.employeeId}-${a.serverId}`}><span>{a.employeeName} <small>({a.role}, paid by {a.serverName})</small></span><strong>{usd(a.cents)}</strong></div>)}
-      <div className="sum-emphasis"><span>Total support paid</span><strong>{usd(result.totals.supportCents)}</strong></div>
-    </div></CardContent></Card>
-    <ServiceTotals state={state} result={result} onChange={onChange} />
-  </div>;
+  );
 }

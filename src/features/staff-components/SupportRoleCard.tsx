@@ -1,153 +1,201 @@
-import { Plus, Trash2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Trash2, UsersRound, Martini, ConciergeBell } from 'lucide-react';
+import { LocationErrors } from '@/components/ui/validation';
+import { supportFieldId } from '@/lib/validation-targets';
+import { entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
-import { Field } from '@/components/ui/field';
+import { Field, MoneyField } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
-import { SectionCard } from '@/components/ui/section-card';
-import { ADD_ROLE_LABELS, ROLE_DESCRIPTIONS } from '@/config/ui';
+import { OutletField } from '@/components/ui/outlet-field';
+import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
-import { usd } from '@/lib/money';
-import { formattedRate, supportRateBasisPoints } from '@/lib/support-rates';
+import { hourUnits, inputDollars, usd } from '@/lib/money';
+import { SupportRateEditor } from './SupportRateEditor';
 
 interface SupportRoleCardProps {
   role: Role;
+  footerNavigation?: ReactNode;
   employees: SupportEmployee[];
   calculatedEmployees: CalculatedEmployee[];
-  poolCents: number;
+  actualCents: number;
+  effectivePercentage: string;
   percentage: string;
   defaultPercentage: string;
   baseCents: number;
   baseLabel: string;
+  fixedTipout?: { label: string; cents: number };
   hasOverride: boolean;
+  bartenderOptions?: { outlets: string[]; onSelectOutlet: (id: string, name: string) => void; onAddOutlet: (id: string, name: string) => void };
+  runnerOptions?: {
+    teaByHours: boolean;
+    equalDisabled: boolean;
+    onToggleTeaHours: (enabled: boolean) => void;
+    onToggleTeaOnly: (id: string, enabled: boolean) => void;
+  };
   onPercentageChange: (percentage: string) => void;
+  onApplyPercentage: (percentage: string) => void;
   onResetPercentage: () => void;
   divideByHours: boolean;
   onToggleHours: (enabled: boolean) => void;
+  keepEqual: boolean;
+  onToggleKeepEqual: (enabled: boolean) => void;
   onEdit: (id: string, changes: Partial<SupportEmployee>) => void;
   onRemove: (id: string) => void;
-  onAdd: () => void;
+  addControl: ReactNode;
 }
 
+/** One flat rate/recipient workspace; settings share SupportRateEditor. */
 export const SupportRoleCard = ({
-  role,
-  employees,
-  calculatedEmployees,
-  poolCents,
-  percentage,
-  defaultPercentage,
-  baseCents,
-  baseLabel,
-  hasOverride,
-  onPercentageChange,
-  onResetPercentage,
-  divideByHours,
-  onToggleHours,
-  onEdit,
-  onRemove,
-  onAdd,
-}: SupportRoleCardProps) => (
-  <SectionCard
-    title={roleName[role]}
-    description={ROLE_DESCRIPTIONS[role]}
-    action={
-      <div className="pool-value">
-        <small>Formula pool</small>
-        <strong>{usd(poolCents)}</strong>
-      </div>
-    }
-  >
-    <Form className="support-rate-settings" aria-label={`${roleName[role]} tipout percentage`}>
-      <Field
-        label="Tipout percentage of sales"
-        adornment="%"
-        inputMode="decimal"
-        value={percentage}
-        placeholder={defaultPercentage}
-        hint={`Original rule: ${formattedRate(defaultPercentage)}${role === 'busser' ? ' (number of bussers + 1%)' : ''}.`}
-        onFocus={event => event.currentTarget.select()}
-        onChange={event => onPercentageChange(event.target.value)}
-        onBlur={event => {
-          if (!event.target.value.trim()) onResetPercentage();
-        }}
-        aria-invalid={(() => {
-          try { supportRateBasisPoints(percentage); return false; }
-          catch { return true; }
-        })()}
-      />
-      <div className="support-rate-context">
-        <span>{baseLabel}</span>
-        <strong>{usd(baseCents)}</strong>
-        {role === 'runner' && <small>Plus $0.30 per signature item (unchanged)</small>}
-        <small>Current percentage: {formattedRate(percentage)}</small>
-      </div>
-      <Button variant="ghost" size="sm" onClick={onResetPercentage} disabled={!hasOverride}>
-        Reset to default
-      </Button>
-    </Form>
-    <div className="support-split-settings">
-      <CheckboxField
-        label="Divide by hours"
-        checked={divideByHours}
-        onChange={event => onToggleHours(event.target.checked)}
-        hint={divideByHours
-          ? 'Payouts are proportional to eligible hours entered below.'
-          : 'Payouts are divided equally. No hours required.'}
-      />
-    </div>
+  role, footerNavigation, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
+  defaultPercentage, baseCents, baseLabel, fixedTipout, hasOverride, runnerOptions, bartenderOptions,
+  onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
+  onEdit, onRemove, addControl,
+}: SupportRoleCardProps) => {
+  const RoleIcon = role === 'bartender' ? Martini : role === 'host' ? ConciergeBell : UsersRound;
+  const calculatedById = new Map(calculatedEmployees.map(employee => [employee.id, employee]));
 
-    {employees.map(employee => {
-      const calculated = calculatedEmployees.find(item => item.id === employee.id);
-      return (
-        <div className="staff-row" key={employee.id}>
-          <Form
-            className="staff-fields"
-            aria-label={`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}
-          >
-            <Field
-              label="Employee"
-              value={employee.name}
-              onChange={event => onEdit(employee.id, { name: event.target.value })}
-            />
-            <Field
-              label="Outlet"
-              value={employee.outlet}
-              placeholder={role === 'bartender' ? 'Ship Tavern / Churchill' : 'Tea Service'}
-              onChange={event => onEdit(employee.id, { outlet: event.target.value })}
-            />
-            {divideByHours && (
-              <Field
-                label="Eligible hours"
-                value={employee.eligibleHours}
-                inputMode="decimal"
-                placeholder="0.00"
-                onChange={event => onEdit(employee.id, { eligibleHours: event.target.value })}
-              />
-            )}
-            <Field
-              label="Manual payout ($)"
-              value={employee.override}
-              inputMode="decimal"
-              placeholder={calculated ? (calculated.suggestedCents / 100).toFixed(2) : '0.00'}
-              hint="Blank = calculated"
-              onChange={event => onEdit(employee.id, { override: event.target.value })}
-            />
-          </Form>
-          <div className="staff-total">
-            <span>Actual {calculated && employee.override.trim() ? '· overridden' : '· calculated'}</span>
-            <strong>{usd(calculated?.actualCents ?? 0)}</strong>
-            <Button
-              variant="ghost"
-              aria-label={`Remove ${employee.name || ADD_ROLE_LABELS[role]}`}
-              onClick={() => onRemove(employee.id)}
-            >
-              <Trash2 size={16} aria-hidden="true" />
-            </Button>
-          </div>
+  const requiresHours = (employee: SupportEmployee) => runnerOptions
+    ? runnerOptions.teaByHours || (divideByHours && !employee.runnerTeaOnly)
+    : divideByHours;
+  const missingRunnerHours = !!runnerOptions && employees.some(employee => requiresHours(employee) && !employee.eligibleHours.trim());
+  const invalidHours = (value: string) => {
+    try { hourUnits(value, 'Hours'); return false; } catch { return true; }
+  };
+
+  return (
+    <section className="support-role-card" aria-labelledby={`support-title-${role}`}>
+      <div className="support-card-heading">
+        <h2 className="support-title" id={`support-title-${role}`} tabIndex={-1}><RoleIcon className="theme-section-icon" aria-hidden="true" />{roleName[role]}</h2>
+        <div className="support-sales-base">
+          <span>{baseLabel}</span>
+          <strong>{usd(baseCents)}</strong>
         </div>
-      );
-    })}
-    <Button variant="outline" size="sm" onClick={onAdd}>
-      <Plus size={15} aria-hidden="true" /> Add {ADD_ROLE_LABELS[role]}
-    </Button>
-  </SectionCard>
-);
+      </div>
+      <LocationErrors id={`support-title-${role}`} />
+      {fixedTipout && (
+        <div className="support-fixed-tipout">
+          <span>{fixedTipout.label}</span>
+          <strong>{usd(fixedTipout.cents)}</strong>
+        </div>
+      )}
+
+      <div className={runnerOptions ? "support-role-controls runner-controls" : "support-role-controls"}>
+        <SupportRateEditor
+          role={role}
+          percentage={percentage}
+          defaultPercentage={defaultPercentage}
+          hasOverride={hasOverride}
+          compact
+          liveRate
+          onPercentageChange={onPercentageChange}
+          onApplyPercentage={onApplyPercentage}
+          onResetPercentage={onResetPercentage}
+        />
+        <div className="support-split-settings">
+          <CheckboxField
+            label="Equal pay"
+            checked={keepEqual && !runnerOptions?.equalDisabled}
+            disabled={runnerOptions?.equalDisabled}
+            onChange={event => onToggleKeepEqual(event.target.checked)}
+          />
+          <CheckboxField
+            label={runnerOptions ? "Food by hours" : "By hours"}
+            checked={divideByHours}
+            onChange={event => onToggleHours(event.target.checked)}
+          />
+          {runnerOptions && (
+            <CheckboxField
+              label="Tea by hours"
+              checked={runnerOptions.teaByHours}
+              onChange={event => runnerOptions.onToggleTeaHours(event.target.checked)}
+            />
+          )}
+        </div>
+        {runnerOptions?.equalDisabled && <small className="runner-control-note">Equal pay unavailable with tea-only runners.</small>}
+        {missingRunnerHours && <p className="runner-hours-note" role="status">Enter all eligible hours to finish the split.</p>}
+      </div>
+
+      <div className={runnerOptions ? "support-employee-list runner-grid" : bartenderOptions ? `support-employee-list bartender-grid${divideByHours ? " bartender-grid--hours" : ""}` : "support-employee-list"}>
+        <div className="staff-grid-heading" aria-hidden="true">
+          <span>Name</span>{bartenderOptions && <span>Outlet</span>}<span>Payout</span>{runnerOptions && <span className="runner-tea-heading">Tea only</span>}{bartenderOptions && divideByHours && <span>Hours</span>}
+        </div>
+        {employees.map((employee, index) => {
+          const calculated = calculatedById.get(employee.id);
+          return (
+            <div className="staff-row" key={employee.id}>
+              <Form className="entry-form-grid staff-fields" aria-label={`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}>
+                <div className="staff-name-cell">
+                  <Field
+                    id={entryId('support', employee.id)}
+                    className="staff-main-field"
+                    label={`Name for ${employee.name || ADD_ROLE_LABELS[role]}`}
+                    value={employee.name}
+                    placeholder={role === 'bartender' ? `Bartender ${index + 1}` : undefined}
+                    onChange={event => onEdit(employee.id, { name: event.target.value })}
+                  />
+                  <Button
+                    className="staff-remove"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Remove ${employee.name || ADD_ROLE_LABELS[role]}`}
+                    onClick={() => onRemove(employee.id)}
+                  >
+                    <Trash2 size={14} aria-hidden="true" />
+                  </Button>
+                </div>
+                {bartenderOptions && (
+                  <OutletField className="staff-main-field bartender-outlet"
+                    name={employee.name} value={employee.outlet} outlets={bartenderOptions.outlets}
+                    onValueChange={name => bartenderOptions.onSelectOutlet(employee.id, name)}
+                    onAddOutlet={name => bartenderOptions.onAddOutlet(employee.id, name)} />
+                )}
+                <MoneyField
+                  id={supportFieldId(employee.id,'payout')}
+                  className="staff-main-field"
+                  label={`Total payout for ${employee.name || ADD_ROLE_LABELS[role]}`}
+                  value={employee.override}
+                  calculatedValue={inputDollars(calculated?.actualCents ?? 0)}
+                  onValueChange={value => onEdit(employee.id, { override: value })}
+                />
+                {runnerOptions && (
+                  <div className="runner-eligibility">
+                    <CheckboxField
+                      label="Tea only"
+                      aria-label={`Tea only for ${employee.name || 'runner'}`}
+                      checked={employee.runnerTeaOnly ?? false}
+                      onChange={event => runnerOptions.onToggleTeaOnly(employee.id, event.target.checked)}
+                    />
+                  </div>
+                )}
+                {requiresHours(employee) && (
+                  <Field
+                    id={supportFieldId(employee.id,'hours')}
+                    className={runnerOptions ? "runner-hours-field" : bartenderOptions ? "staff-main-field bartender-hours" : undefined}
+                    label={runnerOptions ? "Hours" : bartenderOptions ? `Hours for ${employee.name || "bartender"}` : "Eligible hours"}
+                    value={employee.eligibleHours}
+                    aria-invalid={invalidHours(employee.eligibleHours) || (!!runnerOptions && !employee.eligibleHours.trim())}
+                    hint={invalidHours(employee.eligibleHours) ? 'Enter hours from 0 to 24 (up to 2 decimals).' : undefined}
+                    inputMode="decimal"
+                    placeholder="0.00"
+                    onChange={event => onEdit(employee.id, { eligibleHours: event.target.value })}
+                  />
+                )}
+              </Form>
+            </div>
+          );
+        })}
+      </div>
+
+      {addControl}
+      <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
+        <span>Total payout</span>
+        <div className="support-footer-rate">
+          <strong>{usd(actualCents)}</strong>
+          <small>{effectivePercentage === '—' ? 'Rate unavailable' : `${effectivePercentage} ${fixedTipout ? 'of food sales' : 'of sales'}`}</small>
+        </div>
+      </div>
+      {footerNavigation}
+    </section>
+  );
+};

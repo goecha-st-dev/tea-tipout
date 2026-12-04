@@ -1,30 +1,61 @@
-/* Tea Tipout presentation layer. Keep shadcn tokens in index.css. */
+/* Shared Desert Bee visual tokens; shadcn aliases consume these same values. */
 :root {
-  /* Warm heritage palette with legible contrast on mobile. */
-  --tea-accent: #702a43;
-  --tea-accent-hover: #542036;
-  --tea-accent-soft: #f6eae9;
-  --tea-gold: #8b622f;
-  --tea-ink: #302329;
-  --tea-muted: #5c4e51;
-  --tea-canvas: #f8f4ec;
-  --tea-panel: #fffefa;
-  --tea-outline: #d4c5b2;
-  --tea-shadow: 0 10px 28px rgb(61 36 37 / 8%);
-  --tea-heading-font: Georgia, 'Times New Roman', serif;
+  --tea-brand: #481c20;
+  --tea-brand-hover: #291619;
+  --tea-petrol: #292c29;
+  --tea-teal: #245f56;
+  --tea-turquoise: #35776c;
+  --tea-seafoam: #b5d5c4;
+  --tea-ivory: #f4efe6;
+  --tea-amber: #b88b48;
+  --tea-ochre: #925e2b;
+  --tea-rust: #a05a3d;
+  --tea-red: #9d2825;
+  --tea-on-brand: #fffaf1;
+  --tea-champagne: #f4efe6;
+  --tea-input-outline: #807062;
+  --tea-success: #245f56;
+  --tea-danger: #9d2825;
+  --tea-selection: #e6d6b9;
+  --tea-selection-ink: #342821;
+  --tea-selection-outline: #806038;
+  --tea-accent: #481c20;
+  --tea-accent-hover: #291619;
+  --tea-accent-soft: #eee5d9;
+  --tea-gold: #79532c;
+  --tea-ink: #292321;
+  --tea-muted: #62554a;
+  --tea-canvas: #e8ddcf;
+  --tea-metric-outline: #aa9277;
+  --tea-panel: #fcf8f1;
+  --tea-outline: #cbb9a7;
+  --tea-shadow: 0 8px 24px rgb(67 43 33 / 9%);
+  --tea-heading-font: 'Inter Variable', system-ui, sans-serif;
+  --tea-glass: color-mix(in srgb, var(--tea-panel) 93%, transparent);
+  --tea-sunset: #d4ad83;
+  --tea-dune: #efe4d1;
+  --tea-halo: #bb8d62;
 }
 
 .dark {
-  --tea-accent: #efb8c9;
-  --tea-accent-hover: #f4c9d7;
-  --tea-accent-soft: #442b36;
-  --tea-gold: #e6bd7f;
-  --tea-ink: #fff5ed;
-  --tea-muted: #e4d1c8;
-  --tea-canvas: #251e21;
-  --tea-panel: #34282e;
-  --tea-outline: #715864;
-  --tea-shadow: 0 10px 28px rgb(0 0 0 / 20%);
+  --tea-input-outline: #ad9885;
+  --tea-accent: #e8c99a;
+  --tea-accent-hover: #f4dfbb;
+  --tea-accent-soft: #3c302b;
+  --tea-gold: #d5b27d;
+  --tea-ink: #f4efe6;
+  --tea-muted: #d1c2b3;
+  --tea-canvas: #211b19;
+  --tea-metric-outline: #9f8164;
+  --tea-panel: #302724;
+  --tea-outline: #68584e;
+  --tea-success: #a9d0bc;
+  --tea-danger: #ffb39c;
+  --tea-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+  --tea-glass: color-mix(in srgb, var(--tea-panel) 94%, transparent);
+  --tea-sunset: #50302a;
+  --tea-dune: #39302a;
+  --tea-halo: #503c2c;
 }
 
 body {
@@ -93,8 +124,7 @@ body {
 .brand-logo[hidden] { display: none; }
 
 .eyebrow,
-.brand .eyebrow,
-.hero-kicker {
+.brand .eyebrow {
   display: block;
   font-size: 0.75rem;
   font-weight: 750;
@@ -113,50 +143,6 @@ body {
   letter-spacing: -0.035em;
 }
 
-.hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  overflow: hidden;
-  padding: clamp(1.5rem, 4vw, 2.5rem);
-  border-radius: 1.25rem;
-  color: #fff8ee;
-  background: radial-gradient(circle at 92% 12%, rgb(206 163 100 / 14%), transparent 40%), linear-gradient(120deg, #4f2034 0%, #702b43 100%);
-  box-shadow: 0 14px 32px rgb(57 25 39 / 16%);
-}
-
-.hero-kicker { color: #f4d5a8; margin-bottom: 0.7rem; }
-.hero h2 {
-  margin: 0;
-  font-family: var(--tea-heading-font);
-  font-size: clamp(1.75rem, 3.7vw, 2.65rem);
-  font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: -0.018em;
-}
-.hero p {
-  max-width: 60ch;
-  margin: 0.75rem 0 0;
-  color: #fff4e9;
-  line-height: 1.65;
-}
-.hero-icon {
-  flex: 0 0 4rem;
-  width: 4rem;
-  height: 4rem;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / 22%);
-  border-radius: 1.1rem;
-  background: rgb(255 255 255 / 12%);
-}
-
-.metric-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-}
 .metric {
   min-width: 0;
   display: grid;
@@ -220,8 +206,8 @@ body {
 }
 .ui-button:disabled { opacity: 0.45; cursor: not-allowed; }
 .ui-button:not(:disabled):active { transform: translateY(1px); }
-.ui-button-default { color: #fff; background: #702a43; }
-.ui-button-default:not(:disabled):hover { background: #542036; }
+.ui-button-default { color: #fff; background: var(--tea-brand); }
+.ui-button-default:not(:disabled):hover { background: var(--tea-brand-hover); }
 .ui-button-outline {
   color: var(--tea-ink);
   background: var(--tea-panel);
@@ -230,14 +216,13 @@ body {
 .ui-button-outline:not(:disabled):hover { border-color: var(--tea-accent); background: var(--tea-accent-soft); }
 .ui-button-ghost { color: var(--tea-muted); background: transparent; }
 .ui-button-ghost:not(:disabled):hover { color: var(--tea-accent); background: var(--tea-accent-soft); }
-.ui-button-danger { background: #b83d48; color: #fff; }
-.ui-button-danger:not(:disabled):hover { background: #982d39; }
+.ui-button-danger { background: var(--tea-red); color: #fff; }
+.ui-button-danger:not(:disabled):hover { background: var(--tea-brand-hover); }
 .ui-button-sm { min-height: 2.25rem; padding: 0.45rem 0.75rem; font-size: 0.8rem; }
 .text-button { padding-inline: 0.5rem; text-decoration: underline; }
 
 .toolbar { justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .toolbar-right { justify-content: flex-end; flex-wrap: wrap; }
-.date-field { min-width: 11rem; }
 
 .tabs {
   display: flex;
@@ -257,10 +242,10 @@ body {
 .tabs .ui-button.selected,
 .tabs .ui-button[aria-current="step"] {
   color: #fff;
-  background: #702a43;
+  background: var(--tea-brand);
   box-shadow: 0 2px 7px rgb(71 28 44 / 17%);
 }
-.tabs .ui-button.selected:hover { color: #fff; background: #542036; }
+.tabs .ui-button.selected:hover { color: #fff; background: var(--tea-brand-hover); }
 
 .app-content { min-width: 0; }
 .app-content > :where(*) + * { margin-top: 1rem; }
@@ -308,7 +293,7 @@ body {
   width: 100%;
   min-height: 2.95rem;
   padding: 0.62rem 0.8rem;
-  border: 1px solid var(--tea-outline);
+  border: 1px solid var(--tea-input-outline);
   border-radius: 0.6rem;
   outline: 0;
   background: var(--tea-panel);
@@ -384,7 +369,7 @@ body {
   font-size: 1rem;
   font-weight: 800;
 }
-.errors { margin: 0.8rem 0 0; padding-left: 1.2rem; color: #a33340; list-style: disc; }
+.errors { margin: 0.8rem 0 0; padding-left: 1.2rem; color: var(--tea-danger); list-style: disc; }
 .errors li + li { margin-top: 0.4rem; }
 
 .history-row {
@@ -403,6 +388,7 @@ body {
 .app-footer {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   margin-top: 1.75rem;
   padding-top: 1.2rem;
@@ -424,9 +410,6 @@ body {
   .site-header { align-items: flex-start; gap: 1rem; flex-direction: column; }
   .header-actions { width: 100%; flex-wrap: wrap; }
   .header-actions > .ui-button { flex: 1 1 auto; }
-  .hero { align-items: flex-start; }
-  .hero-icon { display: none; }
-  .metric-grid { grid-template-columns: 1fr; gap: 0.7rem; }
   .metric { padding: 1rem 1.15rem; }
   .form-grid, .preset-grid { grid-template-columns: 1fr; }
   .ui-card-header { flex-wrap: wrap; padding: 1.15rem 1rem 0.85rem; }
@@ -438,7 +421,6 @@ body {
 @media (max-width: 420px) {
   .staff-fields { grid-template-columns: 1fr; }
   .toolbar { align-items: stretch; }
-  .date-field { flex: 1 1 100%; }
   .toolbar-right { justify-content: flex-start; }
   .summary-lines > div { align-items: flex-start; flex-wrap: wrap; }
 }
@@ -462,7 +444,6 @@ body {
 }
 
 @media (min-width: 641px) and (max-width: 900px) {
-  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Mobile service entry: readable values, large tap targets, no horizontal scroll. */
@@ -478,10 +459,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .brand-logo-frame { width: 3.8rem; height: 4.25rem; }
   .brand h1 { font-size: 1.42rem; }
   .brand .eyebrow { font-size: .67rem; letter-spacing: .045em; }
-  .hero { padding: 1.45rem 1.1rem; }
-  .hero h2 { font-size: clamp(1.7rem, 7vw, 2.15rem); }
-  .hero p { font-size: .97rem; line-height: 1.65; }
-  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
   .metric { padding: .85rem; }
   .metric span { font-size: .77rem; }
   .metric strong { font-size: clamp(1.08rem, 4vw, 1.5rem); }
@@ -495,6 +472,47 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .staff-total span, .pool-value small { font-size: .82rem; }
 }
 @media (max-width: 350px) {
-  .metric-grid { grid-template-columns: 1fr; }
   .brand-logo-frame { width: 3.3rem; height: 3.9rem; }
 }
+
+/* The original bee PNG is opaque, including its black outer corners.
+ * Clip the on-page emblem to its rounded silhouette; keep the app icon file intact. */
+.bee-emblem {
+  aspect-ratio: 1 / 1;
+  border-radius: 22%;
+  clip-path: inset(0 round 22%);
+  background: transparent;
+}
+
+.tabs .workflow-undo { color:var(--tea-accent); }
+.tabs .workflow-undo:disabled { opacity:.4; }
+
+/* Shared visual hierarchy; all workflows use these same primitives. */
+@media screen {
+  .ui-card-header { background:var(--tea-accent-soft); }
+  .ui-card-title { font-weight:780; letter-spacing:-.025em; }
+  .ui-button-outline { border-color:var(--tea-input-outline); }
+  .ui-button:focus-visible,.tabs button:focus-visible { outline:3px solid var(--tea-accent); }
+  .field :is(input,select):focus-visible { box-shadow:0 0 0 2px var(--tea-accent); }
+  .field :is(input,select)::placeholder { opacity:1; }
+  .ui-button-default:not(:disabled) { box-shadow:0 2px 5px rgb(45 9 20 / 15%); }
+  .ui-button-danger { background:var(--tea-red); }
+  .ui-button-danger:not(:disabled):hover { background:var(--tea-brand-hover); }
+  .tipout-home-actions .ui-button { min-height:3.4rem; }
+  .tipout-home h1 { font-weight:800; letter-spacing:-.045em; }
+  .settings-section-heading { padding:.55rem .65rem; border-radius:.5rem; background:var(--tea-accent-soft); }
+  .settings-section-heading h3 { color:var(--tea-ink); }
+}
+
+@media screen {
+  .notice { border-color:var(--tea-amber); background:#fff3d7; color:#684200; }
+  .dark .notice { background:#423319; color:#ffe0a5; }
+  .ui-button-outline { color:var(--tea-ink); }
+  .ui-button-outline:not(:disabled):hover { background:var(--tea-accent-soft); color:var(--tea-accent); border-color:var(--tea-accent); }
+  input[type=checkbox] { accent-color:var(--tea-teal); }
+  .ui-button[aria-pressed=true]:not(.support-role-tab) { background:var(--tea-brand); color:var(--tea-on-brand); }
+}
+
+/* Center standalone actions in their full available width, not a shrink-wrapped wrapper. */
+.centered-actions { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-width: 0; flex-wrap: wrap; }
+.centered-actions > .ui-button { max-width: 100%; }

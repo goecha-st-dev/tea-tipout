@@ -1,0 +1,43 @@
+/* Shared, compact native-sharing UI. */
+.export-workspace { display: grid; gap: .9rem; min-width: 0; }
+.export-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.export-heading h2 {
+  margin: .12rem 0 0;
+  color: var(--tea-ink);
+  font: 700 clamp(1.45rem, 3vw, 1.9rem)/1.2 var(--tea-heading-font);
+}
+.export-heading .eyebrow { color: var(--tea-accent); font-size: .69rem; }
+.export-intro {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--tea-muted);
+  font-size: .85rem;
+  line-height: 1.55;
+}
+.export-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.export-option.ui-button {
+  width: 100%;
+  min-height: 5rem;
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  justify-content: flex-start;
+  padding: .75rem .85rem;
+  border-radius: .7rem;
+  text-align: left;
+  white-space: normal;
+}
+.export-option > svg:first-child { flex: 0 0 auto; color: var(--tea-accent); }
+.export-option > span { display: grid; min-width: 0; gap: .2rem; flex: 1; }
+.export-option strong { color: var(--tea-ink); font-size: .87rem; line-height: 1.3; }
+.export-option small { color: var(--tea-muted); font-size: .73rem; line-height: 1.35; }
+.export-option .export-option-end { color: var(--tea-muted); opacity: .68; flex: 0 0 auto; }
+.export-print { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .85rem; border-top: 1px solid var(--tea-outline); padding-top: .7rem; }
+.export-print small { color: var(--tea-muted); font-size: .73rem; line-height: 1.4; }
+.export-notice, .export-status { margin: 0; font-size: .78rem; color: var(--tea-muted); }
+.export-status:empty { display: none; }
+@media (max-width: 680px) {
+  .export-options { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
+  .export-option.ui-button { min-height: 4.5rem; padding: .68rem .75rem; }
+}
+@media print { .export-workspace { display: none; } }

@@ -15,6 +15,24 @@
   color: var(--tea-ink);
 }
 .server-board-heading p { margin: .2rem 0 0; font-size: .82rem; color: var(--tea-muted); }
+.server-board-controls { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; }
+.server-board-empty {
+  display: grid;
+  justify-items: start;
+  gap: .55rem;
+  padding: 1.35rem 1.15rem;
+  border: 1px dashed var(--tea-outline);
+  border-radius: .8rem;
+  background: color-mix(in srgb, var(--tea-panel) 88%, var(--tea-canvas));
+}
+.server-board-empty h3 {
+  margin: 0;
+  color: var(--tea-ink);
+  font: 700 1.15rem/1.2 var(--tea-heading-font);
+}
+.server-board-empty p { margin: 0 0 .4rem; font-size: .85rem; color: var(--tea-muted); }
+.server-board-empty .server-add-button { width: auto; min-height: 2.75rem; }
+.server-board-controls .server-add-button { width: auto; }
 .server-board-count {
   flex: 0 0 auto;
   color: var(--tea-accent);
@@ -23,14 +41,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.server-board {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .7rem;
-  align-items: stretch;
-}
+
 .server-board-item { min-width: 0; scroll-margin-top: 1rem; }
-.server-board-item.is-active { grid-column: 1 / -1; }
+
 .server-board-item .ui-card {
   height: 100%;
   border: 1px solid var(--tea-outline);
@@ -54,7 +67,6 @@
 .server-card-toggle { display: inline-flex; }
 .server-chevron { transition: transform 150ms ease; }
 .server-chevron.expanded { transform: rotate(180deg); }
-.server-next-button { width: 100%; margin-top: 1.1rem; }
 
 .server-card-glance {
   display: grid;
@@ -71,6 +83,8 @@
   overflow-wrap: anywhere;
 }
 .server-board-item.is-active .server-card-glance { display: none; }
+.server-card-body[data-mobile-open="false"] { display: none; }
+.server-card-body[data-mobile-open="true"] { display: block; }
 
 /* Field groups echo a POS report. No nested panels or extra card padding. */
 .report-fields { display: grid; gap: 1.1rem; }
@@ -100,25 +114,12 @@
   border-radius: 99px;
   background: var(--tea-gold);
 }
-.report-fields-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .7rem;
-}
-.report-field-name { grid-column: 1 / -1; }
-.report-fields .field > label {
-  font-size: .77rem;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--tea-muted);
-}
-.report-fields .field :is(input, select) { min-height: 2.7rem; }
 .report-fields input:focus-visible {
   background: var(--tea-panel);
   border-color: var(--tea-accent);
 }
 
-/* Cocktail quantities are compact cells in a form grid. */
+/* Excluded cocktails: compact, aligned report rows. */
 .sub-panel.cocktail-exclusions {
   margin-top: 1.15rem;
   padding: 1.05rem 0 0;
@@ -152,52 +153,84 @@
   font-variant-numeric: tabular-nums;
 }
 
-.cocktail-quantity-grid {
+.cocktail-quantity-list {
+  --cocktail-columns: minmax(0, 1fr) minmax(3.5rem, .42fr) minmax(0, .75fr);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .55rem .7rem;
-}
-.cocktail-quantity-item {
-  display: grid;
-  align-content: start;
-  grid-template-rows: minmax(2.05rem, auto) auto auto;
-  gap: .28rem;
+  gap: 0;
   min-width: 0;
-  padding: .25rem 0 .55rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--tea-outline) 75%, transparent);
+}
+.cocktail-quantity-header, .cocktail-quantity-item {
+  display: grid;
+  grid-template-columns: var(--cocktail-columns);
+  align-items: center;
+  gap: .45rem;
+  min-width: 0;
+}
+.cocktail-quantity-header {
+  padding: .45rem .35rem;
+  border-radius: .4rem;
+  background: var(--tea-accent-soft);
+  color: var(--tea-ink);
+  font-size: .78rem;
+  font-weight: 750;
+}
+.cocktail-quantity-header span:nth-child(2) { text-align: center; }
+.cocktail-quantity-header span:last-child { text-align: right; }
+.cocktail-quantity-item {
+  padding: .4rem .35rem;
+  border-bottom: 1px solid var(--tea-outline);
 }
 .cocktail-quantity-name {
-  align-self: end;
-  font-size: .75rem;
-  font-weight: 800;
-  line-height: 1.25;
+  display: grid;
+  gap: .1rem;
   color: var(--tea-ink);
+  font-size: .84rem;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
+.cocktail-quantity-name small { color: var(--tea-muted); font-size: .73rem; }
 .cocktail-quantity-item .field { min-width: 0; gap: .15rem; }
-.cocktail-quantity-item .field label { color: var(--tea-muted); font-size: .69rem; font-weight: 700; }
+.cocktail-quantity-item .field > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .cocktail-quantity-item .field input {
   width: 100%;
   min-width: 0;
-  min-height: 2.65rem;
-  padding: .45rem .5rem;
+  min-height: 44px;
+  padding: .35rem .2rem;
   font-size: 16px;
   font-weight: 750;
   text-align: center;
 }
 .cocktail-quantity-item .field small {
-  min-height: 1.1rem;
-  color: var(--tea-muted);
-  font-size: .67rem;
-  line-height: 1.25;
+  color: var(--tea-danger, #ac2115);
+  font-size: .72rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 .cocktail-line-total {
-  justify-self: start;
+  justify-self: end;
+  min-width: 0;
+  max-width: 100%;
+  text-align: right;
   color: var(--tea-accent);
-  font-size: .77rem;
+  font-size: .88rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
+@media (max-width: 355px) {
+  .cocktail-quantity-list { --cocktail-columns: minmax(0, 1fr) minmax(3rem, .38fr) minmax(0, .72fr); }
+  .cocktail-quantity-header, .cocktail-quantity-item { gap: .3rem; padding-inline: .15rem; }
+}
+
 .cocktail-legacy-note {
   display: flex;
   gap: .6rem;
@@ -258,31 +291,10 @@
 .server-tip-line.is-key dd { color: var(--tea-accent); font-size: .98rem; }
 
 /* Shared cocktail prices: editable lines, one light container, no nested cards. */
-.cocktail-catalog-details {
-  border: 1px solid var(--tea-outline);
-  border-radius: .8rem;
-  background: var(--tea-panel);
-}
-.cocktail-catalog-details > summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .65rem;
-  padding: .85rem 1rem;
-  list-style: none;
-  cursor: pointer;
-}
-.cocktail-catalog-details > summary::-webkit-details-marker { display: none; }
-.cocktail-catalog-details > summary span { display: grid; gap: .15rem; min-width: 0; }
-.cocktail-catalog-details > summary strong { font-size: .9rem; color: var(--tea-ink); }
-.cocktail-catalog-details > summary small { color: var(--tea-muted); font-size: .72rem; }
-.cocktail-catalog-details > summary svg { flex-shrink: 0; transition: transform 150ms ease; }
-.cocktail-catalog-details[open] > summary svg { transform: rotate(180deg); }
 .cocktail-catalog {
   display: grid;
   gap: .75rem;
-  padding: .9rem 1rem 1.1rem;
-  border-top: 1px solid var(--tea-outline);
+  padding: .35rem 0 0;
 }
 .catalog-intro { margin: 0; color: var(--tea-muted); font-size: .77rem; }
 .preset-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; margin: 0; }
@@ -316,33 +328,295 @@
   .server-board-item.is-active .ui-card-title { font-size: 1.15rem; }
   .server-board-item.is-active .inline-icon { display: block; }
   .server-board-item.is-active .server-card-actions { width: auto; margin-left: auto; }
-  .server-board-item.is-active .server-card-actions .server-card-toggle { flex: 0 1 auto; }
   .server-board-item.is-active .ui-card-content { padding: .9rem; }
-  .server-board .cocktail-quantity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 390px) and (max-width: 640px) {
-  .server-board .cocktail-quantity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 }
 @media (min-width: 641px) {
   .server-board { gap: .9rem; }
-  .server-board-item { grid-column: auto !important; }
-  .server-board-item .server-card-toggle { display: none; }
-  .server-card-glance, .server-next-button { display: none; }
-  .server-board-item .server-card-body { display: block !important; }
-  .server-board .cocktail-quantity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  
+
   .report-fields-grid { gap: .7rem .8rem; }
 }
-@media (min-width: 1080px) {
-  .server-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+
 @media (prefers-reduced-motion: reduce) {
-  .server-board-item .ui-card, .cocktail-catalog-details > summary svg { transition: none; }
+  .server-board-item .ui-card, .cocktail-catalog-details > summary > svg { transition: none; }
 }
 @media print {
-  .server-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .server-board-item, .server-board-item.is-active { grid-column: auto !important; }
   .server-board .server-card-body { display: block !important; }
-  .server-board .server-card-glance, .server-next-button { display: none !important; }
+  .server-board .server-card-glance { display: none !important; }
   .cocktail-catalog-details { display: none; }
   .server-tip-preview { break-inside: avoid; }
+}
+
+/* Expanded report uses the shared form grid with more breathing room. */
+.server-board-item.is-active .report-field-section + .report-field-section {
+  margin-top: .25rem;
+}
+.server-board-item.is-active .report-fields-grid {
+  row-gap: .8rem;
+}
+.server-board-item.is-active .report-money-field input {
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+@media (min-width: 820px) {
+  .server-board-item.is-active .report-fields-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1180px) {
+  .server-board-item.is-active .report-fields-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+
+/* Compact attendance roster; names and outlet choices share the actual service rows. */
+.daily-roster { border: 1px solid var(--tea-outline); border-radius: .65rem; background: var(--tea-panel); padding: .65rem; min-width: 0; }
+.daily-roster summary { cursor: pointer; }
+.daily-roster summary small { display: block; margin: .2rem 0 0 1rem; color: var(--tea-muted); }
+.daily-roster-body { display: grid; gap: .35rem; margin-top: .55rem; }
+.daily-roster-header, .daily-roster-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr) minmax(0, 1fr); gap: .3rem; align-items: center; }
+.daily-roster-header { font-size: .8rem; font-weight: 750; }
+.daily-roster-row { font-size: .8rem; }
+.daily-roster .roster-field { min-width: 0; }
+.daily-roster .roster-field > label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.daily-roster .roster-field input, .daily-roster .roster-field select { width: 100%; min-width: 0; font-size: 16px; padding-inline: .35rem; min-height: 2.75rem; }
+.daily-roster-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .4rem; }
+.daily-roster-body > .ui-button { justify-self: start; }
+
+.roster-duplicate { grid-column: 1 / -1; font-size: .75rem; color: var(--tea-ink); padding: 0 .15rem .25rem; font-weight: 650; }
+
+.daily-roster-title { display: flex; align-items: center; gap: .4rem; width: 100%; text-align: left; flex-wrap: wrap; }
+.daily-roster-title small { color: var(--tea-muted); font-size: .75rem; margin: 0; }
+.roster-section { border-top: 1px solid var(--tea-outline); padding-top: .35rem; }
+.roster-section-heading { display: flex; justify-content: space-between; gap: .35rem; align-items: center; }
+.roster-section-heading > button:first-child { display:flex; align-items:center; gap:.45rem; flex:1; min-height:2.5rem; text-align:left; }
+.roster-section-heading small { color:var(--tea-muted); }
+.roster-name-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; }
+.roster-name-grid--bar { grid-template-columns:1fr; }
+.roster-person { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:.3rem; min-width:0; }
+.roster-name-grid--bar .roster-person { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; }
+.roster-person .ui-button { padding-inline:.35rem; min-height:2.75rem; }
+.roster-person .field input,.roster-person .field select { min-width:0; width:100%; }
+
+/* Attendance is the primary setup step, not another quiet disclosure. */
+.daily-roster { border-color:var(--tea-accent); border-width:1px; padding:0; overflow:hidden; }
+.daily-roster-heading { display:grid; gap:.45rem; padding:.75rem; background:var(--tea-accent-soft); }
+.daily-roster-title { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.55rem; flex-wrap:nowrap; min-height:2.75rem; }
+.roster-heading-copy { min-width:0; display:grid; gap:.18rem; }
+.roster-heading-copy > strong { font-size:1.03rem; font-weight:850; line-height:1.25; color:var(--tea-ink); }
+.daily-roster-title .roster-heading-copy small { margin:0; font-size:.75rem; color:var(--tea-muted); }
+.roster-heading-icon { color:var(--tea-accent); flex-shrink:0; }
+.roster-chevron { flex-shrink:0; transition:transform 150ms ease; }
+.roster-chevron.is-open { transform:rotate(180deg); }
+.roster-summary { display:flex; flex-wrap:wrap; gap:.4rem 1rem; padding:.35rem 0; color:var(--tea-ink); font-size:.85rem; }
+.roster-summary strong { font-size:1rem; color:var(--tea-accent); font-variant-numeric:tabular-nums; }
+.daily-roster-heading .bulk-disclosure-actions { width: fit-content; justify-self: end; }
+.daily-roster-body { margin:0; padding:.65rem .75rem; gap:.45rem; }
+.roster-section { border:1px solid var(--tea-outline); border-radius:.5rem; padding:.3rem .5rem; }
+.roster-section-heading { min-height:2.75rem; }
+.roster-section-heading > button:first-child { color:var(--tea-ink); font-weight:800; }
+.roster-section-heading > button:first-child .roster-chevron { margin-left:auto; }
+.roster-section-heading .roster-role-count { color:var(--tea-muted); font-variant-numeric:tabular-nums; }
+.roster-name-grid { padding:.3rem 0; }
+.server-report-bulk { margin:-.3rem 0 .65rem; }
+@media(prefers-reduced-motion:reduce) { .roster-chevron { transition:none; } }
+
+@media screen {
+  .daily-roster { border-color:var(--tea-outline); }
+  .daily-roster-heading { background:var(--tea-panel); color:var(--tea-ink); border-bottom:1px solid var(--tea-outline); padding:.8rem; }
+  .daily-roster-title { text-align:left; }
+  .daily-roster-title .roster-heading-copy > strong { color:var(--tea-ink); }
+  .daily-roster-title .roster-heading-copy small { color:var(--tea-muted); }
+  .roster-heading-icon { color:var(--tea-accent); }
+  .roster-summary { color:var(--tea-muted); }
+  .roster-summary strong { color:var(--tea-accent); }
+  .daily-roster-heading .bulk-disclosure-actions { margin-top:.15rem; }
+  .roster-section-heading { background:var(--tea-canvas); border-radius:.35rem; padding-inline:.25rem; }
+  .server-board-item .ui-card-header { background:var(--tea-accent-soft); }
+  .server-board-item.is-active .ui-card { border-color:var(--tea-accent); }
+  .report-section-title { font-size:.85rem; letter-spacing:.02em; text-transform:none; padding:.42rem .55rem; border-radius:.35rem; background:var(--tea-accent-soft); }
+}
+
+/* Full-width reference rows, no nested card. */
+.cocktail-catalog-preview { width: 100%; min-width: 0; }
+.cocktail-preview-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.cocktail-preview-item { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; gap: .65rem; padding: .55rem 0; min-width: 0; }
+.cocktail-preview-item + .cocktail-preview-item { border-top: 1px solid var(--tea-outline); }
+.cocktail-preview-item > span { font-size: .88rem; line-height: 1.35; overflow-wrap: anywhere; }
+.cocktail-preview-item > strong { font-size: .9rem; color: var(--tea-accent); font-variant-numeric: tabular-nums; text-align: right; }
+.cocktail-catalog-preview > p { margin: .35rem 0 0; font-size: .8rem; color: var(--tea-muted); }
+.server-board-heading { align-items: center; }
+@media (max-width: 640px) {
+  .server-board-heading { gap: .45rem; }
+  .daily-roster-heading .bulk-disclosure-actions { width: auto; justify-self: end; }
+}
+
+/* Keep bulk icons beside the roster counts, not in a standalone row. */
+.daily-roster-heading { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+.daily-roster-heading > .daily-roster-title { grid-column: 1 / -1; }
+.daily-roster-heading > .roster-summary { min-width: 0; }
+
+/* Keep the report heading, add control and grid on the shared workspace surface. */
+@media screen {
+  .server-report-group > .server-board-heading { padding: 0 0 .15rem; margin: 0; background: transparent; border: 0; box-shadow: none; }
+  .server-report-group .server-board-heading h2 { font-size: 1.05rem; }
+  .server-report-group .server-board-controls { min-width: 0; }
+  .server-report-group .server-board-controls .ui-button { min-height: 44px; }
+  .server-report-group .server-board-item.is-active .ui-card { border-color: var(--tea-accent); }
+  .server-report-group .server-board-item .ui-card-header { background: transparent; }
+  .server-report-group .server-board-item:not(.is-active) .ui-card-header { padding: .6rem; }
+  .server-report-group .server-board-item:not(.is-active) .ui-card-content { padding: .6rem; }
+}
+@media screen and (max-width: 640px) {
+  .server-report-group > .server-board-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+  .server-report-group .server-board-heading > div:first-child { min-width: 0; }
+  .server-report-group .server-board-controls { justify-content: flex-end; }
+  .server-report-group .server-board-controls:has(.inline-employee-picker) { grid-column: 1 / -1; justify-content: stretch; }
+  .server-report-group .server-card-actions { gap: .15rem; }
+  .server-report-group .server-card-actions > .ui-button { flex: 0 0 44px; min-width: 44px; padding-inline: 0; }
+  .server-report-group .server-card-toggle { min-width: 0; }
+}
+
+/* The name selector is the report header, not another field in POS totals. */
+.server-report-group .server-board-item .ui-card-header > div:first-child { flex: 1 1 0; min-width: 0; }
+.server-report-group .section-card-title-content .native-select-control { font-weight: 750; }
+@media screen and (max-width: 640px) {
+  .server-report-group .server-board-item .ui-card-header > div:first-child { flex: 0 0 auto; width: 100%; }
+  .server-report-group .server-board-item.is-active .ui-card-header > div:first-child { flex: 1 1 100%; }
+}
+
+/* Destructive reset stays separate from the primary end-of-report disclosure action. */
+@media screen {
+  .server-report-reset { display: flex; justify-content: flex-end; margin-bottom: .8rem; }
+  .server-report-reset > .ui-button { min-height: 44px; }
+  .server-card-collapse.workspace-disclosure-toggle {
+    width: fit-content; min-height: 44px; margin: .8rem auto 0;
+    padding: .5rem 1rem; gap: .4rem;
+    border: 0; border-radius: var(--tea-radius-control);
+    background: transparent; color: var(--tea-ink);
+    justify-content: center;
+  }
+  .server-card-collapse:hover { background: var(--tea-glass-inset); }
+  .server-card-collapse strong { font-weight: 650; }
+  .server-card-collapse > .workspace-disclosure-copy { flex: 0 1 auto; }
+  .server-card-collapse > .workspace-chevron { margin-inline-start: 0; }
+}
+
+/* Tea quantities stay in one compact row at every viewport width. */
+.report-fields .report-fields-grid.report-tea-grid,
+.server-board-item.is-active .report-fields-grid.report-tea-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  align-items: start;
+}
+.report-tea-grid > .field {
+  display: grid;
+  min-width: 0;
+  gap: .25rem;
+}
+.report-tea-grid > .field > label {
+  min-height: 2.5em;
+  font-size: .75rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.report-tea-grid .field-control { min-width: 0; }
+.report-tea-grid input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .35rem .25rem;
+  font-size: 16px;
+  text-align: center;
+}
+.report-tea-grid > .report-shift-hours { grid-column: 1 / -1; }
+.report-tea-grid > .report-shift-hours > label { min-height: 0; }
+
+/* Report-only name selector and compact editable form toolbar. */
+.server-report-group .server-name-picker--compact .native-select-icon { display: none; }
+.server-report-group .server-name-picker--compact .native-select-control { padding-inline-end: .65rem; }
+.server-report-group .server-board-item.is-active .ui-card-header { gap: .35rem; padding-bottom: .35rem; }
+.server-report-group .server-card-actions { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
+.server-report-group .server-card-toggle.workspace-disclosure-toggle {
+  width: auto; min-height: 44px; padding: .35rem .45rem; gap: .35rem;
+  background: transparent; border: 0; box-shadow: none; color: var(--tea-ink);
+}
+.server-report-group .server-card-toggle .workspace-disclosure-copy { flex: 0 1 auto; }
+.server-report-group .server-card-actions > .server-clear-action.ui-button { flex: 0 1 auto; padding-inline: .4rem; }
+.server-report-group .server-board-item.is-active .ui-card-content { padding-top: .55rem; }
+.server-report-group .report-fields { gap: .75rem; }
+.server-report-group .report-field-section + .report-field-section { margin-top: 0; padding-top: .65rem; }
+@media screen and (max-width: 640px) {
+  .server-report-group .server-board-item.is-active .server-card-actions { width: 100%; margin: 0; justify-content: flex-end; }
+  .server-report-group .server-board-item.is-active .server-card-toggle { margin-inline-end: auto; flex: 0 1 auto; }
+}
+
+/* Expanded reports offer a compact top shortcut as well as the existing footer. */
+@media screen {
+  .server-report-group .server-card-collapse-top.workspace-disclosure-toggle {
+    flex: 0 0 44px; width: 44px; min-height: 44px;
+    justify-content: center; padding: .35rem;
+  }
+  .server-card-collapse-top > .workspace-disclosure-copy { display: none; }
+  .server-card-collapse-top > .workspace-chevron { margin: 0; }
+  .server-card-collapse-top:hover { background: var(--tea-glass-inset); }
+  @media (max-width: 640px) {
+    .server-report-group .server-board-item.is-active .server-card-collapse-top { margin-inline-end: auto; flex: 0 0 44px; }
+  }
+}
+
+/* Report header alignment: one text column, one compact action group. */
+@media screen {
+  .daily-roster-heading {
+    gap: .15rem .5rem;
+    padding: .65rem .75rem;
+  }
+  .daily-roster-heading > .daily-roster-title {
+    gap: var(--report-header-icon-gap);
+    min-height: 44px;
+  }
+  .daily-roster-heading > .roster-summary {
+    padding: .1rem 0 .1rem calc(var(--report-header-icon-width) + var(--report-header-icon-gap));
+    gap: .3rem .65rem;
+    align-items: baseline;
+  }
+  .daily-roster-heading > .bulk-disclosure-actions { margin-top: 0; }
+  .server-report-group > .server-board-heading {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: .35rem .5rem;
+    padding: 0; margin: 0;
+  }
+  .server-board-heading > div:first-child { min-width: 0; }
+  .server-board-heading h2 {
+    display: flex; align-items: flex-start; gap: var(--report-header-icon-gap);
+  }
+  .server-board-heading h2 > .theme-section-icon {
+    margin: 0; width: var(--report-header-icon-width); height: var(--report-header-icon-width); flex: 0 0 auto;
+  }
+  .server-board-heading p { margin: .15rem 0 0; padding-inline-start: calc(var(--report-header-icon-width) + var(--report-header-icon-gap)); }
+  .server-report-group .server-board-controls {
+    flex: 0 0 auto; flex-wrap: nowrap; align-items: center; justify-content: flex-end;
+    gap: .35rem; margin-inline-start: auto; max-width: 100%;
+  }
+  .server-board-controls > .bulk-disclosure-actions { margin: 0; }
+  .server-board-controls > .ui-button { padding-inline: .55rem; white-space: nowrap; }
+  @media (max-width: 350px) {
+    .server-board-controls > .ui-button { padding-inline: .4rem; font-size: .78rem; }
+  }
+}
+
+/* Match the shared settlement Details action: label and chevron stay together. */
+@media screen {
+  .server-report-group .server-card-details-trigger.workspace-disclosure-toggle {
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: .25rem;
+  }
+  .server-card-details-trigger > .workspace-disclosure-copy { display: none; }
+  .server-card-details-trigger > .workspace-disclosure-action { margin-inline-start: 0; }
+  .server-report-group .server-card-details-trigger:hover { background: var(--tea-glass-inset); }
 }

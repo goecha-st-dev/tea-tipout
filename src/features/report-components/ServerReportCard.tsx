@@ -1,6 +1,8 @@
-import { ArrowRight, ChevronDown, ReceiptText, Trash2 } from 'lucide-react';
-import { useId } from 'react';
+import type { ReactNode } from 'react';
+import { ReceiptText, RotateCcw, Trash2 } from 'lucide-react';
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
+import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
 import { SectionCard } from '@/components/ui/section-card';
 import { cents, usd } from '@/lib/money';
 import { CocktailExclusions } from './CocktailExclusions';
@@ -10,15 +12,18 @@ import { ServerReportFields } from './ServerReportFields';
 interface ServerReportCardProps {
   server: ServerReport;
   index: number;
+  nameField: ReactNode;
   drinks: DrinkPreset[];
-  canRemove: boolean;
   expanded: boolean;
   onToggle: () => void;
-  onNext?: () => void;
   splitByHours: boolean;
+  runnerAbsent?: boolean;
+  bartenderAbsent?: boolean;
   runnerRate: string;
+  includeCaviar?: boolean;
   bartenderRate: string;
   onRemove: () => void;
+  onClearReport: () => void;
   onFieldChange: (field: ServerFieldKey, value: string) => void;
   onClearSavedExclusions: () => void;
   onExcludedChange: (
@@ -40,47 +45,43 @@ const previewMoney = (value: string): string => {
 export const ServerReportCard = ({
   server,
   index,
+  nameField,
   drinks,
-  canRemove,
   expanded,
   onToggle,
-  onNext,
   splitByHours,
   runnerRate,
+  includeCaviar,
   bartenderRate,
+  runnerAbsent,
+  bartenderAbsent,
   onRemove,
+  onClearReport,
   onFieldChange,
   onClearSavedExclusions,
   onExcludedChange,
 }: ServerReportCardProps) => {
-  const contentId = useId();
-
   return (
+    <Collapsible className="server-report-disclosure" open={expanded} onOpenChange={next => { if (next !== expanded) onToggle(); }}>
     <SectionCard
-      title={server.name.trim() || `Server ${index + 1} report`}
+      title={server.name.trim() || `Server ${index + 1}`}
 
       icon={ReceiptText}
+      titleContent={nameField}
       action={
         <div className="server-card-actions">
-          <Button
-            variant="outline"
-            className="server-card-toggle"
-            aria-expanded={expanded}
-            aria-controls={contentId}
-            aria-label={`${expanded ? 'Close' : 'Edit'} ${server.name.trim() || `Server ${index + 1}`} report`}
-            onClick={onToggle}
-          >
-            {expanded ? 'Close' : 'Edit'}
-            <ChevronDown
-              className={expanded ? 'server-chevron expanded' : 'server-chevron'}
-              size={16}
-              aria-hidden="true"
-            />
-          </Button>
+          {!expanded && <WorkspaceDisclosureToggle className="server-card-toggle server-card-details-trigger disclosure-compact no-print"
+            title="" open={false} toggleText="Details"
+            label={`Show ${server.name.trim() || `Server ${index + 1}`} report details`} />}
+          {expanded && <WorkspaceDisclosureToggle className="server-card-toggle server-card-collapse-top disclosure-compact no-print"
+            title="" open={true} indicator="arrow"
+            label={`Collapse ${server.name.trim() || `Server ${index + 1}`} report from top`} />}
+          {expanded && <Button variant="ghost" size="sm" className="server-clear-action no-print" onClick={onClearReport}>
+            <RotateCcw size={16} aria-hidden="true" /> Clear report
+          </Button>}
           <Button
             variant="ghost"
             aria-label={`Remove ${server.name || `Server ${index + 1}`}`}
-            disabled={!canRemove}
             onClick={onRemove}
           >
             <Trash2 size={17} aria-hidden="true" />
@@ -98,7 +99,7 @@ export const ServerReportCard = ({
           <strong>{previewMoney(server.netSales)}</strong>
         </div>
       </div>
-      <div id={contentId} className="server-card-body" data-mobile-open={expanded}>
+      <CollapsibleContent keepMounted hidden={false} className="server-card-body" data-mobile-open={expanded}>
         <ServerReportFields
           server={server}
           index={index}
@@ -115,15 +116,17 @@ export const ServerReportCard = ({
         <ServerTipCalculator
           server={server}
           drinks={drinks}
+          runnerAbsent={runnerAbsent}
+          bartenderAbsent={bartenderAbsent}
           runnerRate={runnerRate}
+          includeCaviar={includeCaviar}
           bartenderRate={bartenderRate}
         />
-        {onNext && (
-          <Button className="server-next-button" onClick={onNext}>
-            Next server <ArrowRight size={16} aria-hidden="true" />
-          </Button>
-        )}
-      </div>
+        {expanded && <WorkspaceDisclosureToggle className="server-card-collapse no-print"
+          title="Collapse" open={true} indicator="arrow"
+          label={`Collapse ${server.name.trim() || `Server ${index + 1}`} report`} />}
+      </CollapsibleContent>
     </SectionCard>
+    </Collapsible>
   );
 };

@@ -1,0 +1,591 @@
+/* Amber and champagne liquid glass hierarchy.
+ * Background: high-resolution amber, ivory and teal liquid silk artwork with contrast tint.
+ * Reflections follow edges; no bubble shapes or textures inside surfaces. */
+@media screen {
+  :root, .dark {
+    color-scheme: light;
+    --tea-canvas: #e6cdb3;
+    --tea-panel: #f7ecdd;
+    --tea-ink: #261b18;
+    --tea-muted: #39291f;
+    --tea-accent: #481c20;
+    --tea-accent-hover: #291619;
+    --tea-accent-soft: #ead6c2;
+    --tea-gold: #694721;
+    --tea-outline: #997e69;
+    --tea-input-outline: #745a48;
+    --tea-metric-outline: #99704e;
+    --tea-success: #205b45;
+    --tea-danger: #922c23;
+    --tea-radius-card: 17px;
+    --tea-radius-section: 19px;
+    --tea-radius-control: 13px;
+    --tea-radius-nav: 19px;
+    --tea-glass-rim-width: 2.5px;
+    --tea-glass: rgb(255 242 225 / 63%);
+    --tea-glass-oxblood: rgb(55 14 23 / 64%);
+    --tea-glass-outer-ink: #fff8ee;
+    --tea-glass-chrome: rgb(55 14 23 / 80%);
+    --tea-glass-chrome-gloss: radial-gradient(ellipse 64% 42% at 8% -22%, rgb(255 226 186 / 22%), transparent 76%), radial-gradient(ellipse 42% 58% at 112% 124%, rgb(216 117 59 / 17%), transparent 76%);
+    --tea-glass-chrome-rim: inset 0 2px 3px rgb(255 246 218 / 85%), inset 2px 0 5px rgb(255 232 196 / 34%), inset 0 -3px 6px rgb(227 155 86 / 45%), inset 0 -10px 18px rgb(37 10 17 / 18%), 0 5px 10px rgb(37 10 17 / 22%), 0 12px 26px rgb(37 10 17 / 23%);
+    --tea-glass-outer-gloss: radial-gradient(ellipse 80% 24% at 16% -16%, rgb(255 214 176 / 19%), transparent 73%), radial-gradient(ellipse 48% 58% at 103% 113%, rgb(218 124 72 / 17%), transparent 74%);
+    --tea-glass-sheen: linear-gradient(145deg, rgb(255 255 255 / 12%), transparent 35%, rgb(255 221 178 / 3%)), radial-gradient(ellipse 76% 54% at -8% -20%, transparent 56%, rgb(255 255 255 / 34%) 63%, rgb(255 248 226 / 9%) 67%, transparent 74%), radial-gradient(ellipse 58% 72% at 108% 117%, transparent 59%, rgb(255 255 255 / 16%) 66%, transparent 75%);
+    --tea-glass-sheen-b: radial-gradient(ellipse 60% 92% at 119% -25%, transparent 50%, rgb(255 255 255 / 33%) 57%, rgb(255 238 209 / 9%) 64%, transparent 75%), radial-gradient(ellipse 92% 24% at 13% 112%, transparent 42%, rgb(255 240 210 / 18%) 58%, transparent 76%);
+    --tea-glass-sheen-c: radial-gradient(ellipse 38% 110% at -17% 72%, transparent 52%, rgb(255 255 255 / 32%) 60%, rgb(255 245 225 / 8%) 65%, transparent 79%), radial-gradient(ellipse 70% 31% at 90% -16%, transparent 48%, rgb(255 238 207 / 18%) 58%, transparent 77%);
+    --tea-glass-sheen-d: radial-gradient(ellipse 90% 50% at 52% 128%, transparent 52%, rgb(255 252 239 / 30%) 60%, rgb(255 229 183 / 8%) 64%, transparent 75%), radial-gradient(ellipse 39% 78% at 112% 7%, transparent 44%, rgb(255 255 255 / 16%) 55%, transparent 73%);
+    --tea-glass-card-sheen: var(--tea-glass-sheen);
+    --tea-glass-rim-angle: 18deg;
+    --tea-glass-liquid: radial-gradient(ellipse at 12% 0%, rgb(255 251 229 / 32%), transparent 46%), radial-gradient(ellipse at 96% 84%, rgb(171 90 30 / 7%), transparent 60%), linear-gradient(168deg, transparent 22%, rgb(192 119 45 / 4%) 64%, rgb(107 32 30 / 6%));
+    --tea-glass-reflection: inset 0 2px 3px rgb(255 255 255 / 80%), inset 2px 0 5px rgb(255 247 226 / 38%), inset -1px -3px 5px rgb(247 190 119 / 38%), inset 0 -8px 16px rgb(91 37 17 / 11%);
+    --tea-glass-header: rgb(255 239 218 / 65%);
+    --tea-glass-selected: radial-gradient(ellipse 82% 55% at 12% -19%, rgb(255 231 192 / 44%), transparent 74%), radial-gradient(ellipse 65% 65% at 108% 122%, rgb(237 161 82 / 33%), transparent 80%), radial-gradient(ellipse at 90% 100%, rgb(27 9 12 / 42%), transparent 65%), linear-gradient(155deg, #78352e, #581f23 52%, #351419);
+    --tea-glass-inset: rgb(255 235 213 / 78%);
+    --tea-glass-control: rgb(255 235 209 / 90%);
+    --tea-glass-edge: rgb(255 249 235 / 76%);
+    --tea-glass-rim: conic-gradient(from var(--tea-glass-rim-angle), #ffffff 0deg, #fff7d9 16deg, #d79b55 34deg, rgb(130 51 37 / 78%) 74deg, #e9ba79 110deg, #ffffff 139deg, #fff8e5 152deg, #af692c 187deg, #693024 226deg, #f8cf91 267deg, #ffffff 301deg, #fffbeb 320deg, #ffffff 360deg);
+    --tea-shadow: 0 8px 24px rgb(59 34 17 / 16%), 0 1px 3px rgb(59 34 17 / 10%), var(--tea-glass-reflection);
+    --primary: var(--tea-brand);
+    --primary-foreground: var(--tea-on-brand);
+    --chart-1: var(--tea-accent);
+  }
+
+  body { background: var(--tea-canvas); color: var(--tea-ink); isolation: isolate; }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 17% 5%, #fff7e8 0%, transparent 45%),
+      radial-gradient(ellipse at 96% 24%, #d7a67b 0%, transparent 48%),
+      radial-gradient(ellipse at 12% 81%, #a66a4b 0%, transparent 49%),
+      radial-gradient(ellipse at 89% 95%, #f4dbb6 0%, transparent 53%),
+      linear-gradient(145deg, #e9d7bd 0%, #b98060 48%, #e9c69a 100%);
+    /* The existing warm gradients remain behind the image as a loading fallback. */
+    background-image:
+      linear-gradient(rgb(255 239 218 / 40%), rgb(255 239 218 / 40%)),
+      url('../assets/tea-liquid-background.webp'),
+      linear-gradient(145deg, #e9d7bd 0%, #b98060 48%, #e9c69a 100%);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  /* Solid fallback for browsers without backdrop-filter. */
+  .site-header, .tabs, .service-totals-grid > .metric,
+  .service-totals-grid > .metric.featured, .ui-card,
+  .server-board-item .ui-card, .support-role-card, .daily-roster,
+  .cocktail-catalog-details, .settlement-toolbar,
+  .workspace-disclosure, .settlement-workspace > .workspace-disclosure,
+  .settings-workspace {
+    background: var(--tea-panel);
+    border: 1px solid var(--tea-glass-edge);
+    border-radius: var(--tea-radius-card);
+    box-shadow: var(--tea-shadow);
+  }
+
+  @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+    .site-header, .tabs, .service-totals-grid > .metric,
+    .service-totals-grid > .metric.featured, .ui-card,
+    .server-board-item .ui-card, .support-role-card, .daily-roster,
+    .cocktail-catalog-details, .settlement-toolbar,
+    .workspace-disclosure, .settlement-workspace > .workspace-disclosure,
+    .settings-workspace {
+      background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass);
+      -webkit-backdrop-filter: blur(8px) saturate(135%);
+      backdrop-filter: blur(8px) saturate(135%);
+    }
+    .service-totals-grid > .metric { background: var(--tea-glass-card-sheen), var(--tea-glass-liquid), var(--tea-glass); }
+    .service-totals-grid > .metric.featured { background: var(--tea-glass-card-sheen), var(--tea-glass-liquid), var(--tea-glass-header); }
+
+  }
+
+  .site-header { position: relative; z-index: 30; padding: .65rem .8rem; }
+  .site-header .brand .eyebrow { color: var(--tea-gold); }
+  .site-header .brand h1 { letter-spacing: -.04em; }
+  .site-header .brand-logo-frame { border-radius: .7rem; }
+
+  .ui-card-header, .server-board-item .ui-card-header,
+  .settlement-server-card .ui-card-header, .daily-roster-heading,
+  .settings-section-heading {
+    background: transparent;
+    border-color: var(--tea-glass-edge);
+  }
+  .workspace-disclosure-toggle,
+  .settlement-workspace > .workspace-disclosure > .workspace-disclosure-toggle {
+    background: transparent;
+    color: var(--tea-ink);
+  }
+  .settlement-workspace > .workspace-disclosure[data-workspace-open="true"] > .workspace-disclosure-toggle {
+    background: var(--tea-glass-header);
+    color: var(--tea-ink);
+  }
+  .settlement-workspace > .workspace-disclosure[data-workspace-open="true"] > .workspace-disclosure-toggle small { color: var(--tea-muted); }
+  .settlement-workspace > .workspace-disclosure[data-workspace-open="true"] > .workspace-disclosure-toggle:focus-visible { outline-color: var(--tea-accent); }
+  .settlement-server-details[data-receipt-open="true"] { background: transparent; }
+  .settlement-server-card { border-color: var(--tea-glass-edge); }
+  .settlement-server-card .ui-card-header { background: transparent; }
+  .settlement-server-summary, .settlement-server-details .sum-emphasis,
+  .daily-total-section, .roster-section-heading {
+    background: var(--tea-glass-inset);
+  }
+  .settlement-server-summary strong { color: var(--tea-accent); }
+  .settlement-detail-report .ui-card {
+    background: transparent; box-shadow: none; border: 0;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .settlement-detail-report .daily-total-section { background: transparent; }
+
+  .report-section-title {
+    background: transparent; border-bottom: 1px solid var(--tea-outline);
+    border-radius: 0; color: var(--tea-accent); padding-inline: 0;
+  }
+  .ui-button { border-radius: var(--tea-radius-control); }
+  .tabs .ui-button:not(.selected) { background: transparent; border: 1px solid transparent; box-shadow: none; color: var(--tea-ink); }
+  .tabs .ui-button:not(.selected):not(:disabled):hover { background: var(--tea-glass-inset); }
+  .tabs .ui-button.selected:not(:disabled):hover { background: var(--tea-glass-selected); color: var(--tea-on-brand); }
+  .ui-button-outline, .support-role-tab:not(.is-selected) { box-shadow: var(--tea-glass-reflection); }
+  .ui-button-default, .tabs .ui-button.selected, .support-role-tab.is-selected {
+    background: var(--tea-glass-selected); color: var(--tea-on-brand);
+    box-shadow: var(--tea-glass-reflection);
+  }
+  .tabs { padding: .45rem; }
+  .tabs .ui-button { border-radius: var(--tea-radius-control); }
+  .server-board-item.is-active .ui-card { border-color: var(--tea-accent); box-shadow: var(--tea-shadow); }
+  .settlement-server-grid { gap: 1rem; }
+  .settlement-server-card .ui-card-header { gap: .8rem; }
+  .support-card-heading, .support-payout-footer, .staff-grid-heading { background: var(--tea-glass-inset); }
+  .support-role-tab:not(.is-selected) { background: var(--tea-glass-control); }
+  .settings-section-heading, .daily-roster-heading { box-shadow: none; }
+  .settlement-instruction, .support-workspace-heading, .app-footer, .server-report-bulk {
+    background: var(--tea-panel); background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass);
+    border-radius: 1rem; padding: .65rem .8rem; box-shadow: var(--tea-shadow);
+  }
+  .tipout-home { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass); border-radius: var(--tea-radius-section); box-shadow: var(--tea-shadow); }
+  .tipout-home-actions .ui-button-ghost { background: var(--tea-glass-control); color: var(--tea-ink); }
+  .settlement-instruction, .server-board-heading p, .app-footer { color: var(--tea-ink); }
+  .settlement-status { color: var(--tea-success); }
+  .settlement-workspace > .workspace-disclosure > .workspace-disclosure-toggle { min-height: 3.5rem; }
+  .ui-button-default, .tabs .ui-button.selected { border: 1px solid var(--tea-metric-outline); }
+  .ui-button-outline, .field :is(input, select), .header-date-field input,
+  .service-actions > summary, .tipout-home-actions .ui-button-outline {
+    background: var(--tea-glass-control);
+    color: var(--tea-ink);
+    border-color: var(--tea-input-outline);
+  }
+  .field :is(input, select), .header-date-field input, .service-actions > summary { border-radius: var(--tea-radius-control); }
+  .ui-button-outline { background: var(--tea-glass-sheen), var(--tea-glass-control); }
+  .field select option { background: var(--tea-panel); color: var(--tea-ink); }
+  .service-actions-menu, .confirmation-toast { background: var(--tea-panel); }
+  .site-header, .daily-roster, .settings-workspace, .cocktail-catalog-details,
+  .settlement-workspace > .workspace-disclosure { border-radius: var(--tea-radius-section); }
+  .support-role-tab { border-radius: var(--tea-radius-control); }
+  .roster-section, .settings-section { border-radius: var(--tea-radius-card); }
+  .roster-section-heading { border-radius: var(--tea-radius-control); }
+  /* Keep inset sections lighter than the outer glass, not another opaque card. */
+  .roster-section, .settings-section {
+    background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-inset);
+  }
+  @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+    .ui-card, .server-board-item .ui-card, .support-role-card, .daily-roster, .cocktail-catalog-details {
+      -webkit-backdrop-filter: blur(7px) saturate(140%);
+      backdrop-filter: blur(7px) saturate(140%);
+    }
+  }
+  .settings-workspace { padding: 1rem; }
+  .app-shell > main { gap: 1rem; }
+  .tipout-home { min-height: 65vh; }
+  .tipout-home-actions { gap: .65rem; }
+  .tipout-home .eyebrow { color: var(--tea-gold); }
+  .notice { color: #684200; background: #fff3d7; }
+  .ui-button-danger { background: var(--tea-red); color: var(--tea-on-brand); }
+  .app-footer { color: var(--tea-ink); }
+
+  /* Specular reflections follow the actual corner radius, not a rectangular overlay.
+     Mask only the fine rim; never obscure text, trap taps, or affect layout. */
+  :is(.site-header, .service-totals-grid > .metric, .ui-card, .support-role-card,
+    .daily-roster, .cocktail-catalog-details, .settlement-toolbar, .workspace-disclosure,
+    .settings-workspace, .tipout-home, .ui-button-default, .ui-button-outline, .support-role-tab, .tabs .ui-button, .settlement-checkouts > .workspace-disclosure-toggle,
+    .server-report-group, .settlement-details-group) { position: relative; }
+  .tabs { position: relative; }
+  @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+    :is(.site-header, .tabs, .service-totals-grid > .metric, .ui-card, .support-role-card,
+      .daily-roster, .cocktail-catalog-details, .settlement-toolbar, .workspace-disclosure,
+      .settings-workspace, .tipout-home, .ui-button-default, .ui-button-outline, .support-role-tab, .tabs .ui-button, .settlement-checkouts > .workspace-disclosure-toggle,
+      .server-report-group, .settlement-details-group)::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: var(--tea-glass-rim-width);
+      background: var(--tea-glass-rim);
+      opacity: .8;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .settlement-checkouts::after, .settlement-detail-report .ui-card::after { display: none; }
+    :is(.ui-button, .support-role-tab)::after { opacity: .85; }
+    :is(.ui-button, .support-role-tab):disabled::after { opacity: .35; }
+    .tabs .ui-button:not(.selected)::after { display: none; }
+  }
+  @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+    :is(.settlement-instruction, .support-workspace-heading, .app-footer, .server-report-bulk, .tipout-home) {
+      -webkit-backdrop-filter: blur(16px) saturate(185%);
+      backdrop-filter: blur(16px) saturate(185%);
+    }
+  }
+  @media (prefers-contrast: more) {
+    :root, .dark { --tea-glass: rgb(255 241 222 / 94%); --tea-glass-header: rgb(250 219 184 / 96%); --tea-glass-liquid: none; --tea-glass-inset: rgb(255 247 232 / 96%); --tea-glass-oxblood: rgb(55 14 23 / 95%); --tea-glass-outer-gloss: none; }
+    body::before { background: var(--tea-canvas); }
+  }
+  @media (max-width: 640px) {
+    .site-header { padding: .6rem; gap: .4rem; }
+    .site-header .header-actions { gap: .35rem; }
+    .tabs { position: fixed; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+      bottom: calc(4px + env(safe-area-inset-bottom)); border-radius: var(--tea-radius-nav);
+      padding: 6px; gap: 2px; }
+    .tabs .ui-button { min-height: 64px; padding: 7px 1px; gap: 4px; font-size: .78rem; line-height: 1.15; font-weight: 700; }
+    .tabs .ui-button svg { width: 24px; height: 24px; flex: 0 0 auto; }
+    .tabs .ui-button:focus-visible { outline-offset: -3px; }
+    /* iOS pans the visual viewport when a keyboard opens. Keep the dock out of the entry area. */
+    .tabs[data-keyboard-open="true"] { visibility: hidden; pointer-events: none; }
+    .app-shell { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+    html { scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+    .service-totals-grid > .metric, .service-totals-grid > .metric.featured { padding: .7rem .65rem; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-button, .server-board-item .ui-card, .server-chevron { transition: none; }
+}
+@media print {
+  :root, .dark {
+    --tea-panel: #ffffff;
+    --tea-canvas: #ffffff;
+    --tea-ink: #111111;
+    --tea-muted: #444444;
+    --tea-accent: #333333;
+    --tea-accent-soft: #f4f4f4;
+    --tea-outline: #bbbbbb;
+    --tea-shadow: none;
+    color-scheme: light;
+  }
+  body::before { display: none !important; }
+}
+
+@media screen {
+  .workspace-disclosure-header,
+  .workspace-disclosure > .workspace-disclosure-toggle,
+  .settlement-workspace > .workspace-disclosure[data-workspace-open="true"] > .workspace-disclosure-toggle {
+    background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-header);
+    color: var(--tea-ink);
+    border-radius: var(--tea-radius-control);
+  }
+  .workspace-disclosure-header > .workspace-disclosure-toggle { background: transparent; }
+  .workspace-disclosure-toggle.disclosure-compact { background: var(--tea-glass-control); color: var(--tea-ink); }
+  .workspace-disclosure-toggle:focus-visible { outline-color: var(--tea-accent); }
+}
+
+@media screen {
+  :is(.server-report-group, .settlement-details-group, .daily-roster) {
+    background: var(--tea-glass-outer-gloss), var(--tea-glass-oxblood);
+    border-color: var(--tea-glass-edge);
+    box-shadow: var(--tea-shadow);
+    border-radius: var(--tea-radius-section);
+  }
+  .server-report-group .server-board-item .ui-card,
+  .settlement-details-group .settlement-server-card {
+    background: var(--tea-glass-card-sheen), var(--tea-glass-liquid), var(--tea-glass-inset); border: 1px solid var(--tea-glass-edge);
+    border-radius: var(--tea-radius-control); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--tea-glass-reflection);
+  }
+  .server-report-group .server-board-item.is-active .ui-card { border-color: var(--tea-accent); }
+  .settlement-details-group > .workspace-disclosure {
+    background: transparent; border-color: var(--tea-glass-edge);
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-body { border-color: var(--tea-glass-edge); }
+  .settlement-details-group > .workspace-disclosure:not(.settlement-checkouts) > .workspace-disclosure-body {
+    background: var(--tea-glass-inset);
+  }
+  .settlement-details-group > .workspace-disclosure::after { display: none; }
+  :is(.server-report-group .server-board-item .ui-card, .settlement-details-group .settlement-server-card)::after {
+    --tea-glass-rim-width: 1px; opacity: .78;
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle,
+  .settlement-details-group .workspace-disclosure-header {
+    background: var(--tea-glass-sheen), var(--tea-glass-inset);
+    box-shadow: var(--tea-glass-reflection);
+  }
+  .daily-roster .roster-section {
+    background: var(--tea-glass-card-sheen), var(--tea-glass-liquid), var(--tea-glass-inset);
+    border-color: var(--tea-glass-edge); box-shadow: var(--tea-glass-reflection);
+  }
+  .daily-roster .roster-section-heading { background: transparent; }
+  .daily-roster .roster-section-heading > .workspace-disclosure-toggle { background: transparent; }
+  .daily-roster .daily-roster-heading { background: transparent; border-color: var(--tea-glass-edge); }
+  .daily-roster .daily-roster-title,
+  .daily-roster .daily-roster-title .workspace-disclosure-icon,
+  .daily-roster .daily-roster-title .workspace-disclosure-copy small,
+  .daily-roster .roster-summary,
+  .daily-roster .roster-summary strong,
+  .server-report-group .server-board-heading h2,
+  .server-report-group .server-board-heading p,
+  .settlement-details-group .settlement-section-controls h2 { color: var(--tea-glass-outer-ink); }
+  .daily-roster .multi-select-trigger {
+    background: var(--tea-glass-sheen), var(--tea-glass-inset);
+    border-color: var(--tea-glass-edge); box-shadow: var(--tea-glass-reflection);
+  }
+  .settlement-details-group .settlement-checkouts .settlement-payout-total { background: var(--tea-glass-inset); border-radius: var(--tea-radius-control); padding: .55rem; }
+  @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+    :is(.server-report-group, .settlement-details-group, .daily-roster) { -webkit-backdrop-filter: blur(9px) saturate(140%); backdrop-filter: blur(9px) saturate(140%); }
+  }
+}
+
+/* Stable asymmetrical specular patterns on repeated surfaces, not animated or random.
+ * Choose placement on each grid item so expanding a card does not change the reflection. */
+@media screen {
+  :is(.service-totals-grid > .metric, .server-board-item, .settlement-server-grid > *, .daily-roster-body > .roster-section):nth-child(4n+2) {
+    --tea-glass-card-sheen: var(--tea-glass-sheen-b);
+    --tea-glass-rim-angle: 113deg;
+  }
+  :is(.service-totals-grid > .metric, .server-board-item, .settlement-server-grid > *, .daily-roster-body > .roster-section):nth-child(4n+3) {
+    --tea-glass-card-sheen: var(--tea-glass-sheen-c);
+    --tea-glass-rim-angle: 227deg;
+  }
+  :is(.service-totals-grid > .metric, .server-board-item, .settlement-server-grid > *, .daily-roster-body > .roster-section):nth-child(4n+4) {
+    --tea-glass-card-sheen: var(--tea-glass-sheen-d);
+    --tea-glass-rim-angle: 302deg;
+  }
+  @media (prefers-contrast: more) {
+    :is(.service-totals-grid > .metric, .server-board-item, .settlement-server-grid > *, .daily-roster-body > .roster-section) {
+      --tea-glass-card-sheen: none;
+    }
+  }
+}
+
+/* Persistent navigation and cocktail catalog are distinct dark-glass chrome.
+ * No extra inactive tab boxes or extra overlay layers. Keep cocktail editor light. */
+@media screen {
+  :is(.tabs, .cocktail-catalog-details) {
+    background: var(--tea-glass-chrome-gloss), var(--tea-glass-chrome);
+    border-color: var(--tea-glass-edge); box-shadow: var(--tea-glass-chrome-rim);
+    color: var(--tea-glass-outer-ink);
+  }
+  .tabs .ui-button:not(.selected) { color: var(--tea-glass-outer-ink); }
+  .tabs .ui-button:not(.selected):not(:disabled):hover { background: rgb(255 248 238 / 12%); color: var(--tea-glass-outer-ink); }
+  .tabs .ui-button.selected { border-color: #e2ba83; box-shadow: inset 0 1px 2px rgb(255 235 204 / 70%), 0 2px 8px rgb(30 4 12 / 35%); }
+  .tabs .ui-button:focus-visible, .cocktail-catalog-details .workspace-disclosure-toggle:focus-visible { outline-color: var(--tea-glass-outer-ink); }
+  .cocktail-catalog-details > .workspace-disclosure-header {
+    background: transparent; min-height: 64px; padding-inline-end: .6rem;
+  }
+  .cocktail-catalog-details > .workspace-disclosure-header > .workspace-disclosure-toggle {
+    background: transparent; color: var(--tea-glass-outer-ink); min-height: 64px;
+  }
+  .cocktail-catalog-details .workspace-disclosure-toggle :is(small, .workspace-disclosure-icon, .workspace-chevron) { color: var(--tea-glass-outer-ink); }
+  .cocktail-catalog-details > .workspace-disclosure-body[data-workspace-open="true"] {
+    margin: 0 .5rem .5rem; padding: .65rem .75rem; border: 1px solid var(--tea-glass-edge);
+    border-radius: var(--tea-radius-control); background: var(--tea-glass-sheen), var(--tea-glass-inset); color: var(--tea-ink);
+  }
+  @media (prefers-contrast: more) {
+    :is(.tabs, .cocktail-catalog-details) { background: #370e17; }
+  }
+  @media (max-width: 350px) {
+    .tabs .ui-button { font-size: .72rem; }
+  }
+}
+
+/* Settlement-specific glass: dark disclosure chrome, legible champagne report sections. */
+@media screen {
+  .settlement-details-group > .workspace-disclosure {
+    border: 1px solid var(--tea-glass-edge);
+    border-radius: var(--tea-radius-card);
+    box-shadow: var(--tea-glass-reflection);
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle,
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header {
+    background: var(--tea-glass-chrome-gloss), var(--tea-glass-chrome);
+    color: var(--tea-glass-outer-ink);
+    border-radius: 0;
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header > .workspace-disclosure-toggle {
+    background: transparent;
+    color: var(--tea-glass-outer-ink);
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle :is(small, .workspace-chevron),
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header > .workspace-disclosure-toggle :is(small, .workspace-chevron) {
+    color: var(--tea-glass-outer-ink);
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle:focus-visible,
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header > .workspace-disclosure-toggle:focus-visible {
+    outline-color: var(--tea-glass-outer-ink);
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header > .bulk-disclosure-actions {
+    background: var(--tea-glass-control);
+  }
+  .settlement-workspace .settlement-detail-report .daily-total-section {
+    background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-control);
+    border-color: var(--tea-glass-edge);
+    box-shadow: var(--tea-glass-reflection);
+  }
+  .settlement-detail-report .daily-total-emphasis {
+    color: var(--tea-accent);
+  }
+}
+
+/* Shared hierarchy: Level 1 dark liquid shells; Level 2 champagne reading surfaces;
+   Level 3 clear champagne controls. Keep decoration in the optical rim. */
+@media screen {
+  :root, .dark {
+    --tea-liquid-shell: linear-gradient(158deg, rgb(255 233 205 / 17%) 0%, transparent 43%, rgb(112 38 23 / 17%) 76%, rgb(245 167 88 / 15%) 100%), var(--tea-glass-outer-gloss), var(--tea-glass-oxblood);
+    --tea-liquid-heading: var(--tea-glass-chrome-gloss), var(--tea-glass-chrome);
+    --tea-liquid-champagne: linear-gradient(150deg, rgb(255 255 255 / 18%), transparent 45%, rgb(224 150 72 / 8%)), var(--tea-glass-inset);
+    --tea-liquid-input: linear-gradient(166deg, rgb(255 255 255 / 47%) 0%, transparent 43%, rgb(238 162 78 / 13%) 100%), var(--tea-glass-control);
+    --tea-liquid-edge: var(--tea-glass-reflection), 0 2px 5px rgb(67 26 15 / 15%), 0 7px 14px rgb(67 26 15 / 10%);
+  }
+  :is(.server-report-group, .settlement-details-group, .daily-roster) {
+    background: var(--tea-liquid-shell);
+  }
+  :is(.support-workspace-heading, .support-card-heading, .settings-section-heading, .history-workspace > .ui-card-header,
+      .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle,
+      .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header) {
+    background: var(--tea-liquid-heading);
+    color: var(--tea-glass-outer-ink);
+    border: 1px solid var(--tea-glass-edge);
+    border-radius: var(--tea-radius-control);
+    box-shadow: var(--tea-liquid-edge);
+  }
+  :is(.support-card-heading, .settings-section-heading, .history-workspace > .ui-card-header)
+    :is(h2, h3, p, .support-sales-base, .support-sales-base span, .support-sales-base strong) {
+    color: var(--tea-glass-outer-ink);
+  }
+  .history-workspace > .ui-card-header { margin: .65rem .65rem 0; }
+  .settings-section-heading { padding: .65rem .75rem; }
+  .runner-pool-card > .support-title {
+    padding: .75rem; background: var(--tea-liquid-heading);
+    border: 1px solid var(--tea-glass-edge); border-radius: var(--tea-radius-control);
+    color: var(--tea-glass-outer-ink); box-shadow: var(--tea-liquid-edge);
+  }
+  :is(.support-role-card, .settings-workspace, .history-workspace, .settlement-toolbar) {
+    background: var(--tea-glass-sheen), var(--tea-liquid-champagne);
+    box-shadow: var(--tea-shadow);
+  }
+  :is(.server-report-group .server-board-item .ui-card, .settlement-details-group .settlement-server-card,
+      .daily-roster .roster-section, .settings-section, .daily-total-section,
+      .settlement-workspace .settlement-detail-report .daily-total-section) {
+    background: var(--tea-glass-card-sheen), var(--tea-liquid-champagne);
+    box-shadow: var(--tea-liquid-edge);
+  }
+  :is(.settlement-receipt-group, .settlement-payout-person, .history-row, .staff-row,
+      .support-payout-footer, .server-card-glance, .server-board-empty) {
+    background: var(--tea-liquid-champagne);
+    border-color: var(--tea-glass-edge);
+    border-radius: var(--tea-radius-control);
+  }
+  .history-row { padding: .65rem; margin-bottom: .45rem; }
+  :is(.field :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+      .header-date-field input, .multi-select-trigger, .server-name-trigger, .ui-button-outline) {
+    background: var(--tea-liquid-input);
+    color: var(--tea-ink);
+    box-shadow: var(--tea-liquid-edge);
+    border-color: var(--tea-input-outline);
+  }
+  .field input::placeholder, .field textarea::placeholder { color: var(--tea-muted); opacity: .85; }
+  .settlement-save-footer > .ui-button:not(:disabled) {
+    background: var(--tea-glass-sheen), var(--tea-liquid-input);
+    color: var(--tea-accent);
+    box-shadow: var(--tea-liquid-edge), 0 3px 12px rgb(95 46 20 / 18%);
+  }
+  .settlement-save-footer > .ui-button:not(:disabled):hover { background: var(--tea-glass-header); }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle .workspace-disclosure-icon,
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header .workspace-disclosure-icon {
+    color: var(--tea-glass-outer-ink);
+  }
+  .theme-section-icon { width: 1.1em; height: 1.1em; vertical-align: -.14em; margin-inline-end: .4em; flex: none; }
+  @media (prefers-contrast: more) {
+    :root, .dark {
+      --tea-liquid-shell: #481c20;
+      --tea-liquid-heading: #481c20;
+      --tea-liquid-champagne: #fff4e4;
+      --tea-liquid-input: #fff8ef;
+      --tea-liquid-edge: none;
+    }
+  }
+}
+
+/* Standalone actions are centered; inline edit/delete and directional navigation stay in context. */
+@media screen {
+  .settlement-toolbar.settlement-save-footer { justify-items: center; text-align: center; }
+  .settlement-save-footer > .settlement-status { justify-self: center; text-align: left; max-width: 100%; }
+  .settlement-save-footer > .save-celebration { width: 100%; text-align: left; }
+  .settlement-save-footer > .ui-button { justify-self: center; margin-inline: auto; }
+  .app-footer { justify-content: center; margin-top: .75rem; padding: .25rem .65rem; }
+  .back-to-top-actions { padding: .15rem 0; }
+  .back-to-top-actions > .ui-button { min-height: 44px; }
+  .server-board-empty { justify-items: center; text-align: center; }
+  .support-role-card > .employee-add-control { display: grid; justify-items: stretch; }
+  :is(.support-role-card > .employee-add-control, .cocktail-catalog, .misc-tipout-grid,
+      .inline-employee-picker, .inline-employee-new) > .ui-button {
+    justify-self: center; width: fit-content; max-width: 100%; min-height: 44px;
+  }
+  .settings-outlet-reset { justify-content: center; }
+  .server-card-collapse.workspace-disclosure-toggle { justify-content: center; margin-inline: auto; }
+  .server-card-collapse.workspace-disclosure-toggle > .workspace-disclosure-copy { text-align: center; }
+}
+
+@media screen {
+  .support-workspace-heading { color: var(--tea-glass-outer-ink); }
+  .theme-section-icon { display: inline-block; }
+}
+
+/* Unified optical depth: keep reflections at the perimeter and reading areas calm. */
+@media screen {
+  :root, .dark {
+    --tea-glass-sheen: linear-gradient(151deg, rgb(255 255 255 / 23%), transparent 39%, rgb(255 221 178 / 8%));
+    --tea-glass-sheen-b: var(--tea-glass-sheen);
+    --tea-glass-sheen-c: var(--tea-glass-sheen);
+    --tea-glass-sheen-d: var(--tea-glass-sheen);
+    --tea-glass-chrome-gloss: linear-gradient(158deg, rgb(255 237 213 / 20%) 0%, transparent 45%, rgb(232 140 67 / 14%) 100%);
+  }
+  :is(.server-report-group, .settlement-details-group, .daily-roster, .tabs, .cocktail-catalog-details) {
+    box-shadow: var(--tea-glass-chrome-rim);
+  }
+  :is(.server-report-group .server-board-item .ui-card, .settlement-details-group .settlement-server-card,
+    .daily-roster .roster-section, .settings-section, .daily-total-section) {
+    box-shadow: var(--tea-liquid-edge);
+  }
+  :is(.server-report-group .server-board-item .ui-card, .settlement-details-group .settlement-server-card)::after {
+    --tea-glass-rim-width: 2px;
+    opacity: .9;
+  }
+  :is(.field :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+    .header-date-field input, .multi-select-trigger, .server-name-trigger, .ui-button-outline,
+    .bulk-disclosure-actions, .server-card-glance) {
+    background: var(--tea-liquid-input);
+    box-shadow: var(--tea-liquid-edge);
+  }
+  .server-card-glance {
+    padding: .75rem;
+    gap: .55rem;
+    border: 1px solid var(--tea-glass-edge);
+    min-width: 0;
+  }
+  .server-card-glance > div { gap: .18rem; }
+  .tabs .ui-button.selected, .ui-button-default, .support-role-tab.is-selected {
+    box-shadow: var(--tea-glass-chrome-rim);
+  }
+  .field :is(input, select, textarea):focus-visible {
+    box-shadow: var(--tea-liquid-edge), 0 0 0 3px rgb(112 42 43 / 28%);
+  }
+  @media (prefers-contrast: more) {
+    :root, .dark {
+      --tea-glass-sheen: none;
+      --tea-glass-chrome-gloss: none;
+      --tea-glass-chrome-rim: none;
+      --tea-glass-reflection: none;
+      --tea-liquid-edge: none;
+    }
+  }
+}

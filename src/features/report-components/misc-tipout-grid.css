@@ -1,0 +1,17 @@
+.misc-tipout-grid { display:grid; gap:.4rem; min-width:0; }
+.misc-tipout-row { display:grid; gap:.4rem; padding:.45rem 0; border-bottom:1px solid var(--tea-outline); }
+.misc-tipout-identity { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:.3rem; align-items:end; }
+.misc-tipout-values { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr)); gap:.4rem; align-items:start; }
+.misc-tipout-total { display:grid; gap:.15rem; text-align:right; align-self:center; }
+.misc-tipout-total strong { font-size:1.1rem; color:var(--tea-accent); }
+.misc-tipout-total small { color:var(--tea-muted); font-size:.75rem; }
+
+.misc-tipout-description { min-width:0; }
+.misc-tipout-description input { width:100%; min-width:0; font-size:16px; }
+
+.misc-suggestions { display:flex; flex-wrap:wrap; gap:.3rem; min-width:0; }
+.misc-suggestions .ui-button,.misc-match-note .ui-button { white-space:normal; overflow-wrap:anywhere; text-align:left; height:auto; min-height:2.75rem; }
+.misc-match-note { display:grid; gap:.3rem; padding:.45rem; border:1px solid var(--tea-outline); border-radius:.5rem; font-size:.8rem; color:var(--tea-ink); }
+.misc-match-note small { color:var(--tea-muted); }
+
+.misc-match-note .checkbox-field label { min-height:2.75rem; display:flex; align-items:center; gap:.5rem; font-weight:750; }

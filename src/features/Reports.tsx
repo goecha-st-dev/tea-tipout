@@ -1,25 +1,40 @@
-import { useState } from 'react';
-import { ChevronDown, Plus } from 'lucide-react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
+import { Martini, Pencil, ReceiptText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { newId, newServer } from '@/lib/defaults';
+import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
+import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
+import { toggleDisclosure } from '@/lib/disclosure-state';
+import { LocationErrors, useValidationJump } from '@/components/ui/validation';
+import { confirmAction } from '@/lib/confirmation';
+import { toast } from 'sonner';
+import { clearServerReport } from '@/lib/service-updates';
+import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
+import { addAndFocus, entryId } from '@/components/ui/entry-focus';
+import { newId } from '@/lib/defaults';
+import { EmployeeAddControl } from './InlineEmployeePicker';
+import { ServerNamePicker } from './ServerNamePicker';
+import { reportFieldId } from '@/lib/validation-targets';
+import { roleAbsent } from '@/lib/attendance';
 import { activeSupportRate } from '@/lib/support-rates';
 import { CocktailCatalog, ServerReportCard } from './report-components';
+import { CocktailCatalogSummary } from './report-components/CocktailCatalog';
+import { EmployeesWorkedToday } from './report-components/EmployeesWorkedToday';
 import './report-components/report-components.css';
 
 interface ReportsProps {
   state: ServiceState;
-  onChange: (value: ServiceState) => void;
+  onChange: Dispatch<SetStateAction<ServiceState>>;
+  validationRequest?: ValidationLocation | null;
 }
 
-export const Reports = ({ state, onChange }: ReportsProps) => {
-  // At phone sizes, one editor opens across the grid, while the remaining
-  // servers stay visible as compact cards. All editors remain visible on desktop.
-  const [selectedServerId, setSelectedServerId] = useState<string | null>();
-  const activeServerId = selectedServerId === null
-    ? null
-    : state.servers.some(server => server.id === selectedServerId)
-      ? selectedServerId
-      : state.servers[0]?.id ?? null;
+export const Reports = ({ state, onChange, validationRequest }: ReportsProps) => {
+  const [catalogMode, setCatalogMode] = useState<'closed' | 'view' | 'edit'>('closed');
+  const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set());
+  useValidationJump(validationRequest,'reports',location => {
+    if (location.serverId) setExpandedServerIds(current => new Set([...current,location.serverId!]));
+    if (location.catalog) setCatalogMode('edit');
+  });
+  const serverIds = state.servers.map(server => server.id);
 
   const editCocktail = (id: string, values: Partial<Pick<DrinkPreset, 'name' | 'price'>>) => {
     onChange({
@@ -28,13 +43,13 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
     });
   };
 
-  const removeCocktail = (drink: DrinkPreset) => {
+  const removeCocktail = async (drink: DrinkPreset) => {
     const hasEntries = state.servers.some(server =>
       (server.excludedQuantities[drink.id] ?? '').trim() !== '' ||
       (server.excludedSales[drink.id] ?? '').trim() !== ''
     );
 
-    if (hasEntries && !window.confirm(
+    if (hasEntries && !await confirmAction(
       `Remove ${drink.name} and its saved exclusions from all server calculations?`
     )) return;
 
@@ -66,101 +81,104 @@ export const Reports = ({ state, onChange }: ReportsProps) => {
     });
   };
 
-  const removeServer = (serverId: string) => {
+  const removeServer = async (serverId: string) => {
+    if (!await confirmAction('Remove this server and their current report? You can undo this change.', { title: 'Remove server?', confirmLabel: 'Remove server' })) return;
     const remaining = state.servers.filter(server => server.id !== serverId);
-    if (activeServerId === serverId) {
-      setSelectedServerId(remaining[0]?.id ?? null);
-    }
+    setExpandedServerIds(current => new Set([...current].filter(id => id !== serverId)));
     onChange({ ...state, servers: remaining });
   };
 
   const selectServer = (serverId: string) => {
-    setSelectedServerId(serverId === activeServerId ? null : serverId);
+    setExpandedServerIds(current => toggleDisclosure(current, serverId));
   };
 
-  const advanceServer = (serverId: string) => {
-    setSelectedServerId(serverId);
-    window.requestAnimationFrame(() => {
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.getElementById(`server-report-${serverId}`)?.scrollIntoView({
-        behavior: reducedMotion ? 'instant' : 'smooth',
-        block: 'start',
-      });
-    });
-  };
-
-  const addServer = () => {
-    const server = newServer();
-    setSelectedServerId(server.id);
-    onChange({ ...state, servers: [...state.servers, server] });
-  };
 
   return (
     <div className="space-y-4">
-      <details className="cocktail-catalog-details">
-        <summary>
-          <span>
-            <strong>Shared cocktail prices</strong>
-            <small>{state.drinks.length} drinks. Open to manage names and unit prices.</small>
-          </span>
-          <ChevronDown size={18} aria-hidden="true" />
-        </summary>
-        <CocktailCatalog
-          drinks={state.drinks}
-          onEdit={editCocktail}
-          onRemove={removeCocktail}
-          onAdd={() => onChange({
-            ...state,
-            drinks: [...state.drinks, { id: newId(), name: '', price: '' }],
-          })}
-        />
-      </details>
+      <EmployeesWorkedToday state={state} onChange={onChange} />
+      {state.servers.length > 0 && (
+        <WorkspaceDisclosure id="cocktail-catalog" className="cocktail-catalog-details"
+          title="Excluded cocktails" icon={Martini}
+          description={`Shared drink list · ${state.drinks.length} ${state.drinks.length === 1 ? 'drink' : 'drinks'}`}
+          open={catalogMode !== 'closed'}
+          onToggle={() => setCatalogMode(current => current === 'closed' ? 'view' : 'closed')}
+          action={<Button variant="outline" size="sm" aria-label={catalogMode === 'edit' ? 'Done editing excluded cocktails' : 'Edit excluded cocktails'}
+            onClick={() => setCatalogMode(current => current === 'edit' ? 'view' : 'edit')}>
+            <Pencil size={15} aria-hidden="true" /> {catalogMode === 'edit' ? 'Done' : 'Edit'}
+          </Button>}>
+          {catalogMode !== 'edit' ? <CocktailCatalogSummary drinks={state.drinks} /> : (
+          <CocktailCatalog
+            drinks={state.drinks}
+            onEdit={editCocktail}
+            onRemove={removeCocktail}
+            onAdd={() => {
+              const drink = { id: newId(), name: '', price: '' };
+              addAndFocus(() => onChange(current => ({ ...current, drinks: [...current.drinks, drink] })), entryId('cocktail', drink.id));
+            }}
+          />)}
+        </WorkspaceDisclosure>
+      )}
 
-      <section aria-label="Server reports">
+      <section id="server-report-list" className="server-report-group" tabIndex={-1} aria-label="Server reports">
+        <LocationErrors id="server-report-list" />
         <div className="server-board-heading">
           <div>
-            <h2>Server reports</h2>
-            <p>Cards follow tipout order. Select a server to edit its report.</p>
+            <h2><ReceiptText className="theme-section-icon" aria-hidden="true" />Server reports</h2>
+            <p>{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</p>
           </div>
-          <span className="server-board-count">{state.servers.length} servers</span>
+          {state.servers.length > 0 && <div className="server-board-controls">
+            <EmployeeAddControl state={state} role="server" onChange={onChange} />
+            <BulkDisclosureActions label="Server reports" ids={serverIds} expanded={expandedServerIds}
+              onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
+              onCloseAll={() => setExpandedServerIds(new Set())} />
+          </div>}
         </div>
-        <div className="server-board">
+        {state.servers.length === 0 && (
+          <div className="server-board-empty">
+            <p>No server reports yet.</p>
+            <EmployeeAddControl state={state} role="server" onChange={onChange} />
+          </div>
+        )}
+        <WorkspaceGrid columns="three" className="server-board">
           {state.servers.map((server, index) => (
-            <div
+            <WorkspaceGridItem
               key={server.id}
               id={`server-report-${server.id}`}
-              className={server.id === activeServerId ? 'server-board-item is-active' : 'server-board-item'}
+              expanded={expandedServerIds.has(server.id)}
+              className={expandedServerIds.has(server.id) ? 'server-board-item is-active' : 'server-board-item'}
             >
               <ServerReportCard
                 server={server}
                 index={index}
+                nameField={<ServerNamePicker id={reportFieldId(server.id, 'name')} state={state} serverId={server.id} index={index} onChange={onChange} compact />}
                 drinks={state.drinks}
-                canRemove={state.servers.length > 1}
-                expanded={server.id === activeServerId}
+                expanded={expandedServerIds.has(server.id)}
                 onToggle={() => selectServer(server.id)}
-                onNext={state.servers[index + 1]
-                  ? () => advanceServer(state.servers[index + 1]!.id)
-                  : undefined}
                 splitByHours={state.serverSplit === 'hours'}
+                runnerAbsent={roleAbsent(state, 'runner')}
+                bartenderAbsent={roleAbsent(state, 'bartender')}
                 runnerRate={activeSupportRate(state, 'runner')}
+                includeCaviar
                 bartenderRate={activeSupportRate(state, 'bartender')}
                 onRemove={() => removeServer(server.id)}
+                onClearReport={async () => {
+                  if (!await confirmAction('All report entries, hours and cocktail exclusions will be cleared. The employee stays on today’s roster.', { title: `Clear ${server.name.trim() || 'this server'}'s report?`, confirmLabel: 'Clear report' })) return;
+                  onChange(current => clearServerReport(current, server.id));
+                  toast.info('Server report cleared', { description: 'Use Undo if needed.' });
+                }}
                 onFieldChange={(field, value) => editServer(server.id, { [field]: value })}
-                onClearSavedExclusions={() => {
-                  if (window.confirm('Clear all previously saved dollar exclusions for this server? Cocktail quantities and prices will not change.')) {
+                onClearSavedExclusions={async () => {
+                  if (await confirmAction('Clear all previously saved dollar exclusions for this server? Cocktail quantities and prices will not change.')) {
                     editServer(server.id, { excludedSales: {} });
                   }
                 }}
                 onExcludedChange={(drinkId, value, field) => editExcluded(server.id, drinkId, value, field)}
               />
-            </div>
+            </WorkspaceGridItem>
           ))}
-        </div>
+        </WorkspaceGrid>
       </section>
 
-      <Button variant="outline" className="server-add-button" onClick={addServer}>
-        <Plus size={16} aria-hidden="true" /> Add server
-      </Button>
     </div>
   );
 };
