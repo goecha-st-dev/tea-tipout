@@ -1,5 +1,6 @@
-/* Canyon glass: a bundled original sandstone illustration is a fixed, screen-only backdrop.
- * Use one shared glass treatment; dense inputs and menus remain more opaque. */
+/* Canyon glass: actual sandstone photography behind distinct oxblood and champagne glass layers.
+ * Photo: Guallendra, USA Page Upper Antelope Canyon.jpg (CC0 1.0), Wikimedia Commons.
+ * Dense inputs and menus remain more opaque. */
 @media screen {
   :root, .dark {
     color-scheme: light;
@@ -21,13 +22,16 @@
     --tea-radius-control: 13px;
     --tea-radius-nav: 19px;
     --tea-glass-rim-width: 2px;
-    --tea-glass: rgb(255 242 225 / 70%);
+    --tea-glass: rgb(255 242 225 / 63%);
+    --tea-glass-oxblood: rgb(55 14 23 / 64%);
+    --tea-glass-outer-ink: #fff8ee;
+    --tea-glass-outer-gloss: radial-gradient(ellipse 80% 24% at 16% -16%, rgb(255 214 176 / 38%), transparent 73%), radial-gradient(ellipse 48% 58% at 103% 113%, rgb(218 124 72 / 22%), transparent 74%);
     --tea-glass-sheen: linear-gradient(145deg, rgb(255 255 255 / 42%), transparent 33%, rgb(255 221 178 / 12%)), radial-gradient(ellipse 76% 54% at -8% -20%, transparent 57%, rgb(255 255 255 / 88%) 64%, rgb(255 248 226 / 48%) 68%, transparent 77%), radial-gradient(ellipse 58% 72% at 108% 117%, transparent 55%, rgb(255 255 255 / 67%) 66%, rgb(255 230 182 / 44%) 71%, transparent 79%);
-    --tea-glass-liquid: radial-gradient(ellipse at 12% 0%, rgb(255 251 229 / 56%), transparent 46%), radial-gradient(ellipse at 96% 84%, rgb(171 90 30 / 12%), transparent 60%), linear-gradient(168deg, transparent 22%, rgb(192 119 45 / 8%) 64%, rgb(107 32 30 / 13%));
+    --tea-glass-liquid: radial-gradient(ellipse at 12% 0%, rgb(255 251 229 / 32%), transparent 46%), radial-gradient(ellipse at 96% 84%, rgb(171 90 30 / 7%), transparent 60%), linear-gradient(168deg, transparent 22%, rgb(192 119 45 / 4%) 64%, rgb(107 32 30 / 6%));
     --tea-glass-reflection: inset 0 2px 3px rgb(255 255 255 / 88%), inset 2px 0 5px rgb(255 247 226 / 65%), inset -2px -3px 5px rgb(255 240 199 / 48%), inset 0 -6px 10px rgb(91 37 17 / 13%);
-    --tea-glass-header: rgb(251 229 204 / 82%);
+    --tea-glass-header: rgb(255 239 218 / 65%);
     --tea-glass-selected: radial-gradient(ellipse 82% 55% at 12% -19%, rgb(255 231 192 / 44%), transparent 74%), radial-gradient(ellipse 65% 65% at 108% 122%, rgb(237 161 82 / 33%), transparent 80%), radial-gradient(ellipse at 90% 100%, rgb(27 9 12 / 42%), transparent 65%), linear-gradient(155deg, #78352e, #581f23 52%, #351419);
-    --tea-glass-inset: rgb(255 247 232 / 64%);
+    --tea-glass-inset: rgb(255 242 225 / 63%);
     --tea-glass-control: rgb(255 250 241 / 86%);
     --tea-glass-edge: rgb(255 249 235 / 76%);
     --tea-glass-rim: conic-gradient(from 18deg, #ffffff 0deg, #fff7d9 16deg, #d79b55 34deg, rgb(130 51 37 / 78%) 74deg, #e9ba79 110deg, #ffffff 139deg, #fff8e5 152deg, #af692c 187deg, #693024 226deg, #f8cf91 267deg, #ffffff 301deg, #fffbeb 320deg, #ffffff 360deg);
@@ -45,9 +49,9 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(ellipse at 50% 42%, rgb(255 249 238 / 40%), transparent 72%),
-      linear-gradient(155deg, rgb(255 232 201 / 34%), rgb(255 241 223 / 42%)),
-      url("../assets/canyon-sandstone.svg") center center / cover no-repeat,
+      radial-gradient(ellipse at 50% 42%, rgb(255 249 238 / 15%), transparent 72%),
+      linear-gradient(155deg, rgb(255 232 201 / 30%), rgb(255 241 223 / 34%)),
+      url("https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/USA_Page_Upper_Antelope_Canyon.jpg/1280px-USA_Page_Upper_Antelope_Canyon.jpg") center 43% / cover no-repeat,
       var(--tea-canvas);
   }
 
@@ -72,8 +76,8 @@
     .workspace-disclosure, .settlement-workspace > .workspace-disclosure,
     .settings-workspace {
       background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass);
-      -webkit-backdrop-filter: blur(16px) saturate(185%);
-      backdrop-filter: blur(16px) saturate(185%);
+      -webkit-backdrop-filter: blur(8px) saturate(135%);
+      backdrop-filter: blur(8px) saturate(135%);
     }
     .service-totals-grid > .metric.featured { background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-header); }
 
@@ -167,8 +171,8 @@
   }
   @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
     .ui-card, .server-board-item .ui-card, .support-role-card, .daily-roster, .cocktail-catalog-details {
-      -webkit-backdrop-filter: blur(11px) saturate(170%);
-      backdrop-filter: blur(11px) saturate(170%);
+      -webkit-backdrop-filter: blur(7px) saturate(140%);
+      backdrop-filter: blur(7px) saturate(140%);
     }
   }
   .settings-workspace { padding: 1rem; }
@@ -217,7 +221,7 @@
     }
   }
   @media (prefers-contrast: more) {
-    :root, .dark { --tea-glass: rgb(255 241 222 / 94%); --tea-glass-header: rgb(250 219 184 / 96%); --tea-glass-liquid: none; --tea-glass-inset: rgb(255 247 232 / 92%); }
+    :root, .dark { --tea-glass: rgb(255 241 222 / 94%); --tea-glass-header: rgb(250 219 184 / 96%); --tea-glass-liquid: none; --tea-glass-inset: rgb(255 247 232 / 96%); --tea-glass-oxblood: rgb(55 14 23 / 95%); --tea-glass-outer-gloss: none; }
     body::before { background: var(--tea-canvas); }
   }
   @media (max-width: 640px) {
@@ -264,27 +268,56 @@
 }
 
 @media screen {
-  :is(.server-report-group, .settlement-details-group) {
-    background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass);
+  :is(.server-report-group, .settlement-details-group, .daily-roster) {
+    background: var(--tea-glass-outer-gloss), var(--tea-glass-oxblood);
+    border-color: var(--tea-glass-edge);
     box-shadow: var(--tea-shadow);
     border-radius: var(--tea-radius-section);
   }
   .server-report-group .server-board-item .ui-card,
   .settlement-details-group .settlement-server-card {
-    background: var(--tea-glass-sheen), var(--tea-glass-inset); border: 1px solid var(--tea-outline);
+    background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-inset); border: 1px solid var(--tea-glass-edge);
     border-radius: var(--tea-radius-control); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--tea-glass-reflection);
   }
   .server-report-group .server-board-item.is-active .ui-card { border-color: var(--tea-accent); }
   .settlement-details-group > .workspace-disclosure {
+    background: transparent; border-color: var(--tea-glass-edge);
     -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-body { border-color: var(--tea-glass-edge); }
+  .settlement-details-group > .workspace-disclosure:not(.settlement-checkouts) > .workspace-disclosure-body {
+    background: var(--tea-glass-inset);
   }
   .settlement-details-group > .workspace-disclosure::after { display: none; }
   :is(.server-report-group .server-board-item .ui-card, .settlement-details-group .settlement-server-card)::after {
     --tea-glass-rim-width: 1px; opacity: .78;
   }
   .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle,
-  .settlement-details-group .workspace-disclosure-header { background: transparent; }
+  .settlement-details-group .workspace-disclosure-header {
+    background: var(--tea-glass-sheen), var(--tea-glass-inset);
+    box-shadow: var(--tea-glass-reflection);
+  }
+  .daily-roster .roster-section {
+    background: var(--tea-glass-sheen), var(--tea-glass-liquid), var(--tea-glass-inset);
+    border-color: var(--tea-glass-edge); box-shadow: var(--tea-glass-reflection);
+  }
+  .daily-roster .roster-section-heading { background: transparent; }
+  .daily-roster .roster-section-heading > .workspace-disclosure-toggle { background: transparent; }
+  .daily-roster .daily-roster-heading { background: transparent; border-color: var(--tea-glass-edge); }
+  .daily-roster .daily-roster-title,
+  .daily-roster .daily-roster-title .workspace-disclosure-icon,
+  .daily-roster .daily-roster-title .workspace-disclosure-copy small,
+  .daily-roster .roster-summary,
+  .daily-roster .roster-summary strong,
+  .server-report-group .server-board-heading h2,
+  .server-report-group .server-board-heading p,
+  .settlement-details-group .settlement-section-controls h2 { color: var(--tea-glass-outer-ink); }
+  .daily-roster .multi-select-trigger {
+    background: var(--tea-glass-sheen), var(--tea-glass-inset);
+    border-color: var(--tea-glass-edge); box-shadow: var(--tea-glass-reflection);
+  }
+  .settlement-details-group .settlement-checkouts .settlement-payout-total { background: var(--tea-glass-inset); border-radius: var(--tea-radius-control); padding: .55rem; }
   @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
-    :is(.server-report-group, .settlement-details-group) { -webkit-backdrop-filter: blur(16px) saturate(185%); backdrop-filter: blur(16px) saturate(185%); }
+    :is(.server-report-group, .settlement-details-group, .daily-roster) { -webkit-backdrop-filter: blur(9px) saturate(140%); backdrop-filter: blur(9px) saturate(140%); }
   }
 }
