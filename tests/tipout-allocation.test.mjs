@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { optimizeTipoutSheets, preferSinglePayerPlan } from '../src/lib/tipout-allocation.ts';
+import { optimizeTipoutSheets, preferSinglePayerPlan, allocateServerFirst, exceedsServerPayerLimit } from '../src/lib/tipout-allocation.ts';
 import { allocateSupportPaydown } from '../src/lib/support-paydown.ts';
 import { rebalanceWaterfall } from '../src/lib/waterfall-rebalance.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
@@ -108,7 +108,7 @@ test('settlement uses optimized allocation only when explicitly versioned, prese
   assert.deepEqual(backup.result.assignments,result.assignments);
 });
 
-test('new services default to original allocation and no settlement action enables version 2', () => {
+test('new services use automatic server-first allocation without enabling version 2', () => {
   const fresh = newServiceState();
   assert.equal(fresh.tipoutAllocationVersion, undefined);
   assert.equal(fresh.runnerPoolsV2, true);
@@ -138,4 +138,51 @@ test('unavoidable direct split is retained rather than hiding or inventing payme
   const targets=[10000,10000,10000];
   const baseline={paid:[0,0,0],assignments:[],transfers:[{fromId:'A',toId:'C',cents:3000},{fromId:'B',toId:'C',cents:2000}]};
   assert.equal(preferSinglePayerPlan(servers,targets,[],baseline),baseline);
+});
+
+function checkServerFirst(servers,targets,recipients) {
+  const baseline=rebalanceWaterfall(servers,targets,allocateSupportPaydown(servers,targets,recipients));
+  const result=allocateServerFirst(servers,targets,recipients,baseline);
+  assert.ok(!exceedsServerPayerLimit(result));
+  assert.deepEqual(allocateServerFirst(servers,targets,recipients,baseline),result);
+  for(const [i,s] of servers.entries()) {
+    const incoming=result.transfers.filter(t=>t.toId===s.id);
+    const outgoing=result.transfers.filter(t=>t.fromId===s.id);
+    assert.ok(!(incoming.length&&outgoing.length));
+    assert.equal(s.tips-result.paid[i]+sum(incoming.map(t=>t.cents))-sum(outgoing.map(t=>t.cents)),targets[i]);
+    assert.equal(sum(result.assignments.filter(a=>a.serverId===s.id).map(a=>a.cents)),result.paid[i]);
+  }
+  for(const person of recipients) {
+    const payments=result.assignments.filter(a=>a.employeeId===person.id);
+    assert.ok(new Set(payments.map(a=>a.serverId)).size<=2);
+    assert.equal(sum(payments.map(a=>a.cents)),person.actualCents);
+  }
+  return result;
+}
+test('reserve the $628.19 server shortfall before spending the largest donor on support',()=>{
+  // Illustrative capacities; the exact live service support amounts were not supplied.
+  const servers=[server('Largest',155002),server('Other',120000),server('Test',18500)];
+  const targets=[81319,81319,81319];
+  const r=checkServerFirst(servers,targets,[employee('support',49545)]);
+  assert.deepEqual(r.transfers,[{fromId:'Largest',toId:'Test',cents:62819}]);
+  assert.equal(r.paid[0],10864);
+  assert.equal(r.paid[1],38681);
+});
+test('largest qualifying whole support payment uses residual before any partial payout',()=>{
+  const r=checkServerFirst([server('A',20000),server('B',17000),server('C',4000)],[10000,10000,10000],
+    [employee('small',1000),employee('large',4000),employee('other',6000)]);
+  assert.deepEqual(r.transfers,[{fromId:'A',toId:'C',cents:6000}]);
+  assert.equal(r.assignments.find(a=>a.employeeId==='large').serverId,'A');
+  assert.equal(r.assignments.filter(a=>a.employeeId==='large').length,1);
+});
+test('two payers are allowed when the largest donor cannot cover the entire server shortfall',()=>{
+  const r=checkServerFirst([server('A',14000),server('B',13000),server('C',3000)],[10000,10000,10000],[]);
+  assert.deepEqual(r.transfers,[{fromId:'A',toId:'C',cents:4000},{fromId:'B',toId:'C',cents:3000}]);
+});
+test('three direct payers cannot be silently accepted as a finalizable plan',()=>{
+  const servers=[server('A',12000),server('B',12000),server('C',12000),server('D',4000)];
+  const targets=[10000,10000,10000,10000];
+  const baseline=rebalanceWaterfall(servers,targets,allocateSupportPaydown(servers,targets,[]));
+  const r=allocateServerFirst(servers,targets,[],baseline);
+  assert.ok(exceedsServerPayerLimit(r));
 });

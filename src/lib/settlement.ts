@@ -9,7 +9,7 @@ import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from
 import { cocktailTotalCents } from './cocktails.ts';
 import { rebalanceWaterfall } from './waterfall-rebalance.ts';
 import { allocateSupportPaydown } from './support-paydown.ts';
-import { preferSinglePayerPlan } from './tipout-allocation.ts';
+import { allocateServerFirst, exceedsServerPayerLimit } from './tipout-allocation.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -154,8 +154,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
   if (serverPoolCents < 0) addIssue('Actual support tipouts exceed reported server tips. Review support payouts and reported card tips.');
   if (state.serverSplit === 'hours' && parsed.length && sum(parsed.map(s => s.hours)) === 0) addIssue('Enter server hours to use hourly distribution.', serverLocation(parsed[0]!.id,parsed[0]!.name,'hours','Shift hours'));
   const targets = serverPoolCents >= 0 ? allocate(serverPoolCents, state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours)) : parsed.map(() => 0);
-  // Pay support down from each server's surplus over their final take-home target.
-  // Only the net difference is then settled through server-to-server transfers.
+  // Calculate final targets first, then reserve server shortfalls before support payouts.
   // Follow the visible role hierarchy, then employee order within each role.
   // Raw insertion order can differ from the roster when attendance roles are added later.
   const employeeById = new Map(employees.map(employee => [employee.id, employee]));
@@ -164,10 +163,12 @@ export function calculateSettlement(state: ServiceState): Settlement {
     .filter((employee): employee is CalculatedEmployee => employee !== undefined);
   const initialWaterfall = allocateSupportPaydown(parsed, targets, orderedRecipients);
   const fallback = rebalanceWaterfall(parsed, targets, initialWaterfall);
-  // Retain the original reconciled waterfall unless a targeted reassignment
-  // reduces split server receipts. Never enable the old general optimizer on new services.
-  const { paid, assignments, transfers } = errors.length ? fallback
-    : preferSinglePayerPlan(parsed, targets, orderedRecipients, fallback, state.tipoutAllocationVersion);
+  const plan = errors.length ? fallback
+    : allocateServerFirst(parsed, targets, orderedRecipients, fallback, state.tipoutAllocationVersion);
+  const { paid, assignments, transfers } = plan;
+  if (!errors.length && exceedsServerPayerLimit(plan)) {
+    addIssue('A balanced settlement with at most two incoming payers per server was not found. Review server tips and support payouts before finalizing.');
+  }
   if (sum(paid) !== supportCents ||
       sum(assignments.map(payment => payment.cents)) !== supportCents ||
       employees.some(person => {
