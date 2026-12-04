@@ -12,6 +12,7 @@ interface ServerSettlementCardProps {
   outgoing: ReadonlyArray<Transfer>;
   incoming: ReadonlyArray<Transfer>;
   nameFor: (id: string) => string;
+  outletFor: (id: string) => string | undefined;
   showHours: boolean;
   expanded: boolean;
   onToggle: () => void;
@@ -19,7 +20,7 @@ interface ServerSettlementCardProps {
 
 /** Compact server checkout summary with full print-safe, itemized receipt. */
 export function ServerSettlementCard({
-  server, assignments, outgoing, incoming, nameFor, showHours, expanded, onToggle,
+  server, assignments, outgoing, incoming, nameFor, outletFor, showHours, expanded, onToggle,
 }: ServerSettlementCardProps) {
   const totals = checkoutTotals(server);
 
@@ -53,7 +54,7 @@ export function ServerSettlementCard({
               {assignments.map(assignment => (
                 <SettlementLine
                   key={assignment.employeeId}
-                  label={<>Pay {assignment.employeeName} <small>({assignment.role})</small></>}
+                  label={<>Pay {assignment.employeeName} <small>({assignment.role}{assignment.role === 'bartender' ? ` · Outlet: ${outletFor(assignment.employeeId) || 'Not selected'}` : ''})</small></>}
                   amountCents={assignment.cents}
                   prefix="−"
                 />

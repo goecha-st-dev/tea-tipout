@@ -17,7 +17,7 @@ export const OutletField = ({ name, value, outlets, onValueChange, onAddOutlet, 
   const selected = canonicalOutlet(value);
   const optionValue = (outlet: string) => 'outlet:' + outlet;
   return (
-    <Choice className={className} label={`Outlet for ${name || 'bartender'}`}
+    <Choice className={className} label="Outlet" aria-label={`Outlet for ${name || 'bartender'}`}
       value={selected ? optionValue(selected) : ''} onChange={event => {
         const choice = event.target.value;
         if (choice !== 'add:') {

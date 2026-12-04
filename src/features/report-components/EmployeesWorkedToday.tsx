@@ -100,7 +100,7 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
                 {rows.map((person, index) => <div key={person.id} className="roster-person">
                   {role === 'server' ? <ServerNamePicker id={entryId('roster', person.id)} state={state}
                     serverId={person.id} index={index} onChange={onChange} compact /> :
-                    <Field id={entryId('roster', person.id)} label="Name" value={person.name} onChange={event => {
+                    <Field id={entryId('roster', person.id)} label="Name" placeholder={role === 'bartender' ? `Bartender ${index + 1}` : undefined} value={person.name} onChange={event => {
                       onChange(current => updateSupportEmployee(current, person.id, { name: event.target.value }));
                     }} />}
                   {role === 'bartender' && 'outlet' in person && <OutletField name={person.name} value={person.outlet} outlets={outlets}

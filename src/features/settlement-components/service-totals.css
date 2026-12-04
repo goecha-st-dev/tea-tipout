@@ -116,7 +116,6 @@
 .settlement-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; width: 100%; }
 .settlement-actions > .ui-button { flex: 1 1 0; }
 .settlement-actions .ui-button { min-height: 2.65rem; padding: .48rem .65rem; font-size: .77rem; }
-.settlement-instruction { margin: -.35rem 0 0; color: var(--tea-muted); font-size: .71rem; line-height: 1.4; }
 .settlement-server-card {
   min-width: 0;
   border-radius: .75rem;
@@ -234,7 +233,6 @@
   .settlement-server-summary { display: none !important; }
   .settlement-server-details { display: block !important; padding: .65rem !important; border-top: 1px solid var(--tea-outline); }
   .settlement-payout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .settlement-instruction { display: none !important; }
 }
 
 /* Readable checkout comparisons without expanding every receipt. */
@@ -453,10 +451,77 @@
 }
 
 /* The final save action follows review; the receipt ends with a single actual take-home. */
-.settlement-save-footer { display: grid; gap: .65rem; }
-.settlement-save-footer > .ui-button { width: 100%; min-height: 44px; }
+.settlement-toolbar.settlement-save-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: .8rem;
+}
+.settlement-save-footer > .ui-button {
+  justify-self: center;
+  width: min(100%, 22rem);
+  min-height: 48px;
+}
 .settlement-transfer-group .settlement-receipt-payments > .sum-emphasis {
   display: flex; justify-content: space-between; align-items: baseline;
   flex-wrap: wrap; gap: .35rem .5rem;
 }
 .settlement-transfer-group .settlement-receipt-payments > .sum-emphasis > span { min-width: 0; }
+
+/* Settlement disclosures keep their full title and an independent tap target. */
+@media screen {
+  .settlement-details-group { gap: .9rem; }
+  .settlement-details-group > .workspace-disclosure { min-width: 0; }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle,
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header > .workspace-disclosure-toggle {
+    min-height: 64px;
+    padding: .8rem .9rem;
+    gap: .7rem;
+  }
+  .settlement-details-group > .workspace-disclosure .workspace-disclosure-copy { gap: .25rem; }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle strong,
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header strong {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-toggle small,
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header small {
+    font-size: .82rem;
+    line-height: 1.4;
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-body { padding: .8rem; }
+  .settlement-details-group .settlement-server-grid { gap: .75rem; }
+  .settlement-details-group .settlement-server-card .ui-card-header { padding: .8rem; }
+  .settlement-details-group .settlement-server-details[data-receipt-open="true"] { padding: .8rem; }
+  .settlement-details-group .settlement-receipt-trigger.workspace-disclosure-toggle { gap: .75rem; }
+  .settlement-detail-report .daily-totals-grid { gap: .85rem; }
+  .settlement-detail-report .daily-total-section {
+    padding: .85rem;
+    border: 1px solid var(--tea-outline);
+    border-radius: var(--tea-radius-control, .75rem);
+  }
+  .settlement-detail-report .daily-total-section h3 {
+    font-size: 1rem;
+    line-height: 1.35;
+    padding-bottom: .55rem;
+    margin-bottom: .7rem;
+    border-bottom: 1px solid var(--tea-outline);
+    color: var(--tea-accent);
+  }
+  .settlement-detail-report .daily-total-lines > div { font-size: .85rem; line-height: 1.45; }
+  .settlement-detail-report .daily-total-lines strong { flex-shrink: 0; }
+}
+@media screen and (max-width: 760px) {
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .15rem;
+    padding: 0 0 .5rem;
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header > .bulk-disclosure-actions {
+    justify-self: end;
+    margin-inline-end: .85rem;
+  }
+  .settlement-details-group > .workspace-disclosure > .workspace-disclosure-body { padding: .55rem; }
+  .settlement-detail-report .daily-total-section { padding: .7rem; }
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultEmployeeDirectory } from '../src/lib/employee-presets.ts';
+import { defaultEmployeeDirectory, refreshEmployeePresets } from '../src/lib/employee-presets.ts';
 import { newServiceState } from '../src/lib/defaults.ts';
 import { availableNames, directoryNames, saveEmployeeName, removeEmployeeName, addDirectoryEmployee,
   carryEmployeeDirectory, restoreEmployeeDirectory, saveWorkingNames, validEmployeeDirectory, addServerSlot, assignServerSlotName } from '../src/lib/employee-directory.ts';
@@ -43,9 +43,9 @@ test('directory survives service replacement and backups; imports preserve defau
   assert.deepEqual(directoryNames(next,'runner'),['Sam']);
   assert.deepEqual(next.support,[]);
   const backup = parseBackup(JSON.stringify(outletBackup(next,[])));
-  assert.deepEqual(directoryNames(backup.state,'runner'),['Ricky','Sam']);
-  assert.deepEqual(directoryNames(restoreEmployeeDirectory(state,demoState()),'runner'),['Ricky','Sam']);
-  assert.deepEqual(directoryNames(restoreEmployeeDirectory(state,{...next,employeeDirectory:[]}), 'runner'),['Ricky','Sam']);
+  assert.deepEqual(directoryNames(backup.state,'runner'),['Margaret','Ricky','Sam']);
+  assert.deepEqual(directoryNames(restoreEmployeeDirectory(state,demoState()),'runner'),['Margaret','Ricky','Sam']);
+  assert.deepEqual(directoryNames(restoreEmployeeDirectory(state,{...next,employeeDirectory:[]}), 'runner'),['Margaret','Ricky','Sam']);
   assert.deepEqual(normalizeState(next).employeeDirectory,next.employeeDirectory);
 });
 
@@ -62,12 +62,12 @@ test('save existing roster names explicitly; reject malformed directory', () => 
 
 test('new service restores built-in employee names without adding attendance', () => {
   const state = newServiceState('2026-12-03');
-  assert.equal(state.employeeDirectory.length,23);
+  assert.equal(state.employeeDirectory.length,24);
   assert.equal(validEmployeeDirectory(state.employeeDirectory),true);
   assert.ok(directoryNames(state,'busser').includes('Asnaku'));
   assert.deepEqual(directoryNames(state,'host'),['Annie','Desi','Lynne']);
   assert.deepEqual(directoryNames(state,'server'),['Chantal','Desi','Forrest','Hiwat','Jocey','Kayla','Mariana','Scoops','Tina']);
-  assert.deepEqual(directoryNames(state,'runner'),['Ricky']);
+  assert.deepEqual(directoryNames(state,'runner'),['Margaret','Ricky']);
   assert.deepEqual(directoryNames(state,'bartender'),['Brooke','Caleb','Christina','Chuck','Ibrahima','Kyle']);
   assert.deepEqual(state.servers,[]);
   assert.deepEqual(state.support,[]);
@@ -132,4 +132,16 @@ test('name choices exclude assigned names and normalize duplicate directory labe
   assert.equal(assigned.servers.length,1);
   assert.equal(assigned.servers[0].id,slot.servers[0].id);
   assert.deepEqual(assigned.employeeDirectory,state.employeeDirectory);
+});
+
+test('Margaret is added once to existing device directories without modifying today's roster or restoring removed names', () => {
+  const old = {...newServiceState(), employeeDirectoryPresetVersion: undefined, employeeDirectory: [{role:'runner',name:'Ricky'},{role:'host',name:'Custom Host'}]};
+  const refreshed = refreshEmployeePresets(old);
+  assert.deepEqual(directoryNames(refreshed,'runner'), ['Margaret','Ricky']);
+  assert.deepEqual(directoryNames(refreshed,'host'), ['Custom Host']);
+  assert.deepEqual(refreshed.support, old.support);
+  assert.equal(refreshEmployeePresets(refreshed), refreshed);
+  const removed = removeEmployeeName(refreshed,'runner','Margaret');
+  assert.equal(refreshEmployeePresets(removed), removed);
+  assert.equal(normalizeState(refreshed).employeeDirectoryPresetVersion, 1);
 });

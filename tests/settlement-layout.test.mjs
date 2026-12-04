@@ -97,3 +97,18 @@ test('duplicate-name instruction banner is removed but roster identification and
   assert.ok(roster.includes('Possible duplicate name'));
   assert.ok(names.includes('duplicateDisplayNames'));
 });
+
+test('settlement removes the instructional banner and centers the final save button', () => {
+  const view = read('src/features/Results.tsx');
+  const css = read('src/features/settlement-components/service-totals.css');
+  assert.doesNotMatch(view, /settlement-instruction|The app does not move money/);
+  assert.match(css, /\.settlement-toolbar\.settlement-save-footer\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(css, /\.settlement-save-footer > \.ui-button\s*\{[^}]*justify-self: center/);
+});
+test('settlement disclosures have roomy mobile triggers and themed daily report sections', () => {
+  const css = read('src/features/settlement-components/service-totals.css');
+  const theme = read('src/styles/desert-glass.css');
+  assert.match(css, /workspace-disclosure-header > \.workspace-disclosure-toggle\s*\{[^}]*min-height: 64px/);
+  assert.match(css, /workspace-disclosure-header\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(theme, /\.settlement-workspace \.settlement-detail-report \.daily-total-section\s*\{[^}]*var\(--tea-glass-control\)/);
+});

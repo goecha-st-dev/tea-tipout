@@ -3,7 +3,7 @@ import { usd } from '@/lib/money';
 import { SettlementLine } from './SettlementLine';
 
 /** One total per recipient, with the original payment instructions retained. */
-export function SupportPayoutChecklist({ assignments }: { assignments: readonly SupportAssignment[] }) {
+export function SupportPayoutChecklist({ assignments, outletFor }: { assignments: readonly SupportAssignment[]; outletFor: (id: string) => string | undefined }) {
   return (
     <div className="settlement-payout-grid">
       {groupSupportPayments(assignments).map(group => (
@@ -11,7 +11,7 @@ export function SupportPayoutChecklist({ assignments }: { assignments: readonly 
           <div className="settlement-payout settlement-payout-person-header">
             <div>
               <strong>{group.employeeName}</strong>
-              <small>{group.role}{group.payments.length === 1 ? ` · paid by ${group.payments[0]!.serverName}` : ''}</small>
+              <small>{group.role}{group.role === 'bartender' ? ` · Outlet: ${outletFor(group.employeeId) || 'Not selected'}` : ''}{group.payments.length === 1 ? ` · paid by ${group.payments[0]!.serverName}` : ''}</small>
             </div>
             <strong aria-label={`Total payout ${usd(group.totalCents)}`}>{usd(group.totalCents)}</strong>
           </div>
