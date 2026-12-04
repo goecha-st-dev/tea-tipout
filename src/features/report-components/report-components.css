@@ -506,3 +506,34 @@
   .server-card-collapse > .workspace-disclosure-copy { flex: 0 1 auto; }
   .server-card-collapse > .workspace-chevron { margin-inline-start: 0; }
 }
+
+/* Tea quantities stay in one compact row at every viewport width. */
+.report-fields .report-fields-grid.report-tea-grid,
+.server-board-item.is-active .report-fields-grid.report-tea-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  align-items: start;
+}
+.report-tea-grid > .field {
+  display: grid;
+  min-width: 0;
+  gap: .25rem;
+}
+.report-tea-grid > .field > label {
+  min-height: 2.5em;
+  font-size: .75rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.report-tea-grid .field-control { min-width: 0; }
+.report-tea-grid input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .35rem .25rem;
+  font-size: 16px;
+  text-align: center;
+}
+.report-tea-grid > .report-shift-hours { grid-column: 1 / -1; }
+.report-tea-grid > .report-shift-hours > label { min-height: 0; }
