@@ -4,7 +4,7 @@ import { ValidationList } from '@/components/ui/validation';
 import { checkoutTotals } from '@/lib/analytics';
 import { SaveCelebration } from '@/components/ui/save-celebration';
 import { usd } from '@/lib/money';
-import { allDisclosuresExpanded, toggleDisclosure } from '@/lib/disclosure-state';
+import { allDisclosuresExpanded, nestedDisclosureScope, toggleDisclosure } from '@/lib/disclosure-state';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { Button } from '@/components/ui/button';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
@@ -69,6 +69,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
 
   const serverIds = result.servers.map(server => server.id);
   const allExpanded = allDisclosuresExpanded(serverIds, expandedServerIds);
+  const detailScope = nestedDisclosureScope<string, string>(sectionIds, expandedSections, 'checkouts', serverIds, expandedServerIds);
 
   return (
     <div className="settlement-workspace">
@@ -98,7 +99,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
       <section className="settlement-details-group" aria-label="Settlement details">
       <div className="settlement-section-controls no-print">
         <h2>Settlement details</h2>
-        <BulkDisclosureActions label="Settlement sections" ids={sectionIds} expanded={expandedSections}
+        <BulkDisclosureActions label="Settlement sections and server receipts" ids={detailScope.ids} expanded={detailScope.expanded}
           onExpandAll={() => { setExpandedSections(new Set(sectionIds)); setExpandedServerIds(new Set(serverIds)); }}
           onCloseAll={() => { setExpandedSections(new Set()); setExpandedServerIds(new Set()); }} />
       </div>

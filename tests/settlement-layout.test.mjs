@@ -22,3 +22,9 @@ test('settlement sections share a parent and receipt bulk actions sit in their d
   assert.ok(card.includes('<CollapsibleContent keepMounted hidden={false}'));
   assert.ok(card.includes('className="settlement-print-title"'));
 });
+
+test('global bulk actions use the same scope as their expand and collapse callbacks', () => {
+  const view = read('src/features/Results.tsx');
+  assert.ok(view.includes('nestedDisclosureScope<string, string>(sectionIds, expandedSections, \'checkouts\', serverIds, expandedServerIds)'));
+  assert.ok(view.includes('ids={detailScope.ids} expanded={detailScope.expanded}'));
+});
