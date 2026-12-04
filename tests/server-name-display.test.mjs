@@ -25,3 +25,16 @@ test('roster and report name pickers share the same record by stable server ID',
   assert.ok(picker.includes('assignServerSlotName(previous, serverId, value)'));
   assert.ok(picker.includes('availableNames(state, \'server\')'));
 });
+
+test('Next server advances to card tips, not the employee name dropdown',()=>{
+  const reports=read('src/features/Reports.tsx');
+  const fields=read('src/features/report-components/ServerReportFields.tsx');
+  const card=read('src/features/report-components/ServerReportCard.tsx');
+  const advance=reports.slice(reports.indexOf('const advanceServer ='),reports.indexOf('return (',reports.indexOf('const advanceServer =')));
+  assert.ok(advance.includes("reportFieldId(serverId, 'reportedTips')"));
+  assert.ok(!advance.includes("entryId('report'"));
+  assert.ok(!advance.includes('onChange('));
+  assert.ok(fields.includes('id={reportFieldId(server.id,key)}'));
+  assert.ok(card.includes('onClick={onNext}'));
+  assert.ok(reports.includes('advanceServer(state.servers[index + 1]!.id)'));
+});
