@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, ReceiptText, RotateCcw, Trash2 } from 'lucide-react';
+import { ReceiptText, RotateCcw, Trash2 } from 'lucide-react';
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
 import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
@@ -16,7 +16,6 @@ interface ServerReportCardProps {
   drinks: DrinkPreset[];
   expanded: boolean;
   onToggle: () => void;
-  onNext?: () => void;
   splitByHours: boolean;
   runnerAbsent?: boolean;
   bartenderAbsent?: boolean;
@@ -50,7 +49,6 @@ export const ServerReportCard = ({
   drinks,
   expanded,
   onToggle,
-  onNext,
   splitByHours,
   runnerRate,
   includeCaviar,
@@ -121,11 +119,6 @@ export const ServerReportCard = ({
         <Button variant="outline" size="sm" className="no-print" onClick={onClearReport}>
           <RotateCcw size={16} aria-hidden="true" /> Clear report
         </Button>
-        {onNext && (
-          <Button className="server-next-button" onClick={onNext}>
-            Next server <ArrowRight size={16} aria-hidden="true" />
-          </Button>
-        )}
       </CollapsibleContent>
     </SectionCard>
     </Collapsible>

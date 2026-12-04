@@ -92,11 +92,6 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
     setExpandedServerIds(current => toggleDisclosure(current, serverId));
   };
 
-  const advanceServer = (serverId: string) => {
-    // Advance to the first POS amount, never the interactive employee name.
-    addAndFocus(() => setExpandedServerIds(current => new Set([...current, serverId])), reportFieldId(serverId, 'reportedTips'));
-  };
-
 
   return (
     <div className="space-y-4">
@@ -161,9 +156,6 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
                 drinks={state.drinks}
                 expanded={expandedServerIds.has(server.id)}
                 onToggle={() => selectServer(server.id)}
-                onNext={state.servers[index + 1]
-                  ? () => advanceServer(state.servers[index + 1]!.id)
-                  : undefined}
                 splitByHours={state.serverSplit === 'hours'}
                 runnerAbsent={roleAbsent(state, 'runner')}
                 bartenderAbsent={roleAbsent(state, 'bartender')}

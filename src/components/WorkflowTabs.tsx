@@ -1,3 +1,4 @@
+import { useKeyboardViewport } from '@/hooks/useKeyboardViewport';
 import { BadgeCheck, ClipboardList, History, UsersRound, Undo2 } from 'lucide-react';
 import { WORKFLOW_STEPS } from '@/config/ui';
 import { Button } from '@/components/ui/button';
@@ -23,8 +24,10 @@ const MOBILE_LABELS: Record<WorkflowTab, string> = {
   history: 'History',
 };
 
-export const WorkflowTabs = ({ selected, onSelect, canUndo, onUndo }: WorkflowTabsProps) => (
-  <nav className="tabs no-print" aria-label="Workflow">
+export const WorkflowTabs = ({ selected, onSelect, canUndo, onUndo }: WorkflowTabsProps) => {
+  const keyboardOpen = useKeyboardViewport();
+  return (
+  <nav className="tabs no-print" aria-label="Workflow" data-keyboard-open={keyboardOpen}>
     {WORKFLOW_STEPS.map(({ id, label }) => {
       const Icon = ICONS[id];
 
@@ -49,4 +52,5 @@ export const WorkflowTabs = ({ selected, onSelect, canUndo, onUndo }: WorkflowTa
       <span>Undo</span>
     </Button>
   </nav>
-);
+  );
+};
