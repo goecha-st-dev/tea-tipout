@@ -416,7 +416,7 @@
 .roster-chevron.is-open { transform:rotate(180deg); }
 .roster-summary { display:flex; flex-wrap:wrap; gap:.4rem 1rem; padding:.35rem 0; color:var(--tea-ink); font-size:.85rem; }
 .roster-summary strong { font-size:1rem; color:var(--tea-accent); font-variant-numeric:tabular-nums; }
-.daily-roster-heading .bulk-disclosure-actions { width:100%; }
+.daily-roster-heading .bulk-disclosure-actions { width: fit-content; justify-self: end; }
 .daily-roster-body { margin:0; padding:.65rem .75rem; gap:.45rem; }
 .roster-section { border:1px solid var(--tea-outline); border-radius:.5rem; padding:.3rem .5rem; }
 .roster-section-heading { min-height:2.75rem; }
@@ -425,7 +425,6 @@
 .roster-section-heading .roster-role-count { color:var(--tea-muted); font-variant-numeric:tabular-nums; }
 .roster-name-grid { padding:.3rem 0; }
 .server-report-bulk { margin:-.3rem 0 .65rem; }
-@media(max-width:640px) { .server-report-bulk .bulk-disclosure-actions { width:100%; } }
 @media(prefers-reduced-motion:reduce) { .roster-chevron { transition:none; } }
 
 @media screen {
@@ -456,6 +455,11 @@
 .server-board-heading > .bulk-disclosure-actions { margin-inline-start: auto; }
 @media (max-width: 640px) {
   .server-board-heading { gap: .45rem; }
-  .server-board-heading > .bulk-disclosure-actions { flex-basis: 100%; margin: 0; }
+  .server-board-heading > .bulk-disclosure-actions { flex: 0 0 auto; margin-inline-start: auto; }
   .daily-roster-heading .bulk-disclosure-actions { width: auto; justify-self: end; }
 }
+
+/* Keep bulk icons beside the roster counts, not in a standalone row. */
+.daily-roster-heading { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+.daily-roster-heading > .daily-roster-title { grid-column: 1 / -1; }
+.daily-roster-heading > .roster-summary { min-width: 0; }

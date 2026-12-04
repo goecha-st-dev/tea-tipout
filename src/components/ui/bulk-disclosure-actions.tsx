@@ -1,6 +1,6 @@
 import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { Button } from './button';
-import { allDisclosuresExpanded, anyDisclosureExpanded } from '@/lib/disclosure-state';
+import { bulkDisclosureAvailability } from '@/lib/disclosure-state';
 import './bulk-disclosure-actions.css';
 
 interface BulkDisclosureProps<T extends string> {
@@ -11,16 +11,18 @@ interface BulkDisclosureProps<T extends string> {
   onCloseAll: () => void;
 }
 
-/** The same controls for roster sections, POS reports and checkout details. */
+/** Show only available bulk actions; icons share one compact, accessible surface. */
 export function BulkDisclosureActions<T extends string>({ label, ids, expanded, onExpandAll, onCloseAll }: BulkDisclosureProps<T>) {
+  const { canExpand, canCollapse } = bulkDisclosureAvailability(ids, expanded);
+  if (!canExpand && !canCollapse) return null;
   return (
     <div className="bulk-disclosure-actions no-print" role="group" aria-label={label}>
-      <Button variant="ghost" size="sm" aria-label={`Expand all · ${label}`} disabled={!ids.length || allDisclosuresExpanded(ids, expanded)} onClick={onExpandAll}>
-        <ChevronsUpDown size={16} aria-hidden="true" /> Expand all
-      </Button>
-      <Button variant="ghost" size="sm" aria-label={`Collapse all · ${label}`} disabled={!anyDisclosureExpanded(ids, expanded)} onClick={onCloseAll}>
-        <ChevronsDownUp size={16} aria-hidden="true" /> Collapse all
-      </Button>
+      {canExpand && <Button key="expand" variant="ghost" size="sm" aria-label={`Expand all · ${label}`} title="Expand all" onClick={onExpandAll}>
+        <ChevronsUpDown size={20} aria-hidden="true" />
+      </Button>}
+      {canCollapse && <Button key="collapse" variant="ghost" size="sm" aria-label={`Collapse all · ${label}`} title="Collapse all" onClick={onCloseAll}>
+        <ChevronsDownUp size={20} aria-hidden="true" />
+      </Button>}
     </div>
   );
 }

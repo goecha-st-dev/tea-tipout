@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toggleDisclosure, allDisclosuresExpanded, anyDisclosureExpanded } from '../src/lib/disclosure-state.ts';
+import { toggleDisclosure, allDisclosuresExpanded, anyDisclosureExpanded, bulkDisclosureAvailability } from '../src/lib/disclosure-state.ts';
 
 test('expand all makes every checkout visible and close all returns to collapsed view', () => {
   const ids = ['server-a', 'server-b', 'server-c'];
@@ -49,4 +49,12 @@ test('settlement section expansion is independent of individual receipt details'
   assert.deepEqual([...receipts],['server-a']);
   assert.equal(allDisclosuresExpanded(ids,new Set(ids)),true);
   assert.equal(anyDisclosureExpanded(ids,new Set()),false);
+});
+
+test('bulk action visibility reflects only current sections', () => {
+  const ids = ['a', 'b'];
+  assert.deepEqual(bulkDisclosureAvailability([], new Set(['a'])), {canExpand:false,canCollapse:false});
+  assert.deepEqual(bulkDisclosureAvailability(ids, new Set(['removed'])), {canExpand:true,canCollapse:false});
+  assert.deepEqual(bulkDisclosureAvailability(ids, new Set(['a'])), {canExpand:true,canCollapse:true});
+  assert.deepEqual(bulkDisclosureAvailability(ids, new Set(ids)), {canExpand:false,canCollapse:true});
 });

@@ -466,3 +466,9 @@
   .settlement-receipt-group { break-inside: avoid; }
   .settlement-receipt-group h4 { color: #111; }
 }
+
+@media (max-width: 640px) {
+  .settlement-grid-heading { flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .settlement-grid-title { flex: 1 1 10rem; }
+  .settlement-grid-heading > .bulk-disclosure-actions { margin-inline-start: auto; }
+}
