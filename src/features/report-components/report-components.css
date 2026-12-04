@@ -67,7 +67,6 @@
 .server-card-toggle { display: inline-flex; }
 .server-chevron { transition: transform 150ms ease; }
 .server-chevron.expanded { transform: rotate(180deg); }
-.server-next-button { width: 100%; margin-top: 1.1rem; }
 
 .server-card-glance {
   display: grid;
@@ -336,7 +335,6 @@
 @media (min-width: 641px) {
   .server-board { gap: .9rem; }
   
-  .server-next-button { display: none; }
 
   .report-fields-grid { gap: .7rem .8rem; }
 }
@@ -346,7 +344,7 @@
 }
 @media print {
   .server-board .server-card-body { display: block !important; }
-  .server-board .server-card-glance, .server-next-button { display: none !important; }
+  .server-board .server-card-glance { display: none !important; }
   .cocktail-catalog-details { display: none; }
   .server-tip-preview { break-inside: avoid; }
 }
