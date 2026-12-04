@@ -28,3 +28,14 @@ test('report header groups Add server and bulk arrows and aligns roster copy and
   assert.match(css, /\.daily-roster-heading > \.roster-summary\s*\{[^}]*calc\(var\(--report-header-icon-width\)/);
   assert.match(disclosure, /workspace-disclosure-copy > small\s*\{[^}]*justify-self: start/);
 });
+
+test('all three report headers use larger matching icons aligned to the title top', () => {
+  const css = read('src/features/report-components/report-components.css');
+  const disclosure = read('src/components/ui/workspace-disclosure.css');
+  assert.ok(disclosure.includes('--report-header-icon-width: 24px'));
+  assert.match(disclosure, /grid-template-columns: var\(--report-header-icon-width\) minmax\(0, 1fr\) auto;\s*align-items: start/);
+  assert.match(disclosure, /workspace-disclosure-icon\s*\{[^}]*width: var\(--report-header-icon-width\);[^}]*align-self: start/);
+  assert.match(css, /\.server-board-heading h2\s*\{[^}]*align-items: flex-start/);
+  assert.match(css, /\.server-board-heading h2 > \.theme-section-icon\s*\{[^}]*width: var\(--report-header-icon-width\)/);
+  assert.doesNotMatch(disclosure, /translateY\(-\.52rem\)/);
+});

@@ -571,8 +571,6 @@
 /* Report header alignment: one text column, one compact action group. */
 @media screen {
   .daily-roster-heading {
-    --report-header-icon-width: 20px;
-    --report-header-icon-gap: .55rem;
     gap: .15rem .5rem;
     padding: .65rem .75rem;
   }
@@ -593,10 +591,12 @@
   }
   .server-board-heading > div:first-child { min-width: 0; }
   .server-board-heading h2 {
-    display: flex; align-items: center; gap: .4rem;
+    display: flex; align-items: flex-start; gap: var(--report-header-icon-gap);
   }
-  .server-board-heading h2 > .theme-section-icon { margin: 0; }
-  .server-board-heading p { margin: .15rem 0 0; padding-inline-start: calc(1.1 * 1.05rem + .4rem); }
+  .server-board-heading h2 > .theme-section-icon {
+    margin: 0; width: var(--report-header-icon-width); height: var(--report-header-icon-width); flex: 0 0 auto;
+  }
+  .server-board-heading p { margin: .15rem 0 0; padding-inline-start: calc(var(--report-header-icon-width) + var(--report-header-icon-gap)); }
   .server-report-group .server-board-controls {
     flex: 0 0 auto; flex-wrap: nowrap; align-items: center; justify-content: flex-end;
     gap: .35rem; margin-inline-start: auto; max-width: 100%;
