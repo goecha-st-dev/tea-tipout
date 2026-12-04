@@ -89,7 +89,8 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
           return <Collapsible key={role} render={<section />} className="roster-section" open={isOpen}
             onOpenChange={next => { if (next !== isOpen) setExpanded(current => toggleDisclosure(current, role)); }}>
             <div className="roster-section-heading">
-              <WorkspaceDisclosureToggle title={title(role)} description={String(count(role))} open={isOpen} />
+              <WorkspaceDisclosureToggle title={title(role)} count={count(role)} open={isOpen}
+                label={`${title(role)}, ${count(role)} ${role === 'misc' ? 'entries' : count(role) === 1 ? 'employee' : 'employees'}`} />
               <Button size="sm" variant="ghost" aria-label={`Add ${title(role)}`} onClick={() => add(role)}><Plus size={17} aria-hidden="true" /> Add</Button>
             </div>
             <CollapsibleContent>
