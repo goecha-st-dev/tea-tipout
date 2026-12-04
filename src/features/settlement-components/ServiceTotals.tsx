@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { roleAbsent } from '@/lib/attendance';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { effectiveSupportRate, supportToServerTipsRatio } from '@/lib/analytics';
@@ -17,7 +18,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
   const signatureRunnerCents = t.runnerTeaPoolCents;
   const miscEmployees = result.employees.filter(employee => employee.role === 'misc');
   const miscTotal = miscEmployees.reduce((sum, employee) => sum + employee.actualCents, 0);
-  const cocktailRunnerCents = t.runnerPoolCents - signatureRunnerCents;
+  const cocktailRunnerCents = t.runnerFoodPoolCents;
   const hasOldExclusions = state.servers.some(server =>
     state.drinks.some(drink => (server.excludedSales[drink.id] ?? '').trim() !== '')
   );
@@ -44,7 +45,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
   const busserCount = state.support.filter(person => person.role === 'busser').length;
   const roleFormula: Record<Role, string> = {
     busser: `${rate('busser')} of net sales (default: ${busserCount + 1}%)`,
-    runner: `$0.30 × tea and caviar qty + ${rate('runner')} of cocktail food sales`,
+    runner: 'Combined tea and cocktail food tipout',
     bartender: `${rate('bartender')} of liquor sales after cocktail exclusions`,
     host: `${rate('host')} of net sales`,
   };
@@ -120,7 +121,8 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                   <span role="columnheader">Actual</span>
                 </div>
                 {ROLE_ORDER.map(role => (
-                  <div role="row" key={role}>
+                  <Fragment key={role}>
+                  <div role="row">
                     <div role="cell" className="daily-support-role">
                       <strong>{roleName[role]}</strong>
                       <small>{roleAbsent(state, role) ? 'Did not work today' : roleFormula[role]}</small>
@@ -129,6 +131,25 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                     <strong role="cell">{usd(poolByRole[role])}</strong>
                     <strong role="cell">{usd(actualByRole[role])}</strong>
                   </div>
+                  {role === 'runner' && !roleAbsent(state, role) && <>
+                    <div role="row" className="daily-support-subrow">
+                      <div role="cell" className="daily-support-role">
+                        <strong>Signature tea items</strong>
+                        <small>{t.runnerTeaQty} tea &amp; caviar items × $0.30</small>
+                      </div>
+                      <strong role="cell">{usd(signatureRunnerCents)}</strong>
+                      <span role="cell" className="daily-support-unsplit" aria-label="Included in combined actual payout">—</span>
+                    </div>
+                    <div role="row" className="daily-support-subrow">
+                      <div role="cell" className="daily-support-role">
+                        <strong>Cocktail food sales</strong>
+                        <small>{rate('runner')} of {usd(t.foodCents)}</small>
+                      </div>
+                      <strong role="cell">{usd(cocktailRunnerCents)}</strong>
+                      <span role="cell" className="daily-support-unsplit" aria-label="Included in combined actual payout">—</span>
+                    </div>
+                  </>}
+                  </Fragment>
                 ))}
                 {miscEmployees.map(person => (
                   <div role="row" key={person.id}><div role="cell" className="daily-support-role"><strong>{person.name}</strong><small>{state.miscTipouts?.find(item => item.id === person.id)?.roleLabel || 'Miscellaneous'}{state.miscTipouts?.find(item => item.id === person.id)?.splitGroupId ? ' · Shared payout' : ''}</small>{state.miscTipouts?.find(item => item.id === person.id)?.description && <small className="misc-settlement-description">{state.miscTipouts.find(item => item.id === person.id)?.description}</small>}</div><strong role="cell">{usd(person.suggestedCents)}</strong><strong role="cell">{usd(person.actualCents)}</strong></div>
@@ -140,7 +161,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                 </div>
               </div>
               <p className="daily-footnote">
-                Actual amounts and effective percentages reflect manual support overrides. The configured rates remain unchanged.
+                Actual amounts and effective percentages reflect manual support overrides. Food runner actual payouts are shown as one combined total; the two detail rows break down only the calculated amount. The configured rates remain unchanged.
               </p>
               <div className="daily-total-lines daily-settlement-lines">
                 <div><span>Total net sales (all servers)</span><strong>{usd(t.salesCents)}</strong></div>
