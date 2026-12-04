@@ -49,8 +49,12 @@ export function initialState(date = localDate()): ServiceState {
 /** New services use an explicit attendance roster, never placeholder recipients.
  * initialState remains available for legacy migration and existing fixtures. */
 export const newServiceState = (date?: string): ServiceState => ({
-  ...initialState(date), employeeDirectory: defaultEmployeeDirectory(), employeeDirectoryPresetVersion: 1, runnerPoolsV2: true, support: [], absentRoles: [...ROLE_ORDER], miscTipouts: [],
+  ...initialState(date), supportRoundingVersion: 1, employeeDirectory: defaultEmployeeDirectory(), employeeDirectoryPresetVersion: 1, runnerPoolsV2: true, support: [], absentRoles: [...ROLE_ORDER], miscTipouts: [],
 });
 export const newMiscTipout = (): MiscTipout => ({
   id: newId(), name: '', description: '', roleLabel: '', mode: 'fixed', percentage: '', amount: '', quantity: '', unitAmount: '',
 });
+
+/** Upgrade an editable service only; do not rewrite historical settlement snapshots. */
+export const useExactSupportRounding = (state: ServiceState): ServiceState =>
+  state.supportRoundingVersion === 1 ? state : { ...state, supportRoundingVersion: 1 };

@@ -18,7 +18,7 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
   const [splitTargets, setSplitTargets] = useState<Record<string, string>>({});
   const labels = duplicateDisplayNames(state);
   const items = state.miscTipouts ?? [];
-  const shares = miscShares(items, salesCents);
+  const shares = miscShares(items, salesCents, state.supportRoundingVersion === 1);
   const edit = (id: string, change: Partial<MiscTipout>) => onChange(current => ({
     ...current, miscTipouts: editMiscTipout(current.miscTipouts ?? [], id, change),
   }));

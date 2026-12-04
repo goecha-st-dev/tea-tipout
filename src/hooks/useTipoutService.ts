@@ -4,7 +4,7 @@ import { refreshEmployeePresets } from '@/lib/employee-presets';
 import { carryEmployeeDirectory, restoreEmployeeDirectory } from '@/lib/employee-directory';
 import { useCallback, useEffect, useMemo, useReducer, useState, type Dispatch, type SetStateAction } from 'react';
 import { createDraftUndo, draftUndoReducer } from '@/lib/draft-undo';
-import { newServiceState } from '@/lib/defaults';
+import { newServiceState, useExactSupportRounding } from '@/lib/defaults';
 import { carryOutlets, restoreOutletBackup } from '@/lib/outlets';
 import { MAX_BACKUP_BYTES, parseBackup, importPreview, replaceBackupStorage } from '@/lib/backup-security';
 import { calculateSettlement } from '@/lib/settlement';
@@ -35,7 +35,7 @@ const readHistory = () => readPersisted(storageKeys().history, normalizeHistory)
 export const useTipoutService = () => {
   const [draftRead] = useState(readSavedDraft);
   const [historyRead] = useState(readHistory);
-  const [draft, dispatchDraft] = useReducer(draftUndoReducer, draftRead.value, value => createDraftUndo(value ? refreshEmployeePresets(value) : newServiceState()));
+  const [draft, dispatchDraft] = useReducer(draftUndoReducer, draftRead.value, value => createDraftUndo(value ? useExactSupportRounding(refreshEmployeePresets(value)) : newServiceState()));
   const state = draft.present;
   const setState: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'edit', update }), []);
   const resetDraft: Dispatch<SetStateAction<ServiceState>> = useCallback(update => dispatchDraft({ type: 'replace', update }), []);
@@ -97,7 +97,7 @@ export const useTipoutService = () => {
 
   const replace = async (next: ServiceState): Promise<boolean> => {
     if (!await confirmAction('Replace the current draft? Export a backup first if needed.', { title: 'Replace current draft?', confirmLabel: 'Replace draft' })) return false;
-    resetDraft(current => carryEmployeeDirectory(current, carryOutlets(current, next)));
+    resetDraft(current => useExactSupportRounding(carryEmployeeDirectory(current, carryOutlets(current, next))));
     return true;
   };
 
@@ -147,7 +147,9 @@ export const useTipoutService = () => {
     try {
       if (!/\.json$/i.test(file.name)) throw new Error('Select a JSON backup file.');
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup is larger than 5 MB.');
-      const backup = parseBackup(await file.text());
+      const parsed = parseBackup(await file.text());
+      const active = useExactSupportRounding(parsed.state);
+      const backup = { ...parsed, state: active, result: calculateSettlement(active) };
       if (!await confirmAction(importPreview(backup, history.length), { title: 'Import JSON backup?', confirmLabel: 'Import backup' })) return false;
       const nextState = restoreEmployeeDirectory(state, restoreOutletBackup(state, backup.state));
       const outcome = replaceBackupStorage(localStorage, storageKeys(), nextState, backup.history);

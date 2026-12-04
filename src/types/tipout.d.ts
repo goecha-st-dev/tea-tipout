@@ -51,6 +51,8 @@ interface ServiceState {
   version: 6;
   /** Default: original reconciled waterfall. Version 2 retained only to reproduce previously optimized services. */
   tipoutAllocationVersion?: 2;
+  /** Equal support shares round down; legacy finalized records retain original cent allocation. */
+  supportRoundingVersion?: 1;
   date: string;
   handoffTime: string;
   serverSplit: SplitMode;

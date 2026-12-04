@@ -59,7 +59,7 @@ export const settlementDetailLines = (state: ServiceState, result: Settlement): 
     }
   }
 
-  const miscAmounts = miscShares(state.miscTipouts ?? [], t.salesCents);
+  const miscAmounts = miscShares(state.miscTipouts ?? [], t.salesCents, state.supportRoundingVersion === 1);
   for (const person of result.employees.filter(employee => employee.role === 'misc')) {
     lines.push(`Miscellaneous · ${person.name}: ${usd(person.actualCents)}`);
     const item = state.miscTipouts?.find(item => item.id === person.id);

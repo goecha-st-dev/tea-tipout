@@ -4,7 +4,7 @@ import { ROLE_ORDER } from './defaults.ts';
 import { roleAbsent } from './attendance.ts';
 import { miscShares } from './misc-tipouts.ts';
 import { duplicateDisplayNames } from './employee-names.ts';
-import { allocate, cents, hourUnits, numberOf } from './money.ts';
+import { allocate, cents, equalSupportShares, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 import { rebalanceWaterfall } from './waterfall-rebalance.ts';
@@ -103,6 +103,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     bartender: roleAbsent(state, 'bartender') ? 0 : barTipoutCents,
     host: roleAbsent(state, 'host') ? 0 : percentageTipoutCents(sales, rateBasisPoints.host),
   };
+  const strictEqual = state.supportRoundingVersion === 1;
   const employees: CalculatedEmployee[] = [];
   const actualByRole: Record<Role, number> = { busser: 0, runner: 0, bartender: 0, host: 0 };
   for (const role of ROLES) {
@@ -123,19 +124,23 @@ export function calculateSettlement(state: ServiceState): Settlement {
       ? independentRunnerShares(staff, runnerTeaPoolCents, runnerFoodPoolCents, state.runnerTeaSplitByHours ?? divideByHours, divideByHours,
           (message, person, field) => addIssue(message, person && field
             ? employeeLoc(person, field, field === 'teaHours' ? 'Tea hours' : field === 'foodHours' ? 'Cocktail food hours' : 'Eligibility')
-            : supportLocation(role, 'Food runners · Eligibility')))
+            : supportLocation(role, 'Food runners · Eligibility')), strictEqual)
       : undefined;
     const shares = independent
       ? independent.tea.map((value, index) => value + independent.food[index]!)
-      : allocate(pools[role], weights);
+      : strictEqual && !divideByHours ? equalSupportShares(pools[role], staff.map(() => true)) : allocate(pools[role], weights);
+    const roleStart = employees.length;
     for (const [index, employee] of staff.entries()) {
       if (!employee.name.trim()) addIssue(`Enter a name for each ${role} recipient.`, employeeLoc(employee,'name','Name'));
       const actual = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`, employeeLoc(employee,'payout','Payout'));
       actualByRole[role] += actual;
       employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual, ...(independent ? {runnerTeaCents:independent.tea[index]!,runnerFoodCents:independent.food[index]!} : {}) });
     }
+    if (strictEqual && state.supportKeepEqual?.[role] && new Set(employees.slice(roleStart).map(person => person.actualCents)).size > 1) {
+      addIssue('Equal pay requires identical payouts. Edit one payout or turn off Equal pay.', employeeLoc(staff[0]!, 'payout', 'Payout'));
+    }
   }
-  const miscAmounts = miscShares(state.miscTipouts ?? [], sales);
+  const miscAmounts = miscShares(state.miscTipouts ?? [], sales, strictEqual);
   for (const item of state.miscTipouts ?? []) {
     const miscLoc = (field: string, label: string) => supportLocation('misc', (displayNames.get(item.id) ?? (item.name || 'Miscellaneous recipient')) + ' · ' + label, miscFieldId(item.id,field));
     if (!item.name.trim()) addIssue('Enter a name for each miscellaneous recipient.', miscLoc('name','Name'));

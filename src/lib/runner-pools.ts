@@ -1,4 +1,4 @@
-import { allocate, hourUnits } from './money.ts';
+import { allocate, equalSupportShares, hourUnits } from './money.ts';
 import { signatureRunnerTipoutCents } from './support-rates.ts';
 
 export const runnerEligibility = (person: SupportEmployee, pool: 'tea' | 'food'): boolean =>
@@ -13,6 +13,7 @@ export const runnerTeaPool = (signature: number, caviar: number): number =>
 export function independentRunnerShares(
   staff: SupportEmployee[], teaCents: number, foodCents: number, teaByHours: boolean, foodByHours: boolean,
   issue: (message: string, person?: SupportEmployee, field?: string) => void,
+  strictEqual = false,
 ) {
   for (const person of staff) if (!runnerEligibility(person,'tea') && !runnerEligibility(person,'food'))
     issue('Select Tea, Cocktail food, or both.', person, 'eligibility');
@@ -22,7 +23,7 @@ export function independentRunnerShares(
     const equal = eligible.map(value => value ? 1 : 0);
     if (!total) return equal.map(() => 0);
     if (!eligible.some(Boolean)) { issue('Add an eligible ' + label.toLowerCase() + ' runner or review the pool.'); return equal; }
-    if (!byHours) return allocate(total,equal);
+    if (!byHours) return strictEqual ? equalSupportShares(total,eligible) : allocate(total,equal);
     let invalid = false;
     const weights = staff.map((person,index) => {
       if (!eligible[index]) return 0;
@@ -36,7 +37,7 @@ export function independentRunnerShares(
       issue('Enter positive ' + label.toLowerCase() + ' hours or choose Equal.',staff[eligible.indexOf(true)],pool+'Hours');
       invalid=true;
     }
-    return allocate(total,invalid ? equal : weights);
+    return invalid && strictEqual ? equalSupportShares(total,eligible) : allocate(total,invalid ? equal : weights);
   };
   return {tea:divide('tea',teaCents,teaByHours), food:divide('food',foodCents,foodByHours)};
 }

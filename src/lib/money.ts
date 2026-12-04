@@ -99,3 +99,12 @@ export const backspaceMoney = (value: string): string => {
 export const moneyInputDisplayValue = (
   value: string, calculatedValue: string | undefined, clearedWhileEditing: boolean,
 ): string => formatDollarInput(value || (clearedWhileEditing ? '' : calculatedValue ?? ''));
+
+/** Equal support payouts never award a remainder cent to a support recipient.
+ * Unallocated cents stay in the server pool; eligible=false receives zero. */
+export function equalSupportShares(total: number, eligible: readonly boolean[]): number[] {
+  if (!Number.isSafeInteger(total) || total < 0) throw new Error('Invalid support pool.');
+  const count = eligible.filter(Boolean).length;
+  const share = count ? Math.floor(total / count) : 0;
+  return eligible.map(value => value ? share : 0);
+}

@@ -1,4 +1,4 @@
-import { allocate, cents, numberOf } from './money.ts';
+import { allocate, cents, equalSupportShares, numberOf } from './money.ts';
 import { percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
 
 /** Calculate an individual payment or one shared pool before allocation. */
@@ -84,7 +84,7 @@ export function removeMiscTipout(items: readonly MiscTipout[], id: string): Misc
 
 export interface MiscShare { cents: number; poolCents: number; count: number; error?: string }
 
-export function miscShares(items: readonly MiscTipout[], netSalesCents: number): Map<string, MiscShare> {
+export function miscShares(items: readonly MiscTipout[], netSalesCents: number, strictEqual = false): Map<string, MiscShare> {
   const groups = new Map<string, MiscTipout[]>();
   const shares = new Map<string, MiscShare>();
   for (const item of items) {
@@ -100,7 +100,7 @@ export function miscShares(items: readonly MiscTipout[], netSalesCents: number):
         throw new Error('Miscellaneous split has inconsistent calculation settings. Review the shared payout.');
       }
       const poolCents = miscTipoutCents(first, netSalesCents);
-      const amounts = allocate(poolCents, group.map(() => 1));
+      const amounts = strictEqual ? equalSupportShares(poolCents, group.map(() => true)) : allocate(poolCents, group.map(() => 1));
       group.forEach((item, i) => shares.set(item.id, { cents: amounts[i]!, poolCents, count: group.length }));
     } catch (error) {
       group.forEach(item => shares.set(item.id, { cents: 0, poolCents: 0, count: group.length, error: (error as Error).message }));
