@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('working role menu renders a visible leading checkbox for every item', () => {
+  const menu = read('src/components/ui/dropdown-menu.tsx');
+  const css = read('src/components/ui/dropdown-menu.css');
+  assert.ok(menu.includes('className="dropdown-menu-checkbox-box" aria-hidden="true"'));
+  assert.ok(menu.indexOf('className="dropdown-menu-checkbox-box"') < menu.indexOf('<span>{children}</span>'));
+  assert.ok(menu.includes('<MenuPrimitive.CheckboxItemIndicator>'));
+  assert.ok(css.includes('.dropdown-menu-checkbox-item[data-checked] .dropdown-menu-checkbox-box'));
+});
+
+test('settlement sections share a parent and receipt bulk actions sit in their disclosure header', () => {
+  const view = read('src/features/Results.tsx');
+  const card = read('src/features/settlement-components/ServerSettlementCard.tsx');
+  assert.ok(view.includes('<section className="settlement-details-group"'));
+  assert.ok(view.includes('action={expandedSections.has(\'checkouts\') && <BulkDisclosureActions'));
+  assert.ok(!view.includes('Tipouts by server'));
+  assert.ok(card.includes('title={server.name} open={expanded}'));
+  assert.ok(card.includes('<CollapsibleContent keepMounted hidden={false}'));
+  assert.ok(card.includes('className="settlement-print-title"'));
+});

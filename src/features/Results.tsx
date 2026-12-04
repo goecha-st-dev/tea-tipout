@@ -95,6 +95,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
         Complete incoming transfers before assigned support payments if a server needs the funds. The app does not move money.
       </p>
 
+      <section className="settlement-details-group" aria-label="Settlement details">
       <div className="settlement-section-controls no-print">
         <h2>Settlement details</h2>
         <BulkDisclosureActions label="Settlement sections" ids={sectionIds} expanded={expandedSections}
@@ -102,16 +103,10 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
           onCloseAll={() => { setExpandedSections(new Set()); setExpandedServerIds(new Set()); }} />
       </div>
       <WorkspaceDisclosure title="Support tipout breakdown" description={`${result.servers.length} servers · ${usd(result.totals.supportCents)} total support tipout`}
-        className="settlement-checkouts" open={expandedSections.has('checkouts')} onToggle={() => toggleSection('checkouts')}>
-        <div className="settlement-grid-heading">
-          <div className="settlement-grid-title">
-            <h2>Tipouts by server</h2>
-            <small>See who each server pays and how much.</small>
-          </div>
-          <BulkDisclosureActions label="Support tipout breakdown by server" ids={serverIds} expanded={expandedServerIds}
-            onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
-            onCloseAll={() => setExpandedServerIds(new Set())} />
-        </div>
+        className="settlement-checkouts" open={expandedSections.has('checkouts')} onToggle={() => toggleSection('checkouts')}
+        action={expandedSections.has('checkouts') && <BulkDisclosureActions label="Support tipout breakdown by server" ids={serverIds} expanded={expandedServerIds}
+          onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
+          onCloseAll={() => setExpandedServerIds(new Set())} />}>
         <WorkspaceGrid
           columns={allExpanded ? 'two' : 'three'}
           mobileSingle={allExpanded}
@@ -180,6 +175,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
       >
         {dailyReport}
       </WorkspaceDisclosure>
+      </section>
     </div>
   );
 }

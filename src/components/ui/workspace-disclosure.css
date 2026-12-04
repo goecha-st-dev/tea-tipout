@@ -60,3 +60,5 @@
 
 /* The panel stays mounted for browser print; CSS handles screen visibility. */
 .server-report-disclosure, .server-settlement-disclosure { min-width: 0; height: 100%; }
+
+.workspace-disclosure-toggle > .workspace-disclosure-copy { text-align: left; }
