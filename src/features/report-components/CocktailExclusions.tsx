@@ -1,3 +1,5 @@
+import { LocationErrors } from '@/components/ui/validation';
+import { exclusionFieldId } from '@/lib/validation-targets';
 import { Field } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 import { cocktailTotalCents } from '@/lib/cocktails';
@@ -50,8 +52,7 @@ export const CocktailExclusions = ({
     <section className="sub-panel cocktail-exclusions" aria-label="Excluded cocktail quantities">
       <div className="cocktail-exclusions-heading">
         <div>
-          <h3>Excluded cocktail quantities</h3>
-          <p>All cocktails appear automatically. Enter a quantity for each item sold.</p>
+          <h3>Excluded cocktails</h3>
         </div>
         <div className="cocktail-exclusions-total">
           <span>Total excluded</span>
@@ -62,25 +63,25 @@ export const CocktailExclusions = ({
       </div>
 
       <Form
-        className="cocktail-quantity-grid"
+        className="cocktail-quantity-list"
         aria-label={`Excluded cocktail quantities for server ${serverIndex + 1}`}
       >
+        <div className="cocktail-quantity-header" aria-hidden="true"><span>Name</span><span>Qty</span><span>Total</span></div>
         {drinks.map(drink => {
           const entered = server.excludedQuantities[drink.id] ?? '0';
           return (
-            <div key={drink.id} className="cocktail-quantity-card">
-              <div className="cocktail-quantity-card-header">
-                <span className="cocktail-quantity-name">{drink.name || 'Unnamed cocktail'}</span>
-                <output aria-label={`${drink.name} subtotal`} className="cocktail-line-total">
-                  {subtotal(entered, drink)}
-                </output>
+            <div key={drink.id} className="cocktail-quantity-item">
+              <div className="cocktail-quantity-name">
+                <strong>{drink.name || 'Unnamed cocktail'}</strong>
+                <small>{drink.price ? `$${drink.price} each` : 'Set price above'}</small>
               </div>
               <Field
-                label="Total Qty"
+                id={exclusionFieldId(server.id,drink.id)}
+                label="Qty"
+                aria-label={`${drink.name || 'Unnamed cocktail'} quantity`}
                 inputMode="numeric"
                 placeholder="0"
                 value={entered}
-                hint={drink.price ? `Unit price: $${drink.price}` : 'Set price in the cocktail list above'}
                 onFocus={event => event.currentTarget.select()}
                 onChange={event => onEdit(drink.id, event.target.value, 'excludedQuantities')}
                 onBlur={event => {
@@ -89,13 +90,17 @@ export const CocktailExclusions = ({
                   }
                 }}
               />
+              <output aria-label={`${drink.name || 'Unnamed cocktail'} subtotal`} className="cocktail-line-total">
+                {subtotal(entered, drink)}
+              </output>
             </div>
           );
         })}
       </Form>
 
       {savedEntries.length > 0 && (
-        <div className="cocktail-legacy-note" role="note">
+        <div className="cocktail-legacy-note" role="note" id={`legacy-exclusions-${server.id}`} tabIndex={-1}>
+          <LocationErrors id={`legacy-exclusions-${server.id}`} />
           <span>Older dollar exclusions are included in the total.</span>
           <button
             type="button"

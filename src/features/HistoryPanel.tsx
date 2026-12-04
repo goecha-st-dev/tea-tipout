@@ -1,3 +1,4 @@
+import { History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -8,9 +9,9 @@ interface HistoryPanelProps {
 }
 
 export const HistoryPanel = ({ items, onOpen, onDelete }: HistoryPanelProps) => (
-  <Card>
+  <Card className="history-workspace">
     <CardHeader>
-      <CardTitle>Saved settlement history</CardTitle>
+      <CardTitle><History className="theme-section-icon" aria-hidden="true" />Saved settlement history</CardTitle>
       <p>Local to this browser. This is not cloud backup.</p>
     </CardHeader>
     <CardContent>

@@ -1,56 +1,55 @@
-# Tea Tipout Studio · React + TypeScript MVP
+# Tipout Studio v1.1.0
 
-A static, local-first Tea Service tipout calculator. Reusable React components and a pure TypeScript settlement engine allow a future API or database without rewriting the math. Designed for shadcn/ui's **Mira** compact visual style (`components.json` uses `base-mira`), Tailwind CSS v4, and Vite.
+A local-first Tea Service tipout and settlement tool. React, TypeScript, Vite and shared UI components. No money is transferred by the app.
 
-## Start locally
+## Development
 
-```bash
-npm install
+Use Node 24 (minimum 22.16).
+
+```sh
+npm ci
 npm run dev
+npm run typecheck
+npm test
+npm run build
 ```
 
-Open the localhost URL displayed by Vite. Requires Node 22.16+ (recommended: current Node LTS). `npm run test` checks the pure settlement engine; `npm run build` type-checks and builds static files into `dist/`.
+## Current calculation rules
 
-No Docker, backend, authentication, API keys, external data services or database are required. You can deploy the **`dist/`** directory to GitLab Pages or another authorized static HTTPS host. To deploy under a path prefix, configure `base` in `vite.config.ts` or run `npm run build -- --base=/your-path/`.
-
-## Actual calculation rules
-
-| Position | Formula / distribution |
+| Role | Calculated payout |
 |---|---|
-| Busser | `(number of bussers + 1)% × total net sales`, divided equally between bussers |
-| Food runners | `(signature tea item quantity × $0.30) + (5% × (total food sales − signature tea sales))`, divided by **eligible hours** |
-| Bartenders | `5% × (total liquor sales − excluded tea-made cocktail sales)`, divided by **eligible hours** |
-| Hosts | `1% × total net sales`, divided by **eligible hours** |
-| Server take-home | Total reported **card** tips minus **actual** (manually adjustable) support payments, divided equally by default or **server hours** on demand |
+| Bussers | (number of bussers + 1)% of net sales by default |
+| Hosts | 1% of net sales by default |
+| Bartenders | 5% of eligible liquor sales by default, excluding tea-made cocktails; per-report rounding |
+| Cocktail food runners | 5% of reported cocktail food sales by default |
+| Tea runners | $0.30 per standard or upgraded tea item plus separately reported caviar service |
+| Miscellaneous | Fixed amount, percentage of net sales, or quantity times unit amount |
 
-**Confirmed bar handoff:** Record the Ship Tavern → Churchill handoff time for reference. Enter each bartender's actual tea-service coverage hours. The time field does **not** automatically change the hours or estimate when sales were made.
+Support percentages are adjustable. Explicitly absent roles have no calculated pool. All services use independent tea and cocktail food eligibility and hours; each pool is split equally unless its By hours option is selected. Previously saved services may recalculate when they include caviar or when independent rounding changes a cent. Standard signature and upgraded tea are separate POS quantities: add them to get total signature items. Existing saved services containing upgrades may recalculate under this correction; verify paperwork before paying. Separately reported caviar must not already be included in signature quantity.
 
-**Food-runner rule needs real-world validation:** the tea item component is calculated as a direct 30 cents per item, *not* 30% of sales. This matches the example `58 × .30 = $17.40`. Verify the complete food-runner formula against your current paperwork before use.
+Manual support overrides replace the suggested payout, including zero. Confirm changes before paying staff. Server pool equals reported card tips minus actual support payments, split equally or by server hours. Cash is outside this workflow.
 
-**Settlement:** Each support employee's payout is assigned **whole** to one server. The algorithm starts with the largest support payouts, assigning them to the server with the most remaining tips after accounting for that server's target take-home. It then generates server-to-server transfers to hit each take-home target. It does **not** guarantee the mathematically fewest transfers. Some servers may need to **receive a transfer before** paying their assigned support employee. No money moves through this app.
+The ordered waterfall assigns support payments, allowing at most two payers per support recipient. The optimizer attempts to absorb residual surplus through support and reduce split server receipts. Direct transfers reconcile to exact integer-cent take-home targets. Bounded optimization does not guarantee a globally optimal assignment. Checkout paperwork excludes incoming transfers; server totals show actual settlement and incoming payments separately.
 
-**Manual overrides:** Leave a support payout field blank to calculate normally. Enter any nonnegative amount (including `0`) to override that individual recipient. The new support total automatically changes the final server pool and all reports. There is no extra-contribution tracking or automatic override redistribution.
+## Workflow
 
-## App workflow
+1. Start or restore a service. Select employees worked today.
+2. Enter each server's POS totals, tea and caviar quantities, cocktail exclusions, and hours if needed.
+3. Review support categories, outlet names, rates, pool eligibility, and payouts.
+4. Resolve linked validation errors. Review checkout and actual settlement separately.
+5. Save to browser history, export a JSON backup, and share reports as supported by the device.
 
-1. **Reports:** Enter one POS report per tea server: net sales, card tips, food, liquor, tea item quantities and sales, excluded drink sales, and (if needed) server hours. You can add/remove excluded drink presets.
-2. **Support & split:** Update the actual bartender handoff time (reference only), recipient names/outlets/eligible hours, and any manual payout overrides. Equal server take-home is default. Switch to hours if needed.
-3. **Settle:** Review the total pool, who pays each support employee, transfers between servers, and every server's final take-home. Print reports or download CSV.
-4. **History / backup:** Save a finalized snapshot to local browser history. Export/import JSON backup for safekeeping. **Do not put employees' financial data in public repositories.**
+## Environments
 
-## Security and accuracy
+- Develop: https://goecha-st-dev.github.io/tea-tipout/dev/
+- Staging: https://goecha-st-dev.github.io/tea-tipout/staging/
+- Production: https://goecha-st-dev.github.io/tea-tipout/
 
-- All calculations run locally in the browser. No fetch, external script tags, service worker, cookies, payment processing, or backend.
-- Source includes no remote telemetry. The standard `npm install` step does connect to the package registry to retrieve dependencies; audit dependencies and use an approved registry when appropriate.
-- Data remains on this browser via `localStorage` unless you export/share it. Browser data can be lost, and it's **not encrypted**. Do not use a shared computer or store sensitive information you don't have authorization to handle.
-- Input validation blocks negative money, excessive support payouts, duplicate server names, and invalid report amounts. Currency is calculated in integer cents. CSV output neutralizes spreadsheet formula injection.
-- The included Node unit tests exercise rounding, reconciliation, overrides, hour splits, and 1,000 randomized cases. **Tests are not proof of an approved tipout policy or that every browser works.** Check the resulting settlement against one real historical shift before paying anyone.
-- Check employer rules and applicable tip-pooling law before production use.
+GitHub Actions verifies pull requests and pushes to all three branches. Pages assembles builds for all three branches. Browser storage is namespaced by environment; use JSON export/import to intentionally transfer test data. Production promotion is a separate decision.
 
-## shadcn/ui Mira compatibility
+## Security and acceptance
 
-`components.json` is configured with `base-mira` for future shadcn CLI additions. This ZIP contains **small, locally implemented Mira-inspired primitives** (`button`, `card`, `field`), not registry-generated exact shadcn components. They deliberately avoid making the MVP depend on Base UI/Radix. Once you have npm connectivity, you can install official registry primitives via the shadcn CLI and migrate components one by one. Treat that as a visual/component upgrade, not a change to the calculation engine.
+Browser storage and exported JSON are not encrypted. Do not commit employee data or backups to a public repository. Duplicate names are warnings and records retain distinct IDs. Invalid inputs block finalizing and exporting settlement reports; secure backup validation rejects malformed input. CSV neutralizes formula injection. Native share and calculator availability depend on the device/browser; iPhone calculator shortcut requires setup.
 
-## Future growth
+Before approving staging: replay actual service JSON, verify all support and server amounts against paperwork, test backup recovery and environment separation, exercise exports on a physical phone, and conduct a first-time usability walkthrough. Automated tests do not establish legal or employer-policy compliance. Confirm the approved tipout policy before paying staff.
 
-`src/lib/settlement.ts` is pure and independent of React, persistence and UI. Future additions can introduce a .NET API, role-based logins and Postgres, or a Docker Compose stack, without changing the core formulas. Do **not** introduce Docker just to run the static MVP.

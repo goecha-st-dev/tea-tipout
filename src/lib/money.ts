@@ -26,11 +26,15 @@ export function numberOf(value: string, label: string): number {
 export function hourUnits(value: string, label: string): number {
   const trimmed = value.trim();
   if (!trimmed) return 0;
-  const n = Number(trimmed);
-  if (!Number.isFinite(n) || n < 0 || n > 24 || Math.round(n * 100) !== n * 100) {
+  if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) {
     throw new Error(`${label} must be between 0 and 24 in 0.01-hour steps.`);
   }
-  return Math.round(n * 100);
+  const [whole = '0', fraction = ''] = trimmed.split('.');
+  const units = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  if (!Number.isSafeInteger(units) || units > 2400) {
+    throw new Error(`${label} must be between 0 and 24 in 0.01-hour steps.`);
+  }
+  return units;
 }
 
 export function percent(valueCents: number, rate: number): number {
@@ -57,3 +61,50 @@ export function allocate(total: number, weights: number[]): number[] {
 export const usd = (valueCents: number): string =>
   (valueCents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 export const inputDollars = (valueCents: number): string => (valueCents / 100).toFixed(2);
+
+/** Format existing persisted dollar values for display without changing their meaning. */
+export const formatDollarInput = (value: string): string => {
+  const clean = value.trim();
+  if (!clean || !/^\d+(?:\.\d{0,2})?$/.test(clean)) return value;
+  try {
+    return inputDollars(cents(clean.endsWith('.') ? clean.slice(0, -1) : clean));
+  } catch {
+    return value;
+  }
+};
+
+/** Numeric keypad: each typed digit is one cent (1234 -> $12.34).
+ * Paste accepts an existing amount with dollars and a decimal, as well. */
+export const moneyFromDigits = (text: string): string | null => {
+  const digits = text.replace(/\D/g, '');
+  if (!digits) return '';
+  const amount = Number(digits);
+  return Number.isSafeInteger(amount) && amount <= 100_000_000
+    ? inputDollars(amount)
+    : null;
+};
+
+/** One backspace removes the right-most cent digit. Zero can be cleared. */
+export const backspaceMoney = (value: string): string => {
+  try {
+    const current = cents(value);
+    return current === 0 ? '' : inputDollars(Math.floor(current / 10));
+  } catch {
+    return '';
+  }
+};
+
+/** A calculated payout is visible until the user clears the field to enter a replacement.
+ * An empty manual override still means calculated payout in persisted service data. */
+export const moneyInputDisplayValue = (
+  value: string, calculatedValue: string | undefined, clearedWhileEditing: boolean,
+): string => formatDollarInput(value || (clearedWhileEditing ? '' : calculatedValue ?? ''));
+
+/** Equal support payouts never award a remainder cent to a support recipient.
+ * Settlement records unallocated cents in the support pool; eligible=false receives zero. */
+export function equalSupportShares(total: number, eligible: readonly boolean[]): number[] {
+  if (!Number.isSafeInteger(total) || total < 0) throw new Error('Invalid support pool.');
+  const count = eligible.filter(Boolean).length;
+  const share = count ? Math.floor(total / count) : 0;
+  return eligible.map(value => value ? share : 0);
+}

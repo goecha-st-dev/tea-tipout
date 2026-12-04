@@ -1,0 +1,33 @@
+.confirmation-toast {
+  position: fixed;
+  inset: auto 0 max(1rem, env(safe-area-inset-bottom)) 0;
+  margin: 0 auto;
+  width: min(calc(100% - 2rem), 26rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: .9rem;
+  border: 1px solid var(--tea-outline);
+  border-radius: .85rem;
+  background: var(--tea-panel);
+  color: var(--tea-ink);
+  box-shadow: 0 12px 36px rgba(0,0,0,.2);
+}
+.confirmation-toast::backdrop { background: rgba(0,0,0,.3); }
+.confirmation-toast-copy { display: flex; align-items: flex-start; gap: .55rem; }
+.confirmation-toast-copy > svg { flex: 0 0 auto; color: var(--tea-accent); }
+.confirmation-toast-copy p { margin: .2rem 0 .7rem; color: var(--tea-muted); font-size: .85rem; }
+.confirmation-toast-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
+.confirmation-toast-actions button { min-height: 2.75rem; }
+@media print { .confirmation-toast { display: none !important; } }
+
+@media screen {
+  .confirmation-toast {
+    inset: auto 0 max(5.8rem, calc(env(safe-area-inset-bottom) + 5rem)) 0;
+    border-radius: 1.2rem;
+    border-color: var(--tea-glass-edge, var(--tea-outline));
+    background: var(--tea-glass-sheen, none), var(--tea-panel);
+    box-shadow: 0 16px 48px rgb(0 0 0 / 22%), inset 0 1px 1px rgb(255 255 255 / 55%);
+  }
+  .confirmation-toast-actions button { min-height: 44px; }
+  .confirmation-toast-copy p { white-space: pre-line; }
+}

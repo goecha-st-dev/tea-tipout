@@ -1,4 +1,7 @@
 type Role = 'busser' | 'runner' | 'bartender' | 'host';
+type PayoutRole = Role | 'misc';
+type MiscTipoutMode = 'percentage' | 'fixed' | 'quantity';
+interface MiscTipout { id: string; name: string; description?: string; roleLabel?: string; splitGroupId?: string; mode: MiscTipoutMode; percentage: string; amount: string; quantity: string; unitAmount: string }
 type SplitMode = 'equal' | 'hours';
 
 interface DrinkPreset { id: string; name: string; price: string }
@@ -14,6 +17,8 @@ interface ServerReport {
   signatureQty: string;
   /** Upgraded item count, a subset of signatureQty, not an additional count. */
   signatureUpgradeQty: string;
+  /** Caviar service count; optional for historical v6 reports and backups. */
+  caviarQty?: string;
   signatureSales: string;
   hours: string;
   /** Older entered dollar exclusions, preserved during migration. */
@@ -26,11 +31,28 @@ interface SupportEmployee {
   name: string;
   outlet: string;
   eligibleHours: string;
+  /** Food runners may receive the signature-item pool only. */
+  runnerTeaOnly?: boolean;
+  runnerTeaEligible?: boolean;
+  runnerFoodEligible?: boolean;
+  runnerTeaHours?: string;
+  runnerFoodHours?: string;
   /** Blank means calculated payout; a value including 0 means manual override. */
   override: string;
 }
+type DirectoryRole = 'server' | Role;
+interface DirectoryEntry { role: DirectoryRole; name: string }
+
 interface ServiceState {
+  /** Device-local saved names, independent of today's roster. */
+  employeeDirectory?: DirectoryEntry[];
+  /** One-time built-in roster refresh marker, independent of service attendance. */
+  employeeDirectoryPresetVersion?: 1;
   version: 6;
+  /** Default: original reconciled waterfall. Version 2 retained only to reproduce previously optimized services. */
+  tipoutAllocationVersion?: 2;
+  /** Equal support shares round down; legacy finalized records retain original cent allocation. */
+  supportRoundingVersion?: 1;
   date: string;
   handoffTime: string;
   serverSplit: SplitMode;
@@ -40,20 +62,36 @@ interface ServiceState {
   signaturePrice?: string;
   signatureUpgradePrice?: string;
   supportSplitByHours: Record<Role, boolean>;
+  /** Separate tea distribution; absent in old services means use the legacy runner split. */
+  runnerTeaSplitByHours?: boolean;
+  /** Explicit new policy: independent pools, including separately reported caviar. */
+  runnerPoolsV2?: boolean;
+  /** Per-role option: synchronize manual support payouts, never a new rate. */
+  supportKeepEqual?: Partial<Record<Role, boolean>>;
   /** Missing or blank override uses the standard formula. */
   supportRateOverrides: Partial<Record<Role, string>>;
+  /** Device-local catalog carried into new services; optional for old backups. */
+  bartenderOutlets?: string[];
+  /** Explicit active catalog, including an intentionally empty list; legacy backups omit this. */
+  bartenderOutletsManaged?: boolean;
   drinks: DrinkPreset[];
   servers: ServerReport[];
   support: SupportEmployee[];
+  /** Explicitly absent support roles; omitted in legacy services. */
+  absentRoles?: Role[];
+  miscTipouts?: MiscTipout[];
 }
-interface CalculatedEmployee extends SupportEmployee {
+interface CalculatedEmployee extends Omit<SupportEmployee, 'role'> {
+  role: PayoutRole;
+  runnerTeaCents?: number;
+  runnerFoodCents?: number;
   suggestedCents: number;
   actualCents: number;
 }
 interface SupportAssignment {
   employeeId: string;
   employeeName: string;
-  role: Role;
+  role: PayoutRole;
   serverId: string;
   serverName: string;
   cents: number;
@@ -74,8 +112,11 @@ interface ServerSettlement {
   takeHomeCents: number;
   targetCents: number;
 }
+interface ValidationLocation { tab: 'reports' | 'staff'; label: string; fieldId: string; serverId?: string; role?: PayoutRole; catalog?: boolean }
+interface ValidationIssue { message: string; location?: ValidationLocation }
 interface Settlement {
   errors: string[];
+  issues: ValidationIssue[];
   totals: {
     salesCents: number;
     tipsCents: number;
@@ -83,12 +124,16 @@ interface Settlement {
     liquorCents: number;
     signatureQty: number;
     signatureUpgradeQty: number;
+    caviarQty: number;
     signatureStandardQty: number;
     excludedQty: number;
     excludedCents: number;
     eligibleLiquorCents: number;
     busserPoolCents: number;
     runnerPoolCents: number;
+    runnerTeaQty: number;
+    runnerTeaPoolCents: number;
+    runnerFoodPoolCents: number;
     bartenderPoolCents: number;
     hostPoolCents: number;
     supportCents: number;

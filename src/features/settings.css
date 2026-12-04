@@ -1,0 +1,116 @@
+/* Flat, editorial settings screen. No stack of decorative cards. */
+.settings-workspace { display: grid; gap: 1.3rem; min-width: 0; }
+.settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.settings-heading .eyebrow { color: var(--tea-accent); font-size: .67rem; }
+.settings-heading h2 {
+  margin: .12rem 0 0;
+  color: var(--tea-ink);
+  font-family: var(--tea-heading-font);
+  font-size: clamp(1.5rem, 3vw, 1.9rem);
+}
+.settings-section {
+  min-width: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--tea-outline);
+}
+.settings-section-heading {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--tea-accent);
+}
+.settings-section-heading h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 850;
+  letter-spacing: -.015em;
+}
+.settings-intro, .settings-section > p {
+  max-width: 64ch;
+  color: var(--tea-muted);
+  font-size: .85rem;
+  line-height: 1.55;
+  margin: .5rem 0 1rem;
+}
+.settings-rate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.4rem;
+}
+.settings-rate-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: .5rem;
+  min-width: 0;
+  padding: .9rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--tea-outline) 72%, transparent);
+}
+.settings-rate-description h4 { margin: 0 0 .2rem; font-size: .96rem; font-weight: 800; }
+.settings-rate-description p { margin: 0; color: var(--tea-muted); font-size: .78rem; line-height: 1.4; }
+.support-rate-settings--compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.support-rate-settings--compact .field { min-width: 0; }
+.support-rate-settings--compact .field label { font-size: .75rem; }
+.support-rate-settings--compact .field input { min-height: 2.7rem; }
+.support-rate-settings--compact .field small { font-size: .71rem; }
+.support-rate-settings--compact .ui-button {
+  min-height: 2.65rem;
+  justify-self: start;
+  white-space: nowrap;
+}
+.settings-about-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.settings-about-details > div {
+  min-width: 0;
+  padding-top: .8rem;
+  border-top: 1px solid var(--tea-outline);
+}
+.settings-about-details h4 { margin: 0 0 .35rem; font-size: .88rem; font-weight: 800; }
+.settings-about-details p { margin: 0; font-size: .8rem; line-height: 1.55; color: var(--tea-muted); }
+@media (max-width: 760px) {
+  .settings-rate-grid { grid-template-columns: minmax(0, 1fr); }
+  .settings-about-details { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+  .settings-rate-item { padding: .75rem 0; }
+}
+@media (max-width: 390px) {
+  .support-rate-settings--compact { grid-template-columns: minmax(0, 1fr); }
+  .support-rate-settings--compact .ui-button { min-height: 2.5rem; }
+}
+@media print { .settings-workspace { display: none; } }
+
+.settings-outlet-list { display: grid; gap: .25rem; margin: 0 0 .65rem; padding: 0; list-style: none; }
+.settings-outlet-list li { padding: .4rem 0; border-bottom: 1px solid var(--tea-outline); font-weight: 650; }
+.settings-outlet-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .5rem; }
+
+/* Keep the rate editor and explicit actions together on small phones. */
+.settings-rate-toolbar { display:flex; justify-content:flex-end; gap:.4rem; margin-bottom:.45rem; }
+.settings-rate-item .support-rate-settings--compact { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.35rem; }
+.settings-rate-item .support-rate-actions { display:flex; gap:.25rem; align-items:center; flex-wrap:nowrap; }
+.settings-rate-item .support-rate-actions .ui-button { min-height:2.75rem; padding-inline:.5rem; }
+.settings-rate-item .field input { font-size:16px; }
+.settings-rate-status { font-size:.8rem; color:var(--tea-muted); margin:0; }
+.settings-rate-status:empty { display:none; }
+@media (max-width:340px) { .settings-rate-item .support-rate-settings--compact { grid-template-columns:minmax(0,1fr); } }
+
+.settings-outlet-list li { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-width:0; padding:.1rem 0; }
+.settings-outlet-list li span { overflow-wrap:anywhere; }
+.settings-outlet-list li .ui-button { flex:none; min-width:2.75rem; min-height:2.75rem; }
+.settings-outlet-reset { display:flex; justify-content:flex-end; margin-top:.65rem; }

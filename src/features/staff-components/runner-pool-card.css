@@ -1,0 +1,39 @@
+.runner-pool-card h3 {font-size:1rem;font-weight:800;margin:.35rem 0 0}
+.runner-pool-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--tea-outline);border-radius:.65rem;overflow:hidden}
+.runner-pool-summary>div {display:grid;gap:.2rem;padding:.65rem;border-bottom:1px solid var(--tea-outline);min-width:0}
+.runner-pool-summary>div:nth-child(even) {text-align:right;border-left:1px solid var(--tea-outline)}
+.runner-pool-summary small {font-size:.78rem;color:var(--tea-muted)}
+.runner-pool-summary strong {font-size:1.15rem;font-variant-numeric:tabular-nums}
+.runner-pool-summary>div:nth-child(even) strong {color:var(--tea-accent)}
+.runner-pool-summary .runner-pool-total {grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-bottom:0;background:var(--tea-accent-soft);gap:.4rem;font-weight:750}
+.runner-pool-method {display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.runner-pool-person {border:1px solid var(--tea-outline);border-radius:.65rem;padding:.6rem;display:grid;gap:.55rem;min-width:0}
+.runner-pool-name {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.25rem}
+.runner-pool-eligibility {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.runner-pool-work {display:grid;align-content:start;gap:.4rem;border:1px solid var(--tea-outline);border-radius:.45rem;padding:.4rem;min-width:0}
+.runner-pool-work strong {font-size:1.1rem;color:var(--tea-accent)}
+.runner-pool-work .field {min-width:0}
+.runner-pool-work label {white-space:normal;min-height:30px}
+.runner-pool-card .support-payout-footer>strong:last-child {color:var(--tea-accent);font-size:1.3rem}
+
+@media screen {
+  .runner-pool-card > .support-title { background:var(--tea-panel); color:var(--tea-ink); border:1px solid var(--tea-outline); border-radius:.55rem; padding:.75rem; font-weight:800; }
+  .runner-pool-summary .runner-pool-total { background:var(--tea-panel); color:var(--tea-ink); }
+  .runner-pool-summary .runner-pool-total strong { color:var(--tea-accent); }
+  .runner-pool-card h3 { padding:.5rem .6rem; background:var(--tea-accent-soft); border-radius:.4rem; }
+  .runner-pool-person { border-color:var(--tea-input-outline); box-shadow:var(--tea-shadow); }
+  .runner-pool-name { background:var(--tea-accent-soft); border-radius:.4rem; padding:.4rem; }
+  .runner-pool-work { background:var(--tea-canvas); }
+  .runner-pool-work:has(input[type=checkbox]:checked) { background:var(--tea-accent-soft); border-color:var(--tea-accent); }
+  .runner-pool-method { flex-wrap:wrap; }
+  .runner-pool-work .checkbox-field label { min-height:44px; }
+}
+
+@media screen {
+  .runner-pool-work:has(input[type=checkbox]:checked) { background:var(--tea-panel); border-color:var(--tea-accent); }
+  .runner-pool-card .support-payout-footer>strong:last-child { color:var(--tea-accent); }
+}
+
+.runner-pool-method {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.runner-pool-method label {min-height:44px;white-space:normal}
+.runner-split-hint {color:var(--tea-muted);font-size:.78rem}
