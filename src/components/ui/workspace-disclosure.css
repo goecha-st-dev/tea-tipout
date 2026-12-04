@@ -68,3 +68,6 @@
   margin-inline-start: auto; font-size: .8rem; font-weight: 650;
   white-space: nowrap; color: var(--tea-accent);
 }
+
+/* Inline totals match the middle-dot count convention used in selection menus. */
+.workspace-disclosure-count { font-weight: 650; color: var(--tea-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }

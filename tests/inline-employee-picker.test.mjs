@@ -39,3 +39,12 @@ test('attendance uses one shared multi-select without changing role removal conf
   assert.ok(dropdown.includes('checked={checked}'));
   assert.ok(dropdown.includes('onCheckedChange={next => onChange(option.value, next)}'));
 });
+
+test('roster role headings use the shared inline count including zero', () => {
+  const roster = readFileSync(new URL('../src/features/report-components/EmployeesWorkedToday.tsx', import.meta.url),'utf8');
+  const disclosure = readFileSync(new URL('../src/components/ui/workspace-disclosure.tsx', import.meta.url),'utf8');
+  assert.ok(roster.includes('title={title(role)} count={count(role)}'));
+  assert.ok(!roster.includes('description={String(count(role))}'));
+  assert.ok(disclosure.includes('count !== undefined'));
+  assert.ok(disclosure.includes('<span aria-hidden="true"> · </span>{count}'));
+});

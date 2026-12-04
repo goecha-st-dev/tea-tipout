@@ -7,6 +7,7 @@ import './workspace-disclosure.css';
 interface DisclosureToggleProps {
   title: string;
   description?: string;
+  count?: number;
   icon?: LucideIcon;
   open: boolean;
   className?: string;
@@ -16,11 +17,11 @@ interface DisclosureToggleProps {
 
 /** Shared visual trigger; Base UI owns activation, aria-expanded and aria-controls. */
 export const WorkspaceDisclosureToggle = ({
-  title, description, icon: Icon, open, className, label, toggleText,
+  title, description, count, icon: Icon, open, className, label, toggleText,
 }: DisclosureToggleProps) => (
   <CollapsibleTrigger className={cn('workspace-disclosure-toggle', className)} aria-label={label}>
     {Icon && <Icon className="workspace-disclosure-icon" size={20} aria-hidden="true" />}
-    <span className="workspace-disclosure-copy"><strong>{title}</strong>{description && <small>{description}</small>}</span>
+    <span className="workspace-disclosure-copy"><strong>{title}{count !== undefined && <span className="workspace-disclosure-count"><span aria-hidden="true"> · </span>{count}</span>}</strong>{description && <small>{description}</small>}</span>
     {toggleText ? <span className="workspace-disclosure-action" aria-hidden="true">{toggleText}<ChevronDown size={18} className={open ? 'workspace-chevron is-open' : 'workspace-chevron'} aria-hidden="true" /></span> : <ChevronDown size={18} className={open ? 'workspace-chevron is-open' : 'workspace-chevron'} aria-hidden="true" />}
   </CollapsibleTrigger>
 );
@@ -34,9 +35,9 @@ interface WorkspaceDisclosureProps extends Omit<DisclosureToggleProps, 'label'> 
 
 /** Controlled disclosure: separate action buttons and print-safe mounted content. */
 export const WorkspaceDisclosure = ({
-  id, title, description, icon, open, onToggle, children, className, action, toggleText,
+  id, title, description, count, icon, open, onToggle, children, className, action, toggleText,
 }: WorkspaceDisclosureProps) => {
-  const toggle = <WorkspaceDisclosureToggle title={title} description={description} icon={icon}
+  const toggle = <WorkspaceDisclosureToggle title={title} description={description} count={count} icon={icon}
     open={open} toggleText={toggleText} className="no-print" />;
   return (
     <Collapsible render={<section />} id={id} className={cn('workspace-disclosure', className)}
