@@ -1,7 +1,7 @@
 import { UsersRound, Wallet } from 'lucide-react';
 import { confirmAction } from '@/lib/confirmation';
 import { flushSync } from 'react-dom';
-import { CategoryNavigation } from '@/components/ui/category-navigation';
+import { CategoryNavigation, CategoryTabs } from '@/components/ui/category-navigation';
 import { useValidationJump } from '@/components/ui/validation';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
@@ -85,22 +85,13 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
   return (
     <div className="support-workspace">
       <h2 className="support-workspace-heading"><UsersRound className="theme-section-icon" aria-hidden="true" />Support tipout</h2>
-      <nav className="support-role-tabs no-print" data-has-misc={miscCount > 0} aria-label="Support categories">
-        {categories.map(role => (
-          <button
-            key={role}
-            type="button"
-            className={activeRole === role ? 'support-role-tab is-selected' : 'support-role-tab'}
-            aria-pressed={activeRole === role}
-            aria-controls={`support-panel-${role}`}
-            onClick={() => setSelectedRole(role)}
-          >
-            <span>{SHORT_ROLE[role]}</span>
-            <strong>{usd(role === 'misc' ? miscTotal : actualByRole[role])}</strong>
-            <small>{role === 'misc' ? `${miscCount} ${miscCount === 1 ? 'recipient' : 'recipients'}` : effectiveByRole[role]}</small>
-          </button>
-        ))}
-      </nav>
+      <CategoryTabs categories={categories} active={activeRole} onSelect={setSelectedRole}
+        label="Support categories" hasMisc={miscCount > 0} panelId={role => `support-panel-${role}`}
+        renderCategory={role => <>
+          <span>{SHORT_ROLE[role]}</span>
+          <strong>{usd(role === 'misc' ? miscTotal : actualByRole[role])}</strong>
+          <small>{role === 'misc' ? `${miscCount} ${miscCount === 1 ? 'recipient' : 'recipients'}` : effectiveByRole[role]}</small>
+        </>} />
       <WorkspaceGrid mobileSingle className="support-role-grid">
         {ROLE_ORDER.map(role => (
           <WorkspaceGridItem
