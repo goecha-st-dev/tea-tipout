@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { LocationErrors } from '@/components/ui/validation';
 import { supportFieldId } from '@/lib/validation-targets';
 import { entryId } from '@/components/ui/entry-focus';
@@ -42,7 +42,7 @@ interface SupportRoleCardProps {
   onToggleKeepEqual: (enabled: boolean) => void;
   onEdit: (id: string, changes: Partial<SupportEmployee>) => void;
   onRemove: (id: string) => void;
-  onAdd: () => void;
+  addControl: ReactNode;
 }
 
 /** One flat rate/recipient workspace; settings share SupportRateEditor. */
@@ -50,7 +50,7 @@ export const SupportRoleCard = ({
   role, footerNavigation, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
   defaultPercentage, baseCents, baseLabel, fixedTipout, hasOverride, runnerOptions, bartenderOptions,
   onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
-  onEdit, onRemove, onAdd,
+  onEdit, onRemove, addControl,
 }: SupportRoleCardProps) => {
   const calculatedById = new Map(calculatedEmployees.map(employee => [employee.id, employee]));
 
@@ -185,9 +185,7 @@ export const SupportRoleCard = ({
         })}
       </div>
 
-      <Button variant="outline" size="sm" className="support-add-button" onClick={onAdd}>
-        <Plus size={16} aria-hidden="true" /> Add {ADD_ROLE_LABELS[role]}
-      </Button>
+      {addControl}
       <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
         <span>Total payout</span>
         <div className="support-footer-rate">

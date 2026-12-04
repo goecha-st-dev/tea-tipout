@@ -1,17 +1,17 @@
 import type { Dispatch, SetStateAction, ReactNode } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field, MoneyField } from '@/components/ui/field';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { LocationErrors } from '@/components/ui/validation';
 import { supportFieldId } from '@/lib/validation-targets';
-import { addAndFocus, entryId } from '@/components/ui/entry-focus';
-import { newSupport } from '@/lib/defaults';
+import { entryId } from '@/components/ui/entry-focus';
 import { removeRosterSupport } from '@/lib/attendance';
 import { inputDollars, usd } from '@/lib/money';
 import { runnerEligibility, runnerHours } from '@/lib/runner-pools';
-import { addSupportEmployee, updateSupportEmployee, withRunnerPoolEmployee, withRunnerTeaHours, withSplitByHours, runnerTeaByHours } from '@/lib/service-updates';
+import { updateSupportEmployee, withRunnerPoolEmployee, withRunnerTeaHours, withSplitByHours, runnerTeaByHours } from '@/lib/service-updates';
 import { activeSupportRate, formattedRate } from '@/lib/support-rates';
+import { EmployeeAddControl } from '../InlineEmployeePicker';
 import { SupportRateEditor } from './SupportRateEditor';
 import './runner-pool-card.css';
 
@@ -65,7 +65,7 @@ export function RunnerPoolCard({state,result,onChange,percentage,hasOverride,onP
         {person.override.trim()&&<small>Manual total · calculated pool shares shown above.</small>}
       </div>;
     })}
-    <Button variant="outline" onClick={()=>{const person=newSupport('runner');addAndFocus(()=>onChange(current=>addSupportEmployee(current,person)),entryId('support',person.id));}}><Plus size={16}/> Add food runner</Button>
+    <EmployeeAddControl state={state} role="runner" onChange={onChange} />
     <div className="support-payout-footer"><strong>Total payout</strong><strong>{usd(actual)}</strong></div>
     {footerNavigation}
   </section>;
