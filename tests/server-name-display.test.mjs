@@ -32,13 +32,16 @@ test('report navigation remains manual while Next server is removed',()=>{
   assert.doesNotMatch(reports,/advanceServer|onNext=/);
   assert.doesNotMatch(card,/Next server|server-next-button|onNext/);
   assert.ok(reports.includes('onToggle={() => selectServer(server.id)}'));
-  assert.ok(card.includes('title="Expand" open={false}'));
+  assert.ok(card.includes('title="" open={false} toggleText="Details"'));
+  const settlement=read('src/features/settlement-components/ServerSettlementCard.tsx');
+  assert.ok(settlement.includes('toggleText="Details"'));
+  assert.ok(card.includes('server-card-details-trigger'));
   assert.ok(card.includes('title="Collapse" open={true}'));
   assert.ok(card.includes('Clear report'));
   assert.ok(reports.includes("entryId('cocktail', drink.id)"));
 });
 
-test('report disclosure shows expand when collapsed and collapse at both ends when expanded',()=>{
+test('report disclosure shows Details when collapsed and collapse at both ends when expanded',()=>{
   const card=read('src/features/report-components/ServerReportCard.tsx');
   const css=read('src/features/report-components/report-components.css');
   assert.ok(card.includes('{!expanded && <WorkspaceDisclosureToggle'));

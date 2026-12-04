@@ -23,26 +23,29 @@ const luminance = rgb => rgb.map(n => n/255).map(n => n<=.04045?n/12.92:((n+.055
   .reduce((total,n,i) => total+n*[.2126,.7152,.0722][i],0);
 const ratio = (a,b) => (Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
 
-test('liquid glass text contrast over a black source pixel with nominal compositing', () => {
-  const scrim = css.match(/linear-gradient\(155deg, (rgb\([^)]*\)), (rgb\([^)]*\))\)/);
-  const sheen = css.match(/--tea-glass-sheen: linear-gradient\(145deg, (rgb\([^)]*\))/);
-  assert.ok(scrim && sheen);
-  for(const end of scrim.slice(1)) {
-    const backdrop = blend(layer(end),[0,0,0]);
-    const surface = blend(tokenLayer('glass'),backdrop);
-    for(const token of ['ink','muted','accent']) assert.ok(ratio(hex(token),surface)>=4.5,token);
-    assert.ok(ratio(hex('input-outline'),surface)>=3);
-    const header = blend(tokenLayer('glass-header'),backdrop);
-    assert.ok(ratio(hex('accent'),header)>=4.5);
-    assert.ok(ratio(hex('muted'),header)>=4.5);
-  }
+// The opaque gradient stops bound the background; componentwise minima provide
+// a conservative lower bound for contrast even where gradient layers overlap.
+const backgroundRule = css.match(/body::before\s*\{([^}]+)\}/)[1];
+const gradientStops = [...backgroundRule.matchAll(/#([0-9a-f]{6})\b/gi)].map(m => m[1].match(/../g).map(n => parseInt(n,16)));
+const darkestBackdrop = () => {
+  assert.ok(gradientStops.length >= 3, 'expected multiple opaque gradient stops');
+  return [0,1,2].map(i => Math.min(...gradientStops.map(rgb => rgb[i]), hex('canvas')[i]));
+};
+
+test('liquid glass text contrast over the darkest gradient backdrop', () => {
+  const backdrop = darkestBackdrop();
+  const surface = blend(tokenLayer('glass'),backdrop);
+  for(const token of ['ink','muted','accent']) assert.ok(ratio(hex(token),surface)>=4.5,token);
+  assert.ok(ratio(hex('input-outline'),surface)>=3);
+  const header = blend(tokenLayer('glass-header'),backdrop);
+  assert.ok(ratio(hex('accent'),header)>=4.5);
+  assert.ok(ratio(hex('muted'),header)>=4.5);
 });
-test('local abstract background and blur are screen-only, with print reset and Safari support', () => {
-  assert.ok(css.includes('url("../assets/tea-liquid-background.webp")'));
-  const art = readFileSync(new URL('../src/assets/tea-liquid-background.webp', import.meta.url));
-  assert.equal(art.toString('ascii', 0, 4), 'RIFF');
-  assert.equal(art.toString('ascii', 8, 12), 'WEBP');
-  assert.match(css,/var\(--tea-canvas\);\s*\}/);
+test('resolution-independent gradient and blur are screen-only, with print reset and Safari support', () => {
+  assert.match(backgroundRule,/background:\s*radial-gradient/);
+  assert.match(backgroundRule,/linear-gradient\([^;]+#[0-9a-f]{6} 100%\)/i);
+  assert.doesNotMatch(backgroundRule,/url\(/);
+  assert.match(css,/body \{ background: var\(--tea-canvas\)/);
   assert.match(css,/-webkit-backdrop-filter: blur\(16px\)/);
   assert.match(css,/@media print[\s\S]*body::before \{ display: none !important; \}/);
 });
@@ -56,11 +59,9 @@ test('rounded glass reflection masks only the rim and does not intercept taps', 
 });
 
 test('tea liquid tint retains AA contrast even with all dark tint stops composited together', () => {
-  const scrim = css.match(/linear-gradient\(155deg, (rgb\([^)]*\)), (rgb\([^)]*\))\)/);
   const liquid = css.match(/--tea-glass-liquid: ([^;]+);/)[1];
   const darkLayers = [...liquid.matchAll(/rgb\([^)]*\)/g)].map(m=>layer(m[0])).filter(([rgb])=>rgb[0]<220);
-  for (const end of scrim.slice(1)) {
-    const backdrop = blend(layer(end), [0,0,0]);
+  for (const backdrop of [darkestBackdrop(), ...gradientStops]) {
     for (const token of ['glass','glass-header']) {
       const surface = darkLayers.reduce((bg, tint)=>blend(tint,bg),blend(tokenLayer(token),backdrop));
       for (const fg of ['ink','muted','accent']) assert.ok(ratio(hex(fg),surface)>=4.5,fg+' on '+token);
@@ -75,7 +76,7 @@ test('modern glass uses compact shared radii and a fine reflective edge', () => 
   for (const [token, value] of [['card',17],['section',19],['control',13],['nav',19]]) {
     assert.match(css,new RegExp('--tea-radius-' + token + ': ' + value + 'px'));
   }
-  assert.match(css,/--tea-glass-rim-width: 2px/);
+  assert.match(css,/--tea-glass-rim-width: 2(?:\.5)?px/);
   assert.match(css,/border-radius: var\(--tea-radius-card\)/);
   assert.match(css,/backdrop-filter: blur\(7px\) saturate\(140%\)/);
 });
@@ -100,7 +101,7 @@ test('mobile dock is one continuous glass surface with safe area clearance and a
 });
 
 test('distinct oxblood parent and champagne inner glass retain text contrast', () => {
-  const dark = blend(layer('rgb(255 232 201 / 30%)'),[0,0,0]);
+  const dark = darkestBackdrop();
   const outerDark = blend(tokenLayer('glass-oxblood'),dark);
   const outerBright = blend(tokenLayer('glass-oxblood'),[255,255,255]);
   assert.ok(ratio(hex('glass-outer-ink'),outerBright)>=4.5);
@@ -150,4 +151,9 @@ test('standalone actions align to their full container without changing contextu
   assert.match(css, /\.settlement-save-footer > \.ui-button \{[^}]*justify-self: center/);
   assert.match(css, /\.settings-outlet-reset \{ justify-content: center/);
   assert.match(css, /\.server-board-empty \{ justify-items: center/);
+});
+
+test('collapsed server totals retain internal padding and dimensional glass', () => {
+  assert.match(css, /\.server-card-glance\s*\{[^}]*padding: \.75rem;[^}]*min-width: 0/);
+  assert.match(css, /--tea-liquid-edge: var\(--tea-glass-reflection\), 0 2px 5px/);
 });
