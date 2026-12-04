@@ -1,18 +1,19 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { ChevronDown, Martini, Plus } from 'lucide-react';
+import { ChevronDown, Martini } from 'lucide-react';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { toggleDisclosure } from '@/lib/disclosure-state';
 import { LocationErrors, useValidationJump } from '@/components/ui/validation';
-import { Button } from '@/components/ui/button';
 import { confirmAction } from '@/lib/confirmation';
 import { toast } from 'sonner';
 import { clearServerReport } from '@/lib/service-updates';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { addAndFocus, entryId } from '@/components/ui/entry-focus';
-import { newId, newServer } from '@/lib/defaults';
+import { newId } from '@/lib/defaults';
+import { EmployeeAddControl } from './InlineEmployeePicker';
 import { roleAbsent } from '@/lib/attendance';
 import { activeSupportRate } from '@/lib/support-rates';
 import { CocktailCatalog, ServerReportCard } from './report-components';
+import { CocktailCatalogSummary } from './report-components/CocktailCatalog';
 import { EmployeesWorkedToday } from './report-components/EmployeesWorkedToday';
 import './report-components/report-components.css';
 
@@ -90,28 +91,28 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
     addAndFocus(() => setExpandedServerIds(current => new Set([...current, serverId])), entryId('report', serverId));
   };
 
-  const addServer = (area: 'roster' | 'report' = 'report') => {
-    const server = newServer();
-    addAndFocus(() => {
-      if (area === 'report') setExpandedServerIds(current => new Set([...current, server.id]));
-      onChange(current => ({ ...current, servers: [...current.servers, server] }));
-    }, entryId(area, server.id));
-  };
 
   return (
     <div className="space-y-4">
-      <EmployeesWorkedToday state={state} onChange={onChange} onAddServer={() => addServer('roster')} />
+      <EmployeesWorkedToday state={state} onChange={onChange} />
       {state.servers.length > 0 && (
         <details id="cocktail-catalog" className="cocktail-catalog-details">
           <summary>
-            <span>
-              <strong className="cocktail-section-title">
-                <Martini size={24} strokeWidth={1.65} aria-hidden="true" />
-                Excluded cocktails
-              </strong>
-              <small>{state.drinks.length} drinks. Edit names and unit prices.</small>
-            </span>
-            <ChevronDown size={18} aria-hidden="true" />
+            <div className="cocktail-catalog-summary-heading">
+              <div className="cocktail-catalog-summary-title">
+                <Martini size={23} strokeWidth={1.8} aria-hidden="true" />
+                <div>
+                  <strong>Excluded cocktails</strong>
+                  <small>Shared drink list · {state.drinks.length} {state.drinks.length === 1 ? 'drink' : 'drinks'}</small>
+                </div>
+              </div>
+              <span className="cocktail-catalog-edit">
+                <span className="cocktail-edit-closed">Edit</span>
+                <span className="cocktail-edit-open">Close</span>
+                <ChevronDown size={18} aria-hidden="true" />
+              </span>
+            </div>
+            <CocktailCatalogSummary drinks={state.drinks} />
           </summary>
           <CocktailCatalog
             drinks={state.drinks}
@@ -136,9 +137,7 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
               <span className="server-board-count">{state.servers.length} {state.servers.length === 1 ? 'server' : 'servers'}</span>
             )}
             {state.servers.length > 0 && (
-              <Button size="sm" variant="outline" className="server-add-button" onClick={() => addServer()}>
-                <Plus size={17} aria-hidden="true" /> Add server
-              </Button>
+              <EmployeeAddControl state={state} role="server" onChange={onChange} />
             )}
           </div>
         </div>
@@ -150,9 +149,7 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
         {state.servers.length === 0 && (
           <div className="server-board-empty">
             <p>No server reports yet.</p>
-            <Button onClick={() => addServer()} className="server-add-button">
-              <Plus size={18} aria-hidden="true" /> Add server
-            </Button>
+            <EmployeeAddControl state={state} role="server" onChange={onChange} />
           </div>
         )}
         <WorkspaceGrid columns="three" className="server-board">

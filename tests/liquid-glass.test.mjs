@@ -45,8 +45,33 @@ test('lobby photo and blur are screen-only, with print reset and Safari support'
 
 test('rounded glass reflection masks only the rim and does not intercept taps', () => {
   assert.match(css,/--tea-glass-rim: conic-gradient/);
-  assert.match(css,/border-radius: inherit;\s*padding: 2px;/);
+  assert.match(css,/border-radius: inherit;\s*padding: var\(--tea-glass-rim-width\);/);
   assert.match(css,/-webkit-mask-composite: xor/);
   assert.match(css,/mask-composite: exclude/);
   assert.match(css,/mask-composite: exclude;\s*pointer-events: none/);
+});
+
+test('tea liquid tint retains AA contrast even with all dark tint stops composited together', () => {
+  const scrim = css.match(/linear-gradient\(155deg, (rgb\([^)]*\)), (rgb\([^)]*\))\)/);
+  const liquid = css.match(/--tea-glass-liquid: ([^;]+);/)[1];
+  const darkLayers = [...liquid.matchAll(/rgb\([^)]*\)/g)].map(m=>layer(m[0])).filter(([rgb])=>rgb[0]<220);
+  for (const end of scrim.slice(1)) {
+    const backdrop = blend(layer(end), [0,0,0]);
+    for (const token of ['glass','glass-header']) {
+      const surface = darkLayers.reduce((bg, tint)=>blend(tint,bg),blend(tokenLayer(token),backdrop));
+      for (const fg of ['ink','muted','accent']) assert.ok(ratio(hex(fg),surface)>=4.5,fg+' on '+token);
+    }
+  }
+  assert.match(css,/--tea-glass-rim: conic-gradient[^;]*#693024/);
+  assert.match(css,/\.tabs \.ui-button[^\n]*::after|\.tabs \.ui-button, \.settlement-checkouts/);
+  assert.match(css,/var\(--tea-glass-sheen\), var\(--tea-glass-liquid\), var\(--tea-glass\)/);
+});
+
+test('modern glass uses compact shared radii and a fine reflective edge', () => {
+  for (const [token, value] of [['card',17],['section',19],['control',13],['nav',19]]) {
+    assert.match(css,new RegExp('--tea-radius-' + token + ': ' + value + 'px'));
+  }
+  assert.match(css,/--tea-glass-rim-width: 1px/);
+  assert.match(css,/border-radius: var\(--tea-radius-card\)/);
+  assert.match(css,/backdrop-filter: blur\(11px\) saturate\(170%\)/);
 });

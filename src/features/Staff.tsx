@@ -1,19 +1,19 @@
 import { confirmAction } from '@/lib/confirmation';
-import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { flushSync } from 'react-dom';
 import { CategoryNavigation } from '@/components/ui/category-navigation';
 import { useValidationJump } from '@/components/ui/validation';
 import { Button } from '@/components/ui/button';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
-import { ROLE_ORDER, newSupport, roleName } from '@/lib/defaults';
+import { ROLE_ORDER, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
 import { addAndSelectOutlet, outletCatalog, selectOutlet } from '@/lib/outlets';
 import { effectiveSupportRate } from '@/lib/analytics';
 import { standardSupportRate } from '@/lib/support-rates';
-import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, addSupportEmployee, displayedSupportRate, applySupportRates, isApplicableSupportRate } from '@/lib/service-updates';
+import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, displayedSupportRate, applySupportRates, isApplicableSupportRate } from '@/lib/service-updates';
 import { roleAbsent, removeRosterSupport } from '@/lib/attendance';
 import { MiscTipoutGrid } from './report-components/MiscTipoutGrid';
+import { EmployeeAddControl } from './InlineEmployeePicker';
 import { RunnerPoolCard } from './staff-components/RunnerPoolCard';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
 import './staff-components/staff-components.css';
@@ -159,12 +159,9 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
               onToggleKeepEqual={enabled => onChange(current => withKeepEqual(current, role, enabled))}
               onEdit={edit}
               onRemove={async id => {
-                 if (await confirmAction('Remove this employee and their current support entries? You can undo this change.', { title: 'Remove support employee?', confirmLabel: 'Remove employee' })) onChange(current => removeRosterSupport(current, id));
-               }}
-              onAdd={() => {
-                const employee = newSupport(role);
-                addAndFocus(() => onChange(current => addSupportEmployee(current, employee)), entryId('support', employee.id));
+                if (await confirmAction('Remove this employee and their current support entries? You can undo this change.', { title: 'Remove support employee?', confirmLabel: 'Remove employee' })) onChange(current => removeRosterSupport(current, id));
               }}
+              addControl={<EmployeeAddControl state={state} role={role} onChange={onChange} />}
             />}
           </WorkspaceGridItem>
         ))}
