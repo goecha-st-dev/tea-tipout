@@ -37,8 +37,12 @@ test('liquid glass text contrast over a black source pixel with nominal composit
     assert.ok(ratio(hex('muted'),header)>=4.5);
   }
 });
-test('lobby photo and blur are screen-only, with print reset and Safari support', () => {
-  assert.match(css,/Lobby_Chandelier\+CMYK\.jpg\?format=1000w/);
+test('bundled sandstone backdrop and blur are screen-only, with print reset and Safari support', () => {
+  assert.match(css,/url\("\.\.\/assets\/canyon-sandstone\.svg"\)/);
+  assert.doesNotMatch(css,/url\("https?:/);
+  const art = readFileSync(new URL('../src/assets/canyon-sandstone.svg', import.meta.url), 'utf8');
+  assert.match(art, /Original organic sandstone contours/);
+  assert.doesNotMatch(art, /<image|<script|href=/);
   assert.match(css,/-webkit-backdrop-filter: blur\(16px\)/);
   assert.match(css,/@media print[\s\S]*body::before \{ display: none !important; \}/);
 });
@@ -83,4 +87,14 @@ test('liquid glass uses curved specular highlights and a luminous outer rim on c
   assert.match(css,/--tea-glass-rim-width: 1px; opacity: \.78/);
   assert.match(css,/\.ui-button-outline \{ background: var\(--tea-glass-sheen\), var\(--tea-glass-control\); \}/);
   assert.match(css,/\.field :is\(input, select\)[\s\S]*background: var\(--tea-glass-control\);/);
+});
+
+test('mobile dock is one continuous glass surface with safe area clearance and an active-only highlight', () => {
+  assert.match(css, /left: max\(8px, env\(safe-area-inset-left\)\)/);
+  assert.match(css, /right: max\(8px, env\(safe-area-inset-right\)\)/);
+  assert.match(css, /bottom: calc\(4px \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(css, /\.tabs \.ui-button \{ min-height: 48px/);
+  assert.match(css, /\.tabs \.ui-button:not\(\.selected\) \{ background: transparent; border: 1px solid transparent; box-shadow: none/);
+  assert.match(css, /\.tabs \.ui-button:not\(\.selected\)::after \{ display: none; \}/);
+  assert.match(css, /\.app-shell \{ padding-bottom: calc\(5\.5rem \+ env\(safe-area-inset-bottom\)\)/);
 });
