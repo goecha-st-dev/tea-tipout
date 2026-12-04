@@ -23,3 +23,15 @@ test('roster uses one inline picker instead of the standalone directory or blank
   assert.match(picker, /availableNames\(state, role\)/);
   assert.match(picker, /onChange\(current => addDirectoryEmployee\(current, role, value\)\)/);
 });
+
+test('attendance uses one shared multi-select without changing role removal confirmation', () => {
+  const roster = readFileSync(new URL('../src/features/report-components/EmployeesWorkedToday.tsx', import.meta.url),'utf8');
+  const dropdown = readFileSync(new URL('../src/components/ui/multi-select-dropdown.tsx', import.meta.url),'utf8');
+  assert.ok(roster.includes('<MultiSelectDropdown label="Working roles"'));
+  assert.ok(roster.includes('selected={activeRoles}'));
+  assert.ok(roster.includes('void toggle(role, checked)'));
+  assert.ok(roster.includes('if (!await confirmAction('));
+  assert.ok(!roster.includes('roster-attendance-grid'));
+  assert.ok(dropdown.includes('aria-expanded={open}'));
+  assert.ok(dropdown.includes('aria-pressed={checked}'));
+});

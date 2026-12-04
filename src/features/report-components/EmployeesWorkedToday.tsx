@@ -7,7 +7,7 @@ import { toggleDisclosure } from '@/lib/disclosure-state';
 import { Button } from '@/components/ui/button';
 import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
 import { Field } from '@/components/ui/field';
-import { CheckboxField } from '@/components/ui/checkbox-field';
+import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 import { OutletField } from '@/components/ui/outlet-field';
 import { ROLE_ORDER, newMiscTipout, roleName } from '@/lib/defaults';
 import { duplicateDisplayNames } from '@/lib/employee-names';
@@ -74,10 +74,11 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
           onCloseAll={() => { setPickingRole(null); setExpanded(new Set()); }} />}
       </div>
       {!collapsed && <div id={bodyId} className="daily-roster-body">
-        <div className="roster-attendance-grid">
-          {order.map(role => <CheckboxField key={role} label={`${title(role)} today?`} checked={count(role) > 0 || pickingRole === role}
-            onChange={event => toggle(role, event.target.checked)} />)}
-        </div>
+        <MultiSelectDropdown label="Working roles" placeholder="Select roles for today"
+          options={order.map(role => ({ value: role, label: title(role) }))}
+          selected={activeRoles}
+          onChange={(role, checked) => { void toggle(role, checked); }}
+          closeOnSelect />
         {activeRoles.map(role => {
           const isOpen = expanded.has(role);
           const rows = role === 'server' ? state.servers : role === 'misc' ? [] : state.support.filter(person => person.role === role);

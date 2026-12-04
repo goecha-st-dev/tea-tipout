@@ -1,0 +1,23 @@
+.multi-select-dropdown { min-width: 0; width: 100%; position: relative; }
+.multi-select-trigger {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: .65rem;
+  padding: .65rem .75rem; text-align: left; color: var(--tea-ink);
+  border: 1px solid var(--tea-input-outline); border-radius: var(--tea-radius-control, .7rem);
+  background: var(--tea-glass-control, var(--tea-panel)); cursor: pointer;
+}
+.multi-select-copy { flex: 1; min-width: 0; display: grid; gap: .2rem; }
+.multi-select-copy strong { font-size: .88rem; font-weight: 750; }
+.multi-select-copy small { color: var(--tea-muted); font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; }
+.multi-select-options {
+  margin-top: .35rem; padding: .2rem; border: 1px solid var(--tea-outline);
+  border-radius: var(--tea-radius-control, .7rem); background: var(--tea-glass-control, var(--tea-panel));
+}
+.multi-select-options[hidden] { display: none; }
+.multi-select-option {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: .5rem; min-height: 44px; padding: .5rem .65rem; color: var(--tea-ink);
+  text-align: left; border: 0; border-radius: .45rem; background: transparent; cursor: pointer;
+}
+.multi-select-option[aria-pressed="true"] { color: var(--tea-accent); font-weight: 750; }
+.multi-select-option:hover { background: var(--tea-accent-soft); }
+.multi-select-option:focus-visible, .multi-select-trigger:focus-visible { outline: 2px solid var(--tea-accent); outline-offset: -2px; }
