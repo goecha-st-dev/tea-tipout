@@ -137,6 +137,7 @@ export const validState = (value: unknown): value is ServiceState =>
   (value.employeeDirectory === undefined || validEmployeeDirectory(value.employeeDirectory)) &&
   (value.employeeDirectoryPresetVersion === undefined || value.employeeDirectoryPresetVersion === 1) &&
   (value.tipoutAllocationVersion === undefined || value.tipoutAllocationVersion === 2) &&
+  (value.supportRoundingVersion === undefined || value.supportRoundingVersion === 1) &&
   typeof value.signatureTotalSales === 'string' &&
   validShape(value, false, true, true) &&
   isSplitConfiguration(value.supportSplitByHours) &&
