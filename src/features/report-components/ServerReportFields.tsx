@@ -19,7 +19,7 @@ export function ServerReportFields({
       {REPORT_FIELD_GROUPS.map(group => (
         <section key={group.id} className="report-field-section">
           <h3 className="report-section-title">{group.label}</h3>
-          <div className="entry-form-grid report-fields-grid">
+          <div className={`entry-form-grid report-fields-grid${group.id === 'tea' ? ' report-tea-grid' : ''}`}>
             {REPORT_FIELDS
               .filter(field => field.group === group.id && field.key !== 'name' && (field.key !== 'hours' || splitByHours))
               .map(({ key, label, inputMode, placeholder, adornment }) =>
@@ -37,6 +37,8 @@ export function ServerReportFields({
                     key={key}
                     id={reportFieldId(server.id,key)}
                     label={label}
+                    className={key === 'hours' ? 'report-shift-hours' : undefined}
+                    onFocus={group.id === 'tea' && key !== 'hours' ? event => event.currentTarget.select() : undefined}
                     value={server[key] ?? ''}
                     inputMode={inputMode}
                     placeholder={placeholder}
