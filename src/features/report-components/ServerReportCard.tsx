@@ -70,9 +70,9 @@ export const ServerReportCard = ({
       titleContent={nameField}
       action={
         <div className="server-card-actions">
-          {!expanded && <WorkspaceDisclosureToggle className="server-card-toggle disclosure-compact no-print"
-            title="Expand" open={false}
-            label={`Expand ${server.name.trim() || `Server ${index + 1}`} report`} />}
+          {!expanded && <WorkspaceDisclosureToggle className="server-card-toggle server-card-details-trigger disclosure-compact no-print"
+            title="" open={false} toggleText="Details"
+            label={`Show ${server.name.trim() || `Server ${index + 1}`} report details`} />}
           {expanded && <WorkspaceDisclosureToggle className="server-card-toggle server-card-collapse-top disclosure-compact no-print"
             title="" open={true} indicator="arrow"
             label={`Collapse ${server.name.trim() || `Server ${index + 1}`} report from top`} />}
