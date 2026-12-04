@@ -37,12 +37,10 @@ test('liquid glass text contrast over a black source pixel with nominal composit
     assert.ok(ratio(hex('muted'),header)>=4.5);
   }
 });
-test('bundled sandstone backdrop and blur are screen-only, with print reset and Safari support', () => {
-  assert.match(css,/url\("\.\.\/assets\/canyon-sandstone\.svg"\)/);
-  assert.doesNotMatch(css,/url\("https?:/);
-  const art = readFileSync(new URL('../src/assets/canyon-sandstone.svg', import.meta.url), 'utf8');
-  assert.match(art, /Original organic sandstone contours/);
-  assert.doesNotMatch(art, /<image|<script|href=/);
+test('licensed canyon photo and blur are screen-only, with print reset and Safari support', () => {
+  assert.match(css,/https:\/\/thumb\.wikimedia\.org\/[^"\n]+USA_Page_Upper_Antelope_Canyon\.jpg/);
+  assert.match(css,/Guallendra[^\n]+CC0 1\.0/);
+  assert.match(css,/var\(--tea-canvas\);\s*\}/);
   assert.match(css,/-webkit-backdrop-filter: blur\(16px\)/);
   assert.match(css,/@media print[\s\S]*body::before \{ display: none !important; \}/);
 });
@@ -77,7 +75,7 @@ test('modern glass uses compact shared radii and a fine reflective edge', () => 
   }
   assert.match(css,/--tea-glass-rim-width: 2px/);
   assert.match(css,/border-radius: var\(--tea-radius-card\)/);
-  assert.match(css,/backdrop-filter: blur\(11px\) saturate\(170%\)/);
+  assert.match(css,/backdrop-filter: blur\(7px\) saturate\(140%\)/);
 });
 
 test('liquid glass uses curved specular highlights and a luminous outer rim on connected workspaces', () => {
@@ -97,4 +95,27 @@ test('mobile dock is one continuous glass surface with safe area clearance and a
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\) \{ background: transparent; border: 1px solid transparent; box-shadow: none/);
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\)::after \{ display: none; \}/);
   assert.match(css, /\.app-shell \{ padding-bottom: calc\(5\.5rem \+ env\(safe-area-inset-bottom\)\)/);
+});
+
+test('distinct oxblood parent and champagne inner glass retain text contrast', () => {
+  const dark = blend(layer('rgb(255 232 201 / 30%)'),[0,0,0]);
+  const outerDark = blend(tokenLayer('glass-oxblood'),dark);
+  const outerBright = blend(tokenLayer('glass-oxblood'),[255,255,255]);
+  assert.ok(ratio(hex('glass-outer-ink'),outerBright)>=4.5);
+  const liquid = css.match(/--tea-glass-liquid: ([^;]+);/)[1];
+  const darkLayers = [...liquid.matchAll(/rgb\([^)]*\)/g)].map(m=>layer(m[0])).filter(([rgb])=>rgb[0]<220);
+  const champagne = darkLayers.reduce((bg,tint)=>blend(tint,bg),blend(tokenLayer('glass-inset'),outerDark));
+  for(const token of ['ink','muted','accent']) assert.ok(ratio(hex(token),champagne)>=4.5,token);
+  assert.match(css,/\.server-report-group, \.settlement-details-group, \.daily-roster\) \{\s*background: var\(--tea-glass-outer-gloss\), var\(--tea-glass-oxblood\)/);
+});
+
+test('repeated champagne cards have varied static specular shapes and rim angles', () => {
+  for (const [suffix, angle, position] of [['b',113,2],['c',227,3],['d',302,4]]) {
+    assert.ok(css.includes('--tea-glass-sheen-'+suffix+': radial-gradient'));
+    assert.ok(css.includes(':nth-child(4n+'+position+')'));
+    assert.ok(css.includes('--tea-glass-card-sheen: var(--tea-glass-sheen-'+suffix+')'));
+    assert.ok(css.includes('--tea-glass-rim-angle: '+angle+'deg'));
+  }
+  assert.match(css,/conic-gradient\(from var\(--tea-glass-rim-angle\)/);
+  assert.match(css,/background: var\(--tea-glass-card-sheen\), var\(--tea-glass-liquid\), var\(--tea-glass-inset\)/);
 });
