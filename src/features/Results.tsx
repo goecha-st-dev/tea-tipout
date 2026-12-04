@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Printer, Share2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { ValidationList } from '@/components/ui/validation';
-import { checkoutTotals } from '@/lib/analytics';
+import { serverTransferDetails } from '@/lib/analytics';
 import { SaveCelebration } from '@/components/ui/save-celebration';
 import { usd } from '@/lib/money';
 import { allDisclosuresExpanded, nestedDisclosureScope, toggleDisclosure } from '@/lib/disclosure-state';
@@ -28,7 +28,7 @@ interface Props {
 /** Open all settlement details on arrival; user toggles remain independent until the next visit. */
 export function Results({ state, result, onChange, onFinalize, onExport, onFix }: Props) {
   const [expandedServerIds, setExpandedServerIds] = useState<ReadonlySet<string>>(() => new Set(result.servers.map(server => server.id)));
-  const sectionIds = ['checkouts', 'transfers', 'payouts', 'daily'] as const;
+  const sectionIds = ['checkouts', 'payouts', 'daily'] as const;
   const [expandedSections, setExpandedSections] = useState<ReadonlySet<string>>(() => new Set(sectionIds));
   const toggleSection = (id: string) => setExpandedSections(current => toggleDisclosure(current, id));
   const [saved, setSaved] = useState<{ state: ServiceState; sequence: number } | null>(null);
@@ -82,7 +82,6 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
           </div>
         </div>
         <div className="settlement-actions">
-          <Button onClick={async () => { if (await onFinalize()) setSaved(current => ({ state, sequence: (current?.sequence ?? 0) + 1 })); }}>Save settlement</Button>
           <Button variant="outline" onClick={() => window.print()}>
             <Printer size={16} aria-hidden="true" /> Print / PDF
           </Button>
@@ -122,7 +121,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
               <ServerSettlementCard
                 server={server}
                 assignments={byServer(result.assignments, server.id)}
-                outgoing={result.transfers.filter(transfer => transfer.fromId === server.id)}
+                {...serverTransferDetails(result.transfers, server.id)}
                 nameFor={nameFor}
                 showHours={state.serverSplit === 'hours'}
                 expanded={expandedServerIds.has(server.id)}
@@ -131,29 +130,9 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
             </WorkspaceGridItem>
           ))}
         </WorkspaceGrid>
-      </WorkspaceDisclosure>
-
-      <WorkspaceDisclosure
-        title="Server totals & transfers"
-        description="Incoming payments and actual take-home"
-        open={expandedSections.has('transfers')}
-        onToggle={() => toggleSection('transfers')}
-      >
-        <div className="settlement-payout-grid server-transfer-summary">
-          {result.servers.map(server => (
-            <div className="server-transfer-total" key={server.id}>
-              <strong>{server.name}</strong>
-              <div className="summary-lines">
-                <SettlementLine label="Report take-home" amountCents={checkoutTotals(server).reportTakeHomeCents} />
-                {result.transfers.filter(transfer => transfer.toId === server.id).map(transfer => (
-                  <SettlementLine key={transfer.fromId} label={`Receive from ${nameFor(transfer.fromId)}`} amountCents={transfer.cents} prefix="+" />
-                ))}
-                <SettlementLine label="Actual settlement" amountCents={server.takeHomeCents} emphasis />
-              </div>
-            </div>
-          ))}
+        <div className="summary-lines settlement-payout-total">
+          <SettlementLine label="Total actual server settlement" amountCents={result.totals.serverPoolCents} emphasis />
         </div>
-        <div className="summary-lines"><SettlementLine label="Total actual server settlement" amountCents={result.totals.serverPoolCents} emphasis /></div>
       </WorkspaceDisclosure>
 
       <WorkspaceDisclosure
@@ -177,6 +156,9 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
         {dailyReport}
       </WorkspaceDisclosure>
       </section>
+      <div className="settlement-toolbar settlement-save-footer no-print">
+        <Button onClick={async () => { if (await onFinalize()) setSaved(current => ({ state, sequence: (current?.sequence ?? 0) + 1 })); }}>Save settlement</Button>
+      </div>
     </div>
   );
 }

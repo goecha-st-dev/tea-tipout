@@ -214,7 +214,6 @@
 @media (max-width: 640px) {
   .settlement-toolbar { padding: .65rem; }
   .settlement-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  .settlement-actions .ui-button:first-child { grid-column: 1 / -1; }
   .settlement-actions .ui-button { width: 100%; }
   
   .settlement-server-card .ui-card-header { padding: .6rem .55rem; }
@@ -279,15 +278,10 @@
 
 .misc-settlement-description { overflow-wrap:anywhere; white-space:normal; }
 
-.server-transfer-total { display:grid; gap:.3rem; padding:.55rem 0; border-bottom:1px solid var(--tea-outline); min-width:0; }
-.server-transfer-total > strong { font-size:.9rem; }
-.server-transfer-total .summary-lines { gap:.3rem; font-size:.8rem; }
-
 @media screen {
   .settlement-server-card .ui-card-header { background:var(--tea-accent-soft); }
   .settlement-server-identity .ui-card-title { font-weight:800; }
   .settlement-server-details .sum-emphasis { padding:.65rem; background:var(--tea-accent-soft); border-radius:.4rem; border:0; }
-  .server-transfer-total { border-bottom:0; background:var(--tea-canvas); border-radius:.5rem; padding:.65rem; }
 }
 
 /* Group split payments under one recipient total. */
@@ -360,11 +354,6 @@
   .settlement-server-summary strong { font-size: 1.22rem; overflow-wrap: anywhere; }
   .settlement-server-details[data-receipt-open="true"] { padding: .85rem; background: var(--tea-panel); }
   .settlement-server-details .summary-lines > div { font-size: .84rem; }
-  .server-transfer-summary { gap: .8rem; }
-  .server-transfer-total {
-    background: transparent; border: 1px solid var(--tea-outline);
-    border-radius: .65rem; padding: .8rem;
-  }
   .settlement-payout-grid { row-gap: .65rem; }
   .settlement-payout-person { padding: 0 .55rem; border: 1px solid var(--tea-outline); border-radius: .65rem; }
   .settlement-payout-person-header { padding: .7rem 0; }
@@ -410,7 +399,6 @@
   color: var(--tea-ink);
 }
 .settlement-receipt-empty { margin: 0; color: var(--tea-muted); font-size: .8rem; }
-.settlement-transfer-group { border-top: 0; }
 @media screen {
   .settlement-receipt-group {
     padding: .7rem;
@@ -462,3 +450,11 @@
   .settlement-print-title { display: block; }
   .settlement-details-group > .workspace-disclosure { margin-block: .5rem; }
 }
+
+/* The final save action follows review; the receipt ends with a single actual take-home. */
+.settlement-save-footer > .ui-button { width: 100%; min-height: 44px; }
+.settlement-transfer-group .settlement-receipt-payments > .sum-emphasis {
+  display: flex; justify-content: space-between; align-items: baseline;
+  flex-wrap: wrap; gap: .35rem .5rem;
+}
+.settlement-transfer-group .settlement-receipt-payments > .sum-emphasis > span { min-width: 0; }

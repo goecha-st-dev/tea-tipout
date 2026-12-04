@@ -6,7 +6,7 @@ import { demoState } from './fixtures.mjs';
 import { calculateSettlement } from '../src/lib/settlement.ts';
 import { normalizeState, settlementCsv } from '../src/lib/storage.ts';
 import { standardSupportRate, activeSupportRate, supportRateBasisPoints, percentageTipoutCents } from '../src/lib/support-rates.ts';
-import { checkoutTotals, tipToSalesRatio, runnerTipPreview, supportToServerTipsRatio, bartenderTipPreview } from '../src/lib/analytics.ts';
+import { checkoutTotals, serverTransferDetails, tipToSalesRatio, runnerTipPreview, supportToServerTipsRatio, bartenderTipPreview } from '../src/lib/analytics.ts';
 import { newSupport } from '../src/lib/defaults.ts';
 import { chainTransfers } from '../src/lib/transfers.ts';
 
@@ -726,4 +726,17 @@ test('same-name employees are flagged without blocking settlement or combining d
     assert.equal(result.assignments.filter(payment => payment.employeeId === person.id).reduce((sum, payment) => sum + payment.cents, 0), person.actualCents);
   }
   assert.equal(duplicateEmployeeGroups({servers: [{id:'a',name:''},{id:'b',name:'  '}],support:[]}).length, 0);
+});
+
+test('receipt transfers show only real outgoing and incoming payments for the selected server', () => {
+  const transfers = [
+    {fromId:'a',toId:'b',cents:1200},
+    {fromId:'c',toId:'b',cents:0},
+    {fromId:'c',toId:'d',cents:250},
+    {fromId:'a',toId:'e',cents:500},
+  ];
+  assert.deepEqual(serverTransferDetails(transfers,'a'),{outgoing:[transfers[0],transfers[3]],incoming:[]});
+  assert.deepEqual(serverTransferDetails(transfers,'b'),{outgoing:[],incoming:[transfers[0]]});
+  assert.deepEqual(serverTransferDetails(transfers,'missing'),{outgoing:[],incoming:[]});
+  assert.equal(transfers.length,4);
 });

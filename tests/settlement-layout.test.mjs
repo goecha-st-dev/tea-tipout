@@ -53,3 +53,25 @@ test('settlement initializes every section and receipt as expanded without reset
   assert.ok(view.includes('onCloseAll={() => { setExpandedSections(new Set()); setExpandedServerIds(new Set()); }}'));
   assert.ok(view.includes('onToggle={() => setExpandedServerIds(current => toggleDisclosure(current, server.id))}'));
 });
+
+test('save follows review while print and export remain available at the top', () => {
+  const view = read('src/features/Results.tsx');
+  assert.ok(view.indexOf('Save settlement</Button>') > view.indexOf('title="Full daily report"'));
+  assert.ok(view.indexOf('Print / PDF') < view.indexOf('className="settlement-details-group"'));
+  assert.ok(view.indexOf('Share / Export') < view.indexOf('className="settlement-details-group"'));
+  assert.equal(view.match(/Save settlement<\/Button>/g)?.length, 1);
+});
+
+test('server receipts contain their own totals and transfers without duplicate take-home or empty incoming rows', () => {
+  const view = read('src/features/Results.tsx');
+  const card = read('src/features/settlement-components/ServerSettlementCard.tsx');
+  assert.ok(!view.includes('title="Server totals & transfers"'));
+  assert.ok(view.includes('serverTransferDetails(result.transfers, server.id)'));
+  assert.ok(view.includes("const sectionIds = ['checkouts', 'payouts', 'daily']"));
+  assert.ok(card.includes('{!expanded && <div className="settlement-server-summary">'));
+  assert.ok(card.includes('aria-label="Server totals and transfers"'));
+  assert.ok(card.includes('{incoming.length > 0 && <>'));
+  assert.ok(card.indexOf('incoming.length > 0') < card.indexOf('Receive from'));
+  assert.ok(card.indexOf('Receive from') < card.indexOf('label="Actual take-home" amountCents={server.takeHomeCents} emphasis'));
+  assert.ok(view.includes('amountCents={result.totals.serverPoolCents}'));
+});
