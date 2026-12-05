@@ -105,9 +105,11 @@ test('liquid glass uses curved specular highlights and a luminous outer rim on c
 });
 
 test('mobile dock is one continuous glass surface with safe area clearance and an active-only highlight', () => {
-  assert.match(css, /left: max\(8px, env\(safe-area-inset-left\)\)/);
-  assert.match(css, /right: max\(8px, env\(safe-area-inset-right\)\)/);
-  assert.match(css, /bottom: calc\(4px \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(css, /left: 0; right: 0;/);
+  assert.match(css, /max\(6px, env\(safe-area-inset-right\)\)/);
+  assert.match(css, /max\(6px, env\(safe-area-inset-left\)\)/);
+  assert.match(css, /bottom: 0;/);
+  assert.match(css, /calc\(6px \+ env\(safe-area-inset-bottom\)\)/);
   assert.match(css, /\.tabs \.ui-button \{ min-height: 64px/);
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\) \{ background: transparent; border: 1px solid transparent; box-shadow: none/);
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\)::after \{ display: none; \}/);
