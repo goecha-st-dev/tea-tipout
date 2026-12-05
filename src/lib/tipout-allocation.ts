@@ -248,6 +248,7 @@ export function allocateServerFirst(
   if (visit(0, deficits.length, support.length)) {
     feasible = {paid:[...plan.paid], assignments:[...plan.assignments], transfers:[...plan.transfers]};
     plan.paid.fill(0); plan.assignments.length = 0; plan.transfers.length = 0;
+    balances.forEach((balance, index) => { remaining[index] = Math.max(0, balance); });
   }
   const ordered = (candidate: Plan): Plan => {
     const recipientOrder=new Map(recipients.map((r,i)=>[r.id,i]));
