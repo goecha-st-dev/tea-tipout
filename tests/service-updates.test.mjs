@@ -82,12 +82,12 @@ test('saved v6 data without equal booleans imports safely with disabled defaults
 test('effective percentage changes as matching manual payouts change', () => {
   const state = demoState();
   const runners = state.support.filter(person => person.role === 'runner');
-  const changed = updateSupportEmployee(withKeepEqual(state, 'runner', true), runners[0].id, { override: '15.00' });
+  const changed = updateSupportEmployee(withKeepEqual(state, 'runner', true), runners[0].id, { override: '31.20' });
   const result = calculateSettlement(changed);
   assert.deepEqual(result.errors, []);
   const actualRunner = result.employees.filter(person => person.role === 'runner')
     .reduce((sum, person) => sum + person.actualCents, 0);
-  assert.equal(actualRunner, 3000);
+  assert.equal(actualRunner, 6240);
   assert.equal(effectiveSupportRate('runner', actualRunner, result.totals.foodCents, result.totals.signatureQty), '6.90%');
   assert.equal(effectiveSupportRate('bartender', 500, 0), '—');
   assert.equal(effectiveSupportRate('host', 0, 0), '0.0%');
@@ -165,7 +165,7 @@ test('checking equal pay immediately synchronizes existing manual payouts', () =
 test('manual payouts drive the visible rate; editing or resetting the rate restores formula payouts', () => {
   const state = withKeepEqual(demoState(), 'runner', true);
   const runner = state.support.find(person => person.role === 'runner');
-  const manual = updateSupportEmployee(state, runner.id, { override: '15.00' });
+  const manual = updateSupportEmployee(state, runner.id, { override: '31.20' });
   const result = calculateSettlement(manual);
   const actual = result.employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0);
   const rate = effectiveSupportRate('runner', actual, result.totals.foodCents, result.totals.signatureQty);
@@ -173,10 +173,10 @@ test('manual payouts drive the visible rate; editing or resetting the rate resto
   const changed = withSupportRate(manual, 'runner', '7');
   assert.ok(changed.support.filter(person => person.role === 'runner').every(person => person.override === ''));
   assert.equal(displayedSupportRate(changed, 'runner', '7', rate), '7');
-  assert.equal(calculateSettlement(changed).employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0), 3020);
+  assert.equal(calculateSettlement(changed).employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0), 6260);
   const reset = withoutSupportRate(manual, 'runner');
-  assert.equal(calculateSettlement(reset).employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0), 2620);
-  assert.equal(manual.support.find(person => person.id === runner.id).override, '15.00');
+  assert.equal(calculateSettlement(reset).employees.filter(person => person.role === 'runner').reduce((sum, person) => sum + person.actualCents, 0), 5860);
+  assert.equal(manual.support.find(person => person.id === runner.id).override, '31.20');
 });
 
 test('employee payout percentages use actual amounts and net sales, with safe zero sales', () => {
@@ -204,18 +204,18 @@ test('shared role rate controls retain runner fixed tipout and independent host 
   const state = demoState();
   state.support.push(newSupport('host', 'Host 2'));
   const base = calculateSettlement(state);
-  assert.equal(base.totals.runnerPoolCents, 2620);
+  assert.equal(base.totals.runnerPoolCents, 5860);
   assert.equal(base.totals.hostPoolCents, 1800);
   const changed = applySupportRates(state, { runner: '6', host: '2' });
   const result = calculateSettlement(changed);
   assert.deepEqual(result.errors, []);
-  assert.equal(result.totals.runnerPoolCents, 2820); // 54 x $0.30 + 6% of $200
-  assert.deepEqual(result.employees.filter(p => p.role === 'runner').map(p => p.actualCents), [1410, 1410]);
+  assert.equal(result.totals.runnerPoolCents, 6060); // 54 x $0.90 + 6% of $200
+  assert.deepEqual(result.employees.filter(p => p.role === 'runner').map(p => p.actualCents), [3030, 3030]);
   assert.equal(result.totals.hostPoolCents, 3600); // 2% of $1,800
   assert.deepEqual(result.employees.filter(p => p.role === 'host').map(p => p.actualCents), [1800, 1800]);
   assert.equal(result.totals.busserPoolCents, base.totals.busserPoolCents);
   assert.equal(result.totals.bartenderPoolCents, base.totals.bartenderPoolCents);
-  assert.equal(effectiveSupportRate('runner', 2820, result.totals.foodCents, result.totals.signatureQty), '6.00%');
+  assert.equal(effectiveSupportRate('runner', 6060, result.totals.foodCents, result.totals.signatureQty), '6.00%');
   assert.equal(effectiveSupportRate('host', 3600, result.totals.salesCents), '2.00%');
 });
 
@@ -225,14 +225,14 @@ test('tea-only runner receives no cocktail food, and tea can be divided independ
   state = withRunnerTeaOnly(state, runners[0].id, true);
   let result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
-  assert.deepEqual(result.employees.filter(p => p.role === 'runner').map(p => p.actualCents), [810, 1810]);
+  assert.deepEqual(result.employees.filter(p => p.role === 'runner').map(p => p.actualCents), [2430, 3430]);
   state = updateSupportEmployee(state, runners[0].id, { eligibleHours: '2' });
   state = updateSupportEmployee(state, runners[1].id, { eligibleHours: '6' });
   state = withRunnerTeaHours(state, true);
   result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
-  assert.deepEqual(result.employees.filter(p => p.role === 'runner').map(p => p.actualCents), [405, 2215]);
-  assert.equal(result.totals.runnerPoolCents, 2620);
+  assert.deepEqual(result.employees.filter(p => p.role === 'runner').map(p => p.actualCents), [1215, 4645]);
+  assert.equal(result.totals.runnerPoolCents, 5860);
   assert.equal(state.supportSplitByHours.runner, false);
   assert.equal(withKeepEqual(state, 'runner', true), state);
   const restored = normalizeState(state);
@@ -250,7 +250,7 @@ test('tea-only hourly split does not affect equal cocktail food shares for eligi
   state = withRunnerTeaHours(state, true);
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
-  assert.deepEqual(result.employees.filter(p => p.role === 'runner').map(p => p.actualCents), [905, 1715]);
+  assert.deepEqual(result.employees.filter(p => p.role === 'runner').map(p => p.actualCents), [1715, 4145]);
   const noFoodRecipient = withRunnerTeaOnly(withRunnerTeaOnly(state, runners[0].id, true), runners[1].id, true);
   assert.ok(calculateSettlement(noFoodRecipient).errors.some(error => error.includes('eligible cocktail food runner')));
   assert.deepEqual(calculateSettlement(applySupportRates(noFoodRecipient, { runner: '0' })).errors, []);
@@ -266,20 +266,20 @@ test('runner hours remain provisional until all eligible hours are entered and p
   let result = calculateSettlement(state);
   const payouts = () => result.employees.filter(person => person.role === 'runner').map(person => person.actualCents);
   assert.ok(result.errors.some(error => error.includes('eligible hours for signature tea')));
-  assert.deepEqual(payouts(), [810, 1810]);
+  assert.deepEqual(payouts(), [2430, 3430]);
   state = updateSupportEmployee(state, am.id, { eligibleHours: '4' });
   result = calculateSettlement(state);
   assert.ok(result.errors.some(error => error.includes('eligible hours for signature tea')));
-  assert.deepEqual(payouts(), [810, 1810]);
+  assert.deepEqual(payouts(), [2430, 3430]);
   state = updateSupportEmployee(state, pm.id, { eligibleHours: '8' });
   result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
-  assert.deepEqual(payouts(), [540, 2080]);
-  assert.equal(result.totals.runnerPoolCents, 2620);
+  assert.deepEqual(payouts(), [1620, 4240]);
+  assert.equal(result.totals.runnerPoolCents, 5860);
   state = updateSupportEmployee(state, am.id, { eligibleHours: '0' });
   result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
-  assert.deepEqual(payouts(), [0, 2620]);
+  assert.deepEqual(payouts(), [0, 5860]);
 });
 
 test('food hours never require hours from a tea-only runner', () => {
@@ -291,7 +291,7 @@ test('food hours never require hours from a tea-only runner', () => {
   state = withSplitByHours(state, 'runner', true);
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
-  assert.deepEqual(result.employees.filter(person => person.role === 'runner').map(person => person.actualCents), [810, 1810]);
+  assert.deepEqual(result.employees.filter(person => person.role === 'runner').map(person => person.actualCents), [2430, 3430]);
 });
 
 test('settings rate reset restores selected defaults without changing other payouts or original data', () => {
@@ -307,6 +307,6 @@ test('settings rate reset restores selected defaults without changing other payo
   assert.equal(restored.support.find(person => person.id === runner.id).override, '');
   assert.equal(restored.support.find(person => person.id === host.id).override, '15.00');
   assert.equal(manual.support.find(person => person.id === runner.id).override, '12.00');
-  assert.equal(calculateSettlement(restored).totals.runnerPoolCents, 2620);
+  assert.equal(calculateSettlement(restored).totals.runnerPoolCents, 5860);
   assert.deepEqual(resetSupportRates(restored, ['busser','host','bartender','runner']).supportRateOverrides, {});
 });
