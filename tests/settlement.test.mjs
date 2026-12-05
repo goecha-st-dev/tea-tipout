@@ -33,13 +33,13 @@ test('sample: formulas, whole support payments and equal server take-home', () =
   assert.deepEqual(r.errors, []);
   assert.equal(r.totals.tipsCents, 45000);
   assert.equal(r.totals.busserPoolCents, 3600);
-  assert.equal(r.totals.runnerPoolCents, 2620);
+  assert.equal(r.totals.runnerPoolCents, 5860);
   assert.equal(r.totals.bartenderPoolCents, 1475);
   assert.equal(r.totals.hostPoolCents, 1800);
-  assert.equal(r.totals.supportCents, 9495);
-  assert.equal(r.totals.serverPoolCents, 35505);
-  assert.equal(r.servers[0].takeHomeCents, 11835);
-  assert.ok(r.servers.every(s => s.takeHomeCents === 11835));
+  assert.equal(r.totals.supportCents, 12735);
+  assert.equal(r.totals.serverPoolCents, 32265);
+  assert.equal(r.servers[0].takeHomeCents, 10755);
+  assert.ok(r.servers.every(s => s.takeHomeCents === 10755));
   assert.equal(total(r.assignments.map(a => a.cents)), r.totals.supportCents);
   for (const emp of r.employees) {
     const payments = r.assignments.filter(a => a.employeeId === emp.id);
@@ -47,7 +47,7 @@ test('sample: formulas, whole support payments and equal server take-home', () =
     assert.equal(total(payments.map(a => a.cents)), emp.actualCents);
   }
 });
-test('caviar service quantities contribute 30 cents per item', () => {
+test('caviar service quantities contribute 90 cents per item', () => {
   const state = demoState();
   const baseline = calculateSettlement(state);
   state.servers[0].caviarQty = '2';
@@ -55,9 +55,9 @@ test('caviar service quantities contribute 30 cents per item', () => {
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
   assert.equal(result.totals.caviarQty, 5);
-  assert.equal(result.totals.runnerPoolCents, baseline.totals.runnerPoolCents + 150);
-  assert.equal(result.totals.supportCents, baseline.totals.supportCents + 150);
-  assert.equal(result.totals.serverPoolCents, baseline.totals.serverPoolCents - 150);
+  assert.equal(result.totals.runnerPoolCents, baseline.totals.runnerPoolCents + 450);
+  assert.equal(result.totals.supportCents, baseline.totals.supportCents + 450);
+  assert.equal(result.totals.serverPoolCents, baseline.totals.serverPoolCents - 450);
   assert.equal(result.totals.runnerFoodPoolCents, baseline.totals.runnerFoodPoolCents);
   assert.equal(result.totals.supportCents + result.totals.serverPoolCents, result.totals.tipsCents);
   assert.ok(settlementCsv(state, result).includes('Caviar service quantity'));
@@ -86,8 +86,8 @@ test('manual payout override changes the server remainder without redistributing
   const r = calculateSettlement(state);
   assert.deepEqual(r.errors, []);
   assert.equal(r.employees.find(e => e.id === host.id).actualCents, 2713);
-  assert.equal(r.totals.supportCents, 10408);
-  assert.equal(total(r.servers.map(s => s.takeHomeCents)), 45000 - 10408);
+  assert.equal(r.totals.supportCents, 13648);
+  assert.equal(total(r.servers.map(s => s.takeHomeCents)), 45000 - 13648);
   assert.ok(Math.max(...r.servers.map(s => s.takeHomeCents)) - Math.min(...r.servers.map(s => s.takeHomeCents)) <= 1);
 });
 test('hour-based server distribution produces distinct, correctly reconciled take-home', () => {
@@ -202,7 +202,7 @@ test('cocktail food sales feed the 5% runner pool directly', () => {
   const state = demoState();
   const baseline = calculateSettlement(state);
   assert.deepEqual(baseline.errors, []);
-  assert.equal(baseline.totals.runnerPoolCents, 2620);
+  assert.equal(baseline.totals.runnerPoolCents, 5860);
 
   state.servers[0].cocktailFoodSales = '58.00';
   const updated = calculateSettlement(state);
@@ -275,9 +275,9 @@ test('tip-to-sales ratio and signature quantity calculator handle zero sales', (
   assert.equal(tipToSalesRatio('0', '0'), '—');
   assert.equal(tipToSalesRatio('0', '150.00'), '0.0%');
   assert.deepEqual(runnerTipPreview('2', '58.00'), {
-    signatureCents: 60,
+    signatureCents: 180,
     cocktailFoodCents: 290,
-    totalCents: 350,
+    totalCents: 470,
   });
 });
 
@@ -399,10 +399,10 @@ test('final daily totals reconcile quantities and sales without changing support
   assert.equal(result.totals.signatureUpgradeQty, 0);
   assert.equal(result.totals.signatureStandardQty, 54);
   assert.equal(result.totals.foodCents, 20000);
-  assert.equal(result.totals.runnerPoolCents, 2620);
+  assert.equal(result.totals.runnerPoolCents, 5860);
   assert.equal(result.totals.excludedQty, 2);
   assert.equal(result.totals.excludedCents, 10100); // $65 historical + $36 by quantity
-  assert.equal(result.totals.runnerPoolCents, 54 * 30 + 1000);
+  assert.equal(result.totals.runnerPoolCents, 54 * 90 + 1000);
   assert.equal(result.totals.eligibleLiquorCents, result.totals.liquorCents - result.totals.excludedCents);
 });
 
@@ -446,7 +446,7 @@ test('support rate defaults match the original Tea Service payout rules', () => 
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
   assert.equal(result.totals.busserPoolCents, 3600);
-  assert.equal(result.totals.runnerPoolCents, 2620);
+  assert.equal(result.totals.runnerPoolCents, 5860);
   assert.equal(result.totals.bartenderPoolCents, 1475);
   assert.equal(result.totals.hostPoolCents, 1800);
 });
@@ -481,7 +481,7 @@ test('editable runner, bar and host rates update settlement calculations and ind
   state.supportRateOverrides.host = '2.5';
   const changed = calculateSettlement(state);
   assert.deepEqual(changed.errors, []);
-  assert.equal(changed.totals.runnerPoolCents, 54 * 30 + 1300);
+  assert.equal(changed.totals.runnerPoolCents, 54 * 90 + 1300);
   assert.equal(changed.totals.bartenderPoolCents, 2065);
   assert.equal(changed.totals.hostPoolCents, 4500);
   assert.equal(percentageTipoutCents(10000, supportRateBasisPoints('6.25')), 625);
@@ -572,7 +572,7 @@ test('signature runner tipout is quantity based for standard and upgraded items'
   assert.equal(r.totals.signatureQty, 58);
   assert.equal(r.totals.signatureStandardQty, 54);
   assert.equal(r.totals.signatureUpgradeQty, 4);
-  assert.equal(r.totals.runnerPoolCents, 58 * 30 + 1000);
+  assert.equal(r.totals.runnerPoolCents, 58 * 90 + 1000);
   state.signaturePrice = '99.00';
   state.signatureUpgradePrice = '150.00';
   assert.equal(calculateSettlement(state).totals.runnerPoolCents, r.totals.runnerPoolCents);
@@ -592,14 +592,14 @@ test('upgraded quantity is independent of standard quantity and contributes to t
   assert.equal(legacy.totals.signatureQty, 8);
   assert.equal(legacy.totals.signatureStandardQty, 3);
   assert.equal(legacy.totals.signatureUpgradeQty, 5);
-  assert.equal(legacy.totals.runnerTeaPoolCents, 300);
+  assert.equal(legacy.totals.runnerTeaPoolCents, 900);
   state.runnerPoolsV2 = true;
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
   assert.equal(result.totals.runnerTeaQty, 10);
-  assert.equal(result.totals.runnerTeaPoolCents, 300);
-  assert.equal(runnerTipPreview('3', '60.00', '5', '2', '5').signatureCents, 300);
-  assert.match(settlementCsv(state,result), /"Signature tea runner tipout","","3.00","10"/);
+  assert.equal(result.totals.runnerTeaPoolCents, 900);
+  assert.equal(runnerTipPreview('3', '60.00', '5', '2', '5').signatureCents, 900);
+  assert.match(settlementCsv(state,result), /"Signature tea runner tipout","","9.00","10"/);
   assert.equal(result.totals.supportCents + result.totals.serverPoolCents, result.totals.tipsCents);
   state.servers[0].signatureQty = '0';
   assert.deepEqual(calculateSettlement(state).errors, []);
@@ -643,7 +643,7 @@ test('daily totals export quantities and the runner amount without signature pri
   assert.match(csv, /"Signature tea runner tipout"/);
   assert.doesNotMatch(csv, /"Signature tea sales"/);
   assert.doesNotMatch(csv, /"Standard signature item sales"/);
-  assert.match(csv, /"0.30 per item"/);
+  assert.match(csv, /"0.90 per item"/);
 });
 
 test('new services require no signature price to settle', () => {
@@ -660,7 +660,7 @@ test('unused legacy cocktail food quantities do not affect settlement or migrate
   const result = calculateSettlement(state);
   assert.deepEqual(result.errors, []);
   assert.equal(result.totals.foodCents, 20000);
-  assert.equal(result.totals.runnerPoolCents, 2620);
+  assert.equal(result.totals.runnerPoolCents, 5860);
   assert.equal(normalizeState(state)?.date, state.date);
   const csv = settlementCsv(state, result);
   assert.match(csv, /"Total net sales \(all servers\)","","1800\.00"/);

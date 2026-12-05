@@ -22,7 +22,7 @@ npm run build
 | Hosts | 1% of net sales by default |
 | Bartenders | 5% of eligible liquor sales by default, excluding tea-made cocktails; per-report rounding |
 | Cocktail food runners | 5% of reported cocktail food sales by default |
-| Tea runners | $0.30 per standard or upgraded tea item plus separately reported caviar service |
+| Tea runners | $0.90 per standard or upgraded tea item plus separately reported caviar service |
 | Miscellaneous | Fixed amount, percentage of net sales, or quantity times unit amount |
 
 Support percentages are adjustable. Explicitly absent roles have no calculated pool. All services use independent tea and cocktail food eligibility and hours; each pool is split equally unless its By hours option is selected. Previously saved services may recalculate when they include caviar or when independent rounding changes a cent. Standard signature and upgraded tea are separate POS quantities: add them to get total signature items. Existing saved services containing upgrades may recalculate under this correction; verify paperwork before paying. Separately reported caviar must not already be included in signature quantity.

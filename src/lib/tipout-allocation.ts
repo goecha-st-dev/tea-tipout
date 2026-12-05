@@ -188,6 +188,8 @@ export function allocateServerFirst(
   const plan = empty();
   let attempts = 0;
   const budget = 30000;
+  const totalBudget = 180000;
+  let totalAttempts = 0;
   type Portion = { index:number; amount:number };
   const sources = () => remaining.map((amount,index)=>({amount,index})).filter(x=>x.amount>0);
   // Each split consumes one source's entire available surplus. Try both
@@ -216,7 +218,7 @@ export function allocateServerFirst(
     return result;
   };
   const visit = (index:number, serverSplits:number, supportSplits:number): boolean => {
-    if (++attempts>budget) return false;
+    if (++attempts>budget || ++totalAttempts>totalBudget) return false;
     if (index===deficits.length+support.length) return remaining.every(n=>n===0);
     const isServer=index<deficits.length;
     const obligation=(isServer?deficits[index]:support[index-deficits.length])!;
@@ -239,9 +241,83 @@ export function allocateServerFirst(
         if (isServer) plan.transfers.pop();
         else { plan.assignments.pop(); plan.paid[p.index]!-=p.amount; }
       }
-      if (attempts>budget) break;
+      if (attempts>budget || totalAttempts>totalBudget) break;
     }
     return false;
+  };
+  // Preserve a valid bounded-search fallback before pursuing minimal splits.
+  let feasible: Plan | undefined;
+  if (visit(0, deficits.length, support.length)) {
+    feasible = {paid:[...plan.paid], assignments:[...plan.assignments], transfers:[...plan.transfers]};
+    plan.paid.fill(0); plan.assignments.length = 0; plan.transfers.length = 0;
+    balances.forEach((balance, index) => { remaining[index] = Math.max(0, balance); });
+  }
+  const ordered = (candidate: Plan): Plan => {
+    const recipientOrder=new Map(recipients.map((r,i)=>[r.id,i]));
+    const serverOrder=new Map(servers.map((s,i)=>[s.id,i]));
+    candidate.assignments.sort((a,b)=>recipientOrder.get(a.employeeId)!-recipientOrder.get(b.employeeId)! || serverOrder.get(a.serverId)!-serverOrder.get(b.serverId)!);
+    return candidate;
+  };
+  // Alternative zero-split search: fill entire donor sheets by exact subsets.
+  // The obligation-first traversal may exhaust its budget even for an all-whole
+  // solution. Trying exact single/pair fits first avoids many redundant states.
+  const exactWholePartition = (): Plan | undefined => {
+    const obligations: Obligation[] = [
+      ...deficits.map(x => ({...x,kind:'server' as const})),
+      ...support.map(x => ({...x,kind:'support' as const})),
+    ];
+    const donors = balances.map((amount,index)=>({amount,index})).filter(x=>x.amount>0)
+      .sort((a,b)=>a.amount-b.amount || a.index-b.index);
+    const candidate = empty();
+    let work=0;
+    const maxWork=100000;
+    const picks: {donor:number; items: Obligation[]}[]=[];
+    const fill = (i:number, pending:Obligation[]):boolean => {
+      if (++work>maxWork) return false;
+      if (i===donors.length) return !pending.length;
+      const donor=donors[i]!;
+      const use = (indices:number[]):boolean => {
+        const used=new Set(indices);
+        picks.push({donor:donor.index,items:indices.map(j=>pending[j]!)});
+        if (fill(i+1,pending.filter((_,j)=>!used.has(j)))) return true;
+        picks.pop();
+        return false;
+      };
+      if (i===donors.length-1) return pending.reduce((n,p)=>n+p.amount,0)===donor.amount && use(pending.map((_,j)=>j));
+      if (pending.some(p=>p.amount>donors[donors.length-1]!.amount)) return false;
+      for(let j=0;j<pending.length && work<maxWork;j++){
+        if(pending[j]!.amount===donor.amount && use([j])) return true;
+        for(let k=j+1;k<pending.length && work<maxWork;k++){
+          if(pending[j]!.amount+pending[k]!.amount===donor.amount && use([j,k])) return true;
+        }
+      }
+      const subset=(start:number,need:number,indices:number[]):boolean=>{
+        if(++work>maxWork) return false;
+        if(!need) return indices.length>=3 && use(indices);
+        const seen=new Set<number>();
+        for(let j=start;j<pending.length && work<maxWork;j++){
+          const amount=pending[j]!.amount;
+          if(amount>need || seen.has(amount)) continue;
+          seen.add(amount);
+          if(subset(j+1,need-amount,[...indices,j])) return true;
+        }
+        return false;
+      };
+      return subset(0,donor.amount,[]);
+    };
+    if(!fill(0,obligations)) return undefined;
+    for(const {donor,items} of picks){
+      const source=servers[donor]!;
+      for(const item of items){
+        if(item.kind==='server') candidate.transfers.push({fromId:source.id,toId:servers[item.index]!.id,cents:item.amount});
+        else {
+          const person=recipients[item.index]!;
+          candidate.paid[donor]!+=item.amount;
+          candidate.assignments.push({employeeId:person.id,employeeName:person.name,role:person.role,serverId:source.id,serverName:source.name,cents:item.amount});
+        }
+      }
+    }
+    return ordered(candidate);
   };
   // Lexicographic objective: minimize split server receipts, then split
   // support payouts. A deterministic bound keeps the mobile UI responsive.
@@ -254,8 +330,17 @@ export function allocateServerFirst(
         plan.assignments.sort((a,b)=>recipientOrder.get(a.employeeId)!-recipientOrder.get(b.employeeId)! || serverOrder.get(a.serverId)!-serverOrder.get(b.serverId)!);
         return plan;
       }
-      if (attempts>budget) return empty();
+      if (totalAttempts>totalBudget) return feasible ? ordered(feasible) : empty();
+      if (attempts>budget) {
+        if (serverSplits===0 && supportSplits===0) {
+          const whole=exactWholePartition();
+          if (whole) return whole;
+        }
+        if (feasible) return ordered(feasible);
+        // An exhausted strict search is not proof of impossibility.
+        // The initial relaxed search was bounded too; continue with the next budget.
+      }
     }
   }
-  return empty();
+  return feasible ? ordered(feasible) : empty();
 }
