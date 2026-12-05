@@ -188,6 +188,8 @@ export function allocateServerFirst(
   const plan = empty();
   let attempts = 0;
   const budget = 30000;
+  const totalBudget = 180000;
+  let totalAttempts = 0;
   type Portion = { index:number; amount:number };
   const sources = () => remaining.map((amount,index)=>({amount,index})).filter(x=>x.amount>0);
   // Each split consumes one source's entire available surplus. Try both
@@ -216,7 +218,7 @@ export function allocateServerFirst(
     return result;
   };
   const visit = (index:number, serverSplits:number, supportSplits:number): boolean => {
-    if (++attempts>budget) return false;
+    if (++attempts>budget || ++totalAttempts>totalBudget) return false;
     if (index===deficits.length+support.length) return remaining.every(n=>n===0);
     const isServer=index<deficits.length;
     const obligation=(isServer?deficits[index]:support[index-deficits.length])!;
@@ -239,7 +241,7 @@ export function allocateServerFirst(
         if (isServer) plan.transfers.pop();
         else { plan.assignments.pop(); plan.paid[p.index]!-=p.amount; }
       }
-      if (attempts>budget) break;
+      if (attempts>budget || totalAttempts>totalBudget) break;
     }
     return false;
   };
@@ -328,6 +330,7 @@ export function allocateServerFirst(
         plan.assignments.sort((a,b)=>recipientOrder.get(a.employeeId)!-recipientOrder.get(b.employeeId)! || serverOrder.get(a.serverId)!-serverOrder.get(b.serverId)!);
         return plan;
       }
+      if (totalAttempts>totalBudget) return feasible ? ordered(feasible) : empty();
       if (attempts>budget) {
         if (serverSplits===0 && supportSplits===0) {
           const whole=exactWholePartition();
