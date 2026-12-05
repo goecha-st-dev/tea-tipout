@@ -21,7 +21,8 @@ export function useKeyboardViewport(): boolean {
     let wasOpen = false;
     let frame = 0;
     const update = () => {
-      const editing = isKeyboardField(document.activeElement);
+      const editing = isKeyboardField(document.activeElement) && document.hasFocus() &&
+        !!document.activeElement?.getClientRects().length;
       const height = viewport?.height ?? window.innerHeight;
       const scale = viewport?.scale ?? 1;
       if (width !== window.innerWidth) {
@@ -40,6 +41,10 @@ export function useKeyboardViewport(): boolean {
       frame = requestAnimationFrame(update);
     };
     viewport?.addEventListener('resize', update);
+    viewport?.addEventListener('scroll', update);
+    window.addEventListener('pageshow', update);
+    window.addEventListener('blur', afterFocus);
+    document.addEventListener('visibilitychange', update);
     window.addEventListener('resize', update);
     document.addEventListener('focusin', afterFocus);
     document.addEventListener('focusout', afterFocus);
@@ -47,6 +52,10 @@ export function useKeyboardViewport(): boolean {
     return () => {
       cancelAnimationFrame(frame);
       viewport?.removeEventListener('resize', update);
+      viewport?.removeEventListener('scroll', update);
+      window.removeEventListener('pageshow', update);
+      window.removeEventListener('blur', afterFocus);
+      document.removeEventListener('visibilitychange', update);
       window.removeEventListener('resize', update);
       document.removeEventListener('focusin', afterFocus);
       document.removeEventListener('focusout', afterFocus);
