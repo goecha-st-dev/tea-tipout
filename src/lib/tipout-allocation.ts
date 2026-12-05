@@ -243,6 +243,18 @@ export function allocateServerFirst(
     }
     return false;
   };
+  // Preserve a valid bounded-search fallback before pursuing minimal splits.
+  let feasible: Plan | undefined;
+  if (visit(0, deficits.length, support.length)) {
+    feasible = {paid:[...plan.paid], assignments:[...plan.assignments], transfers:[...plan.transfers]};
+    plan.paid.fill(0); plan.assignments.length = 0; plan.transfers.length = 0;
+  }
+  const ordered = (candidate: Plan): Plan => {
+    const recipientOrder=new Map(recipients.map((r,i)=>[r.id,i]));
+    const serverOrder=new Map(servers.map((s,i)=>[s.id,i]));
+    candidate.assignments.sort((a,b)=>recipientOrder.get(a.employeeId)!-recipientOrder.get(b.employeeId)! || serverOrder.get(a.serverId)!-serverOrder.get(b.serverId)!);
+    return candidate;
+  };
   // Lexicographic objective: minimize split server receipts, then split
   // support payouts. A deterministic bound keeps the mobile UI responsive.
   for (let serverSplits=0;serverSplits<=deficits.length;serverSplits++) {
@@ -254,8 +266,8 @@ export function allocateServerFirst(
         plan.assignments.sort((a,b)=>recipientOrder.get(a.employeeId)!-recipientOrder.get(b.employeeId)! || serverOrder.get(a.serverId)!-serverOrder.get(b.serverId)!);
         return plan;
       }
-      if (attempts>budget) return empty();
+      if (attempts>budget) return feasible ? ordered(feasible) : empty();
     }
   }
-  return empty();
+  return feasible ? ordered(feasible) : empty();
 }
