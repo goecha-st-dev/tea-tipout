@@ -245,7 +245,7 @@
   @media (max-width: 640px) {
     .site-header { padding: .6rem; gap: .4rem; }
     .site-header .header-actions { gap: .35rem; }
-    .tabs { position: fixed; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+    .tabs { position: fixed; z-index: 100; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
       bottom: calc(4px + env(safe-area-inset-bottom)); border-radius: var(--tea-radius-nav);
       padding: 6px; gap: 2px; }
     .tabs .ui-button { min-height: 64px; padding: 7px 1px; gap: 4px; font-size: .78rem; line-height: 1.15; font-weight: 700; }
