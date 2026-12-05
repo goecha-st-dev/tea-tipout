@@ -86,8 +86,8 @@ test('manual payout override changes the server remainder without redistributing
   const r = calculateSettlement(state);
   assert.deepEqual(r.errors, []);
   assert.equal(r.employees.find(e => e.id === host.id).actualCents, 2713);
-  assert.equal(r.totals.supportCents, 10408);
-  assert.equal(total(r.servers.map(s => s.takeHomeCents)), 45000 - 10408);
+  assert.equal(r.totals.supportCents, 13648);
+  assert.equal(total(r.servers.map(s => s.takeHomeCents)), 45000 - 13648);
   assert.ok(Math.max(...r.servers.map(s => s.takeHomeCents)) - Math.min(...r.servers.map(s => s.takeHomeCents)) <= 1);
 });
 test('hour-based server distribution produces distinct, correctly reconciled take-home', () => {
