@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { keyboardObscuresViewport } from '../src/lib/keyboard-viewport.ts';
-test('keyboard contraction hides the dock and dismissal restores it even if input remains focused', () => {
+test('keyboard contraction hides the dock and blur or dismissal restores it', () => {
   assert.equal(keyboardObscuresViewport(780, 480, 1, true, false), true);
-  assert.equal(keyboardObscuresViewport(780, 480, 1, false, true), true);
+  assert.equal(keyboardObscuresViewport(780, 480, 1, false, true), false);
   assert.equal(keyboardObscuresViewport(780, 780, 1, true, true), false);
   assert.equal(keyboardObscuresViewport(780, 720, 1, true, false), false);
   assert.equal(keyboardObscuresViewport(780, 480, 1.5, true, false), false);
