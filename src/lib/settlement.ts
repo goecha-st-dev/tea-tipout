@@ -96,7 +96,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const runnerFoodPoolCents = roleAbsent(state,'runner') ? 0 : percentageTipoutCents(food,rateBasisPoints.runner);
   const pools: Record<Role, number> = {
     busser: busserCount ? percentageTipoutCents(sales, rateBasisPoints.busser) : 0,
-    // Tea rule: $0.30 per signature item plus the selected percentage of cocktail food sales.
+    // Tea rule: 3% of $30 per signature item plus the selected percentage of cocktail food sales.
     runner: roleAbsent(state, 'runner') ? 0 : runnerTeaPoolCents + runnerFoodPoolCents,
     bartender: roleAbsent(state, 'bartender') ? 0 : barTipoutCents,
     host: roleAbsent(state, 'host') ? 0 : percentageTipoutCents(sales, rateBasisPoints.host),
@@ -198,18 +198,19 @@ export function calculateSettlement(state: ServiceState): Settlement {
       parsed[to]!.tips >= targets[to]! || paid[to]! > 0 ||
       transfers.some(other => other.fromId === transfer.toId);
   });
-  if (!errors.length && (invalidTransfer || exceedsServerPayerLimit(plan) ||
+  const allocationFailed = !errors.length && (invalidTransfer || exceedsServerPayerLimit(plan) ||
       (supportCents > 0 || parsed.some((server,i) => server.tips !== targets[i])) &&
-      !assignments.length && !transfers.length)) {
-    addIssue('No valid settlement found: pay only genuine server shortfalls, never fund another server’s support payments, and use at most two incoming payers per recipient. Review amounts before finalizing.');
+      !assignments.length && !transfers.length);
+  if (allocationFailed) {
+    addIssue('No valid settlement found: pay only genuine server shortfalls, never fund another server’s support payments, and use at most two incoming payers per recipient. The allocator could not find a valid plan; review individual balances and payout constraints.');
   }
-  if (sum(paid) !== supportCents ||
+  if (!errors.length && (sum(paid) !== supportCents ||
       sum(assignments.map(payment => payment.cents)) !== supportCents ||
       employees.some(person => {
         const payments = assignments.filter(payment => payment.employeeId === person.id);
         return new Set(payments.map(payment => payment.serverId)).size > 2 ||
           sum(payments.map(payment => payment.cents)) !== person.actualCents;
-      })) {
+      }))) {
     addIssue('Support payments failed reconciliation.');
   }
 
@@ -223,8 +224,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
       targetCents: targets[i]!,
     };
   });
-  if (sum(serverSettlements.map(x => x.takeHomeCents)) !== serverPoolCents ||
-      serverSettlements.some(x => x.takeHomeCents !== x.targetCents)) addIssue('Settlement failed reconciliation.');
+  if (!errors.length && (sum(serverSettlements.map(x => x.takeHomeCents)) !== serverPoolCents ||
+      serverSettlements.some(x => x.takeHomeCents !== x.targetCents))) addIssue('Settlement failed reconciliation.');
   return {
     errors, issues,
     totals: {
