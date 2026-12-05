@@ -220,3 +220,13 @@ test('fit whole support payments in smaller balances before splitting',()=>{
     [['large','Chantal',10000],['small','C',5000],['medium','B',7000]]);
   assert.deepEqual(r.transfers,[]);
 });
+
+
+test('invalid allocation is reported once rather than as cascading reconciliation errors', () => {
+  const state=newServiceState('2026-12-01');
+  const template=demoState().servers[0];
+  state.servers=[120,120,120,40].map((n,i)=>({...template,id:String(i),name:'Server '+i,reportedTips:String(n)}));
+  const result=calculateSettlement(state);
+  assert.equal(result.errors.length,1);
+  assert.match(result.errors[0], /No valid settlement found/);
+});
