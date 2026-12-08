@@ -112,3 +112,18 @@ test('settlement disclosures have roomy mobile triggers and themed daily report 
   assert.match(css, /workspace-disclosure-header\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
   assert.match(theme, /\.settlement-workspace \.settlement-detail-report \.daily-total-section\s*\{[^}]*var\(--tea-glass-control\)/);
 });
+
+
+test('support receipt displays one aligned row per payment with a four-column total', () => {
+  const card = read('src/features/settlement-components/ServerSettlementCard.tsx');
+  const grid = read('src/components/ui/workspace-grid.css');
+  const table = card.slice(card.indexOf('<table className="workspace-table"'),card.indexOf('</table>'));
+  for (const label of ['Name','Role','Outlet','Amount']) assert.match(table, new RegExp('scope="col"[^>]*>'+label+'<'));
+  assert.match(table, /assignments\.map\(assignment =>/);
+  assert.match(table, /outletFor\(assignment\.employeeId\) \|\| 'Not selected'/);
+  assert.match(table, /−\{usd\(assignment\.cents\)\}/);
+  assert.match(table, /colSpan=\{3\}>Total support tipouts/);
+  assert.match(table, /usd\(server\.supportPaidCents\)/);
+  assert.match(table, /colSpan=\{4\} className="settlement-receipt-empty"/);
+  assert.match(grid, /\.workspace-table \.workspace-table-amount \{ text-align:right; white-space:nowrap;/);
+});
