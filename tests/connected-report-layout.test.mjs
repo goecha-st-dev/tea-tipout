@@ -121,10 +121,14 @@ test('one compact workspace density applies to all workflow views through the ex
 });
 
 
-test('server net sales appear inline with the settlement title, including print', () => {
+test('server sales, tips and support payout use the shared metric grid without crowding the title', () => {
   const card = read('src/features/settlement-components/ServerSettlementCard.tsx');
-  const disclosure = read('src/components/ui/workspace-disclosure.tsx');
-  assert.ok(card.includes('inlineDetail={`Sales ${usd(server.salesCents)}`}'));
-  assert.match(card, /settlement-print-title">\{server.name\} · Sales \{usd\(server.salesCents\)\}/);
-  assert.match(disclosure, /className="workspace-disclosure-inline-detail"/);
+  const css = read('src/features/settlement-components/service-totals.css');
+  const labels = ['Net sales', 'Card tips', 'Support tipout'];
+  const positions = labels.map(label => card.indexOf('<Metric label="' + label + '"'));
+  assert.ok(positions.every((position,index) => position > card.indexOf('className="settlement-server-figures"') && (!index || position > positions[index-1])));
+  assert.ok(card.includes('<Metric label="Net sales" value={usd(server.salesCents)} />'));
+  assert.ok(card.includes('title={server.name} open={expanded}'));
+  assert.match(css, /\.settlement-server-figures \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.settlement-server-figures > \.metric \{[\s\S]*?text-align: right;/);
 });
