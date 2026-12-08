@@ -20,11 +20,12 @@ import './runner-pool-card.css';
 
 interface Props {
   payoutMode:SupportPayoutMode; onPayoutModeChange:(mode:SupportPayoutMode)=>void; canRedistribute:boolean; reserveCents:number; onPayoutCommit:(id:string,value:string)=>void;
+  effectivePercentage:string;
   state:ServiceState; result:Settlement; onChange:Dispatch<SetStateAction<ServiceState>>;
   percentage:string; hasOverride:boolean; onPercentageChange:(v:string)=>void;
   onApplyPercentage:(v:string)=>void; onResetPercentage:()=>void; footerNavigation:ReactNode;
 }
-export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeChange,canRedistribute,reserveCents,onPayoutCommit,percentage,hasOverride,onPercentageChange,onApplyPercentage,onResetPercentage,footerNavigation}:Props) {
+export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeChange,canRedistribute,reserveCents,onPayoutCommit,effectivePercentage,percentage,hasOverride,onPercentageChange,onApplyPercentage,onResetPercentage,footerNavigation}:Props) {
   const t=result.totals;
   const people=state.support.filter(person=>person.role==='runner');
   const actual=result.employees.filter(person=>person.role==='runner').reduce((sum,person)=>sum+person.actualCents,0);
@@ -72,7 +73,7 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
       </div>;
     })}
     <EmployeeAddControl state={state} role="runner" onChange={onChange} />
-    <div className="support-payout-footer"><strong>Total tip pool</strong><strong>{usd(actual+reserveCents)}</strong></div>
+    <div className="support-payout-footer"><span>Total tip pool</span><div className="support-footer-rate"><strong>{usd(actual+reserveCents)}</strong><small>{effectivePercentage === '—' ? 'Effective rate unavailable' : `Effective: ${effectivePercentage} of cocktail food sales`}</small></div></div>
     {footerNavigation}
   </section>;
 }
