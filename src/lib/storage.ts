@@ -422,7 +422,7 @@ export const settlementCsv = (
     [state.date, 'ALL SERVERS', 'Upgraded signature item quantity', '', '', totals.signatureUpgradeQty],
     [state.date, 'ALL SERVERS', 'Caviar service quantity', '', '', totals.caviarQty],
     [state.date, 'ALL SERVERS', 'Tea and caviar item sales basis', '', formatCents(signatureRunnerSalesCents(totals.runnerTeaQty)), totals.runnerTeaQty, '30.00 per item'],
-    [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.runnerTeaQty, '3% of $30 per item (0.90 per item)'],
+    [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.runnerTeaQty, '0.90 per item'],
     [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Total food runner tipout', '', formatCents(totals.runnerPoolCents)],
