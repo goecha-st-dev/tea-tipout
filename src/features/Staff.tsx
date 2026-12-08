@@ -9,10 +9,10 @@ import { ROLE_ORDER, roleName } from '@/lib/defaults';
 import { usd } from '@/lib/money';
 import { addAndSelectOutlet, outletCatalog, selectOutlet } from '@/lib/outlets';
 import { effectiveSupportRate } from '@/lib/analytics';
-import { activeSupportRate, standardSupportRate } from '@/lib/support-rates';
+import { standardSupportRate } from '@/lib/support-rates';
 import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, applySupportRates } from '@/lib/service-updates';
 import { toast } from 'sonner';
-import { editSupportPayout, rolePayoutPool, type SupportPayoutMode } from '@/lib/support-payout-edits';
+import { editSupportPayout, rolePayoutPool, currentSupportRate, type SupportPayoutMode } from '@/lib/support-payout-edits';
 import { roleAbsent, removeRosterSupport } from '@/lib/attendance';
 import { MiscTipoutGrid } from './report-components/MiscTipoutGrid';
 import { EmployeeAddControl } from './InlineEmployeePicker';
@@ -59,7 +59,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
     onPayoutCommit: (id: string, value: string) => {
       try {
         const next = editSupportPayout(state, result, id, value, payoutMode(role));
-        if (next !== state) onChange(next);
+        if (next !== state) { onChange(next); clearRateDraft(role); }
       } catch (error) {
         toast.error(error instanceof Error ? error.message : 'Unable to adjust payout.');
       }
@@ -96,9 +96,13 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
   const miscTotal = result.employees.filter(person => person.role === 'misc').reduce((sum, person) => sum + person.actualCents, 0);
 
   const effectiveByRole = Object.fromEntries(ROLE_ORDER.map(role => [
-    role, roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.runnerTeaQty),
+    role, roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, rolePool(role).poolCents, baseByRole[role].cents, result.totals.runnerTeaQty),
   ])) as Record<Role, string>;
 
+  const liveRateValue = (role: Role) => {
+    const rate = currentSupportRate(state, result, role);
+    return /^\d+(?:\.\d+)?%$/.test(rate) ? rate.slice(0, -1) : '';
+  };
   const clearRateDraft = (role: Role) => setRateDrafts(current => {
     const next = { ...current };
     delete next[role];
@@ -113,7 +117,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
         renderCategory={role => <>
           <span>{SHORT_ROLE[role]}</span>
           <strong>{usd(role === 'misc' ? miscTotal : rolePool(role).poolCents)}</strong>
-          <small>{role === 'misc' ? `${miscCount} ${miscCount === 1 ? 'recipient' : 'recipients'}` : roleAbsent(state,role) ? 'Not working' : `${activeSupportRate(state,role)}% configured`}</small>
+          <small>{role === 'misc' ? `${miscCount} ${miscCount === 1 ? 'recipient' : 'recipients'}` : roleAbsent(state,role) ? 'Not working' : currentSupportRate(state, result, role)}</small>
         </>} />
       <WorkspaceGrid mobileSingle className="support-role-grid">
         {ROLE_ORDER.map(role => (
@@ -126,7 +130,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
           >
             {role === 'runner' ? <RunnerPoolCard state={state} result={result} onChange={onChange} {...payoutProps(role)}
               effectivePercentage={effectiveByRole[role]}
-              percentage={rateDrafts[role] ?? activeSupportRate(state,role)}
+              percentage={rateDrafts[role] ?? liveRateValue(role)}
               hasOverride={rateDrafts[role] !== undefined || state.supportRateOverrides[role] !== undefined || state.support.some(person=>person.role===role&&person.override.trim()!=='')}
               onPercentageChange={percentage=>setRateDrafts(current=>({...current,[role]:percentage}))}
               onApplyPercentage={percentage=>{onChange(current=>applySupportRates(current,{[role]:percentage}));clearRateDraft(role);}}
@@ -139,7 +143,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
               calculatedEmployees={result.employees}
               actualCents={actualByRole[role]}
               effectivePercentage={effectiveByRole[role]}
-              percentage={rateDrafts[role] ?? activeSupportRate(state, role)}
+              percentage={rateDrafts[role] ?? liveRateValue(role)}
               defaultPercentage={standardSupportRate(role, busserCount)}
               baseCents={baseByRole[role].cents}
               baseLabel={baseByRole[role].label}
