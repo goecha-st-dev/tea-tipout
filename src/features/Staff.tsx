@@ -112,7 +112,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
   return (
     <div className="support-workspace">
       <h2 className="support-workspace-heading"><UsersRound className="theme-section-icon" aria-hidden="true" />Support tipout</h2>
-      <CategoryTabs categories={categories} active={activeRole} onSelect={setSelectedRole}
+      <CategoryTabs categories={categories} active={activeRole} onSelect={role => { setSelectedRole(role); }}
         label="Support categories" hasMisc={miscCount > 0} panelId={role => `support-panel-${role}`}
         renderCategory={role => <>
           <span>{SHORT_ROLE[role]}</span>
