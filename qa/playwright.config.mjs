@@ -15,6 +15,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: [
     ['list'],
+    ['json', { outputFile: resolve(qaRoot, 'results.json') }],
     ['html', { outputFolder: resolve(qaRoot, 'playwright-report'), open: 'never' }],
   ],
   metadata: { commit: process.env.QA_COMMIT_SHA ?? 'local', environment: 'local preview / synthetic only' },
