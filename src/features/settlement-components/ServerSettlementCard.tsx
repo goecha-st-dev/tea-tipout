@@ -30,10 +30,10 @@ export function ServerSettlementCard({
       <CardHeader>
         <div className="settlement-server-identity">
           <div className="settlement-server-title-row">
-            <CardTitle className="settlement-print-title">{server.name}</CardTitle>
+            <CardTitle className="settlement-print-title">{server.name} · Sales {usd(server.salesCents)}</CardTitle>
             <WorkspaceDisclosureToggle className="settlement-receipt-trigger no-print"
-              title={server.name} open={expanded} toggleText="Details"
-              label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`} />
+              title={server.name} inlineDetail={`Sales ${usd(server.salesCents)}`} open={expanded} toggleText="Details"
+              label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details; net sales ${usd(server.salesCents)}`} />
           </div>
           <div className="settlement-server-figures" aria-label="Reported tips and support tipout">
             <span><small>Card tips</small><strong>{usd(server.reportedCents)}</strong></span>
