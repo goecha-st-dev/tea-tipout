@@ -11,7 +11,7 @@ import { removeRosterSupport } from '@/lib/attendance';
 import { usd } from '@/lib/money';
 import { runnerEligibility, runnerHours } from '@/lib/runner-pools';
 import { updateSupportEmployee, withRunnerPoolEmployee, withRunnerTeaHours, withSplitByHours, runnerTeaByHours } from '@/lib/service-updates';
-import { activeSupportRate, formattedRate } from '@/lib/support-rates';
+import { activeSupportRate, formattedRate, signatureRunnerSalesCents } from '@/lib/support-rates';
 import { EmployeeAddControl } from '../InlineEmployeePicker';
 import type { SupportPayoutMode } from '@/lib/support-payout-edits';
 import { SupportPayoutField, SupportPayoutModeControl } from './SupportPayoutField';
@@ -36,9 +36,9 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
     <LocationErrors id="support-title-runner"/>
     <div className="runner-pool-summary">
       <div><small>Cocktail food sales</small><strong>{usd(t.foodCents)}</strong></div>
-      <div><small>Cocktail tipout · {formattedRate(activeSupportRate(state,'runner'))}</small><strong>{usd(t.runnerFoodPoolCents)}</strong></div>
-      <div><small>Tea & caviar items</small><strong>{t.runnerTeaQty} items</strong></div>
-      <div><small>Tea tipout · $0.30 each</small><strong>{usd(t.runnerTeaPoolCents)}</strong></div>
+      <div><small>Calculated cocktail tipout · {formattedRate(activeSupportRate(state,'runner'))}</small><strong>{usd(t.runnerFoodPoolCents)}</strong></div>
+      <div><small>Tea &amp; caviar · {t.runnerTeaQty} × $30</small><strong>{usd(signatureRunnerSalesCents(t.runnerTeaQty))}</strong></div>
+      <div><small>Tea item tipout · 3%</small><strong>{usd(t.runnerTeaPoolCents)}</strong></div>
       <div className="runner-pool-total"><span>Total calculated pool</span><strong>{usd(t.runnerPoolCents)}</strong></div>
     </div>
     <SupportRateEditor role="runner" percentage={percentage} defaultPercentage="5" hasOverride={hasOverride} compact liveRate
