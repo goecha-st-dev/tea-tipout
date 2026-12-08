@@ -50,6 +50,32 @@ try {
       assert.ok(landing.height <= landing.visible + 1, width+': home scrolls vertically');
       assert.ok(landing.width <= landing.visibleWidth + 1, width+': home scrolls horizontally');
       await page.getByRole('button',{name:/Resume service/}).click();
+      const roster=page.locator('.daily-roster');
+      const rosterToggle=roster.locator('.daily-roster-title');
+      await rosterToggle.waitFor({state:'visible'});
+      assert.equal(await rosterToggle.getAttribute('aria-expanded'),'true');
+      await rosterToggle.click();
+      assert.equal(await rosterToggle.getAttribute('aria-expanded'),'false');
+      await roster.locator('.daily-roster-body').waitFor({state:'hidden'});
+      await rosterToggle.focus();
+      await rosterToggle.press('Enter');
+      assert.equal(await rosterToggle.getAttribute('aria-expanded'),'true');
+      const roleToggle=roster.locator('.roster-section-heading .workspace-disclosure-toggle').first();
+      await roleToggle.waitFor({state:'visible'});
+      const roleInitiallyOpen=await roleToggle.getAttribute('aria-expanded');
+      await roleToggle.click();
+      assert.notEqual(await roleToggle.getAttribute('aria-expanded'),roleInitiallyOpen);
+      await roleToggle.click();
+      assert.equal(await roleToggle.getAttribute('aria-expanded'),roleInitiallyOpen);
+      await page.locator('button[aria-controls="report-panel-reports"]').click();
+      const report=page.locator('.server-report-disclosure').first();
+      const reportBody=report.locator('.server-card-body');
+      await reportBody.waitFor({state:'visible'});
+      await report.locator('.server-card-collapse-top').click();
+      await reportBody.waitFor({state:'hidden'});
+      assert.equal(await reportBody.count(),1,width+': report panel unmounted');
+      await report.locator('.server-card-details-trigger').click();
+      await reportBody.waitFor({state:'visible'});
       await page.locator('nav[aria-label="Workflow"] button').filter({hasText:/Support/}).click();
       // Local disclosures use the same accessible trigger and mounted panel as controlled sections.
       const overview = page.locator('.support-service-overview');
@@ -155,7 +181,7 @@ try {
       await page.getByRole('button',{name:'Undo last change'}).click();
       assert.equal(await hours.inputValue(),original,width+': hours undo did not restore original value');
       await page.locator('nav[aria-label="Workflow"] button').filter({hasText:/Settle/}).click();
-      const table = page.getByRole('table',{name:'Support tipout payments'});
+      const table = page.getByRole('table',{name:'Support tipout payments',includeHidden:true});
       await table.waitFor({state:'visible'});
       await table.scrollIntoViewIfNeeded();
       await page.evaluate(()=>document.fonts.ready);
@@ -182,6 +208,18 @@ try {
       });
       await table.screenshot({path:resolve(artifacts,width+'-settlement-receipt.png')});
       console.log('PASS',width,'settlement receipt');
+      const receiptCard=page.locator('.server-settlement-disclosure').first();
+      const receiptToggle=receiptCard.locator('.settlement-receipt-trigger');
+      await receiptToggle.click();
+      await table.waitFor({state:'hidden'});
+      assert.equal(await table.count(),1,width+': collapsed receipt unmounted');
+      await page.emulateMedia({media:'print'});
+      await table.waitFor({state:'visible'});
+      await page.emulateMedia({media:'screen'});
+      await table.waitFor({state:'hidden'});
+      await receiptToggle.click();
+      await table.waitFor({state:'visible'});
+      console.log('PASS',width,'shared roster, report and print-safe receipt disclosures');
       assert.deepEqual(errors,[],width+': uncaught browser errors');
     } finally { await context.close(); }
   }

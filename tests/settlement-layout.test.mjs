@@ -19,7 +19,7 @@ test('settlement sections share a parent and receipt bulk actions sit in their d
   assert.ok(view.includes('action={expandedSections.has(\'checkouts\') && <BulkDisclosureActions'));
   assert.ok(!view.includes('Tipouts by server'));
   assert.ok(card.includes('title={server.name} open={expanded}'));
-  assert.ok(card.includes('<CollapsibleContent keepMounted hidden={false}'));
+  assert.ok(card.includes('<WorkspaceDisclosurePanel printSafe'));
   assert.ok(card.includes('className="settlement-print-title"'));
 });
 

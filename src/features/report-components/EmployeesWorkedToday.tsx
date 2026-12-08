@@ -5,8 +5,7 @@ import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { toggleDisclosure } from '@/lib/disclosure-state';
 import { Button } from '@/components/ui/button';
-import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
-import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
+import { WorkspaceDisclosureRoot, WorkspaceDisclosureHeader, WorkspaceDisclosureToggle, WorkspaceDisclosurePanel } from '@/components/ui/workspace-disclosure';
 import { Field } from '@/components/ui/field';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 import { OutletField } from '@/components/ui/outlet-field';
@@ -64,8 +63,8 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
     setExpanded(current => new Set([...current].filter(item => item !== role)));
   };
   return (
-    <Collapsible render={<section />} className="daily-roster" aria-label="Employees worked today" open={!collapsed} onOpenChange={next => setCollapsed(!next)}>
-      <div className="daily-roster-heading">
+    <WorkspaceDisclosureRoot render={<section />} className="daily-roster" aria-label="Employees worked today" open={!collapsed} onToggle={() => setCollapsed(current => !current)}>
+      <WorkspaceDisclosureHeader className="daily-roster-heading">
         <WorkspaceDisclosureToggle className="daily-roster-title" title="Employees worked today" description="Manage today's team"
           icon={UsersRound} open={!collapsed} />
         <div className="roster-summary">
@@ -76,8 +75,8 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
           expanded={collapsed ? new Set<RosterRole>() : expanded}
           onExpandAll={() => { setCollapsed(false); setExpanded(new Set(activeRoles)); }}
           onCloseAll={() => { setPickingRole(null); setExpanded(new Set()); }} />}
-      </div>
-      <CollapsibleContent className="daily-roster-body">
+      </WorkspaceDisclosureHeader>
+      <WorkspaceDisclosurePanel className="daily-roster-body">
         <MultiSelectDropdown label="Working roles" placeholder="Select roles for today"
           options={order.map(role => ({ value: role, label: title(role) }))}
           selected={activeRoles}
@@ -86,14 +85,14 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
         {activeRoles.map(role => {
           const isOpen = expanded.has(role);
           const rows = role === 'server' ? state.servers : role === 'misc' ? [] : state.support.filter(person => person.role === role);
-          return <Collapsible key={role} render={<section />} className="roster-section" open={isOpen}
-            onOpenChange={next => { if (next !== isOpen) setExpanded(current => toggleDisclosure(current, role)); }}>
-            <div className="roster-section-heading">
+          return <WorkspaceDisclosureRoot key={role} render={<section />} className="roster-section" open={isOpen}
+            onToggle={() => setExpanded(current => toggleDisclosure(current, role))}>
+            <WorkspaceDisclosureHeader className="roster-section-heading">
               <WorkspaceDisclosureToggle title={title(role)} count={count(role)} open={isOpen}
                 label={`${title(role)}, ${count(role)} ${role === 'misc' ? 'entries' : count(role) === 1 ? 'employee' : 'employees'}`} />
               <Button size="sm" variant="ghost" aria-label={`Add ${title(role)}`} onClick={() => add(role)}><Plus size={17} aria-hidden="true" /> Add</Button>
-            </div>
-            <CollapsibleContent>
+            </WorkspaceDisclosureHeader>
+            <WorkspaceDisclosurePanel>
             {isOpen && role !== 'misc' && pickingRole === role && <InlineEmployeePicker key={role} state={state} role={role} onChange={onChange} onClose={() => setPickingRole(null)} />}
             {isOpen && (role === 'misc' ? <MiscTipoutGrid state={state} onChange={onChange} salesCents={salesCents} /> :
               <div className={`roster-name-grid${role === 'bartender' ? ' roster-name-grid--bar' : ''}`}>
@@ -114,10 +113,10 @@ export const EmployeesWorkedToday = ({ state, onChange }: EmployeesWorkedTodayPr
                   {duplicates.has(person.id) && <small className="roster-duplicate">Possible duplicate name</small>}
                 </div>)}
               </div>)}
-            </CollapsibleContent>
-          </Collapsible>;
+            </WorkspaceDisclosurePanel>
+          </WorkspaceDisclosureRoot>;
         })}
-      </CollapsibleContent>
-    </Collapsible>
+      </WorkspaceDisclosurePanel>
+    </WorkspaceDisclosureRoot>
   );
 };

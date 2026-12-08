@@ -1,6 +1,5 @@
-import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { ArrowLeftRight, Users } from 'lucide-react';
-import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
+import { WorkspaceDisclosureRoot, WorkspaceDisclosureToggle, WorkspaceDisclosurePanel } from '@/components/ui/workspace-disclosure';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { Metric } from '@/components/ui/metric';
 import { checkoutTotals } from '@/lib/analytics';
@@ -26,7 +25,7 @@ export function ServerSettlementCard({
   const totals = checkoutTotals(server);
 
   return (
-    <Collapsible className="server-settlement-disclosure" open={expanded} onOpenChange={next => { if (next !== expanded) onToggle(); }}>
+    <WorkspaceDisclosureRoot className="server-settlement-disclosure" open={expanded} onToggle={onToggle}>
     <Card className="paper settlement-server-card">
       <CardHeader>
         <div className="settlement-server-identity">
@@ -46,7 +45,7 @@ export function ServerSettlementCard({
           <div><small>Actual take-home</small><strong>{usd(server.takeHomeCents)}</strong></div>
         </div>}
       </CardHeader>
-      <CollapsibleContent keepMounted hidden={false} className="ui-card-content settlement-server-details" data-receipt-open={expanded}>
+      <WorkspaceDisclosurePanel printSafe className="ui-card-content settlement-server-details" data-receipt-open={expanded}>
         <div className="summary-lines">
           <SettlementLine label="Reported credit-card tips" amountCents={server.reportedCents} />
           <section className="settlement-receipt-group" aria-label="Support tipout breakdown">
@@ -108,8 +107,8 @@ export function ServerSettlementCard({
           </section>
         </div>
         {showHours && <p className="fineprint">Allocated using {server.hours} hours.</p>}
-      </CollapsibleContent>
+      </WorkspaceDisclosurePanel>
     </Card>
-    </Collapsible>
+    </WorkspaceDisclosureRoot>
   );
 }

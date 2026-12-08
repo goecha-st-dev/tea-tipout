@@ -177,3 +177,22 @@ test('editable employee rows host field descriptions outside narrow input cells'
   assert.match(field,/id=\{\x60\$\{id\}-hint\x60\}/);
   assert.match(css,/\.editable-grid-row-hints:empty \{ display:none; \}/);
 });
+
+test('custom report, receipt and roster disclosures compose shared root and panel without changing lifecycle', () => {
+  const shared=read('src/components/ui/workspace-disclosure.tsx');
+  const roster=read('src/features/report-components/EmployeesWorkedToday.tsx');
+  const report=read('src/features/report-components/ServerReportCard.tsx');
+  const receipt=read('src/features/settlement-components/ServerSettlementCard.tsx');
+  for(const source of [roster,report,receipt]) {
+    assert.match(source,/<WorkspaceDisclosureRoot/);
+    assert.match(source,/<WorkspaceDisclosurePanel/);
+    assert.doesNotMatch(source,/from '@\/components\/ui\/collapsible'/);
+  }
+  assert.match(shared,/printSafe \? \{ keepMounted: true, hidden: false \}/);
+  assert.match(shared,/if \(next !== open\) onToggle\(\)/);
+  assert.match(report,/<WorkspaceDisclosurePanel printSafe/);
+  assert.match(receipt,/<WorkspaceDisclosurePanel printSafe/);
+  assert.doesNotMatch(roster,/<WorkspaceDisclosurePanel printSafe/);
+  assert.match(roster,/<WorkspaceDisclosureHeader className="roster-section-heading">/);
+  assert.match(roster,/<WorkspaceDisclosureToggle title=\{title\(role\)\}/);
+});
