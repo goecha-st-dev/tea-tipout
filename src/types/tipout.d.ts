@@ -68,6 +68,8 @@ interface ServiceState {
   runnerPoolsV2?: boolean;
   /** Per-role option: synchronize manual support payouts, never a new rate. */
   supportKeepEqual?: Partial<Record<Role, boolean>>;
+  /** Reserved equal-share cents retained across manual payout adjustments. */
+  supportManualRemainderCents?: Partial<Record<Role, number>>;
   /** Missing or blank override uses the standard formula. */
   supportRateOverrides: Partial<Record<Role, string>>;
   /** Device-local catalog carried into new services; optional for old backups. */
