@@ -89,10 +89,10 @@ test('compact support keeps calculation details accessible, live tabs sticky and
   const runner = read('src/features/staff-components/RunnerPoolCard.tsx');
   const css = read('src/features/staff-components/staff-components.css');
   const grid = read('src/components/ui/workspace-grid.css');
-  assert.match(app, /<details className="support-service-overview no-print">/);
+  assert.match(app, /<WorkspaceDisclosure className="support-service-overview no-print"/);
   assert.match(staff, /currentSupportRate\(state, result, role\)/);
   assert.match(css, /\.support-workspace \.support-role-tabs \{ position:sticky; top:0;/);
-  assert.match(runner, /<details className="runner-calculation-details">/);
+  assert.match(runner, /<WorkspaceDisclosure className="runner-calculation-details"/);
   assert.match(runner, /runnerTeaPoolCents/);
   assert.match(runner, /runnerFoodPoolCents/);
   assert.match(runner, /<EditableWorkspaceGrid/);
