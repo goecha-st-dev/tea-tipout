@@ -63,6 +63,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/tea-e2e/node_modules/.bin/playwright" test --config qa/playwright.config.mjs
       - name: Upload HTML report
+        id: html-report
         if: always() && steps.synthetic-tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
@@ -71,6 +72,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
       - name: Upload browser evidence
+        id: browser-evidence
         if: always() && steps.synthetic-tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
@@ -78,3 +80,10 @@ jobs:
           path: qa/test-results/
           retention-days: 7
           if-no-files-found: warn
+      - name: Write phone-friendly QA summary
+        if: always()
+        env:
+          QA_TEST_OUTCOME: ${{ steps.synthetic-tests.outcome }}
+          QA_HTML_URL: ${{ steps.html-report.outputs.artifact-url }}
+          QA_EVIDENCE_URL: ${{ steps.browser-evidence.outputs.artifact-url }}
+        run: node qa/write-summary.mjs
