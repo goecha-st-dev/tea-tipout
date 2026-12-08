@@ -37,7 +37,7 @@ export const SupportRateEditor = ({
       aria-label={`${roleName[role]} tipout percentage`}>
       <Field
         id={liveRate ? `support-rate-${role}` : undefined}
-        label={liveRate ? "Tipout %" : `${roleName[role]} configured rate`}
+        label={liveRate ? "Configured %" : `${roleName[role]} configured rate`}
         adornment="%"
         inputMode="decimal"
         value={percentage}
