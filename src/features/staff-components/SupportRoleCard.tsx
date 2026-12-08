@@ -72,12 +72,21 @@ export const SupportRoleCard = ({
 
   return (
     <section className="support-role-card" aria-labelledby={`support-title-${role}`}>
+      <div className="support-live-header">
       <div className="support-card-heading">
         <h2 className="support-title" id={`support-title-${role}`} tabIndex={-1}><RoleIcon className="theme-section-icon" aria-hidden="true" />{roleName[role]}</h2>
         <div className="support-sales-base">
           <span>{baseLabel}</span>
           <strong>{usd(baseCents)}</strong>
         </div>
+      </div>
+      <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
+        <span>Total tip pool</span>
+        <div className="support-footer-rate">
+          <strong>{usd(actualCents + reserveCents)}</strong>
+          <small>{effectivePercentage === '—' ? 'Effective rate unavailable' : `Effective: ${effectivePercentage} ${fixedTipout ? 'of food sales' : 'of sales'}`}</small>
+        </div>
+      </div>
       </div>
       <LocationErrors id={`support-title-${role}`} />
       {fixedTipout && (
@@ -196,13 +205,6 @@ export const SupportRoleCard = ({
       </div>
 
       {addControl}
-      <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
-        <span>Total tip pool</span>
-        <div className="support-footer-rate">
-          <strong>{usd(actualCents + reserveCents)}</strong>
-          <small>{effectivePercentage === '—' ? 'Effective rate unavailable' : `Effective: ${effectivePercentage} ${fixedTipout ? 'of food sales' : 'of sales'}`}</small>
-        </div>
-      </div>
       {footerNavigation}
     </section>
   );
