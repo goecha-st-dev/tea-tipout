@@ -78,7 +78,7 @@ export const ExportPanel = ({ state, result, history, onClose }: ExportPanelProp
       detail: 'Readable summary for Messages, email or Notes',
       icon: Share2,
       requiresSettlement: true,
-      run: () => sharePlainText(`Tipout Studio ${state.date}`, settlementSummaryLines(state, result).join('\n')),
+      run: () => sharePlainText(`Tipout Studio ${state.date}`, settlementSummaryLines(state, result).join('\n'), `${basename}-summary.txt`),
     },
   ];
 
@@ -111,7 +111,7 @@ export const ExportPanel = ({ state, result, history, onClose }: ExportPanelProp
       </div>
       <p className="export-intro">
         On iPhone, Share opens your device's available choices, such as Messages, AirDrop or Save to Files.
-        Exports are created on this device and are not encrypted. Share only with trusted recipients. The JSON backup includes all saved history.
+        Each exported file gets a unique version so earlier exports are not overwritten. Exports are created on this device and are not encrypted. Share only with trusted recipients. The JSON backup includes all saved history.
       </p>
       <div className="export-options">
         {options.map(action => (
