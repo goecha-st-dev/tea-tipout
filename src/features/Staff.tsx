@@ -112,7 +112,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
   return (
     <div className="support-workspace">
       <h2 className="support-workspace-heading"><UsersRound className="theme-section-icon" aria-hidden="true" />Support tipout</h2>
-      <CategoryTabs categories={categories} active={activeRole} onSelect={role => { setSelectedRole(role); }}
+      <CategoryTabs categories={categories} active={activeRole} onSelect={role => { setSelectedRole(role); window.requestAnimationFrame(() => { if (window.matchMedia('(max-width: 760px)').matches) document.querySelector('.support-role-tabs')?.scrollIntoView({ block: 'start', behavior: 'instant' }); }); }}
         label="Support categories" hasMisc={miscCount > 0} panelId={role => `support-panel-${role}`}
         renderCategory={role => <>
           <span>{SHORT_ROLE[role]}</span>
