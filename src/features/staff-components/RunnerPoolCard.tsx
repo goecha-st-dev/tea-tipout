@@ -1,6 +1,7 @@
 import { confirmAction } from '@/lib/confirmation';
 import type { Dispatch, SetStateAction, ReactNode } from 'react';
 import { Utensils } from 'lucide-react';
+import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
 import { Field } from '@/components/ui/field';
 import { EditableWorkspaceGrid } from '@/components/ui/workspace-grid';
 import { CheckboxField } from '@/components/ui/checkbox-field';
@@ -44,8 +45,7 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
       <SupportPoolSummary poolCents={actual+reserveCents} rate={effectivePercentage} rateLabel="Cocktail rate"/>
     </div>
     <LocationErrors id="support-title-runner"/>
-    <details className="runner-calculation-details">
-      <summary><span>Tea <strong>{usd(t.runnerTeaPoolCents)}</strong> · Food <strong>{usd(t.runnerFoodPoolCents)}</strong></span><span>Details</span></summary>
+    <WorkspaceDisclosure className="runner-calculation-details" title={`Tea ${usd(t.runnerTeaPoolCents)} · Food ${usd(t.runnerFoodPoolCents)}`} toggleText="Details" defaultOpen={false}>
       <div className="runner-pool-summary">
       <div><small>Cocktail food sales</small><strong>{usd(t.foodCents)}</strong></div>
       <div><small>Calculated cocktail tipout · {formattedRate(activeSupportRate(state,'runner'))}</small><strong>{usd(t.runnerFoodPoolCents)}</strong></div>
@@ -53,7 +53,7 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
       <div><small>Tea item tipout · 3%</small><strong>{usd(t.runnerTeaPoolCents)}</strong></div>
       <div className="runner-pool-total"><span>Total calculated pool</span><strong>{usd(t.runnerPoolCents)}</strong></div>
       </div>
-    </details>
+    </WorkspaceDisclosure>
     <SupportRateEditor role="runner" percentage={percentage} defaultPercentage="5" hasOverride={hasOverride} compact liveRate
       onPercentageChange={onPercentageChange} onApplyPercentage={onApplyPercentage} onResetPercentage={onResetPercentage}/>
     <div className="runner-pool-method">
