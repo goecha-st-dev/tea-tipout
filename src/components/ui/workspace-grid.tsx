@@ -1,6 +1,7 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import { useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Form } from './form';
+import { FieldHintTargetContext } from './field-hint-target';
 import './workspace-grid.css';
 
 type WorkspaceGridProps = HTMLAttributes<HTMLDivElement> & {
@@ -44,6 +45,17 @@ export interface EditableGridColumn<T> {
   render: (item: T, index: number) => ReactNode;
 }
 
+/** Keep field descriptions in DOM order after the entire employee row, not in a narrow cell. */
+function EditableGridRow({ label, children }: { label: string; children: ReactNode }) {
+  const [hintTarget, setHintTarget] = useState<HTMLDivElement | null>(null);
+  return <Form className="editable-grid-row" aria-label={label}>
+    <FieldHintTargetContext.Provider value={hintTarget}>
+      {children}
+      <div className="editable-grid-row-hints" ref={setHintTarget} />
+    </FieldHintTargetContext.Provider>
+  </Form>;
+}
+
 /** Column configuration is the single source of truth for headers and editable rows. */
 export function EditableWorkspaceGrid<T extends { id: string }>({ items, columns, label, rowLabel, renderDetails }: {
   items: readonly T[];
@@ -58,11 +70,11 @@ export function EditableWorkspaceGrid<T extends { id: string }>({ items, columns
     <div className="editable-grid-track editable-grid-heading" aria-hidden="true">
       {columns.map(column => <span key={column.key} data-align={column.align}>{column.label}</span>)}
     </div>
-    {items.map((item,index) => <Form className="editable-grid-row" key={item.id} aria-label={rowLabel(item)}>
+    {items.map((item,index) => <EditableGridRow key={item.id} label={rowLabel(item)}>
       <div className="editable-grid-track">
         {columns.map(column => <div className="editable-grid-cell" data-align={column.align} key={column.key}>{column.render(item,index)}</div>)}
       </div>
       {renderDetails?.(item,index)}
-    </Form>)}
+    </EditableGridRow>)}
   </div>;
 }
