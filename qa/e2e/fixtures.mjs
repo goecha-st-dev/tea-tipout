@@ -1,14 +1,8 @@
 import { newServiceState } from '../../src/lib/defaults.ts';
 
 export const date = '2026-12-01';
-export const directory = [
-  { role: 'server', name: 'QA Server A' },
-  { role: 'server', name: 'QA Server B' },
-  { role: 'busser', name: 'QA Busser' },
-  { role: 'host', name: 'QA Host' },
-  { role: 'bartender', name: 'QA Bartender' },
-  { role: 'runner', name: 'QA Runner' },
-];
+export { syntheticDirectory as directory } from '../synthetic-directory.mjs';
+import { syntheticDirectory as directory } from '../synthetic-directory.mjs';
 
 /** Empty synthetic draft with a synthetic directory. Starting a new service
  * through the UI carries that directory forward without exposing saved names. */
