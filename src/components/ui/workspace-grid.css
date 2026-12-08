@@ -109,4 +109,7 @@
   .compact-workspace .export-options { gap:var(--workspace-gap); }
   .compact-workspace .history-row { flex-direction:row; flex-wrap:wrap; gap:var(--workspace-gap); padding-block:var(--workspace-pad); }
   .compact-workspace .next-row { margin-block:var(--workspace-gap); }
+  .compact-workspace .report-workspace > .category-navigation { display:none; }
+  .compact-workspace :is(.report-section-tabs,.report-server-tabs) .support-role-tab { min-height:var(--workspace-control); }
+  .compact-workspace .settings-workspace .settings-rate-item { padding-block:var(--workspace-pad); }
 }
