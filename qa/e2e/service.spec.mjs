@@ -1,0 +1,122 @@
+import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { seedEmptyService, date } from './fixtures.mjs';
+
+const workflow = (page, label) => page.locator('nav[aria-label="Workflow"] button').filter({ hasText: label });
+const confirm = (page, label) => page.getByRole('alertdialog').getByRole('button', { name: label, exact: true });
+const money = value => Math.round(Number(value.replace(/[^0-9.]/g,'')) * 100);
+
+async function downloadBackup(page) {
+  await page.getByRole('button', { name: /Share JSON backup/ }).click();
+  const pending = page.waitForEvent('download');
+  await confirm(page, 'Share backup').click();
+  const download = await pending;
+  const filename = download.suggestedFilename();
+  expect(filename).toMatch(/^tea-tipout-2026-12-01-backup-v\d{8}T\d{9}Z-[a-f0-9]{16}\.json$/);
+  const path = await download.path();
+  return { filename, content: await readFile(path), path };
+}
+
+test('synthetic service from roster through settlement, save and backup restore', async ({ page }, testInfo) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await seedEmptyService(page);
+  await test.step('Start service and select synthetic employees', async () => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Start new service' }).click();
+    await confirm(page, 'Replace draft').click();
+    await page.getByLabel('Service date', { exact: true }).fill(date);
+    const roster = page.locator('.daily-roster');
+    const chooseRole = async label => {
+      await roster.getByRole('button', { name: /Working roles/ }).click();
+      await page.getByRole('menuitemcheckbox', { name: label, exact: true }).click();
+    };
+    await chooseRole('Servers');
+    await roster.getByLabel('Server 1 name', { exact: true }).selectOption('name:QA Server A');
+    await roster.getByRole('button', { name: 'Add Servers', exact: true }).click();
+    await roster.getByLabel('Server 2 name', { exact: true }).selectOption('name:QA Server B');
+    for (const [label, name] of [['Bussers','QA Busser'],['Hosts','QA Host'],['Bartenders','QA Bartender'],['Food runners','QA Runner']]) {
+      await chooseRole(label);
+      await roster.getByLabel('Choose saved name', { exact: true }).selectOption(name);
+    }
+    await roster.getByLabel('Outlet for QA Bartender', { exact: true }).selectOption('outlet:Churchill');
+  });
+  await test.step('Enter POS values in both reports', async () => {
+    await page.locator('button[aria-controls="report-panel-reports"]').click();
+    for (const [index, name] of ['QA Server A','QA Server B'].entries()) {
+      const card = page.locator('.server-report-disclosure').nth(index);
+      if (testInfo.project.use.isMobile) await page.locator('.report-server-tabs').getByRole('button', { name, exact: true }).click();
+      const fields = card.locator('.report-fields');
+      if (!await fields.isVisible()) await card.locator('.server-card-details-trigger').click();
+      for (const [label,value] of [['Net sales','1000.00'],['Card tips','300.00'],['Cocktail food','100.00'],['Liquor sales','100.00'],['Signature tea qty','10'],['Signature upgrade qty','2'],['Caviar service qty','1']]) {
+        await fields.getByLabel(label, { exact: true }).fill(value);
+      }
+    }
+  });
+  await test.step('Validate hours, recover, and undo a support edit', async () => {
+    await workflow(page,/Support/).click();
+    if (testInfo.project.use.isMobile) await page.locator('button[aria-controls="support-panel-busser"]').click();
+    const busser = page.locator('#support-panel-busser');
+    await busser.getByLabel('By hours',{exact:true}).check();
+    const hours = busser.getByLabel('Eligible hours for QA Busser',{exact:true});
+    await hours.fill('0');
+    await expect(hours).toHaveAttribute('aria-invalid','true');
+    await expect(busser.locator('.editable-grid-row-hints')).toBeVisible();
+    await hours.fill('8');
+    await expect(hours).not.toHaveAttribute('aria-invalid','true');
+    await hours.fill('9');
+    await hours.blur();
+    await page.getByRole('button',{name:'Undo last change'}).click();
+    await expect(hours).toHaveValue('8');
+  });
+  const assertSettlement = async () => {
+    await workflow(page,/Settle/).click();
+    await expect(page.getByText('Balanced settlement',{exact:true})).toBeVisible();
+    const cards = page.locator('.settlement-server-card');
+    await expect(cards).toHaveCount(2);
+    const actual = await cards.evaluateAll(cards=>cards.map(card=>{
+      const rows=Array.from(card.querySelectorAll('table tbody tr')).filter(row=>row.cells.length===4);
+      const total=card.querySelector('table tfoot .workspace-table-amount').textContent;
+      const takeHome=Array.from(card.querySelectorAll('.sum-emphasis')).find(el=>el.textContent.includes('Actual take-home'))?.querySelector('strong')?.textContent;
+      return {rows:rows.map(row=>({name:row.cells[0].textContent,amount:row.cells[3].textContent})),total,takeHome};
+    }));
+    const totals = new Map();
+    for (const card of actual) {
+      expect(card.rows.reduce((sum,row)=>sum+money(row.amount),0)).toBe(money(card.total));
+      expect(money(card.takeHome)).toBe(24830);
+      for(const row of card.rows) {
+        const recipient=totals.get(row.name)??{amount:0,payers:0};
+        totals.set(row.name,{amount:recipient.amount+money(row.amount),payers:recipient.payers+1});
+      }
+    }
+    expect(Object.fromEntries([...totals].map(([name,entry])=>[name,entry.amount]))).toEqual({
+      'QA Busser':4000,'QA Host':2000,'QA Bartender':1000,'QA Runner':3340,
+    });
+    expect([...totals.values()].every(entry=>entry.payers<=2)).toBe(true);
+    expect(actual.reduce((sum,card)=>sum+money(card.total)+money(card.takeHome),0)).toBe(60000);
+  };
+  await test.step('Reconcile and save settlement', async () => {
+    await assertSettlement();
+    await page.getByRole('button',{name:'Save settlement',exact:true}).click();
+    await confirm(page,'Save settlement').click();
+    await workflow(page,/History/).click();
+    await expect(page.locator('.history-row')).toHaveCount(1);
+    await expect(page.locator('.history-row')).toContainText(date);
+  });
+  await test.step('Export twice and restore one backup', async () => {
+    await workflow(page,/Settle/).click();
+    await page.getByRole('button',{name:'Share / Export',exact:true}).click();
+    const first=await downloadBackup(page);
+    const second=await downloadBackup(page);
+    expect(first.filename).not.toBe(second.filename);
+    expect(JSON.parse(first.content.toString())).toEqual(JSON.parse(second.content.toString()));
+    const backup=JSON.parse(first.content.toString());
+    expect(backup.state.servers.map(server=>server.name)).toEqual(['QA Server A','QA Server B']);
+    expect(backup.history).toHaveLength(1);
+    await page.getByLabel('Import JSON backup',{exact:true}).setInputFiles({name:first.filename,mimeType:'application/json',buffer:first.content});
+    await confirm(page,'Import backup').click();
+    await expect(page.locator('.report-workspace')).toBeVisible();
+    await assertSettlement();
+  });
+  expect(errors).toEqual([]);
+});
