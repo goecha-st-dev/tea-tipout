@@ -68,10 +68,11 @@
   .support-workspace .runner-pool-work[data-hour-entry="true"] { grid-template-columns:minmax(0,1fr) minmax(0,.78fr); }
   .support-workspace .runner-pool-work[data-hour-entry="true"] > .field { grid-column:2; grid-row:1 / span 2; }
   .support-workspace .runner-pool-work[data-hour-entry="true"] > strong { grid-column:1; grid-row:2; padding:0 0 .15rem .15rem; }
-  .support-workspace .runner-pool-work[data-hour-entry="true"] .checkbox-field label { min-height:32px; }
+  .support-workspace .runner-pool-work[data-hour-entry="true"] .checkbox-field label { min-height:44px; }
   .support-workspace .runner-pool-work > .field > label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .support-workspace .runner-pool-work > .field input { min-height:44px; font-size:16px; padding:.15rem .25rem; text-align:center; }
-  .support-workspace .runner-pool-work > .field .field-adornment { position:static; padding-inline:.1rem; font-size:.7rem; }
+  .support-workspace .runner-pool-work > .field .field-adornment { font-size:.7rem; left:.25rem; }
+  .support-workspace .runner-pool-work > .field .field-adornment + input { padding-left:1rem; }
   .support-workspace .runner-pool-work > .field .field-control { gap:0; }
   .support-workspace .runner-pool-work > .field small { grid-column:1/-1; }
   .support-workspace .runner-employee-grid { gap:var(--workspace-gap); }
