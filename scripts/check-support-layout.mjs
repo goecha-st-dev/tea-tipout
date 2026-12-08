@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { newServiceState, newServer, newSupport, newMiscTipout } from '../src/lib/defaults.ts';
+
+const browserModule = process.env.PLAYWRIGHT_MODULE;
+assert.ok(browserModule, 'Set PLAYWRIGHT_MODULE to the installed Playwright module path.');
+const { chromium } = await import(pathToFileURL(browserModule).href);
+const url = process.env.QA_URL ?? 'http://127.0.0.1:4173/';
+const artifacts = resolve('qa-artifacts');
+await mkdir(artifacts, { recursive: true });
+
+const fixture = newServiceState('2026-12-01');
+fixture.servers = [{ ...newServer('QA Server'), netSales:'20000.00', reportedTips:'5000.00',
+  cocktailFoodSales:'400.00', liquorSales:'1000.00', signatureQty:'40', signatureUpgradeQty:'5', caviarQty:'2' }];
+fixture.absentRoles = [];
+fixture.support = [
+  ...['Alex','Blair','Casey','Drew'].map((name,index)=>({...newSupport('busser',name),eligibleHours:String(index+7)})),
+  {...newSupport('host','QA Host'),eligibleHours:'8'},
+  {...newSupport('bartender','QA Bar',fixture.bartenderOutlets[0]),eligibleHours:'8'},
+  {...newSupport('runner','QA Runner'),eligibleHours:'8',runnerTeaEligible:true,runnerFoodEligible:true,runnerTeaHours:'8',runnerFoodHours:'8'},
+];
+fixture.supportSplitByHours = {busser:true,host:true,bartender:true,runner:true};
+fixture.miscTipouts = [{...newMiscTipout(),name:'QA Setup',mode:'fixed',amount:'25.00'}];
+
+const browser = await chromium.launch({headless:true});
+const roles = ['busser','host','bartender','runner','misc'];
+try {
+  for(const width of [320,375,390,430,1280]) {
+    const mobile = width < 760;
+    const context = await browser.newContext({ viewport:{width,height:mobile?844:900},
+      isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce' });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror',error=>errors.push(error.message));
+      await page.addInitScript(state=>localStorage.setItem('tea-tipout-mira-v1',JSON.stringify(state)),fixture);
+      await page.goto(url);
+      await page.getByRole('button',{name:/Resume service/}).click();
+      await page.locator('nav[aria-label="Workflow"] button').filter({hasText:/Support/}).click();
+      for(const role of roles) {
+        if(mobile) await page.locator('button[aria-controls="support-panel-'+role+'"]').click();
+        const panel = page.locator('#support-panel-'+role);
+        const grid = panel.locator('.editable-workspace-grid');
+        await grid.waitFor({state:'visible'});
+        await grid.scrollIntoViewIfNeeded();
+        const geometry = await grid.evaluate(element=>{
+          const bounds = element.getBoundingClientRect();
+          const cells = node=>Array.from(node.children).map(child=>({x:child.getBoundingClientRect().x,width:child.getBoundingClientRect().width}));
+          const headings = cells(element.querySelector('.editable-grid-heading'));
+          const rows = Array.from(element.querySelectorAll('.editable-grid-row > .editable-grid-track')).map(cells);
+          const controls = Array.from(element.querySelectorAll('.editable-grid-cell input,.editable-grid-remove')).map(control=>({
+            height:control.getBoundingClientRect().height,
+            font:parseFloat(getComputedStyle(control).fontSize),
+            input:control.tagName==='INPUT',
+          }));
+          return {left:bounds.left,right:bounds.right,viewport:document.documentElement.clientWidth,
+            headings,rows,controls,overflow:element.scrollWidth-element.clientWidth};
+        });
+        assert.ok(geometry.rows.length>0, width+' '+role+': no employee rows');
+        assert.ok(geometry.left>=-1 && geometry.right<=geometry.viewport+1, width+' '+role+': grid outside viewport');
+        assert.ok(geometry.overflow<=1,width+' '+role+': grid overflows horizontally');
+        for(const row of geometry.rows) {
+          assert.equal(row.length,geometry.headings.length);
+          row.forEach((cell,index)=>{
+            assert.ok(Math.abs(cell.x-geometry.headings[index].x)<=1,width+' '+role+': misaligned column '+index);
+            assert.ok(Math.abs(cell.width-geometry.headings[index].width)<=1,width+' '+role+': inconsistent track width');
+          });
+        }
+        for(const control of geometry.controls) {
+          assert.ok(control.height>=43,width+' '+role+': undersized control');
+          if(control.input) assert.ok(control.font>=16,width+' '+role+': input font below 16px');
+        }
+        await grid.screenshot({path:resolve(artifacts,width+'-'+role+'.png')});
+        console.log('PASS',width,role,geometry.rows.length+' rows');
+      }
+      if(mobile) await page.locator('button[aria-controls="support-panel-busser"]').click();
+      const busser = page.locator('#support-panel-busser');
+      const hours = busser.getByLabel('Eligible hours for Alex',{exact:true});
+      const original = await hours.inputValue();
+      await hours.fill('9');
+      assert.equal(await hours.inputValue(),'9');
+      await hours.blur();
+      await page.getByRole('button',{name:'Undo last change'}).click();
+      assert.equal(await hours.inputValue(),original,width+': hours undo did not restore original value');
+      assert.deepEqual(errors,[],width+': uncaught browser errors');
+    } finally { await context.close(); }
+  }
+} finally { await browser.close(); }
