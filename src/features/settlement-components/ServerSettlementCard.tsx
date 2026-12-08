@@ -51,7 +51,7 @@ export function ServerSettlementCard({
           <SettlementLine label="Reported credit-card tips" amountCents={server.reportedCents} />
           <section className="settlement-receipt-group" aria-label="Support tipout breakdown">
             <h4><Users size={16} aria-hidden="true" /> Support tipout breakdown</h4>
-            <table className="workspace-table" aria-label="Support tipout payments">
+            <table className="workspace-table workspace-table--content-fit" aria-label="Support tipout payments">
               <thead>
                 <tr>
                   <th scope="col">Name</th>
@@ -64,9 +64,9 @@ export function ServerSettlementCard({
                 {assignments.length === 0 && <tr><td colSpan={4} className="settlement-receipt-empty">No support payments assigned.</td></tr>}
                 {assignments.map(assignment => (
                   <tr key={assignment.employeeId}>
-                    <th scope="row">{assignment.employeeName}</th>
-                    <td>{assignment.role === 'bartender' ? 'Bar' : assignment.role}</td>
-                    <td>{assignment.role === 'bartender' ? outletFor(assignment.employeeId) || 'Not selected' : '—'}</td>
+                    <th scope="row"><span className="workspace-table-name">{assignment.employeeName}</span></th>
+                    <td className="workspace-table-role">{assignment.role === 'bartender' ? 'Bar' : assignment.role}</td>
+                    <td><span className="workspace-table-outlet">{assignment.role === 'bartender' ? outletFor(assignment.employeeId) || 'Not selected' : '—'}</span></td>
                     <td className="workspace-table-amount">−{usd(assignment.cents)}</td>
                   </tr>
                 ))}
