@@ -128,9 +128,9 @@ export const SupportRoleCard = ({
 
       {employees.length > 0 && <SupportPayoutModeControl mode={payoutMode} onChange={onPayoutModeChange}
         equalPay={keepEqual} canRedistribute={canRedistribute} reserveCents={reserveCents} />}
-      <div className={runnerOptions ? "support-employee-list runner-grid" : bartenderOptions ? `support-employee-list bartender-grid${divideByHours ? " bartender-grid--hours" : ""}` : "support-employee-list"}>
+      <div className={runnerOptions ? "support-employee-list runner-grid" : bartenderOptions ? `support-employee-list bartender-grid${divideByHours ? " bartender-grid--hours" : ""}` : `support-employee-list${divideByHours ? " support-grid--hours" : ""}`}>
         <div className="staff-grid-heading" aria-hidden="true">
-          <span>Name</span>{bartenderOptions && <span>Outlet</span>}<span>Payout</span>{runnerOptions && <span className="runner-tea-heading">Tea only</span>}{bartenderOptions && divideByHours && <span>Hours</span>}
+          <span>Name</span>{bartenderOptions && <span>Outlet</span>}<span>Payout</span>{runnerOptions && <span className="runner-tea-heading">Tea only</span>}{divideByHours && !runnerOptions && <span>Hours</span>}
         </div>
         {employees.map((employee, index) => {
           const calculated = calculatedById.get(employee.id);
@@ -182,7 +182,7 @@ export const SupportRoleCard = ({
                 {requiresHours(employee) && (
                   <Field
                     id={supportFieldId(employee.id,'hours')}
-                    className={runnerOptions ? "runner-hours-field" : bartenderOptions ? "staff-main-field bartender-hours" : undefined}
+                    className={runnerOptions ? "runner-hours-field" : bartenderOptions ? "staff-main-field bartender-hours" : "staff-main-field support-hours"}
                     label={runnerOptions ? "Hours" : bartenderOptions ? `Hours for ${employee.name || "bartender"}` : "Eligible hours"}
                     value={employee.eligibleHours}
                     aria-invalid={invalidHours(employee.eligibleHours) || (!!runnerOptions && !employee.eligibleHours.trim())}
