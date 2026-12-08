@@ -110,10 +110,10 @@ test('mobile dock is one continuous glass surface with safe area clearance and a
   assert.match(css, /max\(6px, env\(safe-area-inset-left\)\)/);
   assert.match(css, /bottom: 0;/);
   assert.match(css, /calc\(6px \+ env\(safe-area-inset-bottom\)\)/);
-  assert.match(css, /\.tabs \.ui-button \{ min-height: 64px/);
+  assert.match(css, /\.tabs \.ui-button \{ min-height: 48px/);
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\) \{ background: transparent; border: 1px solid transparent; box-shadow: none/);
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\)::after \{ display: none; \}/);
-  assert.match(css, /\.app-shell \{ padding-bottom: calc\(6\.5rem \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(css, /\.app-shell \{ padding-bottom: calc\(4\.5rem \+ env\(safe-area-inset-bottom\)\)/);
 });
 
 test('distinct oxblood parent and champagne inner glass retain text contrast', () => {
@@ -144,11 +144,11 @@ test('larger floating dock and cocktail header use distinct dark chrome with acc
   const highlighted = blend(layer('rgb(255 226 186 / 22%)'), bright);
   assert.ok(ratio(hex('glass-outer-ink'), highlighted) >= 4.5);
   assert.match(css, /:is\(\.tabs, \.cocktail-catalog-details\) \{\s*background: var\(--tea-glass-chrome-gloss\), var\(--tea-glass-chrome\)/);
-  assert.match(css, /\.tabs \.ui-button svg \{ width: 24px; height: 24px/);
+  assert.match(css, /\.tabs \.ui-button svg \{ width: 20px; height: 20px/);
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\) \{ color: var\(--tea-glass-outer-ink\)/);
   assert.match(css, /\.cocktail-catalog-details > \.workspace-disclosure-header > \.workspace-disclosure-toggle \{\s*background: transparent; color: var\(--tea-glass-outer-ink\)/);
   assert.match(css, /\.cocktail-catalog-details > \.workspace-disclosure-body\[data-workspace-open="true"\] \{[^}]*background: var\(--tea-glass-sheen\), var\(--tea-glass-inset\)/);
-  assert.match(css, /html \{ scroll-padding-bottom: calc\(6\.5rem \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(css, /html \{ scroll-padding-bottom: calc\(4\.5rem \+ env\(safe-area-inset-bottom\)\)/);
 });
 
 test('approved liquid hierarchy uses separate shared shell, heading, champagne and input tokens', () => {
