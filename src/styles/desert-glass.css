@@ -254,7 +254,7 @@
     /* iOS pans the visual viewport when a keyboard opens. Keep the dock out of the entry area. */
     .tabs[data-keyboard-open="true"] { visibility: hidden; pointer-events: none; }
     .app-shell { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
-    html { scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+    html { scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
     html:has(.tabs[data-keyboard-open="true"]) { scroll-padding-bottom: 16px; overflow-anchor: none; }
     .service-totals-grid > .metric, .service-totals-grid > .metric.featured { padding: .7rem .65rem; }
   }
