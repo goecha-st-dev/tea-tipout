@@ -1,4 +1,6 @@
 import { allocate, cents, inputDollars } from './money.ts';
+import { effectiveSupportRate } from './analytics.ts';
+import { activeSupportRate, formattedRate } from './support-rates.ts';
 import { runnerEligibility } from './runner-pools.ts';
 
 export type SupportPayoutMode = 'fixed-pool' | 'change-total';
@@ -24,6 +26,20 @@ export function rolePayoutPool(state: ServiceState, result: Settlement, role: Ro
   const payoutCents = sum(people.map(person => person.actualCents));
   const reserveCents = roleRoundingReserve(state, role, calculatedPool, people);
   return { payoutCents, reserveCents, poolCents: payoutCents + reserveCents };
+}
+
+/** A live payout rate is derived from exact dollars, not written back as a rounded
+ * formula rate (which would change untouched recipients). A fixed pool retains its
+ * existing percentage, including when formula rounding creates a tiny difference. */
+export function currentSupportRate(state: ServiceState, result: Settlement, role: Role): string {
+  const t = result.totals;
+  const calculated = { busser: t.busserPoolCents, host: t.hostPoolCents, bartender: t.bartenderPoolCents, runner: t.runnerPoolCents }[role];
+  const base = { busser: t.salesCents, host: t.salesCents, bartender: t.eligibleLiquorCents, runner: t.foodCents }[role];
+  const pool = rolePayoutPool(state, result, role).poolCents;
+  if (pool === calculated || !state.support.some(person => person.role === role && person.override.trim())) {
+    return formattedRate(activeSupportRate(state, role));
+  }
+  return effectiveSupportRate(role, pool, base, t.runnerTeaQty);
 }
 
 /** One atomic dollar edit. No percentage, sales, eligibility, or unrelated role changes. */
