@@ -628,3 +628,8 @@
 @media (prefers-reduced-transparency:reduce) {
   :root,.dark { --tea-grid-glass:#460c19; --tea-grid-rim:none; }
 }
+
+@media screen {
+  .editable-workspace-grid .misc-tipout-details :is(.field > label,.misc-match-note,.misc-match-note small,.roster-duplicate,.checkbox-field label) { color:var(--tea-grid-ink); }
+  .editable-workspace-grid .misc-match-note { border-color:rgb(255 240 224 / 28%); }
+}
