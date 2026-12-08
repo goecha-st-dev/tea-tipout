@@ -139,10 +139,14 @@ const App = () => {
           setUtilityView(null);
           setValidationRequest(null);
           setTab(next);
-          if (next === 'staff') window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+          window.requestAnimationFrame(() => {
+            const target = next === 'staff' || next === 'reports' ? document.querySelector('.compact-workspace') : null;
+            if (target && window.matchMedia('(max-width: 760px)').matches) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+            else window.scrollTo({ top: 0, behavior: 'instant' });
+          });
         }}
       />
-      <section className="app-content" aria-label={utilityView === 'export' ? 'Share and export' : utilityView === 'settings' ? 'Settings' : 'Workflow content'}>
+      <section className="app-content compact-workspace" aria-label={utilityView === 'export' ? 'Share and export' : utilityView === 'settings' ? 'Settings' : 'Workflow content'}>
         <ValidationContext.Provider value={service.result.issues}>
         <WorkflowContent
           tab={tab}
