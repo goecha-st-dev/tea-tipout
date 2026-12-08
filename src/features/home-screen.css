@@ -1,6 +1,29 @@
-.tipout-home { min-height: 65vh; display: grid; align-content: center; justify-items: center; gap: .65rem; padding: 1rem; text-align: center; }
+.tipout-home { min-height: 0; display: grid; align-content: center; justify-items: center; gap: .65rem; padding: clamp(.75rem, 2.5dvh, 1.5rem) 1rem; text-align: center; }
 .tipout-home h1 { margin: 0 0 .6rem; color: var(--tea-ink); font-family: var(--tea-heading-font); font-size: clamp(2rem, 7vw, 3rem); }
 .tipout-home-actions { display: grid; width: min(100%, 24rem); gap: .6rem; }
 .tipout-home-actions .ui-button { min-height: 3.2rem; justify-content: center; }
 
 .tipout-home-logo { display: block; width: clamp(7rem, 32vw, 9rem); height: auto; object-fit: contain; margin: 0 auto .4rem; }
+
+/* Home has no workflow dock. Fit the visual viewport without clipping notices
+   or hiding content when the screen is short or text is enlarged. */
+@media screen {
+  .app-shell.app-shell--home {
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    align-content: center;
+    padding-block: max(.5rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-bottom));
+  }
+  .app-shell--home .tipout-home {
+    min-height: min(65dvh, 32rem);
+  }
+  @media (max-height: 620px) {
+    .app-shell--home .tipout-home { min-height: 0; gap: .35rem; }
+    .app-shell--home .tipout-home-logo { width: clamp(5rem, 18dvh, 7rem); margin-bottom: 0; }
+    .app-shell--home .tipout-home h1 { font-size: clamp(1.6rem, 6vw, 2rem); margin-bottom: .25rem; }
+    .app-shell--home .tipout-home-actions { gap: .4rem; }
+    .app-shell--home .tipout-home-actions .ui-button { min-height: 44px; }
+  }
+}
