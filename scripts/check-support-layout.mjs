@@ -18,11 +18,11 @@ fixture.absentRoles = [];
 fixture.support = [
   ...['Alex','Blair','Casey','Drew'].map((name,index)=>({...newSupport('busser',name),eligibleHours:String(index+7)})),
   {...newSupport('host','QA Host'),eligibleHours:'8'},
-  {...newSupport('bartender','QA Bar',fixture.bartenderOutlets[0]),eligibleHours:'8'},
+  {...newSupport('bartender','QA Bar','Churchill'),eligibleHours:'8'},
   {...newSupport('runner','QA Runner'),eligibleHours:'8',runnerTeaEligible:true,runnerFoodEligible:true,runnerTeaHours:'8',runnerFoodHours:'8'},
 ];
 fixture.supportSplitByHours = {busser:true,host:true,bartender:true,runner:true};
-fixture.miscTipouts = [{...newMiscTipout(),name:'QA Setup',mode:'fixed',amount:'25.00'}];
+fixture.miscTipouts = [{...newMiscTipout(),name:'QA Extra Long Recipient Label',mode:'fixed',amount:'25.00'}];
 
 const browser = await chromium.launch({headless:true});
 const roles = ['busser','host','bartender','runner','misc'];
@@ -95,6 +95,34 @@ try {
       await hours.blur();
       await page.getByRole('button',{name:'Undo last change'}).click();
       assert.equal(await hours.inputValue(),original,width+': hours undo did not restore original value');
+      await page.locator('nav[aria-label="Workflow"] button').filter({hasText:/Settle/}).click();
+      const table = page.getByRole('table',{name:'Support tipout payments'});
+      await table.waitFor({state:'visible'});
+      await table.scrollIntoViewIfNeeded();
+      await page.evaluate(()=>document.fonts.ready);
+      const receipt = await table.evaluate(element=>{
+        const rect = element.getBoundingClientRect();
+        const cells = row=>Array.from(row.cells).map(cell=>({x:cell.getBoundingClientRect().x,right:cell.getBoundingClientRect().right,width:cell.getBoundingClientRect().width}));
+        const lines = node=>{const range=document.createRange();range.selectNodeContents(node);return new Set(Array.from(range.getClientRects()).map(r=>Math.round(r.top))).size;};
+        const nameWidths = Array.from(element.querySelectorAll('.workspace-table-name')).map(node=>node.getBoundingClientRect().width);
+        return {left:rect.left,right:rect.right,viewport:document.documentElement.clientWidth,
+          overflow:element.scrollWidth-element.clientWidth,head:cells(element.tHead.rows[0]),
+          rows:Array.from(element.tBodies[0].rows).map(cells),maxName:Math.max(...nameWidths),
+          roleLines:Array.from(element.querySelectorAll('.workspace-table-role')).map(lines),
+          churchillLines:Array.from(element.querySelectorAll('.workspace-table-outlet')).filter(node=>node.textContent==='Churchill').map(lines)};
+      });
+      assert.ok(receipt.left>=-1 && receipt.right<=receipt.viewport+1,width+': receipt outside viewport');
+      assert.ok(receipt.overflow<=1,width+': receipt overflows horizontally');
+      assert.ok(receipt.rows.length>=5,width+': missing support payments');
+      assert.ok(receipt.head[0].width<=receipt.maxName+8,width+': name column has unnecessary extra space');
+      assert.ok(receipt.roleLines.every(n=>n===1),width+': role word wraps');
+      assert.ok(receipt.churchillLines.length>0 && receipt.churchillLines.every(n=>n===1),width+': Churchill wraps');
+      for(const row of receipt.rows) row.forEach((cell,index)=>{
+        assert.ok(Math.abs(cell.x-receipt.head[index].x)<=1,width+': receipt column misaligned');
+        assert.ok(Math.abs(cell.right-receipt.head[index].right)<=1,width+': receipt column width differs');
+      });
+      await table.screenshot({path:resolve(artifacts,width+'-settlement-receipt.png')});
+      console.log('PASS',width,'settlement receipt');
       assert.deepEqual(errors,[],width+': uncaught browser errors');
     } finally { await context.close(); }
   }
