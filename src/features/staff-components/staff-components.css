@@ -212,3 +212,60 @@
 .support-payout-mode-options > button:disabled { opacity:.45; cursor:default; }
 .support-payout-mode-options > button:focus-visible { outline:2px solid var(--tea-accent); outline-offset:2px; }
 .support-payout-mode > small { color:var(--tea-muted); font-size:.75rem; line-height:1.35; }
+
+
+/* Dense support-only workspace. No viewport-height clipping: larger rosters remain accessible. */
+@media screen {
+  .support-live-header { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.4rem; align-items:stretch; min-width:0; }
+  .support-live-header > .support-card-heading { min-width:0; display:grid; gap:.2rem; align-content:center; }
+  .support-live-header .support-payout-footer { display:grid; grid-template-columns:1fr; gap:.1rem; text-align:right; align-content:center; min-width:0; }
+  .support-live-header .support-footer-rate { gap:.05rem; }
+  .support-live-header .support-footer-rate small { font-size:.72rem; line-height:1.2; }
+  .support-live-header .support-payout-footer > span { font-size:.72rem; }
+  .support-service-overview { min-width:0; color:var(--tea-ink); background:var(--tea-glass-control,var(--tea-panel)); border:1px solid var(--tea-outline); border-radius:var(--tea-radius-control,.6rem); }
+  .support-service-overview > summary { cursor:pointer; padding:.45rem .65rem; min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:.3rem; font-size:.82rem; font-weight:750; }
+  .support-service-overview > summary::after { content:'▾'; }
+  .support-service-overview[open] > summary::after { content:'▴'; }
+  .support-service-overview > .service-totals-overview { padding:.35rem; }
+}
+@media screen and (max-width:760px) {
+  .support-workspace { gap:.35rem; }
+  .support-workspace > .support-workspace-heading { font-size:1rem; min-height:32px; padding:.25rem .5rem; }
+  .support-workspace .support-role-tabs { gap:.22rem; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .support-workspace .support-role-tabs[data-has-misc="true"] { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .support-workspace .support-role-tabs[data-has-misc="true"] > .support-role-tab { grid-column:auto; }
+  .support-workspace .support-role-tab { min-height:52px; padding:.2rem .1rem; gap:.05rem; }
+  .support-workspace .support-role-tab span, .support-workspace .support-role-tab small { font-size:.7rem; line-height:1.15; }
+  .support-workspace .support-role-tab strong { font-size:.76rem; line-height:1.15; }
+  .support-workspace .support-role-card { padding:.45rem; gap:.35rem; }
+  .support-workspace .support-live-header { position:sticky; top:0; z-index:5; padding:.25rem; border-radius:var(--tea-radius-control,.6rem); background:var(--tea-panel); }
+  .support-workspace .support-live-header .support-title { font-size:1rem; line-height:1.2; }
+  .support-workspace .support-live-header .support-card-heading { padding:.4rem; }
+  .support-workspace .support-live-header .support-sales-base { gap:.1rem .3rem; }
+  .support-workspace .support-live-header .support-sales-base :is(span,strong) { font-size:.75rem; }
+  .support-workspace .support-live-header .support-payout-footer { padding:.35rem .45rem; }
+  .support-workspace .support-live-header .support-payout-footer strong { font-size:1.15rem; }
+  .support-workspace .support-role-controls { grid-template-columns:minmax(0,1fr); gap:.2rem; padding:0; }
+  .support-workspace .support-role-card .support-rate-settings { grid-template-columns:minmax(0,1fr) auto; gap:.35rem; }
+  .support-workspace .support-role-card .support-rate-actions { display:flex; flex-direction:row; align-items:center; gap:.2rem; }
+  .support-workspace .support-rate-actions .ui-button { min-height:44px; padding:.2rem .45rem; }
+  .support-workspace .support-rate-settings .field { gap:.1rem; }
+  .support-workspace .support-rate-settings .field input { min-height:44px; font-size:16px; }
+  .support-workspace .support-rate-settings .field small { line-height:1.1; }
+  .support-workspace .support-role-card .support-split-settings { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.2rem; }
+  .support-workspace .support-payout-mode { gap:.1rem; }
+  .support-workspace .payout-mode-label { font-size:.72rem; }
+  .support-workspace .payout-mode-explanation { font-size:.7rem; line-height:1.15; }
+  .support-workspace .staff-grid-heading { padding:.2rem .15rem; font-size:.72rem; }
+  .support-workspace .support-role-card .staff-row { padding:.15rem 0; }
+  .support-workspace .support-role-card .staff-fields { gap:.2rem; }
+  .support-workspace .support-role-card .staff-fields .field input { min-height:44px; font-size:16px; }
+  .support-workspace .support-role-card .staff-remove { min-height:44px; min-width:30px; }
+  .support-workspace .support-role-card .bartender-grid--hours .staff-fields,
+  .support-workspace .support-role-card .bartender-grid--hours .staff-grid-heading { min-width:0; }
+  .support-workspace .support-role-card .bartender-grid--hours { --bar-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 2.8rem; }
+  .support-workspace .category-navigation { display:none; }
+  .app-shell:has(.support-workspace) > main { gap:.35rem; }
+  .app-shell:has(.support-workspace) .site-header { margin-bottom:.35rem; padding:.35rem; }
+  .app-shell:has(.support-workspace) .app-footer { display:none; }
+}
