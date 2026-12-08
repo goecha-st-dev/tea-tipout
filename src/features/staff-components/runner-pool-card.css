@@ -7,8 +7,6 @@
 .runner-pool-summary>div:nth-child(even) strong {color:var(--tea-accent)}
 .runner-pool-summary .runner-pool-total {grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-bottom:0;background:var(--tea-accent-soft);gap:.4rem;font-weight:750}
 .runner-pool-method {display:flex;justify-content:space-between;align-items:center;gap:.5rem}
-.runner-pool-person {border:1px solid var(--tea-outline);border-radius:.65rem;padding:.6rem;display:grid;gap:.55rem;min-width:0}
-.runner-pool-name {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.25rem}
 .runner-pool-eligibility {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
 .runner-pool-work {display:grid;align-content:start;gap:.4rem;border:1px solid var(--tea-outline);border-radius:.45rem;padding:.4rem;min-width:0}
 .runner-pool-work strong {font-size:1.1rem;color:var(--tea-accent)}
@@ -21,8 +19,6 @@
   .runner-pool-summary .runner-pool-total { background:var(--tea-panel); color:var(--tea-ink); }
   .runner-pool-summary .runner-pool-total strong { color:var(--tea-accent); }
   .runner-pool-card h3 { padding:.5rem .6rem; background:var(--tea-accent-soft); border-radius:.4rem; }
-  .runner-pool-person { border-color:var(--tea-input-outline); box-shadow:var(--tea-shadow); }
-  .runner-pool-name { background:var(--tea-accent-soft); border-radius:.4rem; padding:.4rem; }
   .runner-pool-work { background:var(--tea-canvas); }
   .runner-pool-work:has(input[type=checkbox]:checked) { background:var(--tea-accent-soft); border-color:var(--tea-accent); }
   .runner-pool-method { flex-wrap:wrap; }
@@ -46,21 +42,12 @@
 .runner-calculation-details > summary > span:last-child::after { content:' ▾'; }
 .runner-calculation-details[open] > summary > span:last-child::after { content:' ▴'; }
 .runner-calculation-details .runner-pool-summary { border:0; border-top:1px solid var(--tea-outline); border-radius:0; }
-.runner-employee-grid { display:grid; gap:.3rem; min-width:0; }
-.runner-person-main { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); align-items:end; gap:.35rem; }
-.runner-person-main .field { min-width:0; }
 @media screen and (max-width:760px) {
   .support-workspace .runner-pool-card .support-live-header > .support-title { display:flex; align-items:center; padding:.4rem; background:var(--tea-liquid-heading,var(--tea-accent)); color:var(--tea-glass-outer-ink,#fff); border-radius:var(--tea-radius-control,.6rem); }
   .support-workspace .runner-pool-summary > div { padding:.35rem; gap:.1rem; }
   .support-workspace .runner-pool-summary strong { font-size:.95rem; }
   .support-workspace .runner-pool-method { gap:.2rem; }
   .support-workspace .runner-pool-method label { font-size:.78rem; }
-  .support-workspace .runner-pool-person { padding:var(--workspace-gap); gap:var(--workspace-gap); box-shadow:none; }
-  .support-workspace .runner-pool-name { padding:0; background:transparent; gap:.05rem; }
-  .support-workspace .runner-pool-name > .ui-button { padding:.15rem; min-height:44px; min-width:30px; }
-  .support-workspace .runner-person-main .field { gap:.1rem; }
-  .support-workspace .runner-person-main .field > label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  .support-workspace .runner-person-main input { min-height:44px; font-size:16px; }
   .support-workspace .runner-pool-eligibility { gap:.2rem; }
   .support-workspace .runner-pool-work { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.15rem; padding:0 .25rem; }
   .support-workspace .runner-pool-work .checkbox-field label { font-size:.75rem; min-height:44px; gap:.25rem; }
@@ -75,6 +62,7 @@
   .support-workspace .runner-pool-work > .field .field-adornment + input { padding-left:1rem; }
   .support-workspace .runner-pool-work > .field .field-control { gap:0; }
   .support-workspace .runner-pool-work > .field small { grid-column:1/-1; }
-  .support-workspace .runner-employee-grid { gap:var(--workspace-gap); }
-  .support-workspace .runner-pool-person > small { font-size:.7rem; line-height:1.15; }
 }
+
+.runner-pool-details { display:grid; gap:.25rem; min-width:0; }
+.runner-pool-details > small { font-size:.75rem; }
