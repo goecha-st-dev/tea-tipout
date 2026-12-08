@@ -100,3 +100,7 @@
     align-self: center;
   }
 }
+
+/* Optional inline metadata shares the title row without adding card height. */
+.workspace-disclosure-copy:has(> .workspace-disclosure-inline-detail) { display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem .5rem; }
+.workspace-disclosure-inline-detail { font-variant-numeric:tabular-nums; font-weight:700; white-space:nowrap; }
