@@ -155,3 +155,14 @@ test('support roles share the same editable column factory, track and high contr
   assert.match(theme,/--tea-grid-ink: #ffffff/);
   assert.match(theme,/--tea-grid-rim: inset/);
 });
+
+
+test('miscellaneous payouts reuse the editable grid and preserve all calculation inputs', () => {
+  const misc = read('src/features/report-components/MiscTipoutGrid.tsx');
+  assert.match(misc, /<EditableWorkspaceGrid items=\{items\} columns=\{columns\}/);
+  assert.match(misc, /shares\.get\(item.id\)/);
+  assert.match(misc, /<output className="editable-grid-output"/);
+  for (const field of ['amount','percentage','quantity','unitAmount']) assert.ok(misc.includes("miscFieldId(item.id,'"+field+"')"));
+  for (const operation of ['editMiscTipout','joinMiscSplit','leaveMiscSplit','removeMiscTipout']) assert.ok(misc.includes(operation+'('));
+  assert.doesNotMatch(misc, /misc-tipout-identity|misc-tipout-total/);
+});
