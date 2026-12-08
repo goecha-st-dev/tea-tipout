@@ -14,7 +14,7 @@ import { updateSupportEmployee, withRunnerPoolEmployee, withRunnerTeaHours, with
 import { activeSupportRate, formattedRate, signatureRunnerSalesCents } from '@/lib/support-rates';
 import { EmployeeAddControl } from '../InlineEmployeePicker';
 import type { SupportPayoutMode } from '@/lib/support-payout-edits';
-import { SupportPayoutField, SupportPayoutModeControl } from './SupportPayoutField';
+import { SupportPayoutField, SupportPayoutModeControl, SupportPoolSummary } from './SupportPayoutField';
 import { SupportRateEditor } from './SupportRateEditor';
 import './runner-pool-card.css';
 
@@ -34,7 +34,7 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
   return <section className="support-role-card runner-pool-card" aria-labelledby="support-title-runner">
     <div className="support-live-header">
       <h2 className="support-title" id="support-title-runner" tabIndex={-1}><Utensils className="theme-section-icon" aria-hidden="true" />Food runners</h2>
-    <div className="support-payout-footer"><span>Total tip pool</span><div className="support-footer-rate"><strong>{usd(actual+reserveCents)}</strong><small>{effectivePercentage === '—' ? 'Effective rate unavailable' : `Effective: ${effectivePercentage} of cocktail food sales`}</small></div></div>
+      <SupportPoolSummary poolCents={actual+reserveCents} rate={effectivePercentage} rateLabel="Cocktail rate"/>
     </div>
     <LocationErrors id="support-title-runner"/>
     <details className="runner-calculation-details">
@@ -51,7 +51,7 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
       onPercentageChange={onPercentageChange} onApplyPercentage={onApplyPercentage} onResetPercentage={onResetPercentage}/>
     <div className="runner-pool-method">
       <CheckboxField label="Tea by hours" checked={teaHours} onChange={event=>onChange(current=>withRunnerTeaHours(current,event.target.checked))}/>
-      <CheckboxField label="Cocktail by hours" checked={foodHours} onChange={event=>onChange(current=>withSplitByHours(current,'runner',event.target.checked))}/>
+      <CheckboxField label="Food by hours" checked={foodHours} onChange={event=>onChange(current=>withSplitByHours(current,'runner',event.target.checked))}/>
     </div>
     {people.length > 0 && <SupportPayoutModeControl mode={payoutMode} onChange={onPayoutModeChange}
       equalPay={state.supportKeepEqual?.runner} canRedistribute={canRedistribute} reserveCents={reserveCents} />}
@@ -68,14 +68,14 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
             const checked=runnerEligibility(person,pool);
             const hours=pool==='tea'?teaHours:foodHours;
             return <div className="runner-pool-work" key={pool}>
-              <CheckboxField label={pool==='tea'?'Tea':'Cocktail food'} checked={checked} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaEligible:event.target.checked}:{runnerFoodEligible:event.target.checked})}/>
+              <CheckboxField label={pool==='tea'?'Tea':'Food'} checked={checked} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaEligible:event.target.checked}:{runnerFoodEligible:event.target.checked})}/>
               {checked&&hours&&<Field id={supportFieldId(person.id,pool+'Hours')} label={pool==='tea'?'Tea hours':'Food hours'} inputMode="decimal" value={runnerHours(person,pool)} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaHours:event.target.value}:{runnerFoodHours:event.target.value})}/>}
               <strong>{usd(pool==='tea'?calculated?.runnerTeaCents??0:calculated?.runnerFoodCents??0)}</strong>
             </div>;
           })}
         </div>
         <LocationErrors id={supportFieldId(person.id,'eligibility')}/>
-        {person.override.trim()&&<small>Manual total · calculated pool shares shown above.</small>}
+        {person.override.trim()&&<small>Manual total · formula shares shown.</small>}
       </div>;
     })}
     </div>
