@@ -1,8 +1,10 @@
-import { useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { useContext, useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { backspaceMoney, moneyFromDigits, moneyInputDisplayValue } from '@/lib/money';
 import { useFieldValidation } from './validation';
 import { cn } from '@/lib/utils';
 import { NativeSelect } from './native-select';
+import { createPortal } from 'react-dom';
+import { FieldHintTargetContext } from './field-hint-target';
 
 interface FieldFrameProps {
   id: string;
@@ -12,13 +14,17 @@ interface FieldFrameProps {
   children: ReactNode;
 }
 
-const FieldFrame = ({ id, label, hint, className, children }: FieldFrameProps) => (
-  <div className={cn('field', className)}>
-    <label htmlFor={id}>{label}</label>
-    {children}
-    {hint && <small id={`${id}-hint`}>{hint}</small>}
-  </div>
-);
+const FieldFrame = ({ id, label, hint, className, children }: FieldFrameProps) => {
+  const hintTarget = useContext(FieldHintTargetContext);
+  const description = hint && <small id={`${id}-hint`}>{hintTarget && <strong>{label}: </strong>}{hint}</small>;
+  return (
+    <div className={cn('field', className)}>
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {description && (hintTarget ? createPortal(description, hintTarget) : description)}
+    </div>
+  );
+};
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;

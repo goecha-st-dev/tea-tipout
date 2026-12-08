@@ -177,3 +177,11 @@
 .editable-grid-row .field small { overflow-wrap:anywhere; }
 
 .editable-grid-output { display:flex; align-items:center; justify-content:flex-end; min-height:44px; font-weight:750; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+
+/* Validation messages span the employee row, never a numeric input column. */
+.editable-grid-row-hints { display:grid; min-width:0; gap:.2rem; padding:.3rem .4rem; border-radius:var(--tea-radius-control,.6rem); background:var(--tea-glass-control,var(--tea-panel)); color:var(--tea-ink); }
+.editable-grid-row-hints:empty { display:none; }
+.editable-grid-row-hints > small { display:block; font-size:.75rem; line-height:1.4; overflow-wrap:anywhere; text-align:left; }
+.editable-grid-row-hints > small > strong { font-weight:700; }
+.editable-grid-track > .editable-grid-cell { align-self:start; }
+.editable-grid-cell .field-control input { box-sizing:border-box; min-width:0; }

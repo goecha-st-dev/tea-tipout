@@ -89,10 +89,10 @@ test('compact support keeps calculation details accessible, live tabs sticky and
   const runner = read('src/features/staff-components/RunnerPoolCard.tsx');
   const css = read('src/features/staff-components/staff-components.css');
   const grid = read('src/components/ui/workspace-grid.css');
-  assert.match(app, /<details className="support-service-overview no-print">/);
+  assert.match(app, /<WorkspaceDisclosure className="support-service-overview no-print"/);
   assert.match(staff, /currentSupportRate\(state, result, role\)/);
   assert.match(css, /\.support-workspace \.support-role-tabs \{ position:sticky; top:0;/);
-  assert.match(runner, /<details className="runner-calculation-details">/);
+  assert.match(runner, /<WorkspaceDisclosure className="runner-calculation-details"/);
   assert.match(runner, /runnerTeaPoolCents/);
   assert.match(runner, /runnerFoodPoolCents/);
   assert.match(runner, /<EditableWorkspaceGrid/);
@@ -149,7 +149,7 @@ test('support roles share the same editable column factory, track and high contr
   assert.match(grid,/columns\.map\(column => column\.width\)/);
   assert.match(grid,/columns\.map\(column => <span/);
   assert.match(grid,/columns\.map\(column => <div/);
-  assert.match(grid,/<Form className="editable-grid-row" key=\{item.id\}/);
+  assert.match(grid,/<EditableGridRow key=\{item.id\}/);
   assert.match(columns,/key:'name'[\s\S]*\.\.\.extra,[\s\S]*key:'payout'[\s\S]*key:'remove'/);
   assert.match(css,/\.editable-grid-track \{ display:grid; grid-template-columns:var\(--editable-columns\)/);
   assert.match(theme,/--tea-grid-ink: #ffffff/);
@@ -165,4 +165,15 @@ test('miscellaneous payouts reuse the editable grid and preserve all calculation
   for (const field of ['amount','percentage','quantity','unitAmount']) assert.ok(misc.includes("miscFieldId(item.id,'"+field+"')"));
   for (const operation of ['editMiscTipout','joinMiscSplit','leaveMiscSplit','removeMiscTipout']) assert.ok(misc.includes(operation+'('));
   assert.doesNotMatch(misc, /misc-tipout-identity|misc-tipout-total/);
+});
+
+test('editable employee rows host field descriptions outside narrow input cells', () => {
+  const grid=read('src/components/ui/workspace-grid.tsx');
+  const field=read('src/components/ui/field.tsx');
+  const css=read('src/components/ui/workspace-grid.css');
+  assert.match(grid,/FieldHintTargetContext.Provider value=\{hintTarget\}/);
+  assert.match(grid,/className="editable-grid-row-hints" ref=\{setHintTarget\}/);
+  assert.match(field,/createPortal\(description, hintTarget\)/);
+  assert.match(field,/id=\{\x60\$\{id\}-hint\x60\}/);
+  assert.match(css,/\.editable-grid-row-hints:empty \{ display:none; \}/);
 });

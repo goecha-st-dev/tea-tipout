@@ -128,11 +128,6 @@
   .support-live-header .support-footer-rate { gap:.05rem; }
   .support-live-header .support-footer-rate small { font-size:.72rem; line-height:1.2; }
   .support-live-header .support-payout-footer > span { font-size:.72rem; }
-  .support-service-overview { min-width:0; color:var(--tea-ink); background:var(--tea-glass-control,var(--tea-panel)); border:1px solid var(--tea-outline); border-radius:var(--tea-radius-control,.6rem); }
-  .support-service-overview > summary { cursor:pointer; padding:.45rem .65rem; min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:.3rem; font-size:.82rem; font-weight:750; }
-  .support-service-overview > summary::after { content:'▾'; }
-  .support-service-overview[open] > summary::after { content:'▴'; }
-  .support-service-overview > .service-totals-overview { padding:.35rem; }
 }
 @media screen and (max-width:760px) {
   .support-workspace { gap:.35rem; }
@@ -174,4 +169,8 @@
   .app-shell:has(.support-workspace) > main { gap:.35rem; }
   .app-shell:has(.support-workspace) .site-header { margin-bottom:.35rem; padding:.35rem; }
   .app-shell:has(.support-workspace) .app-footer { display:none; }
+}
+
+@media screen {
+  .support-service-overview > .workspace-disclosure-body[data-workspace-open="true"] { padding:.35rem; }
 }

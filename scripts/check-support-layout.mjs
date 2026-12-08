@@ -22,6 +22,7 @@ fixture.support = [
   {...newSupport('runner','QA Runner'),eligibleHours:'8',runnerTeaEligible:true,runnerFoodEligible:true,runnerTeaHours:'8',runnerFoodHours:'8'},
 ];
 fixture.supportSplitByHours = {busser:true,host:true,bartender:true,runner:true};
+fixture.runnerTeaSplitByHours = true;
 fixture.miscTipouts = [{...newMiscTipout(),name:'QA Extra Long Recipient Label',mode:'fixed',amount:'25.00'}];
 
 const browser = await chromium.launch({headless:true});
@@ -50,9 +51,28 @@ try {
       assert.ok(landing.width <= landing.visibleWidth + 1, width+': home scrolls horizontally');
       await page.getByRole('button',{name:/Resume service/}).click();
       await page.locator('nav[aria-label="Workflow"] button').filter({hasText:/Support/}).click();
+      // Local disclosures use the same accessible trigger and mounted panel as controlled sections.
+      const overview = page.locator('.support-service-overview');
+      const overviewToggle = overview.locator('.workspace-disclosure-toggle');
+      assert.equal(await overviewToggle.getAttribute('aria-expanded'),'false');
+      await overviewToggle.click();
+      assert.equal(await overviewToggle.getAttribute('aria-expanded'),'true');
+      await overview.locator('.workspace-disclosure-body').waitFor({state:'visible'});
+      await overviewToggle.click();
+      assert.equal(await overviewToggle.getAttribute('aria-expanded'),'false');
       for(const role of roles) {
         if(mobile) await page.locator('button[aria-controls="support-panel-'+role+'"]').click();
         const panel = page.locator('#support-panel-'+role);
+        if(role==='runner') {
+          const calculation=panel.locator('.runner-calculation-details');
+          const trigger=calculation.locator('.workspace-disclosure-toggle');
+          assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+          await trigger.click();
+          await calculation.locator('.workspace-disclosure-body').waitFor({state:'visible'});
+          assert.equal(await trigger.getAttribute('aria-expanded'),'true');
+          await trigger.click();
+          assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+        }
         const grid = panel.locator('.editable-workspace-grid');
         await grid.waitFor({state:'visible'});
         await grid.scrollIntoViewIfNeeded();
@@ -85,6 +105,45 @@ try {
         }
         await grid.screenshot({path:resolve(artifacts,width+'-'+role+'.png')});
         console.log('PASS',width,role,geometry.rows.length+' rows');
+        if(role!=='misc') {
+          // The previous suite only exercised valid hours; reproduce the long validation
+          // message caused by zero/invalid eligible hours, then restore the fixture.
+          const fields=role==='runner'
+            ? [panel.getByLabel('Tea hours',{exact:true}),panel.getByLabel('Food hours',{exact:true})]
+            : [panel.getByLabel(/^Eligible hours for /).first()];
+          for(const hoursField of fields) {
+            const original=await hoursField.inputValue();
+            await hoursField.fill(role==='busser'?'25':'0');
+            const row=hoursField.locator('xpath=ancestor::form[contains(@class,"editable-grid-row")]');
+            const hints=row.locator('.editable-grid-row-hints');
+            await hints.waitFor({state:'visible'});
+            assert.equal(await hoursField.getAttribute('aria-invalid'),'true',width+' '+role+': invalid hours not marked');
+            const measured=await hoursField.evaluate(input=>{
+              const row=input.closest('.editable-grid-row');
+              const track=row.querySelector('.editable-grid-track');
+              const hint=row.querySelector('.editable-grid-row-hints');
+              const inputRect=input.getBoundingClientRect();
+              const hintRect=hint.getBoundingClientRect();
+              const trackRect=track.getBoundingClientRect();
+              const id=input.getAttribute('aria-describedby')?.split(' ').find(id=>id.endsWith('-hint'));
+              const description=id&&document.getElementById(id);
+              const controls=Array.from(track.querySelectorAll('input,.editable-grid-remove')).map(el=>el.getBoundingClientRect());
+              return {validDescription:!!description&&hint.contains(description),hintWidth:hintRect.width,trackWidth:trackRect.width,
+                hintTop:hintRect.top,inputBottom:inputRect.bottom,controlTopSpread:Math.max(...controls.map(r=>r.top))-Math.min(...controls.map(r=>r.top)),
+                overflow:row.scrollWidth-row.clientWidth,trackHeight:trackRect.height};
+            });
+            assert.ok(measured.validDescription,width+' '+role+': description not associated with field');
+            assert.ok(measured.hintWidth>=measured.trackWidth-1,width+' '+role+': message squeezed into cell');
+            assert.ok(measured.hintTop>=measured.inputBottom-1,width+' '+role+': message overlaps controls');
+            assert.ok(measured.trackHeight<=56 && measured.controlTopSpread<=2,width+' '+role+': inputs no longer aligned');
+            assert.ok(measured.overflow<=1,width+' '+role+': invalid row overflows horizontally');
+            await row.screenshot({path:resolve(artifacts,width+'-'+role+'-hours-error-'+fields.indexOf(hoursField)+'.png')});
+            await hoursField.fill(original);
+            await hoursField.blur();
+            await hints.waitFor({state:'hidden'});
+          }
+          console.log('PASS',width,role,'invalid hours row layout');
+        }
       }
       if(mobile) await page.locator('button[aria-controls="support-panel-busser"]').click();
       const busser = page.locator('#support-panel-busser');

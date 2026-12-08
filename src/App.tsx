@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import { useRef, useState } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, BarChart3 } from 'lucide-react';
+import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
 import {
   Layout, ServiceNotices, ServiceTotalsOverview,
   WorkflowContent, WorkflowHeader, WorkflowTabs,
@@ -124,10 +125,10 @@ const App = () => {
       }
     >
       {tab === 'staff' && !utilityView ? (
-        <details className="support-service-overview no-print">
-          <summary>Service totals <strong>{service.state.servers.length} servers</strong></summary>
+        <WorkspaceDisclosure className="support-service-overview no-print" title="Service totals" icon={BarChart3}
+          description={`${service.state.servers.length} servers`} defaultOpen={false}>
           <ServiceTotalsOverview totals={service.result.totals} />
-        </details>
+        </WorkspaceDisclosure>
       ) : <ServiceTotalsOverview totals={service.result.totals} />}
       {notices}
       {backupInput}

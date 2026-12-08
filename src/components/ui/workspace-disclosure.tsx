@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible';
@@ -27,22 +27,26 @@ export const WorkspaceDisclosureToggle = ({
   </CollapsibleTrigger>
 );
 
-interface WorkspaceDisclosureProps extends Omit<DisclosureToggleProps, 'label'> {
+type WorkspaceDisclosureProps = Omit<DisclosureToggleProps, 'label' | 'open'> & {
   id?: string;
-  onToggle: () => void;
   action?: ReactNode;
   children: ReactNode;
-}
+} & (
+  | { open: boolean; onToggle: () => void; defaultOpen?: never }
+  | { open?: never; onToggle?: never; defaultOpen?: boolean }
+);
 
-/** Controlled disclosure: separate action buttons and print-safe mounted content. */
+/** Shared controlled or local disclosure: separate actions and print-safe mounted content. */
 export const WorkspaceDisclosure = ({
-  id, title, description, count, icon, open, onToggle, children, className, action, toggleText, indicator,
+  id, title, description, count, icon, open: controlledOpen, onToggle, defaultOpen = false, children, className, action, toggleText, indicator,
 }: WorkspaceDisclosureProps) => {
+  const [localOpen, setLocalOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? localOpen;
   const toggle = <WorkspaceDisclosureToggle title={title} description={description} count={count} icon={icon}
     open={open} toggleText={toggleText} indicator={indicator} className="no-print" />;
   return (
     <Collapsible render={<section />} id={id} className={cn('workspace-disclosure', className)}
-      data-workspace-open={open} open={open} onOpenChange={next => { if (next !== open) onToggle(); }}>
+      data-workspace-open={open} open={open} onOpenChange={next => { if (next !== open) { if (onToggle) onToggle(); else setLocalOpen(next); } }}>
       {action ? <div className="workspace-disclosure-header no-print">{toggle}{action}</div> : toggle}
       <CollapsibleContent keepMounted hidden={false} className="workspace-disclosure-body" data-workspace-open={open}>
         {children}

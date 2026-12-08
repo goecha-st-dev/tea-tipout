@@ -36,12 +36,8 @@
 
 
 /* Shared two-column recipient layout; eligibility and pool shares are inline. */
-.runner-calculation-details { border:1px solid var(--tea-outline); border-radius:.5rem; overflow:hidden; }
-.runner-calculation-details > summary { display:flex; align-items:center; justify-content:space-between; gap:.35rem; padding:.3rem .5rem; min-height:44px; cursor:pointer; font-size:.8rem; }
-.runner-calculation-details > summary > span:last-child { font-weight:750; white-space:nowrap; }
-.runner-calculation-details > summary > span:last-child::after { content:' ▾'; }
-.runner-calculation-details[open] > summary > span:last-child::after { content:' ▴'; }
-.runner-calculation-details .runner-pool-summary { border:0; border-top:1px solid var(--tea-outline); border-radius:0; }
+.runner-calculation-details > .workspace-disclosure-body[data-workspace-open="true"] { padding:0; }
+.runner-calculation-details .runner-pool-summary { border:0; border-radius:0; }
 @media screen and (max-width:760px) {
   .support-workspace .runner-pool-card .support-live-header > .support-title { display:flex; align-items:center; padding:.4rem; background:var(--tea-liquid-heading,var(--tea-accent)); color:var(--tea-glass-outer-ink,#fff); border-radius:var(--tea-radius-control,.6rem); }
   .support-workspace .runner-pool-summary > div { padding:.35rem; gap:.1rem; }
