@@ -1,18 +1,16 @@
 import type { ReactNode } from 'react';
-import { Trash2, UsersRound, Martini, ConciergeBell } from 'lucide-react';
+import { UsersRound, Martini, ConciergeBell } from 'lucide-react';
 import { LocationErrors } from '@/components/ui/validation';
 import { supportFieldId } from '@/lib/validation-targets';
-import { entryId } from '@/components/ui/entry-focus';
-import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { Field } from '@/components/ui/field';
-import { EditableWorkspaceGrid, type EditableGridColumn } from '@/components/ui/workspace-grid';
+import { EditableWorkspaceGrid } from '@/components/ui/workspace-grid';
 import { OutletField } from '@/components/ui/outlet-field';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
 import { hourUnits, usd } from '@/lib/money';
 import type { SupportPayoutMode } from '@/lib/support-payout-edits';
-import { SupportPayoutField, SupportPayoutModeControl, SupportPoolSummary } from './SupportPayoutField';
+import { supportEmployeeColumns, SupportPayoutModeControl, SupportPoolSummary } from './SupportPayoutField';
 import { SupportRateEditor } from './SupportRateEditor';
 
 interface SupportRoleCardProps {
@@ -58,27 +56,21 @@ export const SupportRoleCard = ({
   const invalidHours = (value: string) => {
     try { hourUnits(value, 'Hours'); return false; } catch { return true; }
   };
-  const columns: EditableGridColumn<SupportEmployee>[] = [
-    { key:'name', label:'Name', width:'minmax(0,1fr)', render:(employee,index)=>
-      <Field id={entryId('support',employee.id)} label={`Name for ${employee.name || ADD_ROLE_LABELS[role]}`}
-        value={employee.name} placeholder={role === 'bartender' ? `Bar ${index+1}` : undefined}
-        onChange={event=>onEdit(employee.id,{name:event.target.value})} /> },
-    ...(divideByHours ? [{
+  const columns = supportEmployeeColumns({
+    fallback:ADD_ROLE_LABELS[role],
+    amountFor:id=>calculatedById.get(id)?.actualCents ?? 0,
+    onName:(id,name)=>onEdit(id,{name}),
+    onPayout:onPayoutCommit,
+    onRemove,
+    extra:divideByHours ? [{
       key:'hours', label:'Hours', width:'minmax(3rem,.48fr)', align:'end' as const,
       render:(employee:SupportEmployee)=><Field id={supportFieldId(employee.id,'hours')}
         label={`Eligible hours for ${employee.name || ADD_ROLE_LABELS[role]}`} value={employee.eligibleHours}
         aria-invalid={invalidHours(employee.eligibleHours)}
         hint={invalidHours(employee.eligibleHours) ? 'Enter hours from 0 to 24 (up to 2 decimals).' : undefined}
         inputMode="decimal" placeholder="0" onChange={event=>onEdit(employee.id,{eligibleHours:event.target.value})} />
-    }] : []),
-    { key:'payout', label:'Payout', width:'minmax(5.9rem,.95fr)', align:'end', render:employee=>
-      <SupportPayoutField id={supportFieldId(employee.id,'payout')}
-        label={`Total payout for ${employee.name || ADD_ROLE_LABELS[role]}`} amountCents={calculatedById.get(employee.id)?.actualCents ?? 0}
-        onCommit={value=>onPayoutCommit(employee.id,value)} /> },
-    { key:'remove', label:'', width:'44px', align:'center', render:employee=>
-      <Button className="editable-grid-remove" variant="ghost" size="sm" aria-label={`Remove ${employee.name || ADD_ROLE_LABELS[role]}`}
-        onClick={()=>onRemove(employee.id)}><Trash2 size={16} aria-hidden="true" /></Button> },
-  ];
+    }] : [],
+  });
 
   return (
     <section className="support-role-card" aria-labelledby={`support-title-${role}`}>
