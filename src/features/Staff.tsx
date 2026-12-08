@@ -125,6 +125,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
             aria-label={roleName[role]}
           >
             {role === 'runner' ? <RunnerPoolCard state={state} result={result} onChange={onChange} {...payoutProps(role)}
+              effectivePercentage={effectiveByRole[role]}
               percentage={rateDrafts[role] ?? activeSupportRate(state,role)}
               hasOverride={rateDrafts[role] !== undefined || state.supportRateOverrides[role] !== undefined || state.support.some(person=>person.role===role&&person.override.trim()!=='')}
               onPercentageChange={percentage=>setRateDrafts(current=>({...current,[role]:percentage}))}
