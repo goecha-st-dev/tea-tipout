@@ -3,6 +3,17 @@ import { MoneyField } from '@/components/ui/field';
 import { inputDollars, usd } from '@/lib/money';
 import type { SupportPayoutMode } from '@/lib/support-payout-edits';
 
+/** Live pool and percentage from the same settlement result as the editor. */
+export function SupportPoolSummary({poolCents,rate,rateLabel}: {poolCents:number;rate:string;rateLabel:string}) {
+  return <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
+    <span>Total tip pool</span>
+    <div className="support-footer-rate">
+      <strong>{usd(poolCents)}</strong>
+      <small>{rate === '—' ? 'Rate unavailable' : `${rateLabel}: ${rate}`}</small>
+    </div>
+  </div>;
+}
+
 interface ModeProps {
   mode: SupportPayoutMode;
   onChange: (mode: SupportPayoutMode) => void;
