@@ -113,7 +113,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
         renderCategory={role => <>
           <span>{SHORT_ROLE[role]}</span>
           <strong>{usd(role === 'misc' ? miscTotal : rolePool(role).poolCents)}</strong>
-          <small>{role === 'misc' ? `${miscCount} ${miscCount === 1 ? 'recipient' : 'recipients'}` : `${activeSupportRate(state,role)}% configured`}</small>
+          <small>{role === 'misc' ? `${miscCount} ${miscCount === 1 ? 'recipient' : 'recipients'}` : roleAbsent(state,role) ? 'Not working' : `${activeSupportRate(state,role)}% configured`}</small>
         </>} />
       <WorkspaceGrid mobileSingle className="support-role-grid">
         {ROLE_ORDER.map(role => (
