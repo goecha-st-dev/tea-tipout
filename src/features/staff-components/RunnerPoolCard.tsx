@@ -56,20 +56,21 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
     {people.length > 0 && <SupportPayoutModeControl mode={payoutMode} onChange={onPayoutModeChange}
       equalPay={state.supportKeepEqual?.runner} canRedistribute={canRedistribute} reserveCents={reserveCents} />}
     <div className="runner-employee-grid">
+    {people.length > 0 && <div className="runner-person-main staff-grid-heading" aria-hidden="true"><span>Name</span><span>Total payout</span></div>}
     {people.map(person=>{
       const calculated=result.employees.find(item=>item.id===person.id);
       return <div className="runner-pool-person" key={person.id}>
         <div className="runner-person-main">
-        <div className="runner-pool-name"><Field id={entryId('support',person.id)} label="Name" value={person.name} onChange={event=>onChange(current=>updateSupportEmployee(current,person.id,{name:event.target.value}))}/><Button size="sm" variant="ghost" aria-label={'Remove '+(person.name||'runner')} onClick={async()=>{if(await confirmAction('Remove this runner?', { title: 'Remove runner?', confirmLabel: 'Remove runner' })) onChange(current=>removeRosterSupport(current,person.id));}}><Trash2 size={18}/></Button></div>
-        <SupportPayoutField id={supportFieldId(person.id,'payout')} label="Total payout" amountCents={calculated?.actualCents??0} onCommit={value=>onPayoutCommit(person.id,value)}/>
+        <div className="runner-pool-name"><Field id={entryId('support',person.id)} label={`Name for ${person.name || 'runner'}`} value={person.name} onChange={event=>onChange(current=>updateSupportEmployee(current,person.id,{name:event.target.value}))}/><Button size="sm" variant="ghost" aria-label={'Remove '+(person.name||'runner')} onClick={async()=>{if(await confirmAction('Remove this runner?', { title: 'Remove runner?', confirmLabel: 'Remove runner' })) onChange(current=>removeRosterSupport(current,person.id));}}><Trash2 size={18}/></Button></div>
+        <SupportPayoutField id={supportFieldId(person.id,'payout')} label={`Total payout for ${person.name || 'runner'}`} amountCents={calculated?.actualCents??0} onCommit={value=>onPayoutCommit(person.id,value)}/>
         </div>
         <div id={supportFieldId(person.id,'eligibility')} tabIndex={-1} className="runner-pool-eligibility">
           {(['tea','food'] as const).map(pool=>{
             const checked=runnerEligibility(person,pool);
             const hours=pool==='tea'?teaHours:foodHours;
-            return <div className="runner-pool-work" key={pool}>
-              <CheckboxField label={pool==='tea'?'Tea':'Food'} checked={checked} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaEligible:event.target.checked}:{runnerFoodEligible:event.target.checked})}/>
-              {checked&&hours&&<Field id={supportFieldId(person.id,pool+'Hours')} label={pool==='tea'?'Tea hours':'Food hours'} inputMode="decimal" value={runnerHours(person,pool)} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaHours:event.target.value}:{runnerFoodHours:event.target.value})}/>}
+            return <div className="runner-pool-work" data-hour-entry={checked&&hours} key={pool}>
+              <CheckboxField label={pool==='tea'?'Tea':'Food'} aria-label={`${pool==='tea'?'Tea':'Cocktail food'} for ${person.name || 'runner'}`} checked={checked} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaEligible:event.target.checked}:{runnerFoodEligible:event.target.checked})}/>
+              {checked&&hours&&<Field id={supportFieldId(person.id,pool+'Hours')} label={pool==='tea'?'Tea hours':'Food hours'} adornment="h" inputMode="decimal" value={runnerHours(person,pool)} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaHours:event.target.value}:{runnerFoodHours:event.target.value})}/>}
               <strong>{usd(pool==='tea'?calculated?.runnerTeaCents??0:calculated?.runnerFoodCents??0)}</strong>
             </div>;
           })}
