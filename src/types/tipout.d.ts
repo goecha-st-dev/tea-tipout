@@ -106,6 +106,7 @@ interface Transfer {
 interface ServerSettlement {
   id: string;
   name: string;
+  salesCents: number;
   reportedCents: number;
   hours: number;
   supportPaidCents: number;
