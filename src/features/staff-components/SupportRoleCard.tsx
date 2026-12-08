@@ -63,7 +63,7 @@ export const SupportRoleCard = ({
     onPayout:onPayoutCommit,
     onRemove,
     extra:divideByHours ? [{
-      key:'hours', label:'Hours', width:'minmax(3rem,.48fr)', align:'end' as const,
+      key:'hours', label:'Hours', width:'minmax(3.5rem,.48fr)', align:'end' as const,
       render:(employee:SupportEmployee)=><Field id={supportFieldId(employee.id,'hours')}
         label={`Eligible hours for ${employee.name || ADD_ROLE_LABELS[role]}`} value={employee.eligibleHours}
         aria-invalid={invalidHours(employee.eligibleHours)}
