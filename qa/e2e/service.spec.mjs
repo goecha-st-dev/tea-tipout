@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { seedEmptyService, date } from './fixtures.mjs';
+import { seedEmptyService, date, directory } from './fixtures.mjs';
 
 const workflow = (page, label) => page.locator('nav[aria-label="Workflow"] button').filter({ hasText: label });
 const confirm = (page, label) => page.getByRole('alertdialog').getByRole('button', { name: label, exact: true });
@@ -113,6 +113,9 @@ test('synthetic service from roster through settlement, save and backup restore'
     const backup=JSON.parse(first.content.toString());
     expect(backup.state.servers.map(server=>server.name)).toEqual(['QA Server A','QA Server B']);
     expect(backup.history).toHaveLength(1);
+    for (const state of [backup.state, ...backup.history.map(item => item.state)]) {
+      expect(state.employeeDirectory.every(entry => directory.some(synthetic => synthetic.role === entry.role && synthetic.name === entry.name)), 'backup must contain only synthetic directory entries').toBe(true);
+    }
     await page.getByLabel('Import JSON backup',{exact:true}).setInputFiles({name:first.filename,mimeType:'application/json',buffer:first.content});
     await confirm(page,'Import backup').click();
     await expect(page.locator('.report-workspace')).toBeVisible();
