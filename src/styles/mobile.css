@@ -6,7 +6,7 @@
 
 @media (max-width: 640px) {
   /* Reserve the safe area for fixed workflow navigation. */
-  .app-shell { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .app-shell--workflow { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   .site-header { flex-direction: row; align-items: center; gap: .5rem; margin-bottom: .85rem; padding-bottom: .8rem; }
   .brand { min-width: 0; flex: 1 1 auto; gap: .55rem; }
   .brand-logo-frame { width: 2.8rem; height: 3.15rem; }

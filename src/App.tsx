@@ -78,7 +78,7 @@ const App = () => {
     setHome(false); setHasStarted(true); advanceTo(next);
   };
   if (home) return (
-    <Layout header={null}>
+    <Layout header={null} variant="home">
       {backupInput}
       {notices}
       <HomeScreen

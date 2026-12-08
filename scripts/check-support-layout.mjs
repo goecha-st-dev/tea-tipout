@@ -37,6 +37,17 @@ try {
       page.on('pageerror',error=>errors.push(error.message));
       await page.addInitScript(state=>localStorage.setItem('tea-tipout-mira-v1',JSON.stringify(state)),fixture);
       await page.goto(url);
+      // Verify the normal landing page fits the actual viewport, not just the support grid.
+      const home = page.locator('.app-shell--home');
+      await home.waitFor({state:'visible'});
+      const landing = await page.evaluate(() => ({
+        height:document.documentElement.scrollHeight,
+        visible:window.innerHeight,
+        width:document.documentElement.scrollWidth,
+        visibleWidth:document.documentElement.clientWidth,
+      }));
+      assert.ok(landing.height <= landing.visible + 1, width+': home scrolls vertically');
+      assert.ok(landing.width <= landing.visibleWidth + 1, width+': home scrolls horizontally');
       await page.getByRole('button',{name:/Resume service/}).click();
       await page.locator('nav[aria-label="Workflow"] button').filter({hasText:/Support/}).click();
       for(const role of roles) {

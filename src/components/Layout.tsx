@@ -3,6 +3,7 @@ import { adjacentField, isEntryControl } from '@/lib/field-navigation';
 
 interface LayoutProps {
   header: ReactNode;
+  variant?: 'home' | 'workflow';
   footer?: ReactNode;
   children: ReactNode;
 }
@@ -24,8 +25,8 @@ const advanceEntry = (event: KeyboardEvent<HTMLElement>) => {
   }
 };
 
-export const Layout = ({ header, footer, children }: LayoutProps) => (
-  <div className="app-shell">
+export const Layout = ({ header, footer, children, variant = 'workflow' }: LayoutProps) => (
+  <div className={`app-shell app-shell--${variant}`}>
     <a className="sr-only focus:not-sr-only" href="#main-content">Skip to content</a>
     {header}
     <main id="main-content" onKeyDown={advanceEntry}>{children}</main>
