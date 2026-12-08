@@ -66,3 +66,36 @@ test('server selection uses stable IDs and opens the correct report without muta
   assert.match(css, /\.report-section-panel\[data-report-active="false"\] \{ display: none; \}/);
   assert.match(css, /@media print \{\s*\.report-section-panel \{ display: block !important; \}/);
 });
+
+
+test('support role and runner cards share a live pool summary above editing controls', () => {
+  const role = read('src/features/staff-components/SupportRoleCard.tsx');
+  const runner = read('src/features/staff-components/RunnerPoolCard.tsx');
+  const summary = read('src/features/staff-components/SupportPayoutField.tsx');
+  for (const source of [role, runner]) {
+    assert.ok(source.indexOf('<SupportPoolSummary') > source.indexOf('className="support-live-header"'));
+    assert.ok(source.indexOf('<SupportPoolSummary') < source.indexOf('<SupportRateEditor'));
+    assert.match(source, /rate=\{effectivePercentage\}/);
+  }
+  assert.match(summary, /className="support-payout-footer" aria-live="polite" aria-atomic="true"/);
+  assert.match(summary, /usd\(poolCents\)/);
+  assert.match(runner, /poolCents=\{actual\+reserveCents\}/);
+  assert.match(role, /poolCents=\{actualCents\+reserveCents\}/);
+});
+
+test('compact support keeps calculation details accessible, live tabs sticky and recipient controls in a grid', () => {
+  const app = read('src/App.tsx');
+  const staff = read('src/features/Staff.tsx');
+  const runner = read('src/features/staff-components/RunnerPoolCard.tsx');
+  const css = read('src/features/staff-components/staff-components.css');
+  const runnerCss = read('src/features/staff-components/runner-pool-card.css');
+  assert.match(app, /<details className="support-service-overview no-print">/);
+  assert.match(staff, /currentSupportRate\(state, result, role\)/);
+  assert.match(css, /\.support-workspace \.support-role-tabs \{ position:sticky; top:0;/);
+  assert.match(runner, /<details className="runner-calculation-details">/);
+  assert.match(runner, /runnerTeaPoolCents/);
+  assert.match(runner, /runnerFoodPoolCents/);
+  assert.match(runner, /<div className="runner-person-main">[\s\S]*?<SupportPayoutField/);
+  assert.match(runnerCss, /\.runner-person-main \{ display:grid; grid-template-columns:minmax\(0,1\.2fr\) minmax\(0,1fr\)/);
+  assert.match(runnerCss, /\.support-workspace \.runner-person-main input \{ min-height:44px; font-size:16px; \}/);
+});
