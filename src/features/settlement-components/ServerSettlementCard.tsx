@@ -2,6 +2,7 @@ import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { ArrowLeftRight, Users } from 'lucide-react';
 import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { Metric } from '@/components/ui/metric';
 import { checkoutTotals } from '@/lib/analytics';
 import { usd } from '@/lib/money';
 import { SettlementLine } from './SettlementLine';
@@ -30,14 +31,15 @@ export function ServerSettlementCard({
       <CardHeader>
         <div className="settlement-server-identity">
           <div className="settlement-server-title-row">
-            <CardTitle className="settlement-print-title">{server.name} · Sales {usd(server.salesCents)}</CardTitle>
+            <CardTitle className="settlement-print-title">{server.name}</CardTitle>
             <WorkspaceDisclosureToggle className="settlement-receipt-trigger no-print"
-              title={server.name} inlineDetail={`Sales ${usd(server.salesCents)}`} open={expanded} toggleText="Details"
-              label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details; net sales ${usd(server.salesCents)}`} />
+              title={server.name} open={expanded} toggleText="Details"
+              label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`} />
           </div>
-          <div className="settlement-server-figures" aria-label="Reported tips and support tipout">
-            <span><small>Card tips</small><strong>{usd(server.reportedCents)}</strong></span>
-            <span><small>Support tipout</small><strong>{usd(server.supportPaidCents)}</strong></span>
+          <div className="settlement-server-figures" aria-label="Server sales, card tips and support tipout">
+            <Metric label="Net sales" value={usd(server.salesCents)} />
+            <Metric label="Card tips" value={usd(server.reportedCents)} />
+            <Metric label="Support tipout" value={usd(server.supportPaidCents)} />
           </div>
         </div>
         {!expanded && <div className="settlement-server-summary">
