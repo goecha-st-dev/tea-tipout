@@ -279,20 +279,36 @@
 /* Readable checkout comparisons without expanding every receipt. */
 .settlement-server-figures {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .55rem;
-  margin-top: .25rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .25rem;
+  margin-top: .15rem;
+  align-items: stretch;
 }
-.settlement-server-figures > span { min-width: 0; display: grid; gap: .17rem; }
-.settlement-server-figures small {
+.settlement-server-figures > .metric {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: .15rem;
+  min-width: 0;
+  margin: 0;
+  padding: .25rem .35rem;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  text-align: right;
+}
+.settlement-server-figures > .metric + .metric { border-inline-start: 1px solid var(--tea-outline); }
+.settlement-server-figures > .metric > span {
   color: var(--tea-muted);
-  font-size: .69rem;
+  font-size: .72rem;
   line-height: 1.2;
+  align-self: end;
 }
-.settlement-server-figures strong {
+.settlement-server-figures > .metric > strong {
   color: var(--tea-ink);
-  font-size: .84rem;
+  font-size: clamp(.82rem, 3.2vw, 1rem);
   font-variant-numeric: tabular-nums;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .settlement-server-summary {
@@ -309,8 +325,9 @@
   flex: 0 0 auto;
 }
 @media (max-width: 375px) {
-  .settlement-server-figures { grid-template-columns: 1fr; gap: .3rem; }
-  .settlement-server-summary { align-items: stretch; flex-direction: column; }
+  .settlement-server-figures { gap: .1rem; }
+  .settlement-server-figures > .metric { padding-inline: .2rem; }
+  .settlement-server-summary { align-items: stretch; flex-direction: row; }
 }
 @media print {
   .settlement-server-summary { display: none !important; }
@@ -400,9 +417,6 @@
   @media (max-width: 760px) {
     .settlement-server-grid { gap: .85rem; grid-template-columns: minmax(0,1fr); }
     .settlement-server-card .ui-card-header { padding: .85rem; }
-    .settlement-server-figures { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
-    .settlement-server-figures strong { font-size: .98rem; }
-    .settlement-server-figures small { font-size: .76rem; }
     .settlement-details-toggle { font-size: .8rem; }
     .settlement-server-summary > div {
       display: flex; align-items: baseline; justify-content: space-between; gap: .5rem;
@@ -484,7 +498,7 @@
 }
 @media (max-width: 760px) {
   .settlement-details-group .settlement-server-grid { grid-template-columns: minmax(0, 1fr); }
-  .settlement-details-group .settlement-server-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .settlement-details-group .settlement-server-figures { gap: .25rem; }
 }
 @media print {
   .settlement-print-title { display: block; }
