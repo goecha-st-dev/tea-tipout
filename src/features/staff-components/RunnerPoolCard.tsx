@@ -3,6 +3,7 @@ import type { Dispatch, SetStateAction, ReactNode } from 'react';
 import { Trash2, Utensils } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
+import { EditableWorkspaceGrid, type EditableGridColumn } from '@/components/ui/workspace-grid';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { LocationErrors } from '@/components/ui/validation';
 import { supportFieldId } from '@/lib/validation-targets';
@@ -31,6 +32,12 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
   const actual=result.employees.filter(person=>person.role==='runner').reduce((sum,person)=>sum+person.actualCents,0);
   const teaHours=runnerTeaByHours(state), foodHours=state.supportSplitByHours.runner;
   const editPool=(id:string,changes:Partial<SupportEmployee>)=>onChange(current=>withRunnerPoolEmployee(current,id,changes));
+  const calculatedById = new Map(result.employees.map(person=>[person.id,person]));
+  const columns: EditableGridColumn<SupportEmployee>[] = [
+    { key:'name',label:'Name',width:'minmax(0,1fr)',render:person=><Field id={entryId('support',person.id)} label={`Name for ${person.name || 'runner'}`} value={person.name} onChange={event=>onChange(current=>updateSupportEmployee(current,person.id,{name:event.target.value}))}/> },
+    { key:'payout',label:'Payout',width:'minmax(5.9rem,.95fr)',align:'end',render:person=><SupportPayoutField id={supportFieldId(person.id,'payout')} label={`Total payout for ${person.name || 'runner'}`} amountCents={calculatedById.get(person.id)?.actualCents??0} onCommit={value=>onPayoutCommit(person.id,value)}/> },
+    { key:'remove',label:'',width:'44px',align:'center',render:person=><Button className="editable-grid-remove" size="sm" variant="ghost" aria-label={'Remove '+(person.name||'runner')} onClick={async()=>{if(await confirmAction('Remove this runner?', { title: 'Remove runner?', confirmLabel: 'Remove runner' })) onChange(current=>removeRosterSupport(current,person.id));}}><Trash2 size={16} aria-hidden="true"/></Button> },
+  ];
   return <section className="support-role-card runner-pool-card" aria-labelledby="support-title-runner">
     <div className="support-live-header">
       <h2 className="support-title" id="support-title-runner" tabIndex={-1}><Utensils className="theme-section-icon" aria-hidden="true" />Food runners</h2>
@@ -55,15 +62,10 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
     </div>
     {people.length > 0 && <SupportPayoutModeControl mode={payoutMode} onChange={onPayoutModeChange}
       equalPay={state.supportKeepEqual?.runner} canRedistribute={canRedistribute} reserveCents={reserveCents} />}
-    <div className="runner-employee-grid">
-    {people.length > 0 && <div className="runner-person-main staff-grid-heading" aria-hidden="true"><span>Name</span><span>Total payout</span></div>}
-    {people.map(person=>{
-      const calculated=result.employees.find(item=>item.id===person.id);
-      return <div className="runner-pool-person" key={person.id}>
-        <div className="runner-person-main">
-        <div className="runner-pool-name"><Field id={entryId('support',person.id)} label={`Name for ${person.name || 'runner'}`} value={person.name} onChange={event=>onChange(current=>updateSupportEmployee(current,person.id,{name:event.target.value}))}/><Button size="sm" variant="ghost" aria-label={'Remove '+(person.name||'runner')} onClick={async()=>{if(await confirmAction('Remove this runner?', { title: 'Remove runner?', confirmLabel: 'Remove runner' })) onChange(current=>removeRosterSupport(current,person.id));}}><Trash2 size={18}/></Button></div>
-        <SupportPayoutField id={supportFieldId(person.id,'payout')} label={`Total payout for ${person.name || 'runner'}`} amountCents={calculated?.actualCents??0} onCommit={value=>onPayoutCommit(person.id,value)}/>
-        </div>
+    <EditableWorkspaceGrid items={people} columns={columns} label="Food runner payouts" rowLabel={person=>`Payout details for ${person.name || 'runner'}`}
+      renderDetails={person=>{
+        const calculated=calculatedById.get(person.id);
+        return <div className="runner-pool-details">
         <div id={supportFieldId(person.id,'eligibility')} tabIndex={-1} className="runner-pool-eligibility">
           {(['tea','food'] as const).map(pool=>{
             const checked=runnerEligibility(person,pool);
@@ -78,8 +80,7 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
         <LocationErrors id={supportFieldId(person.id,'eligibility')}/>
         {person.override.trim()&&<small>Manual total · formula shares shown.</small>}
       </div>;
-    })}
-    </div>
+    }} />
     <EmployeeAddControl state={state} role="runner" onChange={onChange} />
     {footerNavigation}
   </section>;
