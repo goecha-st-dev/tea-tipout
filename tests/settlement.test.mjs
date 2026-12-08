@@ -739,3 +739,14 @@ test('receipt transfers show only real outgoing and incoming payments for the se
   assert.deepEqual(serverTransferDetails(transfers,'missing'),{outgoing:[],incoming:[]});
   assert.equal(transfers.length,4);
 });
+
+
+test('settlement exposes validated individual net sales from the POS report', () => {
+  const state = demoState();
+  state.servers[0].netSales = '1234.56';
+  state.servers[1].netSales = '789.01';
+  state.servers[2].netSales = '0';
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.servers.map(s => s.salesCents), [123456,78901,0]);
+  assert.equal(result.servers.reduce((sum,s)=>sum+s.salesCents,0),result.totals.salesCents);
+});
