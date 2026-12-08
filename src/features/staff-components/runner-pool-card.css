@@ -37,3 +37,35 @@
 .runner-pool-method {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
 .runner-pool-method label {min-height:44px;white-space:normal}
 .runner-split-hint {color:var(--tea-muted);font-size:.78rem}
+
+
+/* Shared two-column recipient layout; eligibility and pool shares are inline. */
+.runner-calculation-details { border:1px solid var(--tea-outline); border-radius:.5rem; overflow:hidden; }
+.runner-calculation-details > summary { display:flex; align-items:center; justify-content:space-between; gap:.35rem; padding:.3rem .5rem; min-height:44px; cursor:pointer; font-size:.8rem; }
+.runner-calculation-details > summary > span:last-child { font-weight:750; white-space:nowrap; }
+.runner-calculation-details > summary > span:last-child::after { content:' ▾'; }
+.runner-calculation-details[open] > summary > span:last-child::after { content:' ▴'; }
+.runner-calculation-details .runner-pool-summary { border:0; border-top:1px solid var(--tea-outline); border-radius:0; }
+.runner-employee-grid { display:grid; gap:.3rem; min-width:0; }
+.runner-person-main { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); align-items:end; gap:.35rem; }
+.runner-person-main .field { min-width:0; }
+@media screen and (max-width:760px) {
+  .support-workspace .runner-pool-card .support-live-header > .support-title { display:flex; align-items:center; padding:.4rem; background:var(--tea-liquid-heading,var(--tea-accent)); color:var(--tea-glass-outer-ink,#fff); border-radius:var(--tea-radius-control,.6rem); }
+  .support-workspace .runner-pool-summary > div { padding:.35rem; gap:.1rem; }
+  .support-workspace .runner-pool-summary strong { font-size:.95rem; }
+  .support-workspace .runner-pool-method { gap:.2rem; }
+  .support-workspace .runner-pool-method label { font-size:.78rem; }
+  .support-workspace .runner-pool-person { padding:.3rem; gap:.2rem; }
+  .support-workspace .runner-pool-name { padding:0; background:transparent; gap:.05rem; }
+  .support-workspace .runner-pool-name > .ui-button { padding:.15rem; min-height:44px; min-width:30px; }
+  .support-workspace .runner-person-main .field { gap:.1rem; }
+  .support-workspace .runner-person-main .field label { font-size:.72rem; }
+  .support-workspace .runner-person-main input { min-height:44px; font-size:16px; }
+  .support-workspace .runner-pool-eligibility { gap:.2rem; }
+  .support-workspace .runner-pool-work { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.15rem; padding:0 .25rem; }
+  .support-workspace .runner-pool-work .checkbox-field label { font-size:.75rem; min-height:44px; gap:.25rem; }
+  .support-workspace .runner-pool-work strong { font-size:.8rem; }
+  .support-workspace .runner-pool-work > .field { grid-column:1/-1; grid-row:2; }
+  .support-workspace .runner-pool-work > .field label { min-height:0; font-size:.72rem; }
+  .support-workspace .runner-pool-person > small { font-size:.7rem; line-height:1.15; }
+}
