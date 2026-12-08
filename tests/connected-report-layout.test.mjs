@@ -119,3 +119,12 @@ test('one compact workspace density applies to all workflow views through the ex
   assert.match(runner, /<SupportRateEditor/);
   assert.doesNotMatch(grid, /max-height:\s*\d+(?:d|s)?vh/);
 });
+
+
+test('server net sales appear inline with the settlement title, including print', () => {
+  const card = read('src/features/settlement-components/ServerSettlementCard.tsx');
+  const disclosure = read('src/components/ui/workspace-disclosure.tsx');
+  assert.ok(card.includes('inlineDetail={`Sales ${usd(server.salesCents)}`}'));
+  assert.match(card, /settlement-print-title">\{server.name\} · Sales \{usd\(server.salesCents\)\}/);
+  assert.match(disclosure, /className="workspace-disclosure-inline-detail"/);
+});
