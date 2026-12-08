@@ -37,12 +37,13 @@ export const SupportRateEditor = ({
       aria-label={`${roleName[role]} tipout percentage`}>
       <Field
         id={liveRate ? `support-rate-${role}` : undefined}
-        label={liveRate ? "Tipout %" : `${roleName[role]} configured rate`}
+        className={liveRate && compact ? 'inline-rate-field' : undefined}
+        label={liveRate ? (role === 'runner' ? "Food %" : "Tipout %") : `${roleName[role]} configured rate`}
         adornment="%"
         inputMode="decimal"
         value={percentage}
         placeholder={liveRate ? '—' : defaultPercentage}
-        hint={`Default: ${formattedRate(defaultPercentage)}${!liveRate && role === 'busser' ? ' (number of bussers + 1%)' : ''}`}
+        hint={liveRate && compact && !hasOverride ? undefined : `Default: ${formattedRate(defaultPercentage)}${!liveRate && role === 'busser' ? ' (number of bussers + 1%)' : ''}`}
         onFocus={event => event.currentTarget.select()}
         onChange={event => onPercentageChange(event.target.value)}
         onBlur={event => {

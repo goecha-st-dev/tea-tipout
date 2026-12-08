@@ -99,3 +99,36 @@ test('compact support keeps calculation details accessible, live tabs sticky and
   assert.match(runnerCss, /\.runner-person-main \{ display:grid; grid-template-columns:minmax\(0,1\.2fr\) minmax\(0,1fr\)/);
   assert.match(runnerCss, /\.support-workspace \.runner-person-main input \{ min-height:44px; font-size:16px; \}/);
 });
+
+
+test('one compact workspace density applies to all workflow views through the existing component library', () => {
+  const app = read('src/App.tsx');
+  const grid = read('src/components/ui/workspace-grid.css');
+  const runner = read('src/features/staff-components/RunnerPoolCard.tsx');
+  const runnerCss = read('src/features/staff-components/runner-pool-card.css');
+  const role = read('src/features/staff-components/SupportRoleCard.tsx');
+  assert.match(app, /className="app-content compact-workspace"/);
+  assert.match(grid, /--workspace-control:44px/);
+  assert.match(grid, /--workspace-gap:\.25rem/);
+  for (const view of ['report-workspace','support-workspace','settlement-workspace','settings-workspace','export-workspace']) assert.ok(grid.includes('.'+view));
+  assert.match(grid, /font-size:16px/);
+  assert.match(runner, /data-hour-entry=\{checked&&hours\}/);
+  assert.match(runnerCss, /\[data-hour-entry="true"\] > \.field \{ grid-column:2; grid-row:1 \/ span 2;/);
+  assert.match(role, /support-grid--hours/);
+  assert.match(runner, /<SupportPayoutField/);
+  assert.match(runner, /<SupportRateEditor/);
+  assert.doesNotMatch(grid, /max-height:\s*\d+(?:d|s)?vh/);
+});
+
+
+test('server sales, tips and support payout use the shared metric grid without crowding the title', () => {
+  const card = read('src/features/settlement-components/ServerSettlementCard.tsx');
+  const css = read('src/features/settlement-components/service-totals.css');
+  const labels = ['Net sales', 'Card tips', 'Support tipout'];
+  const positions = labels.map(label => card.indexOf('<Metric label="' + label + '"'));
+  assert.ok(positions.every((position,index) => position > card.indexOf('className="settlement-server-figures"') && (!index || position > positions[index-1])));
+  assert.ok(card.includes('<Metric label="Net sales" value={usd(server.salesCents)} />'));
+  assert.ok(card.includes('title={server.name} open={expanded}'));
+  assert.match(css, /\.settlement-server-figures \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.settlement-server-figures > \.metric \{[\s\S]*?text-align: right;/);
+});

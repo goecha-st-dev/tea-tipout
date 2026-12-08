@@ -2,6 +2,7 @@ import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { ArrowLeftRight, Users } from 'lucide-react';
 import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { Metric } from '@/components/ui/metric';
 import { checkoutTotals } from '@/lib/analytics';
 import { usd } from '@/lib/money';
 import { SettlementLine } from './SettlementLine';
@@ -35,9 +36,10 @@ export function ServerSettlementCard({
               title={server.name} open={expanded} toggleText="Details"
               label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`} />
           </div>
-          <div className="settlement-server-figures" aria-label="Reported tips and support tipout">
-            <span><small>Card tips</small><strong>{usd(server.reportedCents)}</strong></span>
-            <span><small>Support tipout</small><strong>{usd(server.supportPaidCents)}</strong></span>
+          <div className="settlement-server-figures" aria-label="Server sales, card tips and support tipout">
+            <Metric label="Net sales" value={usd(server.salesCents)} />
+            <Metric label="Card tips" value={usd(server.reportedCents)} />
+            <Metric label="Support tipout" value={usd(server.supportPaidCents)} />
           </div>
         </div>
         {!expanded && <div className="settlement-server-summary">
@@ -49,21 +51,33 @@ export function ServerSettlementCard({
           <SettlementLine label="Reported credit-card tips" amountCents={server.reportedCents} />
           <section className="settlement-receipt-group" aria-label="Support tipout breakdown">
             <h4><Users size={16} aria-hidden="true" /> Support tipout breakdown</h4>
-            <div className="summary-lines settlement-receipt-payments">
-              {assignments.length === 0 && <p className="settlement-receipt-empty">No support payments assigned.</p>}
-              {assignments.map(assignment => (
-                <SettlementLine
-                  key={assignment.employeeId}
-                  label={<>Pay {assignment.employeeName} <small>({assignment.role}{assignment.role === 'bartender' ? ` · Outlet: ${outletFor(assignment.employeeId) || 'Not selected'}` : ''})</small></>}
-                  amountCents={assignment.cents}
-                  prefix="−"
-                />
-              ))}
-              <div className="settlement-receipt-subtotal">
-                <span>Total support tipouts</span>
-                <strong>{usd(server.supportPaidCents)}</strong>
-              </div>
-            </div>
+            <table className="workspace-table" aria-label="Support tipout payments">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Outlet</th>
+                  <th scope="col" className="workspace-table-amount">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {assignments.length === 0 && <tr><td colSpan={4} className="settlement-receipt-empty">No support payments assigned.</td></tr>}
+                {assignments.map(assignment => (
+                  <tr key={assignment.employeeId}>
+                    <th scope="row">{assignment.employeeName}</th>
+                    <td>{assignment.role === 'bartender' ? 'Bar' : assignment.role}</td>
+                    <td>{assignment.role === 'bartender' ? outletFor(assignment.employeeId) || 'Not selected' : '—'}</td>
+                    <td className="workspace-table-amount">−{usd(assignment.cents)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" colSpan={3}>Total support tipouts</th>
+                  <td className="workspace-table-amount">{usd(server.supportPaidCents)}</td>
+                </tr>
+              </tfoot>
+            </table>
           </section>
           <section className="settlement-receipt-group settlement-transfer-group" aria-label="Server totals and transfers">
             <h4><ArrowLeftRight size={16} aria-hidden="true" /> Server totals &amp; transfers</h4>

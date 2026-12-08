@@ -72,3 +72,69 @@
 @media print {
   :is(.server-report-group, .settlement-details-group) { display: block; padding: 0; border: 0; background: transparent; }
 }
+
+
+/* Shared library density: all workflow views use these same spacing and control tokens. */
+@media screen and (max-width:760px) {
+  .app-shell:has(.compact-workspace) {
+    --workspace-gap:.25rem;
+    --workspace-pad:.4rem;
+    --workspace-control:44px;
+  }
+  .app-shell:has(.compact-workspace) > main { gap:var(--workspace-gap); }
+  .app-shell:has(.compact-workspace) .site-header { margin-bottom:var(--workspace-gap); padding:var(--workspace-pad); }
+  .compact-workspace, .compact-workspace :is(.workspace-grid,.entry-form-grid,.report-workspace,.support-workspace,.settlement-workspace,.settlement-details-group,.settings-workspace,.export-workspace,.daily-totals-grid,.report-fields,.report-fields-grid) { gap:var(--workspace-gap); }
+  .compact-workspace > :where(*) + * { margin-top:var(--workspace-gap); }
+  .compact-workspace :is(.server-report-group,.settlement-details-group,.support-role-card,.settings-section,.daily-total-section) { padding:var(--workspace-pad); }
+  .compact-workspace :is(.ui-card-header,.ui-card-content,.workspace-disclosure-toggle,.workspace-disclosure-body[data-workspace-open="true"]) { padding:var(--workspace-pad); gap:var(--workspace-gap); }
+  .compact-workspace :is(.support-workspace-heading,.report-section-title,.ui-card-title) { font-size:1rem; line-height:1.2; }
+  .compact-workspace .support-workspace-heading { min-height:0; padding:var(--workspace-pad); }
+  .compact-workspace .field { gap:.1rem; min-width:0; }
+  .compact-workspace .field > label { font-size:.75rem; line-height:1.2; }
+  .compact-workspace .field :is(input,select) { min-height:var(--workspace-control); font-size:16px; padding-block:.2rem; }
+  .compact-workspace .field small { font-size:.72rem; line-height:1.25; }
+  .compact-workspace .workspace-disclosure-toggle { min-height:var(--workspace-control); }
+  .compact-workspace .summary-lines { gap:var(--workspace-gap); }
+  .compact-workspace .support-role-tabs { gap:var(--workspace-gap); }
+  .compact-workspace .support-role-tab { min-height:var(--workspace-control); padding:.15rem .2rem; }
+  .compact-workspace .report-workspace .report-fields-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .compact-workspace .report-workspace .report-tea-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .compact-workspace .report-workspace .report-tea-grid > .field > label { min-height:0; }
+  .compact-workspace .settlement-details-group > .workspace-disclosure > .workspace-disclosure-body,
+  .compact-workspace .settlement-details-group .settlement-server-card .ui-card-header,
+  .compact-workspace .settlement-details-group .settlement-server-details[data-receipt-open="true"],
+  .compact-workspace .server-report-group .server-board-item:is(.is-active,:not(.is-active)) :is(.ui-card-header,.ui-card-content) { padding:var(--workspace-pad); gap:var(--workspace-gap); }
+  .compact-workspace .settlement-details-group > .workspace-disclosure .workspace-disclosure-toggle { min-height:var(--workspace-control); padding:var(--workspace-pad); }
+  .compact-workspace .export-option.ui-button { min-height:var(--workspace-control); padding:var(--workspace-pad); }
+  .compact-workspace .export-options { gap:var(--workspace-gap); }
+  .compact-workspace .history-row { flex-direction:row; flex-wrap:wrap; gap:var(--workspace-gap); padding-block:var(--workspace-pad); }
+  .compact-workspace .next-row { margin-block:var(--workspace-gap); }
+  .compact-workspace .report-workspace > .category-navigation { display:none; }
+  .compact-workspace :is(.report-section-tabs,.report-server-tabs) .support-role-tab { min-height:var(--workspace-control); }
+  .compact-workspace .settings-workspace .settings-rate-item { padding-block:var(--workspace-pad); }
+}
+
+
+/* Shared compact financial table: keep money in its own right-aligned column. */
+.workspace-table {
+  width:100%;
+  border-collapse:collapse;
+  table-layout:auto;
+  color:var(--tea-ink);
+  font-size:.8rem;
+  line-height:1.3;
+}
+.workspace-table :is(th,td) {
+  padding:.35rem .2rem;
+  text-align:left;
+  vertical-align:top;
+  overflow-wrap:anywhere;
+}
+.workspace-table thead th { font-size:.72rem; color:var(--tea-muted); font-weight:700; border-bottom:1px solid var(--tea-outline); }
+.workspace-table tbody th { font-weight:650; }
+.workspace-table tbody td { color:var(--tea-muted); }
+.workspace-table tbody tr + tr { border-top:1px solid var(--tea-outline); }
+.workspace-table .workspace-table-amount { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:750; color:var(--tea-ink); }
+.workspace-table tfoot { border-top:1px solid var(--tea-outline); font-weight:750; }
+.workspace-table tfoot :is(th,td) { padding-top:.45rem; }
+@media print { .workspace-table tr { break-inside:avoid; } }
