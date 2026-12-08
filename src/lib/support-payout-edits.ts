@@ -62,7 +62,7 @@ export function editSupportPayout(state: ServiceState, result: Settlement, id: s
   return {
     ...state,
     supportManualRemainderCents: { ...state.supportManualRemainderCents, [role]: pool.reserveCents },
-    support: state.support.map(person => person.role === role
+    support: state.support.map(person => person.role === role && (mode === 'fixed-pool' || state.supportKeepEqual?.[role] || person.id === id)
       ? { ...person, override: inputDollars(amounts.get(person.id)!) } : person),
   };
 }
