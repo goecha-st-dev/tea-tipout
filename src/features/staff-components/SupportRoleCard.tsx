@@ -12,7 +12,7 @@ import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
 import { hourUnits, usd } from '@/lib/money';
 import type { SupportPayoutMode } from '@/lib/support-payout-edits';
-import { SupportPayoutField, SupportPayoutModeControl } from './SupportPayoutField';
+import { SupportPayoutField, SupportPayoutModeControl, SupportPoolSummary } from './SupportPayoutField';
 import { SupportRateEditor } from './SupportRateEditor';
 
 interface SupportRoleCardProps {
@@ -80,13 +80,7 @@ export const SupportRoleCard = ({
           <strong>{usd(baseCents)}</strong>
         </div>
       </div>
-      <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
-        <span>Total tip pool</span>
-        <div className="support-footer-rate">
-          <strong>{usd(actualCents + reserveCents)}</strong>
-          <small>{effectivePercentage === '—' ? 'Effective rate unavailable' : `Effective: ${effectivePercentage} ${fixedTipout ? 'of food sales' : 'of sales'}`}</small>
-        </div>
-      </div>
+      <SupportPoolSummary poolCents={actualCents+reserveCents} rate={effectivePercentage} rateLabel="Effective rate"/>
       </div>
       <LocationErrors id={`support-title-${role}`} />
       {fixedTipout && (
