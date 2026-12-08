@@ -186,3 +186,12 @@ test('home does not reserve workflow dock space', () => {
   assert.doesNotMatch(mobile, /\.app-shell\s*\{\s*padding-bottom: calc\(5\.5rem/);
   assert.doesNotMatch(css, /\.app-shell\s*\{\s*padding-bottom: calc\(4\.5rem/);
 });
+
+test('effective default glass tokens retain distinct curved specular highlights', () => {
+  for (const name of ['glass-sheen','glass-sheen-b','glass-sheen-c','glass-sheen-d','glass-chrome-gloss']) {
+    const values = [...css.matchAll(new RegExp('--tea-'+name+':([^;]+);','g'))].map(match=>match[1].trim());
+    assert.ok(values[0].includes('radial-gradient'),name);
+    assert.ok(values.slice(1).every(value=>value==='none'),name+' must not be flattened by a later override');
+  }
+  assert.match(css,/--tea-liquid-champagne: var\(--tea-glass-liquid\), var\(--tea-glass-inset\)/);
+});
