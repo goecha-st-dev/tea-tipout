@@ -6,7 +6,7 @@ import { DEFAULT_DRINKS, initialState } from './defaults.ts';
 import { checkoutTotals, effectiveSupportRate } from './analytics.ts';
 import { cents } from './money.ts';
 import { rolePayoutPool } from './support-payout-edits.ts';
-import { activeSupportRate, formattedRate, signatureRunnerSalesCents } from './support-rates.ts';
+import { activeSupportRate, formattedRate, signatureRunnerSalesCents, SIGNATURE_RUNNER_ITEM_BASE_CENTS, SIGNATURE_RUNNER_CENTS } from './support-rates.ts';
 import type { calculateSettlement } from './settlement.ts';
 
 type SettlementResult = ReturnType<typeof calculateSettlement>;
@@ -398,7 +398,7 @@ export const settlementCsv = (
   // Quantity and rate have dedicated columns to avoid treating counts as dollars.
   const totals = result.totals;
   const signatureRunnerCents = totals.runnerTeaPoolCents;
-  const cocktailRunnerCents = totals.runnerPoolCents - signatureRunnerCents;
+  const cocktailRunnerCents = totals.runnerFoodPoolCents;
   const rates = Object.fromEntries((['busser', 'runner', 'bartender', 'host'] as Role[])
     .map(role => [role, formattedRate(activeSupportRate(state, role))])) as Record<Role, string>;
   const roleCalculated: Record<Role, number> = {
@@ -421,8 +421,8 @@ export const settlementCsv = (
     [state.date, 'ALL SERVERS', 'Standard signature item quantity', '', '', totals.signatureStandardQty],
     [state.date, 'ALL SERVERS', 'Upgraded signature item quantity', '', '', totals.signatureUpgradeQty],
     [state.date, 'ALL SERVERS', 'Caviar service quantity', '', '', totals.caviarQty],
-    [state.date, 'ALL SERVERS', 'Tea and caviar item sales basis', '', formatCents(signatureRunnerSalesCents(totals.runnerTeaQty)), totals.runnerTeaQty, '30.00 per item'],
-    [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.runnerTeaQty, '0.90 per item'],
+    [state.date, 'ALL SERVERS', 'Tea and caviar item sales basis', '', formatCents(signatureRunnerSalesCents(totals.runnerTeaQty)), totals.runnerTeaQty, `${formatCents(SIGNATURE_RUNNER_ITEM_BASE_CENTS)} per item`],
+    [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.runnerTeaQty, roleAbsent(state, 'runner') ? 'Not working' : `${formatCents(SIGNATURE_RUNNER_CENTS)} per item`],
     [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Total food runner tipout', '', formatCents(totals.runnerPoolCents)],
