@@ -5,7 +5,7 @@ The Browser QA workflow retains the five-viewport layout suite and adds a separa
 ## Review from a phone
 
 1. Open the pull request Checks tab or the corresponding Browser QA Actions run.
-2. Inspect the service-e2e job log for each named test step and browser result.
+2. Read the run Summary for pass/fail counts by browser, tested commit and direct evidence download links. No ZIP extraction is needed for this overview. Inspect the service-e2e job log for named test steps.
 3. Download the synthetic-e2e-html-report artifact. The HTML report is an archive; extract the complete folder before opening index.html in a browser. Video, screenshot and trace references require the accompanying files.
 4. The synthetic-e2e-browser-evidence artifact contains recordings, screenshots and trace ZIPs. Videos can be opened by a compatible player. Use the Playwright Trace Viewer locally with the isolated Playwright CLI to inspect traces.
 
