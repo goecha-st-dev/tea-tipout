@@ -123,7 +123,12 @@ const App = () => {
         </div>
       }
     >
-      <ServiceTotalsOverview totals={service.result.totals} />
+      {tab === 'staff' && !utilityView ? (
+        <details className="support-service-overview no-print">
+          <summary>Service totals <strong>{service.state.servers.length} servers</strong></summary>
+          <ServiceTotalsOverview totals={service.result.totals} />
+        </details>
+      ) : <ServiceTotalsOverview totals={service.result.totals} />}
       {notices}
       {backupInput}
       <WorkflowTabs
@@ -134,6 +139,7 @@ const App = () => {
           setUtilityView(null);
           setValidationRequest(null);
           setTab(next);
+          if (next === 'staff') window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         }}
       />
       <section className="app-content" aria-label={utilityView === 'export' ? 'Share and export' : utilityView === 'settings' ? 'Settings' : 'Workflow content'}>

@@ -14,7 +14,7 @@ import { updateSupportEmployee, withRunnerPoolEmployee, withRunnerTeaHours, with
 import { activeSupportRate, formattedRate, signatureRunnerSalesCents } from '@/lib/support-rates';
 import { EmployeeAddControl } from '../InlineEmployeePicker';
 import type { SupportPayoutMode } from '@/lib/support-payout-edits';
-import { SupportPayoutField, SupportPayoutModeControl } from './SupportPayoutField';
+import { SupportPayoutField, SupportPayoutModeControl, SupportPoolSummary } from './SupportPayoutField';
 import { SupportRateEditor } from './SupportRateEditor';
 import './runner-pool-card.css';
 
@@ -32,48 +32,54 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
   const teaHours=runnerTeaByHours(state), foodHours=state.supportSplitByHours.runner;
   const editPool=(id:string,changes:Partial<SupportEmployee>)=>onChange(current=>withRunnerPoolEmployee(current,id,changes));
   return <section className="support-role-card runner-pool-card" aria-labelledby="support-title-runner">
-    <h2 className="support-title" id="support-title-runner" tabIndex={-1}><Utensils className="theme-section-icon" aria-hidden="true" />Food runners</h2>
+    <div className="support-live-header">
+      <h2 className="support-title" id="support-title-runner" tabIndex={-1}><Utensils className="theme-section-icon" aria-hidden="true" />Food runners</h2>
+      <SupportPoolSummary poolCents={actual+reserveCents} rate={effectivePercentage} rateLabel="Cocktail rate"/>
+    </div>
     <LocationErrors id="support-title-runner"/>
-    <div className="runner-pool-summary">
+    <details className="runner-calculation-details">
+      <summary><span>Tea <strong>{usd(t.runnerTeaPoolCents)}</strong> · Food <strong>{usd(t.runnerFoodPoolCents)}</strong></span><span>Details</span></summary>
+      <div className="runner-pool-summary">
       <div><small>Cocktail food sales</small><strong>{usd(t.foodCents)}</strong></div>
       <div><small>Calculated cocktail tipout · {formattedRate(activeSupportRate(state,'runner'))}</small><strong>{usd(t.runnerFoodPoolCents)}</strong></div>
       <div><small>Tea &amp; caviar · {t.runnerTeaQty} × $30</small><strong>{usd(signatureRunnerSalesCents(t.runnerTeaQty))}</strong></div>
       <div><small>Tea item tipout · 3%</small><strong>{usd(t.runnerTeaPoolCents)}</strong></div>
       <div className="runner-pool-total"><span>Total calculated pool</span><strong>{usd(t.runnerPoolCents)}</strong></div>
-    </div>
+      </div>
+    </details>
     <SupportRateEditor role="runner" percentage={percentage} defaultPercentage="5" hasOverride={hasOverride} compact liveRate
       onPercentageChange={onPercentageChange} onApplyPercentage={onApplyPercentage} onResetPercentage={onResetPercentage}/>
-    <h3>Split tipouts</h3>
     <div className="runner-pool-method">
       <CheckboxField label="Tea by hours" checked={teaHours} onChange={event=>onChange(current=>withRunnerTeaHours(current,event.target.checked))}/>
-      <CheckboxField label="Cocktail by hours" checked={foodHours} onChange={event=>onChange(current=>withSplitByHours(current,'runner',event.target.checked))}/>
+      <CheckboxField label="Food by hours" checked={foodHours} onChange={event=>onChange(current=>withSplitByHours(current,'runner',event.target.checked))}/>
     </div>
-    <small className="runner-split-hint">Unchecked = equal split among selected runners.</small>
-    <h3>Food runner assignments</h3>
     {people.length > 0 && <SupportPayoutModeControl mode={payoutMode} onChange={onPayoutModeChange}
       equalPay={state.supportKeepEqual?.runner} canRedistribute={canRedistribute} reserveCents={reserveCents} />}
+    <div className="runner-employee-grid">
     {people.map(person=>{
       const calculated=result.employees.find(item=>item.id===person.id);
       return <div className="runner-pool-person" key={person.id}>
+        <div className="runner-person-main">
         <div className="runner-pool-name"><Field id={entryId('support',person.id)} label="Name" value={person.name} onChange={event=>onChange(current=>updateSupportEmployee(current,person.id,{name:event.target.value}))}/><Button size="sm" variant="ghost" aria-label={'Remove '+(person.name||'runner')} onClick={async()=>{if(await confirmAction('Remove this runner?', { title: 'Remove runner?', confirmLabel: 'Remove runner' })) onChange(current=>removeRosterSupport(current,person.id));}}><Trash2 size={18}/></Button></div>
+        <SupportPayoutField id={supportFieldId(person.id,'payout')} label="Total payout" amountCents={calculated?.actualCents??0} onCommit={value=>onPayoutCommit(person.id,value)}/>
+        </div>
         <div id={supportFieldId(person.id,'eligibility')} tabIndex={-1} className="runner-pool-eligibility">
           {(['tea','food'] as const).map(pool=>{
             const checked=runnerEligibility(person,pool);
             const hours=pool==='tea'?teaHours:foodHours;
             return <div className="runner-pool-work" key={pool}>
-              <CheckboxField label={pool==='tea'?'Tea':'Cocktail food'} checked={checked} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaEligible:event.target.checked}:{runnerFoodEligible:event.target.checked})}/>
+              <CheckboxField label={pool==='tea'?'Tea':'Food'} checked={checked} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaEligible:event.target.checked}:{runnerFoodEligible:event.target.checked})}/>
               {checked&&hours&&<Field id={supportFieldId(person.id,pool+'Hours')} label={pool==='tea'?'Tea hours':'Food hours'} inputMode="decimal" value={runnerHours(person,pool)} onChange={event=>editPool(person.id,pool==='tea'?{runnerTeaHours:event.target.value}:{runnerFoodHours:event.target.value})}/>}
               <strong>{usd(pool==='tea'?calculated?.runnerTeaCents??0:calculated?.runnerFoodCents??0)}</strong>
             </div>;
           })}
         </div>
         <LocationErrors id={supportFieldId(person.id,'eligibility')}/>
-        <SupportPayoutField id={supportFieldId(person.id,'payout')} label="Total payout" amountCents={calculated?.actualCents??0} onCommit={value=>onPayoutCommit(person.id,value)}/>
-        {person.override.trim()&&<small>Manual total · calculated pool shares shown above.</small>}
+        {person.override.trim()&&<small>Manual total · formula shares shown.</small>}
       </div>;
     })}
+    </div>
     <EmployeeAddControl state={state} role="runner" onChange={onChange} />
-    <div className="support-payout-footer"><span>Total tip pool</span><div className="support-footer-rate"><strong>{usd(actual+reserveCents)}</strong><small>{effectivePercentage === '—' ? 'Effective rate unavailable' : `Effective: ${effectivePercentage} of cocktail food sales`}</small></div></div>
     {footerNavigation}
   </section>;
 }
