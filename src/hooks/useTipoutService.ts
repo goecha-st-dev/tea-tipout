@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { versionedExportFilename } from '@/lib/export-filename';
 import { confirmAction } from '@/lib/confirmation';
 import { refreshEmployeePresets } from '@/lib/employee-presets';
 import { carryEmployeeDirectory, restoreEmployeeDirectory } from '@/lib/employee-directory';
@@ -95,7 +96,7 @@ export const useTipoutService = () => {
   const downloadDamaged = (kind: 'draft' | 'history') => {
     const raw = kind === 'draft' ? draftRead.raw : historyRead.raw;
     if (raw !== null) {
-      downloadText(`tea-tipout-unreadable-${kind}.txt`, raw, 'text/plain');
+      downloadText(versionedExportFilename(`tea-tipout-unreadable-${kind}.txt`), raw, 'text/plain');
       toast.info('Recovery file prepared', { description: 'Check your browser downloads.' });
     }
   };
