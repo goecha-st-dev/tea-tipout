@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newServiceState, newServer, newSupport } from '../src/lib/defaults.ts';
 import { calculateSettlement } from '../src/lib/settlement.ts';
-import { editSupportPayout, rolePayoutPool } from '../src/lib/support-payout-edits.ts';
+import { editSupportPayout, rolePayoutPool, currentSupportRate } from '../src/lib/support-payout-edits.ts';
 import { withKeepEqual, withoutSupportRate, withSupportRate } from '../src/lib/service-updates.ts';
-import { activeSupportRate } from '../src/lib/support-rates.ts';
+import { activeSupportRate, signatureRunnerSalesCents, signatureRunnerTipoutCents } from '../src/lib/support-rates.ts';
 import { parseBackup } from '../src/lib/backup-security.ts';
 import { outletBackup } from '../src/lib/outlets.ts';
 import { calculatorKey, initialCalculator } from '../src/lib/calculator.ts';
@@ -90,4 +90,41 @@ test('calculator supports arithmetic, percentages, decimal precision and divisio
   assert.equal(run('8','÷','0','='),'Error');
   assert.equal(run('9','8','⌫'),'9');
   assert.equal(run('9','C'),'0');
+});
+
+test('live tipout percentage follows actual pool, and fixed redistribution preserves the adjusted rate',()=>{
+  const state=stateFor(), id=state.support[0].id;
+  assert.equal(currentSupportRate(state,calculateSettlement(state),'busser'),'3%');
+  const changed=apply(state,id,'45','change-total');
+  const changedResult=calculateSettlement(changed);
+  assert.equal(currentSupportRate(changed,changedResult,'busser'),'3.50%');
+  assert.deepEqual(amounts(changedResult),[4500,3000,3000]);
+  const fixed=apply(changed,id,'35','fixed-pool');
+  const fixedResult=calculateSettlement(fixed);
+  assert.equal(currentSupportRate(fixed,fixedResult,'busser'),'3.50%');
+  assert.equal(fixedResult.totals.supportCents,10500);
+  const reduced=apply(fixed,id,'20','change-total');
+  assert.equal(currentSupportRate(reduced,calculateSettlement(reduced),'busser'),'3%');
+  assert.equal(activeSupportRate(reduced,'busser'),'3');
+  const restored=parseBackup(JSON.stringify(outletBackup(changed,[])));
+  assert.equal(currentSupportRate(restored.state,restored.result,'busser'),'3.50%');
+});
+
+test('tea quantity times $30 times 3% stays independent of cocktail food rate',()=>{
+  assert.equal(signatureRunnerSalesCents(100),300000);
+  assert.equal(signatureRunnerTipoutCents(100),9000);
+  const state=stateFor();
+  state.servers[0]={...state.servers[0],signatureQty:'90',signatureUpgradeQty:'8',caviarQty:'2',cocktailFoodSales:'200'};
+  state.support=[newSupport('runner','Runner A'),newSupport('runner','Runner B')];
+  state.absentRoles=['busser','host','bartender'];
+  const before=calculateSettlement(state);
+  assert.equal(before.totals.runnerTeaQty,100);
+  assert.equal(before.totals.runnerTeaPoolCents,9000);
+  assert.equal(before.totals.runnerFoodPoolCents,1000);
+  const changed=apply(state,state.support[0].id,'55','change-total');
+  const result=calculateSettlement(changed);
+  assert.equal(currentSupportRate(changed,result,'runner'),'7.50%');
+  assert.equal(result.totals.runnerTeaPoolCents,9000);
+  assert.equal(rolePayoutPool(changed,result,'runner').poolCents,10500);
+  assert.deepEqual(result.employees.map(p=>p.actualCents),[5500,5000]);
 });
