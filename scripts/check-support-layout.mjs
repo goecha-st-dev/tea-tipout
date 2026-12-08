@@ -50,9 +50,28 @@ try {
       assert.ok(landing.width <= landing.visibleWidth + 1, width+': home scrolls horizontally');
       await page.getByRole('button',{name:/Resume service/}).click();
       await page.locator('nav[aria-label="Workflow"] button').filter({hasText:/Support/}).click();
+      // Local disclosures use the same accessible trigger and mounted panel as controlled sections.
+      const overview = page.locator('.support-service-overview');
+      const overviewToggle = overview.locator('.workspace-disclosure-toggle');
+      assert.equal(await overviewToggle.getAttribute('aria-expanded'),'false');
+      await overviewToggle.click();
+      assert.equal(await overviewToggle.getAttribute('aria-expanded'),'true');
+      await overview.locator('.workspace-disclosure-body').waitFor({state:'visible'});
+      await overviewToggle.click();
+      assert.equal(await overviewToggle.getAttribute('aria-expanded'),'false');
       for(const role of roles) {
         if(mobile) await page.locator('button[aria-controls="support-panel-'+role+'"]').click();
         const panel = page.locator('#support-panel-'+role);
+        if(role==='runner') {
+          const calculation=panel.locator('.runner-calculation-details');
+          const trigger=calculation.locator('.workspace-disclosure-toggle');
+          assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+          await trigger.click();
+          await calculation.locator('.workspace-disclosure-body').waitFor({state:'visible'});
+          assert.equal(await trigger.getAttribute('aria-expanded'),'true');
+          await trigger.click();
+          assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+        }
         const grid = panel.locator('.editable-workspace-grid');
         await grid.waitFor({state:'visible'});
         await grid.scrollIntoViewIfNeeded();
