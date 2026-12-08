@@ -10,7 +10,7 @@ import { roleRoundingReserve } from './support-payout-edits.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 import { allocateServerFirst, exceedsServerPayerLimit } from './tipout-allocation.ts';
 
-type ParsedServer = { id: string; name: string; tips: number; hours: number };
+type ParsedServer = { id: string; name: string; tips: number; hours: number; salesCents: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const ROLES = ROLE_ORDER;
 
@@ -84,7 +84,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`, loc('hours','Shift hours')) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
     signatureQty += rowSigQty + rowUpgradeQty; excluded += rowExcluded;
-    parsed.push({ id: server.id, name, tips: rowTips, hours });
+    parsed.push({ id: server.id, name, tips: rowTips, hours, salesCents: rowSales });
   }
   for (const drink of state.drinks) {
     if (!drink.name.trim()) addIssue('Give every excluded cocktail a name or remove it.', cocktailLocation(drink.id,'Unnamed cocktail','name'));
@@ -215,7 +215,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const transferInCents = sum(transfers.filter(t => t.toId === server.id).map(t => t.cents));
     const transferOutCents = sum(transfers.filter(t => t.fromId === server.id).map(t => t.cents));
     return {
-      id: server.id, name: server.name, reportedCents: server.tips, hours: server.hours / 100,
+      id: server.id, name: server.name, reportedCents: server.tips, hours: server.hours / 100, salesCents: server.salesCents,
       supportPaidCents: paid[i]!, transferInCents, transferOutCents,
       takeHomeCents: server.tips - paid[i]! + transferInCents - transferOutCents,
       targetCents: targets[i]!,
