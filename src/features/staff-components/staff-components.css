@@ -234,19 +234,23 @@
   .support-workspace .support-role-tabs { position:sticky; top:0; z-index:8; gap:.22rem; grid-template-columns:repeat(4,minmax(0,1fr)); padding:.2rem; border-radius:var(--tea-radius-control,.6rem); background:var(--tea-panel); }
   .support-workspace .support-role-tabs[data-has-misc="true"] { grid-template-columns:repeat(5,minmax(0,1fr)); }
   .support-workspace .support-role-tabs[data-has-misc="true"] > .support-role-tab { grid-column:auto; }
-  .support-workspace .support-role-tab { min-height:52px; padding:.2rem .1rem; gap:.05rem; }
+  .support-workspace .support-role-tab { min-height:44px; padding:.1rem; gap:0; }
   .support-workspace .support-role-tab span, .support-workspace .support-role-tab small { font-size:.7rem; line-height:1.15; }
   .support-workspace .support-role-tab strong { font-size:.76rem; line-height:1.15; }
   .support-workspace .support-role-card { padding:.45rem; gap:.35rem; }
-  .support-workspace .support-live-header { padding:.25rem; border-radius:var(--tea-radius-control,.6rem); background:var(--tea-panel); }
+  .support-workspace .support-live-header { padding:0; gap:var(--workspace-gap); border-radius:var(--tea-radius-control,.6rem); background:var(--tea-panel); }
   .support-workspace .support-live-header .support-title { font-size:1rem; line-height:1.2; }
   .support-workspace .support-live-header .support-card-heading { padding:.4rem; }
   .support-workspace .support-live-header .support-sales-base { gap:.1rem .3rem; }
   .support-workspace .support-live-header .support-sales-base :is(span,strong) { font-size:.75rem; }
-  .support-workspace .support-live-header .support-payout-footer { padding:.35rem .45rem; }
+  .support-workspace .support-live-header .support-payout-footer { padding:.15rem .35rem; }
+  .support-workspace .support-live-header .support-payout-footer > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .support-workspace .support-live-header .support-payout-footer strong { font-size:1.15rem; }
   .support-workspace .support-role-controls { grid-template-columns:minmax(0,1fr); gap:.2rem; padding:0; }
-  .support-workspace .support-role-card .support-rate-settings { grid-template-columns:minmax(0,1fr) auto; gap:.35rem; }
+  .support-workspace .support-role-card .support-rate-settings { grid-template-columns:minmax(0,1fr) auto; gap:var(--workspace-gap); }
+  .support-workspace .inline-rate-field { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:var(--workspace-gap); }
+  .support-workspace .inline-rate-field > small { grid-column:1/-1; }
+  .support-workspace .support-grid--hours :is(.staff-grid-heading,.staff-fields) { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.65fr); }
   .support-workspace .support-role-card .support-rate-actions { display:flex; flex-direction:row; align-items:center; gap:.2rem; }
   .support-workspace .support-rate-actions .ui-button { min-height:44px; padding:.2rem .45rem; }
   .support-workspace .support-rate-settings .field { gap:.1rem; }
@@ -261,10 +265,12 @@
   .support-workspace .support-role-card .staff-fields { gap:.2rem; }
   .support-workspace .support-role-card .staff-fields .field input { min-height:44px; font-size:16px; }
   .support-workspace .support-role-card .staff-remove { min-height:44px; min-width:30px; }
+  .support-workspace .support-payout-mode-options { gap:var(--workspace-gap); }
+  .support-workspace .support-payout-mode-options > button { padding:.15rem .25rem; }
   .support-workspace .support-role-card .bartender-grid--hours .staff-fields,
   .support-workspace .support-role-card .bartender-grid--hours .staff-grid-heading { min-width:0; }
   .support-workspace .support-role-card .bartender-grid--hours { --bar-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 2.8rem; }
-  .support-workspace .category-navigation { padding-top:0; }
+  .support-workspace .category-navigation { display:none; }
   .support-workspace .payout-mode-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .support-workspace .support-title { scroll-margin-top:4.5rem; }
   .support-workspace [data-entry-field] { scroll-margin-top:4.5rem; }
