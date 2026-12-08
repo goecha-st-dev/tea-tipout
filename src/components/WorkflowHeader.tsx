@@ -74,7 +74,7 @@ export const WorkflowHeader = ({
               <Home size={16} aria-hidden="true" /> Home
             </Button>
             <Button type="button" variant="ghost" onClick={runAction(() => calculatorRef.current?.showModal())}>
-              <Calculator size={16} aria-hidden="true" /> Phone calculator
+              <Calculator size={16} aria-hidden="true" /> Calculator
             </Button>
             <Button type="button" variant="ghost" onClick={runAction(onSettings)}>
               <Settings2 size={16} aria-hidden="true" /> Settings & About

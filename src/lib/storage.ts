@@ -143,6 +143,9 @@ export const validState = (value: unknown): value is ServiceState =>
   isSplitConfiguration(value.supportSplitByHours) &&
   isRateOverrides(value.supportRateOverrides) &&
   isKeepEqual(value.supportKeepEqual) &&
+  (value.supportManualRemainderCents === undefined || (isRecord(value.supportManualRemainderCents) &&
+    Object.entries(value.supportManualRemainderCents).every(([role, amount]) =>
+      ['busser', 'runner', 'bartender', 'host'].includes(role) && typeof amount === 'number' && Number.isSafeInteger(amount) && amount >= 0 && amount < 200))) &&
   (value.absentRoles === undefined || (Array.isArray(value.absentRoles) && value.absentRoles.length <= 4 && value.absentRoles.every(role => ['busser', 'host', 'bartender', 'runner'].includes(String(role))))) &&
   (value.miscTipouts === undefined || (Array.isArray(value.miscTipouts) && value.miscTipouts.length <= 50 && value.miscTipouts.every(isMiscTipout) && validMiscGroups(value.miscTipouts as MiscTipout[]))) &&
   (value.bartenderOutletsManaged === undefined || typeof value.bartenderOutletsManaged === 'boolean') &&

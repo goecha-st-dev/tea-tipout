@@ -198,3 +198,17 @@
   .support-payout-footer { background:var(--tea-panel); border:1px solid var(--tea-metric-outline); color:var(--tea-ink); }
   .support-payout-footer strong { color:var(--tea-accent); }
 }
+
+/* Explicit manual payout modes reuse the compact glass controls. */
+.support-payout-mode { display:grid; gap:.3rem; min-width:0; }
+.support-payout-mode > strong { font-size:.82rem; color:var(--tea-ink); }
+.support-payout-mode-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem; }
+.support-payout-mode-options > button {
+  min-width:0; min-height:44px; padding:.35rem .3rem; border:1px solid var(--tea-input-outline);
+  border-radius:var(--tea-radius-control,.6rem); color:var(--tea-ink); background:var(--tea-glass-control,var(--tea-panel));
+  font-size:.84rem; font-weight:750; cursor:pointer; overflow-wrap:anywhere;
+}
+.support-payout-mode-options > button.is-selected { background:var(--tea-brand); color:var(--tea-on-brand); border-color:var(--tea-brand); }
+.support-payout-mode-options > button:disabled { opacity:.45; cursor:default; }
+.support-payout-mode-options > button:focus-visible { outline:2px solid var(--tea-accent); outline-offset:2px; }
+.support-payout-mode > small { color:var(--tea-muted); font-size:.75rem; line-height:1.35; }

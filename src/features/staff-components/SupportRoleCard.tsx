@@ -5,16 +5,23 @@ import { supportFieldId } from '@/lib/validation-targets';
 import { entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
-import { Field, MoneyField } from '@/components/ui/field';
+import { Field } from '@/components/ui/field';
 import { Form } from '@/components/ui/form';
 import { OutletField } from '@/components/ui/outlet-field';
 import { ADD_ROLE_LABELS } from '@/config/ui';
 import { roleName } from '@/lib/defaults';
-import { hourUnits, inputDollars, usd } from '@/lib/money';
+import { hourUnits, usd } from '@/lib/money';
+import type { SupportPayoutMode } from '@/lib/support-payout-edits';
+import { SupportPayoutField, SupportPayoutModeControl } from './SupportPayoutField';
 import { SupportRateEditor } from './SupportRateEditor';
 
 interface SupportRoleCardProps {
   role: Role;
+  payoutMode: SupportPayoutMode;
+  onPayoutModeChange: (mode: SupportPayoutMode) => void;
+  canRedistribute: boolean;
+  reserveCents: number;
+  onPayoutCommit: (id: string, value: string) => void;
   footerNavigation?: ReactNode;
   employees: SupportEmployee[];
   calculatedEmployees: CalculatedEmployee[];
@@ -47,7 +54,7 @@ interface SupportRoleCardProps {
 
 /** One flat rate/recipient workspace; settings share SupportRateEditor. */
 export const SupportRoleCard = ({
-  role, footerNavigation, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
+  role, payoutMode, onPayoutModeChange, canRedistribute, reserveCents, onPayoutCommit, footerNavigation, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
   defaultPercentage, baseCents, baseLabel, fixedTipout, hasOverride, runnerOptions, bartenderOptions,
   onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, addControl,
@@ -116,6 +123,8 @@ export const SupportRoleCard = ({
         {missingRunnerHours && <p className="runner-hours-note" role="status">Enter all eligible hours to finish the split.</p>}
       </div>
 
+      {employees.length > 0 && <SupportPayoutModeControl mode={payoutMode} onChange={onPayoutModeChange}
+        equalPay={keepEqual} canRedistribute={canRedistribute} reserveCents={reserveCents} />}
       <div className={runnerOptions ? "support-employee-list runner-grid" : bartenderOptions ? `support-employee-list bartender-grid${divideByHours ? " bartender-grid--hours" : ""}` : "support-employee-list"}>
         <div className="staff-grid-heading" aria-hidden="true">
           <span>Name</span>{bartenderOptions && <span>Outlet</span>}<span>Payout</span>{runnerOptions && <span className="runner-tea-heading">Tea only</span>}{bartenderOptions && divideByHours && <span>Hours</span>}
@@ -150,13 +159,12 @@ export const SupportRoleCard = ({
                     onValueChange={name => bartenderOptions.onSelectOutlet(employee.id, name)}
                     onAddOutlet={name => bartenderOptions.onAddOutlet(employee.id, name)} />
                 )}
-                <MoneyField
+                <SupportPayoutField
                   id={supportFieldId(employee.id,'payout')}
                   className="staff-main-field"
                   label={`Total payout for ${employee.name || ADD_ROLE_LABELS[role]}`}
-                  value={employee.override}
-                  calculatedValue={inputDollars(calculated?.actualCents ?? 0)}
-                  onValueChange={value => onEdit(employee.id, { override: value })}
+                  amountCents={calculated?.actualCents ?? 0}
+                  onCommit={value => onPayoutCommit(employee.id, value)}
                 />
                 {runnerOptions && (
                   <div className="runner-eligibility">
@@ -189,10 +197,10 @@ export const SupportRoleCard = ({
 
       {addControl}
       <div className="support-payout-footer" aria-live="polite" aria-atomic="true">
-        <span>Total payout</span>
+        <span>Total tip pool</span>
         <div className="support-footer-rate">
-          <strong>{usd(actualCents)}</strong>
-          <small>{effectivePercentage === '—' ? 'Rate unavailable' : `${effectivePercentage} ${fixedTipout ? 'of food sales' : 'of sales'}`}</small>
+          <strong>{usd(actualCents + reserveCents)}</strong>
+          <small>{effectivePercentage === '—' ? 'Effective rate unavailable' : `Effective: ${effectivePercentage} ${fixedTipout ? 'of food sales' : 'of sales'}`}</small>
         </div>
       </div>
       {footerNavigation}

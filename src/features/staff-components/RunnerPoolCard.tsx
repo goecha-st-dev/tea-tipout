@@ -2,26 +2,30 @@ import { confirmAction } from '@/lib/confirmation';
 import type { Dispatch, SetStateAction, ReactNode } from 'react';
 import { Trash2, Utensils } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Field, MoneyField } from '@/components/ui/field';
+import { Field } from '@/components/ui/field';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { LocationErrors } from '@/components/ui/validation';
 import { supportFieldId } from '@/lib/validation-targets';
 import { entryId } from '@/components/ui/entry-focus';
 import { removeRosterSupport } from '@/lib/attendance';
-import { inputDollars, usd } from '@/lib/money';
+import { usd } from '@/lib/money';
 import { runnerEligibility, runnerHours } from '@/lib/runner-pools';
 import { updateSupportEmployee, withRunnerPoolEmployee, withRunnerTeaHours, withSplitByHours, runnerTeaByHours } from '@/lib/service-updates';
 import { activeSupportRate, formattedRate } from '@/lib/support-rates';
 import { EmployeeAddControl } from '../InlineEmployeePicker';
+import type { SupportPayoutMode } from '@/lib/support-payout-edits';
+import { SupportPayoutField, SupportPayoutModeControl } from './SupportPayoutField';
 import { SupportRateEditor } from './SupportRateEditor';
 import './runner-pool-card.css';
 
 interface Props {
+  payoutMode:SupportPayoutMode; onPayoutModeChange:(mode:SupportPayoutMode)=>void; canRedistribute:boolean; reserveCents:number; onPayoutCommit:(id:string,value:string)=>void;
+  effectivePercentage:string;
   state:ServiceState; result:Settlement; onChange:Dispatch<SetStateAction<ServiceState>>;
   percentage:string; hasOverride:boolean; onPercentageChange:(v:string)=>void;
   onApplyPercentage:(v:string)=>void; onResetPercentage:()=>void; footerNavigation:ReactNode;
 }
-export function RunnerPoolCard({state,result,onChange,percentage,hasOverride,onPercentageChange,onApplyPercentage,onResetPercentage,footerNavigation}:Props) {
+export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeChange,canRedistribute,reserveCents,onPayoutCommit,effectivePercentage,percentage,hasOverride,onPercentageChange,onApplyPercentage,onResetPercentage,footerNavigation}:Props) {
   const t=result.totals;
   const people=state.support.filter(person=>person.role==='runner');
   const actual=result.employees.filter(person=>person.role==='runner').reduce((sum,person)=>sum+person.actualCents,0);
@@ -46,6 +50,8 @@ export function RunnerPoolCard({state,result,onChange,percentage,hasOverride,onP
     </div>
     <small className="runner-split-hint">Unchecked = equal split among selected runners.</small>
     <h3>Food runner assignments</h3>
+    {people.length > 0 && <SupportPayoutModeControl mode={payoutMode} onChange={onPayoutModeChange}
+      equalPay={state.supportKeepEqual?.runner} canRedistribute={canRedistribute} reserveCents={reserveCents} />}
     {people.map(person=>{
       const calculated=result.employees.find(item=>item.id===person.id);
       return <div className="runner-pool-person" key={person.id}>
@@ -62,12 +68,12 @@ export function RunnerPoolCard({state,result,onChange,percentage,hasOverride,onP
           })}
         </div>
         <LocationErrors id={supportFieldId(person.id,'eligibility')}/>
-        <MoneyField id={supportFieldId(person.id,'payout')} label="Total payout" value={person.override} calculatedValue={inputDollars(calculated?.actualCents??0)} onValueChange={value=>onChange(current=>updateSupportEmployee(current,person.id,{override:value}))}/>
+        <SupportPayoutField id={supportFieldId(person.id,'payout')} label="Total payout" amountCents={calculated?.actualCents??0} onCommit={value=>onPayoutCommit(person.id,value)}/>
         {person.override.trim()&&<small>Manual total · calculated pool shares shown above.</small>}
       </div>;
     })}
     <EmployeeAddControl state={state} role="runner" onChange={onChange} />
-    <div className="support-payout-footer"><strong>Total payout</strong><strong>{usd(actual)}</strong></div>
+    <div className="support-payout-footer"><span>Total tip pool</span><div className="support-footer-rate"><strong>{usd(actual+reserveCents)}</strong><small>{effectivePercentage === '—' ? 'Effective rate unavailable' : `Effective: ${effectivePercentage} of cocktail food sales`}</small></div></div>
     {footerNavigation}
   </section>;
 }
