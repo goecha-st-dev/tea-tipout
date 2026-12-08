@@ -50,6 +50,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --no-audit --no-fund
+      - name: Prepare synthetic-only employee directory in QA checkout
+        run: node qa/sanitize-presets.mjs
       - run: npm run build
       - name: Install isolated Playwright Test tooling
         run: |
@@ -57,10 +59,11 @@ jobs:
           ln -s "$RUNNER_TEMP/tea-e2e/node_modules" qa/node_modules
           "$RUNNER_TEMP/tea-e2e/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Run synthetic end-to-end service in three browser projects
+        id: synthetic-tests
         run: |
           "$RUNNER_TEMP/tea-e2e/node_modules/.bin/playwright" test --config qa/playwright.config.mjs
       - name: Upload HTML report
-        if: always()
+        if: always() && steps.synthetic-tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: synthetic-e2e-html-report
@@ -68,7 +71,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
       - name: Upload browser evidence
-        if: always()
+        if: always() && steps.synthetic-tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: synthetic-e2e-browser-evidence
