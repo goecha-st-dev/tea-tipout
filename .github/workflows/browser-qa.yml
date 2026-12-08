@@ -1,0 +1,39 @@
+name: Browser QA
+on:
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  support-layout:
+    # Pin the runner to an OS supported by the pinned Playwright browser tooling.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Install isolated browser test tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tea-browser" --no-save --no-package-lock playwright@1.51.1
+          "$RUNNER_TEMP/tea-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify support grid at five viewport widths
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/tea-preview.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ > /dev/null
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/tea-browser/node_modules/playwright/index.mjs" node --experimental-strip-types scripts/check-support-layout.mjs
+      - name: Upload synthetic grid screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: support-layout-screenshots
+          path: qa-artifacts/
+          if-no-files-found: ignore

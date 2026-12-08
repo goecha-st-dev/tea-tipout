@@ -88,16 +88,16 @@ test('compact support keeps calculation details accessible, live tabs sticky and
   const staff = read('src/features/Staff.tsx');
   const runner = read('src/features/staff-components/RunnerPoolCard.tsx');
   const css = read('src/features/staff-components/staff-components.css');
-  const runnerCss = read('src/features/staff-components/runner-pool-card.css');
+  const grid = read('src/components/ui/workspace-grid.css');
   assert.match(app, /<details className="support-service-overview no-print">/);
   assert.match(staff, /currentSupportRate\(state, result, role\)/);
   assert.match(css, /\.support-workspace \.support-role-tabs \{ position:sticky; top:0;/);
   assert.match(runner, /<details className="runner-calculation-details">/);
   assert.match(runner, /runnerTeaPoolCents/);
   assert.match(runner, /runnerFoodPoolCents/);
-  assert.match(runner, /<div className="runner-person-main">[\s\S]*?<SupportPayoutField/);
-  assert.match(runnerCss, /\.runner-person-main \{ display:grid; grid-template-columns:minmax\(0,1\.2fr\) minmax\(0,1fr\)/);
-  assert.match(runnerCss, /\.support-workspace \.runner-person-main input \{ min-height:44px; font-size:16px; \}/);
+  assert.match(runner, /<EditableWorkspaceGrid/);
+  assert.match(grid, /grid-template-columns:var\(--editable-columns\)/);
+  assert.match(grid, /min-height:44px; width:100%; font-size:16px/);
 });
 
 
@@ -114,8 +114,8 @@ test('one compact workspace density applies to all workflow views through the ex
   assert.match(grid, /font-size:16px/);
   assert.match(runner, /data-hour-entry=\{checked&&hours\}/);
   assert.match(runnerCss, /\[data-hour-entry="true"\] > \.field \{ grid-column:2; grid-row:1 \/ span 2;/);
-  assert.match(role, /support-grid--hours/);
-  assert.match(runner, /<SupportPayoutField/);
+  assert.match(role, /extra:divideByHours/);
+  assert.match(runner, /supportEmployeeColumns/);
   assert.match(runner, /<SupportRateEditor/);
   assert.doesNotMatch(grid, /max-height:\s*\d+(?:d|s)?vh/);
 });
@@ -131,4 +131,38 @@ test('server sales, tips and support payout use the shared metric grid without c
   assert.ok(card.includes('title={server.name} open={expanded}'));
   assert.match(css, /\.settlement-server-figures \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(css, /\.settlement-server-figures > \.metric \{[\s\S]*?text-align: right;/);
+});
+
+
+test('support roles share the same editable column factory, track and high contrast glass', () => {
+  const grid = read('src/components/ui/workspace-grid.tsx');
+  const css = read('src/components/ui/workspace-grid.css');
+  const role = read('src/features/staff-components/SupportRoleCard.tsx');
+  const runner = read('src/features/staff-components/RunnerPoolCard.tsx');
+  const columns = read('src/features/staff-components/SupportPayoutField.tsx');
+  const theme = read('src/styles/desert-glass.css');
+  for(const source of [role,runner]) {
+    assert.match(source,/supportEmployeeColumns\(/);
+    assert.match(source,/<EditableWorkspaceGrid/);
+    assert.doesNotMatch(source,/staff-fields|runner-person-main/);
+  }
+  assert.match(grid,/columns\.map\(column => column\.width\)/);
+  assert.match(grid,/columns\.map\(column => <span/);
+  assert.match(grid,/columns\.map\(column => <div/);
+  assert.match(grid,/<Form className="editable-grid-row" key=\{item.id\}/);
+  assert.match(columns,/key:'name'[\s\S]*\.\.\.extra,[\s\S]*key:'payout'[\s\S]*key:'remove'/);
+  assert.match(css,/\.editable-grid-track \{ display:grid; grid-template-columns:var\(--editable-columns\)/);
+  assert.match(theme,/--tea-grid-ink: #ffffff/);
+  assert.match(theme,/--tea-grid-rim: inset/);
+});
+
+
+test('miscellaneous payouts reuse the editable grid and preserve all calculation inputs', () => {
+  const misc = read('src/features/report-components/MiscTipoutGrid.tsx');
+  assert.match(misc, /<EditableWorkspaceGrid items=\{items\} columns=\{columns\}/);
+  assert.match(misc, /shares\.get\(item.id\)/);
+  assert.match(misc, /<output className="editable-grid-output"/);
+  for (const field of ['amount','percentage','quantity','unitAmount']) assert.ok(misc.includes("miscFieldId(item.id,'"+field+"')"));
+  for (const operation of ['editMiscTipout','joinMiscSplit','leaveMiscSplit','removeMiscTipout']) assert.ok(misc.includes(operation+'('));
+  assert.doesNotMatch(misc, /misc-tipout-identity|misc-tipout-total/);
 });

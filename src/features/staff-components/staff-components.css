@@ -32,17 +32,7 @@
 .support-role-card .support-rate-actions .ui-button { min-height: 2.3rem; padding: .3rem .55rem; font-size: .82rem; white-space: nowrap; }
 .support-role-card .support-split-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; margin: 0; padding: 0; border: 0; background: transparent; }
 .support-role-card .support-split-settings .checkbox-field label { font-size: .84rem; font-weight: 700; color: var(--tea-ink); white-space: nowrap; }
-.support-role-card .support-employee-list { display: grid; min-width: 0; }
-.staff-grid-heading, .support-role-card .staff-fields, .support-payout-footer { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: .4rem; }
-.staff-grid-heading { padding: .3rem 0 .45rem; font-size: .83rem; font-weight: 750; color: var(--tea-ink); }
-.support-role-card .staff-row { display: grid; grid-template-columns: minmax(0, 1fr); padding: .45rem 0; border-top: 1px solid var(--tea-outline); }
-.support-role-card .staff-fields .staff-main-field > label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
-.staff-name-cell { display: flex; min-width: 0; align-items: center; gap: .1rem; }
-.staff-name-cell .field { flex: 1; min-width: 0; }
-.support-role-card .staff-fields .staff-remove { flex: 0 0 auto; padding: .2rem; min-height: 2.75rem; }
-.support-role-card .staff-fields .field-control { min-width: 0; }
-.support-role-card .staff-fields .field input { padding-inline-end: .35rem; font-weight: 650; }
-.support-role-card .staff-fields .field-control > input:first-child { padding-inline-start: .35rem; }
+.support-payout-footer { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: .4rem; }
 .support-add-button { justify-self: start; }
 .support-payout-footer { padding-top: .75rem; border-top: 1px solid var(--tea-outline); color: var(--tea-ink); }
 .support-payout-footer > span { font-size: .88rem; font-weight: 750; }
@@ -65,67 +55,8 @@
 }
 @media print { .support-role-card { break-inside: avoid; } }
 
-.support-role-card .runner-grid {
-  --runner-columns: minmax(0, 1.25fr) minmax(0, 1fr) 3.65rem;
-}
-.support-role-card .runner-grid .staff-grid-heading,
-.support-role-card .runner-grid .staff-fields {
-  grid-template-columns: var(--runner-columns);
-  column-gap: .35rem;
-  row-gap: .25rem;
-}
-.runner-tea-heading { text-align: center; white-space: nowrap; }
-.runner-eligibility { min-width: 0; }
-.support-role-card .runner-eligibility .checkbox-field label {
-  position: relative;
-  justify-content: center;
-  width: 100%;
-  min-height: 2.75rem;
-}
-.runner-eligibility .checkbox-field label span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
-  white-space: nowrap;
-}
-.support-role-card .runner-grid .runner-hours-field {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: auto minmax(0, 7rem);
-  align-items: center;
-  justify-content: start;
-  gap: .3rem .65rem;
-}
-.support-role-card .runner-hours-field > label { font-size: .82rem; }
-.support-role-card .runner-hours-field input { min-height: 2.75rem; }
-.support-role-card .runner-hours-field small { grid-column: 1 / -1; }
-.support-role-card .runner-grid .staff-row { padding: .35rem 0; }
-.support-role-card .runner-grid .staff-remove { min-width: 0; padding-inline: .15rem; }
 .support-role-card .support-split-settings .checkbox-field small { font-size: .72rem; white-space: normal; max-width: 8rem; }
 
-/* A runner card has more controls: never let their intrinsic width shrink the rate input. */
-.support-role-card .runner-controls {
-  grid-template-columns: minmax(0, 1fr);
-  gap: .35rem;
-  padding-bottom: .25rem;
-}
-.support-role-card .runner-controls .support-rate-settings {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: .65rem;
-}
-.support-role-card .runner-controls .support-rate-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-}
-.support-role-card .runner-controls .support-rate-settings .field label { white-space: nowrap; }
-.support-role-card .runner-controls .support-split-settings {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.1rem), 1fr));
-  gap: .25rem .6rem;
-}
 .support-role-card .checkbox-field { display: grid; min-width: 0; }
 .support-role-card .checkbox-field label {
   display: inline-flex;
@@ -144,30 +75,6 @@
   accent-color: var(--tea-accent);
 }
 .support-role-card .checkbox-field input:disabled + span { color: var(--tea-muted); }
-.runner-control-note { color: var(--tea-muted); font-size: .78rem; line-height: 1.35; }
-.runner-hours-note { margin: 0; color: var(--tea-ink); font-size: .82rem; line-height: 1.4; }
-@media (max-width: 350px) {
-  .support-role-card .runner-controls .support-rate-actions { flex-direction: column; align-items: stretch; }
-}
-
-@media (max-width: 350px) {
-  .support-role-card .runner-grid { --runner-columns: minmax(0, 1.2fr) minmax(0, 1fr) 3.1rem; }
-  .runner-tea-heading { font-size: .72rem; }
-}
-
-/* Bartender entries share a single aligned row, including optional hours. */
-.support-role-card .bartender-grid { --bar-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); overflow-x: auto; }
-.support-role-card .bartender-grid--hours { --bar-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) 3.1rem; }
-.support-role-card .bartender-grid .staff-grid-heading,
-.support-role-card .bartender-grid .staff-fields { grid-template-columns: var(--bar-columns); gap: .3rem; min-width: 285px; }
-.support-role-card .bartender-grid--hours .staff-grid-heading,
-.support-role-card .bartender-grid--hours .staff-fields { min-width: 340px; }
-.support-role-card .bartender-grid .staff-row { padding: .35rem 0; }
-.support-role-card .bartender-grid .staff-remove { min-width: 0; padding-inline: .12rem; }
-.support-role-card .bartender-grid .bartender-outlet select { font-size: 16px; min-height: 2.85rem; padding-inline: .35rem; }
-.support-role-card .bartender-grid .bartender-hours input { text-align: center; }
-
-
 /* Adjacent tabs stay within reach at the bottom of each mobile role card. */
 .category-navigation { display:none; }
 .support-title { scroll-margin-top:1rem; }
@@ -191,7 +98,6 @@
   .support-role-tab.is-selected strong { color:var(--tea-champagne); }
   .support-payout-footer { border:0; padding:.65rem; border-radius:.5rem; background:var(--tea-accent-soft); }
   .support-payout-footer strong { color:var(--tea-accent); }
-  .staff-grid-heading { padding:.4rem .15rem; background:var(--tea-canvas); border-radius:.35rem; }
 }
 
 @media screen {
@@ -250,7 +156,6 @@
   .support-workspace .support-role-card .support-rate-settings { grid-template-columns:minmax(0,1fr) auto; gap:var(--workspace-gap); }
   .support-workspace .inline-rate-field { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:var(--workspace-gap); }
   .support-workspace .inline-rate-field > small { grid-column:1/-1; }
-  .support-workspace .support-grid--hours :is(.staff-grid-heading,.staff-fields) { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.65fr); }
   .support-workspace .support-role-card .support-rate-actions { display:flex; flex-direction:row; align-items:center; gap:.2rem; }
   .support-workspace .support-rate-actions .ui-button { min-height:44px; padding:.2rem .45rem; }
   .support-workspace .support-rate-settings .field { gap:.1rem; }
@@ -260,16 +165,8 @@
   .support-workspace .support-payout-mode { gap:.1rem; }
   .support-workspace .payout-mode-label { font-size:.72rem; }
   .support-workspace .payout-mode-explanation { font-size:.7rem; line-height:1.15; }
-  .support-workspace .staff-grid-heading { padding:.2rem .15rem; font-size:.72rem; }
-  .support-workspace .support-role-card .staff-row { padding:.15rem 0; }
-  .support-workspace .support-role-card .staff-fields { gap:.2rem; }
-  .support-workspace .support-role-card .staff-fields .field input { min-height:44px; font-size:16px; }
-  .support-workspace .support-role-card .staff-remove { min-height:44px; min-width:30px; }
   .support-workspace .support-payout-mode-options { gap:var(--workspace-gap); }
   .support-workspace .support-payout-mode-options > button { padding:.15rem .25rem; }
-  .support-workspace .support-role-card .bartender-grid--hours .staff-fields,
-  .support-workspace .support-role-card .bartender-grid--hours .staff-grid-heading { min-width:0; }
-  .support-workspace .support-role-card .bartender-grid--hours { --bar-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 2.8rem; }
   .support-workspace .category-navigation { display:none; }
   .support-workspace .payout-mode-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .support-workspace .support-title { scroll-margin-top:4.5rem; }
