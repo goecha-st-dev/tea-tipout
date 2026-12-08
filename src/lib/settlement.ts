@@ -6,6 +6,7 @@ import { miscShares } from './misc-tipouts.ts';
 import { duplicateDisplayNames } from './employee-names.ts';
 import { allocate, cents, equalSupportShares, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
+import { roleRoundingReserve } from './support-payout-edits.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 import { allocateServerFirst, exceedsServerPayerLimit } from './tipout-allocation.ts';
 
@@ -128,11 +129,6 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const shares = independent
       ? independent.tea.map((value, index) => value + independent.food[index]!)
       : strictEqual && !divideByHours ? equalSupportShares(pools[role], staff.map(() => true)) : allocate(pools[role], weights);
-    // Preserve equal calculated shares; reserve only genuine rounding residue,
-    // not differences created by intentional manual overrides.
-    if (strictEqual && staff.every(person => !person.override.trim())) {
-      supportRemainderCents += Math.max(0, pools[role] - sum(shares));
-    }
     const roleStart = employees.length;
     for (const [index, employee] of staff.entries()) {
       if (!employee.name.trim()) addIssue(`Enter a name for each ${role} recipient.`, employeeLoc(employee,'name','Name'));
@@ -140,6 +136,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       actualByRole[role] += actual;
       employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual, ...(independent ? {runnerTeaCents:independent.tea[index]!,runnerFoodCents:independent.food[index]!} : {}) });
     }
+    supportRemainderCents += roleRoundingReserve(state, role, pools[role], employees.slice(roleStart));
     if (strictEqual && state.supportKeepEqual?.[role] && new Set(employees.slice(roleStart).map(person => person.actualCents)).size > 1) {
       addIssue('Equal pay requires identical payouts. Edit one payout or turn off Equal pay.', employeeLoc(staff[0]!, 'payout', 'Payout'));
     }
