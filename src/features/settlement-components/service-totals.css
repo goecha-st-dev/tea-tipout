@@ -583,3 +583,8 @@
   .settlement-detail-report .daily-total-section h3 { margin-bottom: .45rem; padding-bottom: .4rem; }
   .settlement-detail-report .daily-total-lines { gap: .35rem; }
 }
+
+/* Keep the existing receipt section; remove excess padding around the table. */
+@media screen and (max-width:760px) {
+  .settlement-receipt-group:has(> .workspace-table) { padding:var(--workspace-pad,.4rem); gap:var(--workspace-gap,.25rem); }
+}
