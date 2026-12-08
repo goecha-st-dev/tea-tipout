@@ -159,3 +159,5 @@
 .editable-grid-detail .field { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:.3rem; }
 .editable-grid-detail .field small { grid-column:1/-1; }
 .editable-grid-row .field small { overflow-wrap:anywhere; }
+
+.editable-grid-output { display:flex; align-items:center; justify-content:flex-end; min-height:44px; font-weight:750; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
