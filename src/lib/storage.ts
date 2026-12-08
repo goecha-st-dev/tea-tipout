@@ -5,7 +5,8 @@ import { normalizeOutlets, canonicalOutlet, outletKey } from './outlets.ts';
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
 import { checkoutTotals, effectiveSupportRate } from './analytics.ts';
 import { cents } from './money.ts';
-import { activeSupportRate, formattedRate } from './support-rates.ts';
+import { rolePayoutPool } from './support-payout-edits.ts';
+import { activeSupportRate, formattedRate, signatureRunnerSalesCents } from './support-rates.ts';
 import type { calculateSettlement } from './settlement.ts';
 
 type SettlementResult = ReturnType<typeof calculateSettlement>;
@@ -420,6 +421,7 @@ export const settlementCsv = (
     [state.date, 'ALL SERVERS', 'Standard signature item quantity', '', '', totals.signatureStandardQty],
     [state.date, 'ALL SERVERS', 'Upgraded signature item quantity', '', '', totals.signatureUpgradeQty],
     [state.date, 'ALL SERVERS', 'Caviar service quantity', '', '', totals.caviarQty],
+    [state.date, 'ALL SERVERS', 'Tea and caviar item sales basis', '', formatCents(signatureRunnerSalesCents(totals.runnerTeaQty)), totals.runnerTeaQty, '30.00 per item'],
     [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.runnerTeaQty, '0.90 per item'],
     [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), '', rates.runner],
@@ -435,7 +437,7 @@ export const settlementCsv = (
         [state.date, 'ALL SERVERS', `Calculated ${role} support tipout`, '', formatCents(roleCalculated[role])],
         [state.date, 'ALL SERVERS', `Actual ${role} support tipout`, '', formatCents(actual)],
         [state.date, 'ALL SERVERS', `Effective ${role} percentage after overrides`, '', '', '',
-          roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.runnerTeaQty)],
+          roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, rolePayoutPool(state, result, role).poolCents, eligibleSalesByRole[role], totals.runnerTeaQty)],
       ];
     }),
     ...result.employees.filter(employee => employee.role === 'bartender').map(employee =>

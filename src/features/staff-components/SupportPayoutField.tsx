@@ -22,8 +22,8 @@ export function SupportPayoutModeControl({mode,onChange,equalPay,canRedistribute
         aria-pressed={mode === 'change-total' || !!equalPay} onClick={()=>onChange('change-total')}>Change total</button>
     </div>
     <small>{equalPay ? 'Equal pay is on: edits update every recipient equally. Turn it off for individual adjustments.'
-      : mode === 'fixed-pool' ? 'Edits redistribute the difference among other recipients; the pool stays fixed.'
-      : 'Only the edited recipient changes; the pool total adjusts.'} Configured tipout % stays unchanged.</small>
+      : mode === 'fixed-pool' ? 'Edits redistribute the difference among other recipients; pool and percentage stay fixed.'
+      : 'Only the edited recipient changes; the pool total and tipout % adjust.'}</small>
     {reserveCents > 0 && <small>{usd(reserveCents)} retained in the support rounding pool.</small>}
   </div>;
 }
