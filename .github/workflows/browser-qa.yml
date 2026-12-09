@@ -55,13 +55,12 @@ jobs:
       - run: npm run build
       - name: Install isolated Playwright Test tooling
         run: |
-          npm install --prefix "$RUNNER_TEMP/tea-e2e" --no-save --no-package-lock @playwright/test@1.51.1
-          ln -s "$RUNNER_TEMP/tea-e2e/node_modules" qa/node_modules
-          "$RUNNER_TEMP/tea-e2e/node_modules/.bin/playwright" install --with-deps chromium webkit
+          npm install --prefix qa --no-package-lock --no-audit --no-fund
+          timeout --kill-after=10s 240s node qa/node_modules/@playwright/test/cli.js install --with-deps chromium webkit
       - name: Run synthetic end-to-end service in three browser projects
         id: synthetic-tests
-        run: |
-          "$RUNNER_TEMP/tea-e2e/node_modules/.bin/playwright" test --config qa/playwright.config.mjs
+        timeout-minutes: 9
+        run: bash qa/run-e2e.sh
       - name: Upload HTML report
         id: html-report
         if: always() && steps.synthetic-tests.outcome != 'skipped'
@@ -80,6 +79,16 @@ jobs:
           path: qa/test-results/
           retention-days: 7
           if-no-files-found: warn
+      - name: Upload startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-e2e-startup-diagnostics
+          path: |
+            qa/discovery.log
+            qa/preview.log
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Write phone-friendly QA summary
         if: always()
         env:
