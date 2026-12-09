@@ -7,7 +7,8 @@ const qaRoot = resolve(repoRoot, 'qa');
 export default defineConfig({
   testDir: resolve(qaRoot, 'e2e'),
   outputDir: resolve(qaRoot, 'test-results'),
-  timeout: 120_000,
+  timeout: 90_000,
+  globalTimeout: 330_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 1,
@@ -21,6 +22,8 @@ export default defineConfig({
   metadata: { commit: process.env.QA_COMMIT_SHA ?? 'local', environment: 'local preview / synthetic only' },
   use: {
     baseURL: 'http://127.0.0.1:4174',
+    actionTimeout: 10_000,
+    navigationTimeout: 20_000,
     acceptDownloads: true,
     screenshot: 'on',
     video: 'on',
@@ -32,11 +35,4 @@ export default defineConfig({
     { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
     { name: 'mobile-webkit', use: { ...devices['iPhone 13'] } },
   ],
-  webServer: {
-    command: 'npm run preview -- --host 127.0.0.1 --port 4174 --strictPort',
-    cwd: repoRoot,
-    url: 'http://127.0.0.1:4174',
-    reuseExistingServer: false,
-    timeout: 30_000,
-  },
 });
