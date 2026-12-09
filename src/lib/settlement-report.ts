@@ -1,6 +1,7 @@
 import { miscShares } from './misc-tipouts.ts';
 import { roleAbsent } from './attendance.ts';
 import { usd } from './money.ts';
+import { SIGNATURE_RUNNER_ITEM_BASE_CENTS, SIGNATURE_RUNNER_RATE_BASIS_POINTS, activeSupportRate, formattedRate } from './support-rates.ts';
 import { ROLE_ORDER, roleName } from './defaults.ts';
 import { checkoutTotals, effectiveSupportRate, supportToServerTipsRatio } from './analytics.ts';
 
@@ -38,7 +39,12 @@ export const settlementDetailLines = (state: ServiceState, result: Settlement): 
     '## Tea and sales breakdown',
     `Signature tea items: ${t.signatureQty} (standard: ${t.signatureStandardQty}, upgraded: ${t.signatureUpgradeQty})`,
     `Caviar services: ${t.caviarQty}`,
-    `Runner tea pool: ${t.runnerTeaQty} items × $0.30 = ${usd(t.runnerTeaPoolCents)}; cocktail food pool: ${usd(t.runnerFoodPoolCents)}`,
+    roleAbsent(state, 'runner')
+      ? `Runner tea pool: ${usd(t.runnerTeaPoolCents)} (not working)`
+      : `Runner tea pool: ${t.runnerTeaQty} items x ${usd(SIGNATURE_RUNNER_ITEM_BASE_CENTS)} x ${formattedRate(String(SIGNATURE_RUNNER_RATE_BASIS_POINTS / 100))} = ${usd(t.runnerTeaPoolCents)}`,
+    roleAbsent(state, 'runner')
+      ? `Cocktail food pool: ${usd(t.runnerFoodPoolCents)} (not working)`
+      : `Cocktail food pool: ${usd(t.foodCents)} x ${formattedRate(activeSupportRate(state, 'runner'))} = ${usd(t.runnerFoodPoolCents)}`,
     `Cocktail food sales: ${usd(t.foodCents)}`,
     `Liquor sales: ${usd(t.liquorCents)}`,
     `Excluded cocktails: ${t.excludedQty} items / ${usd(t.excludedCents)}`,
