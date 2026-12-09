@@ -13,18 +13,24 @@ The artifacts are retained for seven days. Direct iPhone HTML/video/trace viewin
 
 ## Run locally
 
-Install browser tooling outside the application dependency tree, link it under qa/node_modules, build the app, then run the CLI with the config:
+Install the separate QA package, generate the synthetic fixture using native Node TypeScript support, build the app, then start the preview and run the CLI. The application package and lockfile are unchanged.
 
 ```sh
 npm ci
 node qa/sanitize-presets.mjs
 npm run build
-QA_TOOLS="$(mktemp -d)"
-npm install --prefix "$QA_TOOLS" --no-save --no-package-lock @playwright/test@1.51.1
-ln -s "$QA_TOOLS/node_modules" qa/node_modules
-"$QA_TOOLS/node_modules/.bin/playwright" install chromium webkit
-"$QA_TOOLS/node_modules/.bin/playwright" test --config qa/playwright.config.mjs
-"$QA_TOOLS/node_modules/.bin/playwright" show-report qa/playwright-report
+npm install --prefix qa --no-package-lock
+node qa/node_modules/@playwright/test/cli.js install chromium webkit
+node --experimental-strip-types qa/prepare-fixture.mjs
+npm run preview -- --host 127.0.0.1 --port 4174 --strictPort
 ```
 
-Run only in a disposable checkout: the sanitizer modifies src/lib/employee-presets.ts locally. Never deploy or commit that modified source. Remove the checkout and temporary tools when done. Linux may need browser system dependencies (install --with-deps). QA uses an isolated local preview server, not the public site. CI records the checked-out commit; the recorded preview has the QA-only directory-label substitution. The ordinary Verify and support-layout jobs use the unmodified source. Native iOS sharing and device acceptance remain separate tests (#115); the E2E suite exercises browser download fallback, not actual OS share sheets.
+In a second terminal at the repository root:
+
+```sh
+node qa/node_modules/@playwright/test/cli.js test --config qa/playwright.config.mjs --list --reporter=list
+node qa/node_modules/@playwright/test/cli.js test --config qa/playwright.config.mjs
+node qa/node_modules/@playwright/test/cli.js show-report qa/playwright-report
+```
+
+Run only in a disposable checkout: the sanitizer modifies src/lib/employee-presets.ts locally. Never deploy or commit that modified source. Remove the disposable checkout when done. On Ubuntu CI, `bash qa/run-e2e.sh` runs bounded discovery, preview readiness and tests with explicit timeout diagnostics; it uses GNU timeout. The test fixture is generated before Playwright loads test modules, not via its TypeScript transform. Playwright 1.60.0 is pinned only in the isolated QA package. Linux may need browser system dependencies (install --with-deps). QA uses an isolated local preview server, not the public site. CI records the checked-out commit; the recorded preview has the QA-only directory-label substitution. The ordinary Verify and support-layout jobs use the unmodified source. Native iOS sharing and device acceptance remain separate tests (#115); the E2E suite exercises browser download fallback, not actual OS share sheets.
