@@ -15,3 +15,10 @@ dist/
 
 # System files
 .DS_Store
+
+# Isolated browser QA generated files
+qa/synthetic-service.json
+qa/results.json
+qa/test-results/
+qa/playwright-report/
+qa-artifacts/
