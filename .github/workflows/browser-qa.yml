@@ -37,3 +37,62 @@ jobs:
           name: support-layout-screenshots
           path: qa-artifacts/
           if-no-files-found: ignore
+  service-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      QA_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - name: Prepare synthetic-only employee directory in QA checkout
+        run: node qa/sanitize-presets.mjs
+      - run: npm run build
+      - name: Install isolated Playwright Test tooling
+        run: |
+          npm install --prefix qa --no-package-lock --no-audit --no-fund
+          timeout --kill-after=10s 240s node qa/node_modules/@playwright/test/cli.js install --with-deps chromium webkit
+      - name: Run synthetic end-to-end service in three browser projects
+        id: synthetic-tests
+        timeout-minutes: 9
+        run: bash qa/run-e2e.sh
+      - name: Upload HTML report
+        id: html-report
+        if: always() && steps.synthetic-tests.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-e2e-html-report
+          path: qa/playwright-report/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload browser evidence
+        id: browser-evidence
+        if: always() && steps.synthetic-tests.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-e2e-browser-evidence
+          path: qa/test-results/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-e2e-startup-diagnostics
+          path: |
+            qa/discovery.log
+            qa/preview.log
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Write phone-friendly QA summary
+        if: always()
+        env:
+          QA_TEST_OUTCOME: ${{ steps.synthetic-tests.outcome }}
+          QA_HTML_URL: ${{ steps.html-report.outputs.artifact-url }}
+          QA_EVIDENCE_URL: ${{ steps.browser-evidence.outputs.artifact-url }}
+        run: node qa/write-summary.mjs
