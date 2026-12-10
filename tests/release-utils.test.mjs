@@ -23,3 +23,24 @@ test('group conventional commits and require exactly one release entry',()=>{
   assert.throws(()=>extractReleaseNotes(notes,'1.2.0'));
   assert.throws(()=>extractReleaseNotes(notes+'\n'+notes,'1.1.1'));
 });
+
+import { prereleaseBuildId } from '../src/lib/environment.ts';
+import { readFileSync } from 'node:fs';
+test('build IDs distinguish local, develop, staging and production without version bumps',()=>{
+  const sha='1234567890abcdef1234567890abcdef12345678';
+  assert.equal(prereleaseBuildId('1.1.0','dev',sha),'1.1.0-dev.g12345678');
+  assert.equal(prereleaseBuildId('1.1.0','staging',sha),'1.1.0-staging.g12345678');
+  assert.equal(prereleaseBuildId('1.1.0','production',sha),'1.1.0+g12345678');
+  assert.equal(prereleaseBuildId('1.1.0','local',''),'1.1.0-local.local');
+});
+test('publication is manual, main-only and uses immutable tag creation',()=>{
+  const workflow=readFileSync(new URL('../.github/workflows/publish-release.yml',import.meta.url),'utf8');
+  assert.match(workflow,/workflow_dispatch:/);
+  assert.doesNotMatch(workflow,/^  push:|^  pull_request:/m);
+  assert.match(workflow,/if: github.ref == 'refs\/heads\/main'/);
+  assert.match(workflow,/test "\$EXPECTED_REVISION" = "\$GITHUB_SHA"/);
+  assert.match(workflow,/for workflow in ci\.yml deploy-pages\.yml/);
+  assert.match(workflow,/gh api --method POST .*\/git\/refs/);
+  assert.match(workflow,/gh release create .*--verify-tag/);
+  assert.doesNotMatch(workflow,/--force|--clobber/);
+});
