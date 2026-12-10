@@ -1,0 +1,19 @@
+.build-identity {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--tea-muted);
+  font-size: .68rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.build-identity[data-environment="dev"] > span:first-child,
+.build-identity[data-environment="staging"] > span:first-child {
+  color: var(--tea-accent);
+  font-weight: 750;
+}
+.build-identity[data-environment="local"] > span:first-child {
+  font-weight: 750;
+}
+.tipout-home > .build-identity { margin: 0; }
