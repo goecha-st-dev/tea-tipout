@@ -65,5 +65,6 @@ jobs:
           set -euo pipefail
           main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
           test "$main_sha" = "$GITHUB_SHA"
-          # Explicitly target the reviewed commit, never a moving branch.
-          gh release create "v$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tipout Studio v$RELEASE_VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --latest
+          # Atomic ref creation fails if the version already exists. Never move a tag.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/v$RELEASE_VERSION" -f "sha=$GITHUB_SHA" --silent
+          gh release create "v$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Tipout Studio v$RELEASE_VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --latest
