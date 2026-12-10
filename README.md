@@ -14,6 +14,8 @@ npm test
 npm run build
 ```
 
+Use the [PR and release standards](docs/release-standards.md) and [promotion gates](docs/promotion-gates.md) for all changes.
+
 ## Current calculation rules
 
 | Role | Calculated payout |
