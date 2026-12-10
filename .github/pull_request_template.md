@@ -1,15 +1,19 @@
 ## Summary
 
-<!-- What changed and why? Keep this brief. -->
+<!-- Briefly state what changed and why. -->
 
 ## Related issues
 
-<!-- Link relevant issues using #number. Use Closes #number only when appropriate. -->
+<!-- Use Refs #number for partial work; Closes #number only when all acceptance criteria are satisfied. -->
 
 ## Changes
 
-<!-- Group changes by feature, architecture, UI, or bug fix. -->
+<!-- Group changes by area. -->
 - 
+
+## Acceptance criteria
+
+- [ ] 
 
 ## Validation
 
@@ -19,20 +23,25 @@
 - [ ] Financial regression tests (if applicable)
 - [ ] Mobile / desktop visual and interaction testing (if applicable)
 
-<!-- Link the latest CI run. Mark only verified checks complete; explain any N/A items. -->
+<!-- Link exact CI run; mark only verified checks complete. Explain N/A and any outstanding acceptance. -->
 
 ## Screenshots / UI preview
 
-<!-- For UI changes, attach actual screenshots when available. Use synthetic data. Otherwise state that visual testing is pending. -->
+<!-- Attach synthetic-data screenshots for UI changes or state why no screenshot is needed. -->
 
 ## Impact and limitations
 
-<!-- Note changes to calculations, storage, dependencies, accessibility, security, and any outstanding work. -->
+<!-- Note calculation, storage, dependency, accessibility and security changes. State unresolved risks. -->
 
 ## Release plan
 
+- Current version: 
+- Target version: 
+- Version impact: 
 - Target branch: `develop`
+- Rollback: 
+
+<!-- Version impact must be one of none, patch, minor, major, release, or promotion. Choose the planned semantic impact, not an automatic per-PR version bump. For promotion, identify source and destination branches and tested revision. -->
+
 - [ ] Required checks passed and review complete
 - [ ] Development deployment verified after merge
-
-<!-- For promotion PRs, specify staging or main and the source branch. Never bypass required checks. -->
