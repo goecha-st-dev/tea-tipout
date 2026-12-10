@@ -23,8 +23,11 @@ test('synthetic service from roster through settlement, save and backup restore'
   await seedEmptyService(page);
   await test.step('Start service and select synthetic employees', async () => {
     await page.goto('/');
+    await expect(page.locator('.build-identity')).toHaveAttribute('data-environment','local');
+    await expect(page.locator('.build-identity')).toContainText(/Local · v\d+\.\d+\.\d+ · [a-f0-9]{8}/);
     await page.getByRole('button', { name: 'Start new service' }).click();
     await confirm(page, 'Replace draft').click();
+    await expect(page.locator('.site-header .build-identity')).toContainText(/Local · v\d+\.\d+\.\d+ · [a-f0-9]{8}/);
     await page.getByLabel('Service date', { exact: true }).fill(date);
     const roster = page.locator('.daily-roster');
     const chooseRole = async label => {

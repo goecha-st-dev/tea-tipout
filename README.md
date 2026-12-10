@@ -45,7 +45,7 @@ The ordered waterfall assigns support payments, allowing at most two payers per 
 - Staging: https://goecha-st-dev.github.io/tea-tipout/staging/
 - Production: https://goecha-st-dev.github.io/tea-tipout/
 
-GitHub Actions verifies pull requests and pushes to all three branches. Pages assembles builds for all three branches. Browser storage is namespaced by environment; use JSON export/import to intentionally transfer test data. Production promotion is a separate decision.
+GitHub Actions verifies pull requests and pushes to all three branches. Pages assembles builds for all three branches. The Home screen, workflow header, and Settings & About identify the environment, package version and checked-out Git revision. Local builds are labeled Local; the full revision is available in Settings. Develop and Staging use their existing separate draft/history keys; the production keys remain unchanged. The three Pages paths share the same origin, so storage namespacing is not a security or access-control boundary. Use JSON export/import to intentionally transfer test data. Production promotion is a separate decision.
 
 ## Security and acceptance
 
