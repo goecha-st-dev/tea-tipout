@@ -1,3 +1,4 @@
+import { storageEnvironment } from './environment.ts';
 import { validEmployeeDirectory } from './employee-directory.ts';
 import { validMiscGroups } from './misc-tipouts.ts';
 import { roleAbsent } from './attendance.ts';
@@ -19,7 +20,7 @@ export type StorageRead<T> =
 
 /** Keep the existing production keys unchanged while separating test environments. */
 export const storageKeys = (pathname = typeof window === 'undefined' ? '' : window.location.pathname) => {
-  const environment = pathname.split('/')[2];
+  const environment = storageEnvironment(pathname);
   const suffix = environment === 'dev' || environment === 'staging' ? '-' + environment : '';
   return {
     draft: 'tea-tipout-mira-v1' + suffix,
