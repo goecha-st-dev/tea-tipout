@@ -56,19 +56,26 @@ export const SupportRoleCard = ({
   const invalidHours = (value: string) => {
     try { hourUnits(value, 'Hours'); return false; } catch { return true; }
   };
+  const renderHours = (employee: SupportEmployee) => <Field id={supportFieldId(employee.id,'hours')}
+    label={bartenderOptions ? 'Hours' : `Eligible hours for ${employee.name || ADD_ROLE_LABELS[role]}`}
+    aria-label={`Eligible hours for ${employee.name || ADD_ROLE_LABELS[role]}`} value={employee.eligibleHours}
+    aria-invalid={invalidHours(employee.eligibleHours)}
+    hint={invalidHours(employee.eligibleHours) ? 'Enter hours from 0 to 24 (up to 2 decimals).' : undefined}
+    inputMode="decimal" placeholder="0" onChange={event=>onEdit(employee.id,{eligibleHours:event.target.value})} />;
   const columns = supportEmployeeColumns({
     fallback:ADD_ROLE_LABELS[role],
     amountFor:id=>calculatedById.get(id)?.actualCents ?? 0,
     onName:(id,name)=>onEdit(id,{name}),
     onPayout:onPayoutCommit,
     onRemove,
-    extra:divideByHours ? [{
+    extra:bartenderOptions ? [{
+      key:'outlet', label:'Outlet', width:'minmax(0,1.2fr)',
+      render:employee=><OutletField name={employee.name} value={employee.outlet} outlets={bartenderOptions.outlets}
+        onValueChange={name=>bartenderOptions.onSelectOutlet(employee.id,name)}
+        onAddOutlet={name=>bartenderOptions.onAddOutlet(employee.id,name)} />
+    }] : divideByHours ? [{
       key:'hours', label:'Hours', width:'minmax(3.5rem,.48fr)', align:'end' as const,
-      render:(employee:SupportEmployee)=><Field id={supportFieldId(employee.id,'hours')}
-        label={`Eligible hours for ${employee.name || ADD_ROLE_LABELS[role]}`} value={employee.eligibleHours}
-        aria-invalid={invalidHours(employee.eligibleHours)}
-        hint={invalidHours(employee.eligibleHours) ? 'Enter hours from 0 to 24 (up to 2 decimals).' : undefined}
-        inputMode="decimal" placeholder="0" onChange={event=>onEdit(employee.id,{eligibleHours:event.target.value})} />
+      render:renderHours
     }] : [],
   });
 
@@ -116,11 +123,10 @@ export const SupportRoleCard = ({
         equalPay={keepEqual} canRedistribute={canRedistribute} reserveCents={reserveCents} />}
       <EditableWorkspaceGrid items={employees} columns={columns} label={`${roleName[role]} payouts`}
         rowLabel={employee=>`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}
-        renderDetails={bartenderOptions ? employee=><div className="editable-grid-detail">
-          <OutletField name={employee.name} value={employee.outlet} outlets={bartenderOptions.outlets}
-            onValueChange={name=>bartenderOptions.onSelectOutlet(employee.id,name)}
-            onAddOutlet={name=>bartenderOptions.onAddOutlet(employee.id,name)} />
-        </div> : undefined} />
+        renderDetails={bartenderOptions && divideByHours ? employee=><div className="editable-grid-detail bartender-hours">{renderHours(employee)}</div> : undefined} />
+      {bartenderOptions && employees.length > 0 && <div className="support-payout-footer bartender-payout-total" aria-live="polite">
+        <span>Total payout</span><strong>{usd(actualCents)}</strong>
+      </div>}
 
       {addControl}
       {footerNavigation}

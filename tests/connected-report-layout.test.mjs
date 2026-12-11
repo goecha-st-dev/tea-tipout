@@ -114,7 +114,9 @@ test('one compact workspace density applies to all workflow views through the ex
   assert.match(grid, /font-size:16px/);
   assert.match(runner, /data-hour-entry=\{checked&&hours\}/);
   assert.match(runnerCss, /\[data-hour-entry="true"\] > \.field \{ grid-column:2; grid-row:1 \/ span 2;/);
-  assert.match(role, /extra:divideByHours/);
+  assert.match(role, /extra:bartenderOptions/);
+  assert.match(role, /: divideByHours \?/);
+  assert.match(role, /renderDetails=\{bartenderOptions && divideByHours/);
   assert.match(runner, /supportEmployeeColumns/);
   assert.match(runner, /<SupportRateEditor/);
   assert.doesNotMatch(grid, /max-height:\s*\d+(?:d|s)?vh/);
