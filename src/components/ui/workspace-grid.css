@@ -137,20 +137,19 @@
 .workspace-table .workspace-table-amount { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:750; color:var(--tea-ink); }
 .workspace-table tfoot { border-top:1px solid var(--tea-outline); font-weight:750; }
 .workspace-table tfoot :is(th,td) { padding-top:.45rem; }
-/* Content-fit receipts: reserve only the intrinsic label widths and let the
-   amount column absorb unused space. Long names wrap within a bounded track. */
-:has(> .workspace-table--content-fit) { container-type:inline-size; }
-.workspace-table--content-fit :is(thead th,tbody th,tbody td):not(:last-child):not([colspan]) { width:1%; }
+/* Stable receipt columns: never collapse based on empty or short payment rows.
+   Percentage widths are preferred tracks, not hard limits; native table auto
+   layout can expand to accommodate longer content. */
+.workspace-table--content-fit thead th { white-space:nowrap; overflow-wrap:normal; }
+.workspace-table--content-fit thead th:nth-child(1) { width:27%; min-width:3.25rem; }
+.workspace-table--content-fit thead th:nth-child(2) { width:18%; min-width:2.5rem; }
+.workspace-table--content-fit thead th:nth-child(3) { width:25%; min-width:3.5rem; }
+.workspace-table--content-fit thead th:nth-child(4) { width:30%; min-width:4.25rem; }
 .workspace-table--content-fit .workspace-table-name,
 .workspace-table--content-fit .workspace-table-outlet {
-  display:block;
-  width:max-content;
-  max-width:8rem;
   overflow-wrap:break-word;
   word-break:normal;
 }
-.workspace-table--content-fit .workspace-table-name { max-width:min(14rem,34cqi,max(3rem,calc(100cqi - 11rem))); }
-.workspace-table--content-fit .workspace-table-outlet { max-width:clamp(3.5rem,24cqi,12rem); }
 .workspace-table--content-fit .workspace-table-role { white-space:nowrap; overflow-wrap:normal; }
 .workspace-table--content-fit :is(th,td) { padding-inline:.15rem; }
 @media print { .workspace-table tr { break-inside:avoid; } }
