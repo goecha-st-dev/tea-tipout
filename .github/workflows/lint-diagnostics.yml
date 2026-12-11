@@ -1,0 +1,78 @@
+name: Lint diagnostics
+on:
+  pull_request:
+    branches: [develop]
+    paths: ['qa/lint-candidate.config.mjs', 'qa/lint-diagnostics-summary.mjs', 'docs/lint-rollout.md', '.github/workflows/lint-diagnostics.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.16.0', '24']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Verify existing dependency installation
+        run: npm ci --no-audit --no-fund
+      - name: Resolve exact candidate versions in isolated workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          tooling="$RUNNER_TEMP/tea-lint"
+          report="$RUNNER_TEMP/lint-report"
+          mkdir -p "$tooling" "$report"
+          printf '{"name":"tea-lint-diagnostic","private":true,"type":"module"}\n' > "$tooling/package.json"
+          packages=(eslint@9.39.1 @eslint/js@9.39.1 typescript-eslint@8.48.1 typescript@5.9.3 eslint-plugin-react-hooks@7.0.1 eslint-plugin-jsx-a11y@6.10.2 globals@16.5.0 eslint-config-prettier@10.1.8)
+          for package in "${packages[@]}"; do
+            echo "=== $package ==="
+            npm view "$package" version engines peerDependencies --json
+          done | tee "$report/package-compatibility.txt"
+          npm install --prefix "$tooling" --save-exact --strict-peer-deps --engine-strict --ignore-scripts --no-audit --no-fund "${packages[@]}"
+          npm ls --prefix "$tooling" --all > "$report/installed-tree.txt"
+          cp "$tooling/package-lock.json" "$report/isolated-package-lock.json"
+          cp qa/lint-candidate.config.mjs "$tooling/eslint.config.mjs"
+      - name: Run non-mutating ESLint and Prettier diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          tooling="$RUNNER_TEMP/tea-lint"
+          report="$RUNNER_TEMP/lint-report"
+          set +e
+          node "$tooling/node_modules/eslint/bin/eslint.js" --config "$tooling/eslint.config.mjs" . --format json --output-file "$report/eslint.json"
+          lint_status=$?
+          NO_COLOR=1 npm run format:check -- --ignore-path .gitignore --ignore-path .prettierignore > "$report/prettier.txt" 2>&1
+          format_status=$?
+          set -e
+          echo "ESLint exit: $lint_status; Prettier exit: $format_status"
+          test "$lint_status" -le 1
+          test "$format_status" -le 1
+          node qa/lint-diagnostics-summary.mjs "$report"
+          git diff --exit-code
+      - name: Prove the proposed lint rule catches a violation
+        shell: bash
+        run: |
+          set -euo pipefail
+          tooling="$RUNNER_TEMP/tea-lint"
+          report="$RUNNER_TEMP/lint-report"
+          set +e
+          printf 'function example() { return missingDiagnosticVariable; }\nexample();\n' | node "$tooling/node_modules/eslint/bin/eslint.js" --config "$tooling/eslint.config.mjs" --stdin --stdin-filename qa/lint-probe.mjs --format json > "$report/negative-probe.json"
+          status=$?
+          set -e
+          test "$status" -eq 1
+          node --input-type=module -e 'import fs from "node:fs"; const data=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); if(!data.some(f=>f.messages.some(m=>m.ruleId==="no-undef")))process.exit(1)' "$report/negative-probe.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-diagnostics-node-${{ matrix.node }}
+          path: ${{ runner.temp }}/lint-report/
+          retention-days: 14
+          if-no-files-found: warn
