@@ -128,14 +128,17 @@ test('support receipt displays one aligned row per payment with a four-column to
   assert.match(grid, /\.workspace-table \.workspace-table-amount \{ text-align:right; white-space:nowrap;/);
 });
 
-test('receipt columns use bounded content widths instead of allocating surplus width to names', () => {
+test('receipt columns reserve baseline widths even for empty payments and allow content growth', () => {
   const card=read('src/features/settlement-components/ServerSettlementCard.tsx');
   const css=read('src/components/ui/workspace-grid.css');
   assert.match(card,/className="workspace-table workspace-table--content-fit"/);
   assert.match(card,/className="workspace-table-name"/);
   assert.match(card,/className="workspace-table-role"/);
   assert.match(card,/className="workspace-table-outlet"/);
-  assert.match(css,/workspace-table--content-fit :is\(thead th,tbody th,tbody td\):not\(:last-child\):not\(\[colspan\]\) \{ width:1%; \}/);
+  assert.doesNotMatch(css,/workspace-table--content-fit[^\n]*width:1%;/);
+  assert.match(css,/workspace-table--content-fit thead th \{ white-space:nowrap; overflow-wrap:normal;/);
+  for (let n=1;n<=4;n++) assert.match(css,new RegExp('thead th:nth-child\\('+n+'\\) \\{ width:[0-9]+%; min-width:[0-9.]+rem;'));
+  assert.match(css,/table-layout:auto;/);
   assert.match(css,/workspace-table--content-fit \.workspace-table-role \{ white-space:nowrap; overflow-wrap:normal;/);
-  assert.match(css,/workspace-table--content-fit \.workspace-table-name \{ max-width:min\(/);
+  assert.doesNotMatch(css,/workspace-table--content-fit \.workspace-table-name \{ max-width:min\(/);
 });
