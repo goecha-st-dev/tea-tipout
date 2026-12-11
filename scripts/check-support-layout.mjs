@@ -189,7 +189,15 @@ try {
         const rect = element.getBoundingClientRect();
         const cells = row=>Array.from(row.cells).map(cell=>({x:cell.getBoundingClientRect().x,right:cell.getBoundingClientRect().right,width:cell.getBoundingClientRect().width}));
         const lines = node=>{const range=document.createRange();range.selectNodeContents(node);return new Set(Array.from(range.getClientRects()).map(r=>Math.round(r.top))).size;};
-        const nameWidths = Array.from(element.querySelectorAll('.workspace-table-name')).map(node=>node.getBoundingClientRect().width);
+        const headerLines=Array.from(element.tHead.rows[0].cells).map(lines);
+        const variants=[];
+        for(const empty of [true,false]) {
+          const clone=element.cloneNode(true);
+          clone.tBodies[0].innerHTML=empty?'<tr><td colspan="4">No support payments assigned.</td></tr>':'<tr><th scope="row">Al</th><td class="workspace-table-role">host</td><td>—</td><td class="workspace-table-amount">$1.00</td></tr>';
+          element.after(clone);
+          variants.push({headers:Array.from(clone.tHead.rows[0].cells).map(lines),widths:cells(clone.tHead.rows[0]).map(c=>c.width),overflow:clone.scrollWidth-clone.clientWidth});
+          clone.remove();
+        }
         return {left:rect.left,right:rect.right,viewport:document.documentElement.clientWidth,
           overflow:element.scrollWidth-element.clientWidth,head:cells(element.tHead.rows[0]),
           rows:Array.from(element.tBodies[0].rows).map(cells),headerLines,variants,
