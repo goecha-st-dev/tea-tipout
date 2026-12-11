@@ -7,7 +7,9 @@ const qaRoot = resolve(repoRoot, 'qa');
 export default defineConfig({
   testDir: resolve(qaRoot, 'e2e'),
   outputDir: resolve(qaRoot, 'test-results'),
-  timeout: 90_000,
+  // Mobile WebKit trace shows successful actions and backup restore, but the
+  // complete service workflow can exceed 90 seconds on hosted runners.
+  timeout: 180_000,
   globalTimeout: 330_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
