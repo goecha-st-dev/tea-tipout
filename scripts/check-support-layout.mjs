@@ -101,6 +101,25 @@ try {
         }
         const grid = panel.locator('.editable-workspace-grid');
         await grid.waitFor({state:'visible'});
+        if(role==='bartender') {
+          assert.deepEqual(await grid.locator('.editable-grid-heading > span').allTextContents(),['Name','Outlet','Payout','']);
+          const row=grid.locator('.editable-grid-row').first();
+          const outlet=row.locator('.editable-grid-track select');
+          assert.equal(await outlet.inputValue(),'outlet:Churchill');
+          assert.ok(await outlet.isVisible(),width+': bartender outlet is not inline');
+          assert.ok((await outlet.boundingBox()).height>=43,width+': undersized outlet control');
+          const hours=panel.getByLabel('Eligible hours for QA Bar',{exact:true});
+          assert.ok(await hours.isVisible());
+          assert.equal(await row.locator('.editable-grid-track input').count(),2,width+': hours crowds the main data columns');
+          const toggle=panel.getByRole('checkbox',{name:'By hours',exact:true});
+          await toggle.uncheck();
+          await hours.waitFor({state:'hidden'});
+          assert.ok(await outlet.isVisible());
+          await toggle.check();
+          await hours.waitFor({state:'visible'});
+          assert.deepEqual(await grid.locator('.editable-grid-heading > span').allTextContents(),['Name','Outlet','Payout','']);
+          assert.ok(await panel.locator('.bartender-payout-total').isVisible());
+        }
         await grid.scrollIntoViewIfNeeded();
         const geometry = await grid.evaluate(element=>{
           const bounds = element.getBoundingClientRect();
