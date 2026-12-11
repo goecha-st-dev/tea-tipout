@@ -1,0 +1,71 @@
+name: Lint lock candidate
+on:
+  pull_request:
+    branches: [develop]
+    paths: ['qa/lint-root-*.mjs', 'qa/lint-candidate.config.mjs', '.github/workflows/lint-lock-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lock-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Generate root lock candidate using npm
+        shell: bash
+        run: |
+          set -euo pipefail
+          before="$RUNNER_TEMP/lint-before"
+          report="$RUNNER_TEMP/lint-root-report"
+          mkdir -p "$before" "$report"
+          cp package.json package-lock.json "$before/"
+          npm ci --no-audit --no-fund
+          set +e
+          npm audit --json > "$report/audit-before.json"
+          audit_before=$?
+          set -e
+          echo "Existing audit status: $audit_before"
+          npm install --save-dev --save-exact --package-lock-only --strict-peer-deps --engine-strict --ignore-scripts --no-audit --no-fund eslint@9.39.1 @eslint/js@9.39.1 typescript-eslint@8.48.1 eslint-plugin-react-hooks@7.0.1 eslint-plugin-jsx-a11y@6.10.2 globals@16.5.0 eslint-config-prettier@10.1.8
+          cp package.json package-lock.json "$report/"
+          node qa/lint-root-lock-review.mjs "$before" . "$report"
+          npm ci --strict-peer-deps --engine-strict --no-audit --no-fund
+          set +e
+          npm audit --json > "$report/audit-after.json"
+          audit_after=$?
+          set -e
+          echo "Candidate audit status: $audit_after (review before adoption)"
+          npm ls --all > "$report/installed-tree.txt"
+          cmp package-lock.json "$report/package-lock.json"
+      - name: Validate candidate config and representative source fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/lint-root-report"
+          cp qa/lint-candidate.config.mjs eslint.config.mjs
+          node qa/lint-root-probes.mjs | tee "$report/probes.txt"
+          set +e
+          node node_modules/eslint/bin/eslint.js . --format json --output-file "$report/eslint.json"
+          lint_status=$?
+          NO_COLOR=1 npm run format:check -- --ignore-path .gitignore --ignore-path .prettierignore > "$report/prettier.txt" 2>&1
+          format_status=$?
+          set -e
+          test "$lint_status" -le 1
+          test "$format_status" -le 1
+          node qa/lint-diagnostics-summary.mjs "$report"
+          npm run typecheck
+          npm test
+          npm run build
+          git diff --exit-code -- src tests scripts qa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-root-candidate
+          path: ${{ runner.temp }}/lint-root-report/
+          retention-days: 14
+          if-no-files-found: error
