@@ -192,14 +192,19 @@ try {
         const nameWidths = Array.from(element.querySelectorAll('.workspace-table-name')).map(node=>node.getBoundingClientRect().width);
         return {left:rect.left,right:rect.right,viewport:document.documentElement.clientWidth,
           overflow:element.scrollWidth-element.clientWidth,head:cells(element.tHead.rows[0]),
-          rows:Array.from(element.tBodies[0].rows).map(cells),maxName:Math.max(...nameWidths),
+          rows:Array.from(element.tBodies[0].rows).map(cells),headerLines,variants,
           roleLines:Array.from(element.querySelectorAll('.workspace-table-role')).map(lines),
           churchillLines:Array.from(element.querySelectorAll('.workspace-table-outlet')).filter(node=>node.textContent==='Churchill').map(lines)};
       });
       assert.ok(receipt.left>=-1 && receipt.right<=receipt.viewport+1,width+': receipt outside viewport');
       assert.ok(receipt.overflow<=1,width+': receipt overflows horizontally');
       assert.ok(receipt.rows.length>=5,width+': missing support payments');
-      assert.ok(receipt.head[0].width<=receipt.maxName+8,width+': name column has unnecessary extra space');
+      assert.ok(receipt.headerLines.every(n=>n===1),width+': receipt header wraps');
+      for(const variant of receipt.variants) {
+        assert.ok(variant.headers.every(n=>n===1),width+': empty or short receipt header wraps');
+        assert.ok(variant.widths.every((value,index)=>value >= [51,39,55,67][index]),width+': receipt column below baseline');
+        assert.ok(variant.overflow<=1,width+': empty or short receipt overflows');
+      }
       assert.ok(receipt.roleLines.every(n=>n===1),width+': role word wraps');
       assert.ok(receipt.churchillLines.length>0 && receipt.churchillLines.every(n=>n===1),width+': Churchill wraps');
       for(const row of receipt.rows) row.forEach((cell,index)=>{
