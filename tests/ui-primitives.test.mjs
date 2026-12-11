@@ -20,9 +20,14 @@ test('shared primitives supply dropdown, collapse and button behavior; feature c
   assert.ok(read('src/components/ui/collapsible.tsx').includes("from '@base-ui/react/collapsible'"));
   assert.ok(read('src/components/ui/button.tsx').includes("from '@base-ui/react/button'"));
   assert.ok(read('src/components/ui/field.tsx').includes('<NativeSelect'));
-  for (const path of ['src/components/ui/workspace-disclosure.tsx','src/features/report-components/ServerReportCard.tsx','src/features/settlement-components/ServerSettlementCard.tsx']) {
+  const shared = read('src/components/ui/workspace-disclosure.tsx');
+  assert.ok(shared.includes('<Collapsible '));
+  assert.ok(shared.includes('<CollapsibleContent '));
+  assert.match(shared, /printSafe \? \{ keepMounted: true, hidden: false \}/);
+  for (const path of ['src/features/report-components/ServerReportCard.tsx','src/features/settlement-components/ServerSettlementCard.tsx']) {
     const source = read(path);
-    assert.ok(source.includes('<Collapsible '), path);
-    assert.ok(source.includes('<CollapsibleContent keepMounted hidden={false}'), path);
+    assert.ok(source.includes('<WorkspaceDisclosureRoot '), path);
+    assert.ok(source.includes('<WorkspaceDisclosurePanel printSafe'), path);
+    assert.doesNotMatch(source, /from '@\/components\/ui\/collapsible'/);
   }
 });

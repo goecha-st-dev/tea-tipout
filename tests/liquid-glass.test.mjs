@@ -105,13 +105,15 @@ test('liquid glass uses curved specular highlights and a luminous outer rim on c
 });
 
 test('mobile dock is one continuous glass surface with safe area clearance and an active-only highlight', () => {
-  assert.match(css, /left: max\(8px, env\(safe-area-inset-left\)\)/);
-  assert.match(css, /right: max\(8px, env\(safe-area-inset-right\)\)/);
-  assert.match(css, /bottom: calc\(4px \+ env\(safe-area-inset-bottom\)\)/);
-  assert.match(css, /\.tabs \.ui-button \{ min-height: 64px/);
+  assert.match(css, /left: 0; right: 0;/);
+  assert.match(css, /max\(6px, env\(safe-area-inset-right\)\)/);
+  assert.match(css, /max\(6px, env\(safe-area-inset-left\)\)/);
+  assert.match(css, /bottom: 0;/);
+  assert.match(css, /calc\(6px \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(css, /\.tabs \.ui-button \{ min-height: 48px/);
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\) \{ background: transparent; border: 1px solid transparent; box-shadow: none/);
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\)::after \{ display: none; \}/);
-  assert.match(css, /\.app-shell \{ padding-bottom: calc\(6\.5rem \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(css, /\.app-shell--workflow \{ padding-bottom: calc\(4\.5rem \+ env\(safe-area-inset-bottom\)\)/);
 });
 
 test('distinct oxblood parent and champagne inner glass retain text contrast', () => {
@@ -142,11 +144,11 @@ test('larger floating dock and cocktail header use distinct dark chrome with acc
   const highlighted = blend(layer('rgb(255 226 186 / 22%)'), bright);
   assert.ok(ratio(hex('glass-outer-ink'), highlighted) >= 4.5);
   assert.match(css, /:is\(\.tabs, \.cocktail-catalog-details\) \{\s*background: var\(--tea-glass-chrome-gloss\), var\(--tea-glass-chrome\)/);
-  assert.match(css, /\.tabs \.ui-button svg \{ width: 24px; height: 24px/);
+  assert.match(css, /\.tabs \.ui-button svg \{ width: 20px; height: 20px/);
   assert.match(css, /\.tabs \.ui-button:not\(\.selected\) \{ color: var\(--tea-glass-outer-ink\)/);
   assert.match(css, /\.cocktail-catalog-details > \.workspace-disclosure-header > \.workspace-disclosure-toggle \{\s*background: transparent; color: var\(--tea-glass-outer-ink\)/);
   assert.match(css, /\.cocktail-catalog-details > \.workspace-disclosure-body\[data-workspace-open="true"\] \{[^}]*background: var\(--tea-glass-sheen\), var\(--tea-glass-inset\)/);
-  assert.match(css, /html \{ scroll-padding-bottom: calc\(6\.5rem \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(css, /html:has\(\.app-shell--workflow\) \{ scroll-padding-bottom: calc\(4\.5rem \+ env\(safe-area-inset-bottom\)\)/);
 });
 
 test('approved liquid hierarchy uses separate shared shell, heading, champagne and input tokens', () => {
@@ -170,4 +172,26 @@ test('standalone actions align to their full container without changing contextu
 test('collapsed server totals retain internal padding and dimensional glass', () => {
   assert.match(css, /\.server-card-glance\s*\{[^}]*padding: \.75rem;[^}]*min-width: 0/);
   assert.match(css, /--tea-liquid-edge: var\(--tea-glass-reflection\), 0 2px 5px/);
+});
+
+
+test('home does not reserve workflow dock space', () => {
+  const layout = readFileSync(new URL('../src/components/Layout.tsx', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const home = readFileSync(new URL('../src/features/home-screen.css', import.meta.url), 'utf8');
+  const mobile = readFileSync(new URL('../src/styles/mobile.css', import.meta.url), 'utf8');
+  assert.ok(app.includes('<Layout header={null} variant="home">'));
+  assert.ok(layout.includes("variant = 'workflow'"));
+  assert.match(home, /\.app-shell\.app-shell--home\s*\{[^}]*min-height: 100dvh/);
+  assert.doesNotMatch(mobile, /\.app-shell\s*\{\s*padding-bottom: calc\(5\.5rem/);
+  assert.doesNotMatch(css, /\.app-shell\s*\{\s*padding-bottom: calc\(4\.5rem/);
+});
+
+test('effective default glass tokens retain distinct curved specular highlights', () => {
+  for (const name of ['glass-sheen','glass-sheen-b','glass-sheen-c','glass-sheen-d','glass-chrome-gloss']) {
+    const values = [...css.matchAll(new RegExp('--tea-'+name+':([^;]+);','g'))].map(match=>match[1].trim());
+    assert.ok(values[0].includes('radial-gradient'),name);
+    assert.ok(values.slice(1).every(value=>value==='none'),name+' must not be flattened by a later override');
+  }
+  assert.match(css,/--tea-liquid-champagne: var\(--tea-glass-liquid\), var\(--tea-glass-inset\)/);
 });

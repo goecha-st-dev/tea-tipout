@@ -47,7 +47,7 @@ export const checkoutTotals = (server: Pick<ServerSettlement, 'reportedCents' | 
 };
 
 /** Effective role-specific tipout rate based on actual payments, including overrides.
- * Runner's fixed $0.30 per signature item is excluded from the percentage portion.
+ * Runner's fixed $0.90 per signature item is excluded from the percentage portion.
  * This is display-only and never overwrites the configured role rate. */
 export const effectiveSupportRate = (
   role: Role, actualCents: number, eligibleBaseCents: number, signatureQty = 0,

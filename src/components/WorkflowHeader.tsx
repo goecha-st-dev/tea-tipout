@@ -3,6 +3,7 @@ import { Share2, Ellipsis, FileUp, RotateCcw, Settings2, Home, Calculator } from
 import { Button } from '@/components/ui/button';
 import { PhoneCalculator } from './ui/phone-calculator';
 import { Field } from '@/components/ui/field';
+import { BuildIdentity } from '@/components/ui/build-identity';
 import { APP_TEXT } from '@/config/ui';
 
 interface WorkflowHeaderProps {
@@ -54,6 +55,7 @@ export const WorkflowHeader = ({
         <div className="brand-heading">
           <span className="eyebrow">{APP_TEXT.eyebrow}</span>
           <h1>{APP_TEXT.title}</h1>
+          <BuildIdentity />
         </div>
       </div>
       <div className="header-actions">
@@ -74,7 +76,7 @@ export const WorkflowHeader = ({
               <Home size={16} aria-hidden="true" /> Home
             </Button>
             <Button type="button" variant="ghost" onClick={runAction(() => calculatorRef.current?.showModal())}>
-              <Calculator size={16} aria-hidden="true" /> Phone calculator
+              <Calculator size={16} aria-hidden="true" /> Calculator
             </Button>
             <Button type="button" variant="ghost" onClick={runAction(onSettings)}>
               <Settings2 size={16} aria-hidden="true" /> Settings & About

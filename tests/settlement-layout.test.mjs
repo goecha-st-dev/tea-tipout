@@ -19,7 +19,7 @@ test('settlement sections share a parent and receipt bulk actions sit in their d
   assert.ok(view.includes('action={expandedSections.has(\'checkouts\') && <BulkDisclosureActions'));
   assert.ok(!view.includes('Tipouts by server'));
   assert.ok(card.includes('title={server.name} open={expanded}'));
-  assert.ok(card.includes('<CollapsibleContent keepMounted hidden={false}'));
+  assert.ok(card.includes('<WorkspaceDisclosurePanel printSafe'));
   assert.ok(card.includes('className="settlement-print-title"'));
 });
 
@@ -111,4 +111,31 @@ test('settlement disclosures have roomy mobile triggers and themed daily report 
   assert.match(css, /workspace-disclosure-header > \.workspace-disclosure-toggle\s*\{[^}]*min-height: 64px/);
   assert.match(css, /workspace-disclosure-header\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
   assert.match(theme, /\.settlement-workspace \.settlement-detail-report \.daily-total-section\s*\{[^}]*var\(--tea-glass-control\)/);
+});
+
+
+test('support receipt displays one aligned row per payment with a four-column total', () => {
+  const card = read('src/features/settlement-components/ServerSettlementCard.tsx');
+  const grid = read('src/components/ui/workspace-grid.css');
+  const table = card.slice(card.indexOf('<table className="workspace-table workspace-table--content-fit"'),card.indexOf('</table>'));
+  for (const label of ['Name','Role','Outlet','Amount']) assert.match(table, new RegExp('scope="col"[^>]*>'+label+'<'));
+  assert.match(table, /assignments\.map\(assignment =>/);
+  assert.match(table, /outletFor\(assignment\.employeeId\) \|\| 'Not selected'/);
+  assert.match(table, /−\{usd\(assignment\.cents\)\}/);
+  assert.match(table, /colSpan=\{3\}>Total support tipouts/);
+  assert.match(table, /usd\(server\.supportPaidCents\)/);
+  assert.match(table, /colSpan=\{4\} className="settlement-receipt-empty"/);
+  assert.match(grid, /\.workspace-table \.workspace-table-amount \{ text-align:right; white-space:nowrap;/);
+});
+
+test('receipt columns use bounded content widths instead of allocating surplus width to names', () => {
+  const card=read('src/features/settlement-components/ServerSettlementCard.tsx');
+  const css=read('src/components/ui/workspace-grid.css');
+  assert.match(card,/className="workspace-table workspace-table--content-fit"/);
+  assert.match(card,/className="workspace-table-name"/);
+  assert.match(card,/className="workspace-table-role"/);
+  assert.match(card,/className="workspace-table-outlet"/);
+  assert.match(css,/workspace-table--content-fit :is\(thead th,tbody th,tbody td\):not\(:last-child\):not\(\[colspan\]\) \{ width:1%; \}/);
+  assert.match(css,/workspace-table--content-fit \.workspace-table-role \{ white-space:nowrap; overflow-wrap:normal;/);
+  assert.match(css,/workspace-table--content-fit \.workspace-table-name \{ max-width:min\(/);
 });

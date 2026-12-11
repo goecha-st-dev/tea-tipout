@@ -1,8 +1,26 @@
-import { type ReactNode } from 'react';
+import { useState, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible';
 import './workspace-disclosure.css';
+
+/** Compose custom card headers without duplicating the controlled state adapter. */
+export function WorkspaceDisclosureRoot({ open, onToggle, ...props }: Omit<ComponentProps<typeof Collapsible>, 'open' | 'defaultOpen' | 'onOpenChange'> & {
+  open: boolean;
+  onToggle: () => void;
+}) {
+  return <Collapsible {...props} open={open} onOpenChange={next => { if (next !== open) onToggle(); }} />;
+}
+
+/** Keep print/export-oriented content mounted; ordinary editable rosters retain native panel lifecycle. */
+export function WorkspaceDisclosurePanel({ printSafe = false, ...props }: ComponentProps<typeof CollapsibleContent> & { printSafe?: boolean }) {
+  return <CollapsibleContent {...props} {...(printSafe ? { keepMounted: true, hidden: false } : {})} />;
+}
+
+/** Independent actions sit beside the trigger, never inside its button. */
+export function WorkspaceDisclosureHeader({ className = 'workspace-disclosure-header', ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <div {...props} className={className} data-disclosure-header="" />;
+}
 
 interface DisclosureToggleProps {
   title: string;
@@ -27,26 +45,30 @@ export const WorkspaceDisclosureToggle = ({
   </CollapsibleTrigger>
 );
 
-interface WorkspaceDisclosureProps extends Omit<DisclosureToggleProps, 'label'> {
+type WorkspaceDisclosureProps = Omit<DisclosureToggleProps, 'label' | 'open'> & {
   id?: string;
-  onToggle: () => void;
   action?: ReactNode;
   children: ReactNode;
-}
+} & (
+  | { open: boolean; onToggle: () => void; defaultOpen?: never }
+  | { open?: never; onToggle?: never; defaultOpen?: boolean }
+);
 
-/** Controlled disclosure: separate action buttons and print-safe mounted content. */
+/** Shared controlled or local disclosure: separate actions and print-safe mounted content. */
 export const WorkspaceDisclosure = ({
-  id, title, description, count, icon, open, onToggle, children, className, action, toggleText, indicator,
+  id, title, description, count, icon, open: controlledOpen, onToggle, defaultOpen = false, children, className, action, toggleText, indicator,
 }: WorkspaceDisclosureProps) => {
+  const [localOpen, setLocalOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? localOpen;
   const toggle = <WorkspaceDisclosureToggle title={title} description={description} count={count} icon={icon}
     open={open} toggleText={toggleText} indicator={indicator} className="no-print" />;
   return (
-    <Collapsible render={<section />} id={id} className={cn('workspace-disclosure', className)}
-      data-workspace-open={open} open={open} onOpenChange={next => { if (next !== open) onToggle(); }}>
-      {action ? <div className="workspace-disclosure-header no-print">{toggle}{action}</div> : toggle}
-      <CollapsibleContent keepMounted hidden={false} className="workspace-disclosure-body" data-workspace-open={open}>
+    <WorkspaceDisclosureRoot render={<section />} id={id} className={cn('workspace-disclosure', className)}
+      data-workspace-open={open} open={open} onToggle={() => { if (onToggle) onToggle(); else setLocalOpen(current => !current); }}>
+      {action ? <WorkspaceDisclosureHeader className="workspace-disclosure-header no-print">{toggle}{action}</WorkspaceDisclosureHeader> : toggle}
+      <WorkspaceDisclosurePanel printSafe className="workspace-disclosure-body" data-workspace-open={open}>
         {children}
-      </CollapsibleContent>
-    </Collapsible>
+      </WorkspaceDisclosurePanel>
+    </WorkspaceDisclosureRoot>
   );
 };

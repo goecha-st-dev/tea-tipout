@@ -1,6 +1,10 @@
-/** Fixed food-runner tipout for each signature tea item, in integer cents. */
-export const SIGNATURE_RUNNER_CENTS = 30;
-export const signatureRunnerTipoutCents = (quantity: number): number => quantity * SIGNATURE_RUNNER_CENTS;
+/** Tea runner tipout: 3% of the fixed $30 item basis, in integer cents. */
+export const SIGNATURE_RUNNER_ITEM_BASE_CENTS = 3000;
+export const SIGNATURE_RUNNER_RATE_BASIS_POINTS = 300;
+export const SIGNATURE_RUNNER_CENTS = SIGNATURE_RUNNER_ITEM_BASE_CENTS * SIGNATURE_RUNNER_RATE_BASIS_POINTS / 10000;
+export const signatureRunnerSalesCents = (quantity: number): number => quantity * SIGNATURE_RUNNER_ITEM_BASE_CENTS;
+export const signatureRunnerTipoutCents = (quantity: number): number =>
+  percentageTipoutCents(signatureRunnerSalesCents(quantity), SIGNATURE_RUNNER_RATE_BASIS_POINTS);
 
 /** Tipout percentages are parsed as integer hundredths of one percentage point. */
 export const standardSupportRate = (role: Role, busserCount: number): string => {

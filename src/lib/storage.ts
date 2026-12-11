@@ -1,3 +1,4 @@
+import { storageEnvironment } from './environment.ts';
 import { validEmployeeDirectory } from './employee-directory.ts';
 import { validMiscGroups } from './misc-tipouts.ts';
 import { roleAbsent } from './attendance.ts';
@@ -5,7 +6,8 @@ import { normalizeOutlets, canonicalOutlet, outletKey } from './outlets.ts';
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
 import { checkoutTotals, effectiveSupportRate } from './analytics.ts';
 import { cents } from './money.ts';
-import { activeSupportRate, formattedRate } from './support-rates.ts';
+import { rolePayoutPool } from './support-payout-edits.ts';
+import { activeSupportRate, formattedRate, signatureRunnerSalesCents, SIGNATURE_RUNNER_ITEM_BASE_CENTS, SIGNATURE_RUNNER_CENTS } from './support-rates.ts';
 import type { calculateSettlement } from './settlement.ts';
 
 type SettlementResult = ReturnType<typeof calculateSettlement>;
@@ -18,7 +20,7 @@ export type StorageRead<T> =
 
 /** Keep the existing production keys unchanged while separating test environments. */
 export const storageKeys = (pathname = typeof window === 'undefined' ? '' : window.location.pathname) => {
-  const environment = pathname.split('/')[2];
+  const environment = storageEnvironment(pathname);
   const suffix = environment === 'dev' || environment === 'staging' ? '-' + environment : '';
   return {
     draft: 'tea-tipout-mira-v1' + suffix,
@@ -143,6 +145,9 @@ export const validState = (value: unknown): value is ServiceState =>
   isSplitConfiguration(value.supportSplitByHours) &&
   isRateOverrides(value.supportRateOverrides) &&
   isKeepEqual(value.supportKeepEqual) &&
+  (value.supportManualRemainderCents === undefined || (isRecord(value.supportManualRemainderCents) &&
+    Object.entries(value.supportManualRemainderCents).every(([role, amount]) =>
+      ['busser', 'runner', 'bartender', 'host'].includes(role) && typeof amount === 'number' && Number.isSafeInteger(amount) && amount >= 0 && amount < 200))) &&
   (value.absentRoles === undefined || (Array.isArray(value.absentRoles) && value.absentRoles.length <= 4 && value.absentRoles.every(role => ['busser', 'host', 'bartender', 'runner'].includes(String(role))))) &&
   (value.miscTipouts === undefined || (Array.isArray(value.miscTipouts) && value.miscTipouts.length <= 50 && value.miscTipouts.every(isMiscTipout) && validMiscGroups(value.miscTipouts as MiscTipout[]))) &&
   (value.bartenderOutletsManaged === undefined || typeof value.bartenderOutletsManaged === 'boolean') &&
@@ -394,7 +399,7 @@ export const settlementCsv = (
   // Quantity and rate have dedicated columns to avoid treating counts as dollars.
   const totals = result.totals;
   const signatureRunnerCents = totals.runnerTeaPoolCents;
-  const cocktailRunnerCents = totals.runnerPoolCents - signatureRunnerCents;
+  const cocktailRunnerCents = totals.runnerFoodPoolCents;
   const rates = Object.fromEntries((['busser', 'runner', 'bartender', 'host'] as Role[])
     .map(role => [role, formattedRate(activeSupportRate(state, role))])) as Record<Role, string>;
   const roleCalculated: Record<Role, number> = {
@@ -417,7 +422,8 @@ export const settlementCsv = (
     [state.date, 'ALL SERVERS', 'Standard signature item quantity', '', '', totals.signatureStandardQty],
     [state.date, 'ALL SERVERS', 'Upgraded signature item quantity', '', '', totals.signatureUpgradeQty],
     [state.date, 'ALL SERVERS', 'Caviar service quantity', '', '', totals.caviarQty],
-    [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.runnerTeaQty, '0.30 per item'],
+    [state.date, 'ALL SERVERS', 'Tea and caviar item sales basis', '', formatCents(signatureRunnerSalesCents(totals.runnerTeaQty)), totals.runnerTeaQty, `${formatCents(SIGNATURE_RUNNER_ITEM_BASE_CENTS)} per item`],
+    [state.date, 'ALL SERVERS', 'Signature tea runner tipout', '', formatCents(signatureRunnerCents), totals.runnerTeaQty, roleAbsent(state, 'runner') ? 'Not working' : `${formatCents(SIGNATURE_RUNNER_CENTS)} per item`],
     [state.date, 'ALL SERVERS', 'Cocktail food sales', '', formatCents(totals.foodCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Cocktail food runner tipout', '', formatCents(cocktailRunnerCents), '', rates.runner],
     [state.date, 'ALL SERVERS', 'Total food runner tipout', '', formatCents(totals.runnerPoolCents)],
@@ -432,7 +438,7 @@ export const settlementCsv = (
         [state.date, 'ALL SERVERS', `Calculated ${role} support tipout`, '', formatCents(roleCalculated[role])],
         [state.date, 'ALL SERVERS', `Actual ${role} support tipout`, '', formatCents(actual)],
         [state.date, 'ALL SERVERS', `Effective ${role} percentage after overrides`, '', '', '',
-          roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actual, eligibleSalesByRole[role], totals.runnerTeaQty)],
+          roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, rolePayoutPool(state, result, role).poolCents, eligibleSalesByRole[role], totals.runnerTeaQty)],
       ];
     }),
     ...result.employees.filter(employee => employee.role === 'bartender').map(employee =>

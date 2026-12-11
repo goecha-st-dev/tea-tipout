@@ -1,3 +1,4 @@
+import { BUILD_INFO } from '@/config/build';
 import { toast } from 'sonner';
 import { confirmAction } from '@/lib/confirmation';
 import { useState, type Dispatch, type SetStateAction } from 'react';
@@ -21,7 +22,7 @@ interface SettingsProps {
 
 const RATE_DESCRIPTIONS: Record<Role, string> = {
   busser: 'Percentage of total net sales. The standard rate is the number of bussers plus 1%.',
-  runner: 'Percentage of cocktail food sales, plus $0.30 per signature tea item.',
+  runner: 'Percentage of cocktail food sales, plus 3% of $30 ($0.90) per eligible tea or caviar item.',
   bartender: 'Percentage of eligible liquor sales, after excluded cocktails.',
   host: 'Percentage of total net sales.',
 };
@@ -164,6 +165,12 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
           and review server checkout instructions.
         </p>
         <div className="settings-about-details">
+          <div>
+            <h4>Build information</h4>
+            <p>{BUILD_INFO.label} · {BUILD_INFO.shortLabel}</p>
+            <p style={{ overflowWrap: 'anywhere' }}>Revision: {BUILD_INFO.revision || 'Local build; Git revision unavailable'}</p>
+            <p>Develop and Staging use separate storage keys. These paths share the same website origin with Production and are not a security boundary.</p>
+          </div>
           <div>
             <h4>Local-first</h4>
             <p>Calculations run in your browser. Drafts and finalized service history are saved locally on this device, not synchronized across devices.</p>

@@ -18,6 +18,13 @@ const clearRoleOverrides = (state: ServiceState, role: Role): SupportEmployee[] 
     ? state.support.map(person => person.role === role ? { ...person, override: '' } : person)
     : state.support;
 
+/** Reset a role's manual rounding reserve when restoring calculated payouts. */
+const withoutManualReserve = (state: ServiceState, role: Role) => {
+  const reserves = { ...state.supportManualRemainderCents };
+  delete reserves[role];
+  return Object.keys(reserves).length ? reserves : undefined;
+};
+
 /** Manual payout edits drive the displayed rate without rounding stored money. */
 export const displayedSupportRate = (
   state: ServiceState, role: Role, configuredRate: string, effectiveRate: string,
@@ -31,6 +38,7 @@ export const withSupportRate = (state: ServiceState, role: Role, value: string):
   ...state,
   supportRateOverrides: { ...state.supportRateOverrides, [role]: value },
   support: clearRoleOverrides(state, role),
+  supportManualRemainderCents: withoutManualReserve(state, role),
 });
 
 /** Apply only explicitly supplied rates, atomically; invalid drafts change nothing. */
@@ -45,7 +53,7 @@ export const applySupportRates = (
 export const withoutSupportRate = (state: ServiceState, role: Role): ServiceState => {
   const supportRateOverrides = { ...state.supportRateOverrides };
   delete supportRateOverrides[role];
-  return { ...state, supportRateOverrides, support: clearRoleOverrides(state, role) };
+  return { ...state, supportRateOverrides, support: clearRoleOverrides(state, role), supportManualRemainderCents: withoutManualReserve(state, role) };
 };
 
 /** Explicit reset affects only selected roles; untouched manual payouts remain intact. */
@@ -83,6 +91,7 @@ export const withRunnerTeaOnly = (state: ServiceState, id: string, enabled: bool
   return {
     ...state,
     supportKeepEqual: { ...state.supportKeepEqual, runner: false },
+    supportManualRemainderCents: withoutManualReserve(state, 'runner'),
     support: clearRoleOverrides(state, 'runner').map(person =>
       person.id === id ? { ...person, runnerTeaOnly: enabled } : person
     ),
@@ -94,6 +103,7 @@ export const withRunnerTeaHours = (state: ServiceState, enabled: boolean): Servi
   runnerTeaSplitByHours: enabled,
   supportKeepEqual: { ...state.supportKeepEqual, runner: false },
   support: clearRoleOverrides(state, 'runner'),
+  supportManualRemainderCents: withoutManualReserve(state, 'runner'),
 });
 
 export const withKeepEqual = (state: ServiceState, role: Role, enabled: boolean): ServiceState => {
@@ -121,6 +131,7 @@ export const withSplitByHours = (state: ServiceState, role: Role, enabled: boole
   ...(role === 'runner' ? {
     runnerTeaSplitByHours: runnerTeaByHours(state),
     support: clearRoleOverrides(state, 'runner'),
+    supportManualRemainderCents: withoutManualReserve(state, 'runner'),
   } : {}),
   supportKeepEqual: enabled
     ? { ...state.supportKeepEqual, [role]: false }
@@ -139,7 +150,7 @@ export const addSupportEmployee = (state: ServiceState, employee: SupportEmploye
   };
 };
 
-export const withRunnerPoolEmployee = (state: ServiceState, id: string, changes: Partial<SupportEmployee>): ServiceState => ({...state, supportKeepEqual:{...state.supportKeepEqual,runner:false}, support:clearRoleOverrides(state,'runner').map(person=>person.id===id?{...person,...changes}:person)});
+export const withRunnerPoolEmployee = (state: ServiceState, id: string, changes: Partial<SupportEmployee>): ServiceState => ({...state, supportKeepEqual:{...state.supportKeepEqual,runner:false}, supportManualRemainderCents:withoutManualReserve(state,'runner'), support:clearRoleOverrides(state,'runner').map(person=>person.id===id?{...person,...changes}:person)});
 
 /** Reset only one report, retaining its employee identity and roster position. */
 export function clearServerReport(state: ServiceState, id: string): ServiceState {

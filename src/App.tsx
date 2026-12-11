@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import { useRef, useState } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, BarChart3 } from 'lucide-react';
+import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
 import {
   Layout, ServiceNotices, ServiceTotalsOverview,
   WorkflowContent, WorkflowHeader, WorkflowTabs,
@@ -78,7 +79,7 @@ const App = () => {
     setHome(false); setHasStarted(true); advanceTo(next);
   };
   if (home) return (
-    <Layout header={null}>
+    <Layout header={null} variant="home">
       {backupInput}
       {notices}
       <HomeScreen
@@ -123,7 +124,12 @@ const App = () => {
         </div>
       }
     >
-      <ServiceTotalsOverview totals={service.result.totals} />
+      {tab === 'staff' && !utilityView ? (
+        <WorkspaceDisclosure className="support-service-overview no-print" title="Service totals" icon={BarChart3}
+          description={`${service.state.servers.length} servers`} defaultOpen={false}>
+          <ServiceTotalsOverview totals={service.result.totals} />
+        </WorkspaceDisclosure>
+      ) : <ServiceTotalsOverview totals={service.result.totals} />}
       {notices}
       {backupInput}
       <WorkflowTabs
@@ -134,9 +140,14 @@ const App = () => {
           setUtilityView(null);
           setValidationRequest(null);
           setTab(next);
+          window.requestAnimationFrame(() => {
+            const target = next === 'staff' || next === 'reports' ? document.querySelector('.compact-workspace') : null;
+            if (target && window.matchMedia('(max-width: 760px)').matches) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+            else window.scrollTo({ top: 0, behavior: 'instant' });
+          });
         }}
       />
-      <section className="app-content" aria-label={utilityView === 'export' ? 'Share and export' : utilityView === 'settings' ? 'Settings' : 'Workflow content'}>
+      <section className="app-content compact-workspace" aria-label={utilityView === 'export' ? 'Share and export' : utilityView === 'settings' ? 'Settings' : 'Workflow content'}>
         <ValidationContext.Provider value={service.result.issues}>
         <WorkflowContent
           tab={tab}
