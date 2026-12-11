@@ -115,6 +115,9 @@ try {
           const hoursBox=await hours.boundingBox(), payoutBox=await payout.boundingBox();
           assert.ok(Math.abs(hoursBox.y-payoutBox.y)<=2,width+': payout and hours not side by side');
           assert.ok(payoutBox.x+payoutBox.width<=hoursBox.x+1,width+': payout overlaps hours');
+          assert.ok(hoursBox.width<=57 && hoursBox.width>=55,width+': hours column must stay compact');
+          assert.ok(payoutBox.width<=93 && payoutBox.width>=91,width+': payout width must stay compact');
+          assert.ok(hoursBox.x-(payoutBox.x+payoutBox.width)<=5,width+': payout and hours separated unnecessarily');
           assert.equal(await outlet.locator('option[value="outlet:Ship Tavern"]').textContent(),'Tavern');
           await outlet.selectOption('outlet:Ship Tavern');
           assert.equal(await outlet.inputValue(),'outlet:Ship Tavern');

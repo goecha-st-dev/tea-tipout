@@ -88,7 +88,7 @@ export function supportEmployeeColumns({fallback,amountFor,onName,onPayout,onRem
       <Field id={entryId('support',person.id)} label={`Name for ${person.name || fallback}`} value={person.name}
         onChange={event=>onName(person.id,event.target.value)}/>},
     ...extra,
-    {key:'payout',label:'Payout',width:afterPayout.length ? 'minmax(5.4rem,.85fr)' : 'minmax(5.9rem,.95fr)',align:'end',render:person=>
+    {key:'payout',label:'Payout',width:afterPayout.length ? '5.75rem' : 'minmax(5.9rem,.95fr)',align:'end',render:person=>
       <SupportPayoutField id={supportFieldId(person.id,'payout')} label={`Total payout for ${person.name || fallback}`}
         amountCents={amountFor(person.id)} onCommit={value=>onPayout(person.id,value)}/>},
     ...afterPayout,

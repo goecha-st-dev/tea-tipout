@@ -69,13 +69,13 @@ export const SupportRoleCard = ({
     onPayout:onPayoutCommit,
     onRemove,
     extra:bartenderOptions ? [{
-      key:'outlet', label:'Outlet', width:divideByHours ? 'minmax(5.5rem,1.1fr)' : 'minmax(0,1.2fr)',
+      key:'outlet', label:'Outlet', width:divideByHours ? 'minmax(5.5rem,6rem)' : 'minmax(0,1.2fr)',
       render:employee=><OutletField name={employee.name} value={employee.outlet} outlets={bartenderOptions.outlets} compact
         onValueChange={name=>bartenderOptions.onSelectOutlet(employee.id,name)}
         onAddOutlet={name=>bartenderOptions.onAddOutlet(employee.id,name)} />
     }] : [],
     afterPayout: divideByHours ? [{
-      key:'hours', label:'Hours', width:'minmax(3.25rem,.48fr)', align:'end' as const,
+      key:'hours', label:'Hours', width:'3.5rem', align:'end' as const,
       render:renderHours
     }] : [],
   });
