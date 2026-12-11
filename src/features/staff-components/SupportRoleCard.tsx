@@ -57,7 +57,8 @@ export const SupportRoleCard = ({
     try { hourUnits(value, 'Hours'); return false; } catch { return true; }
   };
   const renderHours = (employee: SupportEmployee) => <Field id={supportFieldId(employee.id,'hours')}
-    label={`Eligible hours for ${employee.name || ADD_ROLE_LABELS[role]}`} value={employee.eligibleHours}
+    label={bartenderOptions ? 'Hours' : `Eligible hours for ${employee.name || ADD_ROLE_LABELS[role]}`}
+    aria-label={`Eligible hours for ${employee.name || ADD_ROLE_LABELS[role]}`} value={employee.eligibleHours}
     aria-invalid={invalidHours(employee.eligibleHours)}
     hint={invalidHours(employee.eligibleHours) ? 'Enter hours from 0 to 24 (up to 2 decimals).' : undefined}
     inputMode="decimal" placeholder="0" onChange={event=>onEdit(employee.id,{eligibleHours:event.target.value})} />;
