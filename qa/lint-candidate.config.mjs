@@ -9,6 +9,7 @@ import prettier from 'eslint-config-prettier/flat';
 
 const tsFiles = ['**/*.{ts,tsx}'];
 const jsxFiles = ['src/**/*.{jsx,tsx}'];
+const reactFiles = ['src/**/*.{js,jsx,ts,tsx}'];
 export default [
   { ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', '**/vendor/**',
     'qa-artifacts/**', 'qa/test-results/**', 'qa/playwright-report/**',
@@ -16,6 +17,10 @@ export default [
   { ...js.configs.recommended, files: ['**/*.{js,mjs,cjs,jsx}'] },
   { files: ['**/*.{js,mjs,cjs}'], languageOptions: { globals: globals.node } },
   { files: ['src/**/*.{js,jsx,ts,tsx}'], languageOptions: { globals: globals.browser } },
+  { files: ['vite.config.ts'], languageOptions: { globals: globals.node } },
+  // Playwright callbacks execute in the browser, while the test harness is Node.
+  { files: ['qa/e2e/**/*.mjs', 'qa/baseline-browser.mjs', 'scripts/check-support-layout.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   ...tseslint.configs.recommended.map(entry => ({ ...entry, files: tsFiles })),
   { files: tsFiles, rules: {
     // The existing strict TypeScript compiler owns unused variables and undefined names.
@@ -24,12 +29,12 @@ export default [
     '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports', fixStyle: 'inline-type-imports' }],
   } },
   { files: jsxFiles, languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
-    plugins: { 'react-hooks': reactHooks, 'jsx-a11y': jsxA11y },
-    rules: { ...jsxA11y.flatConfigs.recommended.rules,
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
-    },
+    plugins: { 'jsx-a11y': jsxA11y }, rules: jsxA11y.flatConfigs.recommended.rules,
   },
+  { files: reactFiles, plugins: { 'react-hooks': reactHooks }, rules: {
+    'react-hooks/rules-of-hooks': 'error',
+    'react-hooks/exhaustive-deps': 'warn',
+  } },
   // Audit compiler-related React rules separately before deciding which to enforce.
   prettier,
 ];
