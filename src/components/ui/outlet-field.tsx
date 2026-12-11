@@ -9,12 +9,15 @@ interface OutletFieldProps {
   onValueChange: (value: string) => void;
   onAddOutlet: (name: string) => void;
   className?: string;
+  compact?: boolean;
 }
 
 /** Shared outlet selector for daily attendance and support payouts.
  * Prefix option values to keep the add action distinct from any user-entered name. */
-export const OutletField = ({ name, value, outlets, onValueChange, onAddOutlet, className }: OutletFieldProps) => {
+export const OutletField = ({ name, value, outlets, onValueChange, onAddOutlet, className, compact = false }: OutletFieldProps) => {
   const selected = canonicalOutlet(value);
+  // Display aliases never change the canonical option value or stored outlet.
+  const displayName = (outlet: string) => compact && outlet === 'Ship Tavern' ? 'Tavern' : outlet;
   const optionValue = (outlet: string) => 'outlet:' + outlet;
   return (
     <Choice className={className} label="Outlet" aria-label={`Outlet for ${name || 'bartender'}`}
@@ -38,9 +41,9 @@ export const OutletField = ({ name, value, outlets, onValueChange, onAddOutlet, 
         }
         onAddOutlet(canonicalOutlet(entered));
       }}>
-      <option value="">Select outlet</option>
+      <option value="">{compact ? 'Outlet' : 'Select outlet'}</option>
       {selected && !outlets.includes(selected) && <option value={optionValue(selected)}>{selected} (archived)</option>}
-      {outlets.map(outlet => <option key={outlet} value={optionValue(outlet)}>{outlet}</option>)}
+      {outlets.map(outlet => <option key={outlet} value={optionValue(outlet)}>{displayName(outlet)}</option>)}
       <option value="add:">+ Add new outlet</option>
     </Choice>
   );
