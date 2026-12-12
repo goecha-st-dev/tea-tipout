@@ -6,10 +6,11 @@ import { miscShares } from './misc-tipouts.ts';
 import { duplicateDisplayNames } from './employee-names.ts';
 import { allocate, cents, equalSupportShares, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
+import { roleRoundingReserve } from './support-payout-edits.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 import { allocateServerFirst, exceedsServerPayerLimit } from './tipout-allocation.ts';
 
-type ParsedServer = { id: string; name: string; tips: number; hours: number };
+type ParsedServer = { id: string; name: string; tips: number; hours: number; salesCents: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const ROLES = ROLE_ORDER;
 
@@ -83,7 +84,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`, loc('hours','Shift hours')) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
     signatureQty += rowSigQty + rowUpgradeQty; excluded += rowExcluded;
-    parsed.push({ id: server.id, name, tips: rowTips, hours });
+    parsed.push({ id: server.id, name, tips: rowTips, hours, salesCents: rowSales });
   }
   for (const drink of state.drinks) {
     if (!drink.name.trim()) addIssue('Give every excluded cocktail a name or remove it.', cocktailLocation(drink.id,'Unnamed cocktail','name'));
@@ -96,7 +97,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const runnerFoodPoolCents = roleAbsent(state,'runner') ? 0 : percentageTipoutCents(food,rateBasisPoints.runner);
   const pools: Record<Role, number> = {
     busser: busserCount ? percentageTipoutCents(sales, rateBasisPoints.busser) : 0,
-    // Tea rule: $0.30 per signature item plus the selected percentage of cocktail food sales.
+    // Tea rule: 3% of $30 per signature item plus the selected percentage of cocktail food sales.
     runner: roleAbsent(state, 'runner') ? 0 : runnerTeaPoolCents + runnerFoodPoolCents,
     bartender: roleAbsent(state, 'bartender') ? 0 : barTipoutCents,
     host: roleAbsent(state, 'host') ? 0 : percentageTipoutCents(sales, rateBasisPoints.host),
@@ -128,11 +129,6 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const shares = independent
       ? independent.tea.map((value, index) => value + independent.food[index]!)
       : strictEqual && !divideByHours ? equalSupportShares(pools[role], staff.map(() => true)) : allocate(pools[role], weights);
-    // Preserve equal calculated shares; reserve only genuine rounding residue,
-    // not differences created by intentional manual overrides.
-    if (strictEqual && staff.every(person => !person.override.trim())) {
-      supportRemainderCents += Math.max(0, pools[role] - sum(shares));
-    }
     const roleStart = employees.length;
     for (const [index, employee] of staff.entries()) {
       if (!employee.name.trim()) addIssue(`Enter a name for each ${role} recipient.`, employeeLoc(employee,'name','Name'));
@@ -140,6 +136,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       actualByRole[role] += actual;
       employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual, ...(independent ? {runnerTeaCents:independent.tea[index]!,runnerFoodCents:independent.food[index]!} : {}) });
     }
+    supportRemainderCents += roleRoundingReserve(state, role, pools[role], employees.slice(roleStart));
     if (strictEqual && state.supportKeepEqual?.[role] && new Set(employees.slice(roleStart).map(person => person.actualCents)).size > 1) {
       addIssue('Equal pay requires identical payouts. Edit one payout or turn off Equal pay.', employeeLoc(staff[0]!, 'payout', 'Payout'));
     }
@@ -198,18 +195,19 @@ export function calculateSettlement(state: ServiceState): Settlement {
       parsed[to]!.tips >= targets[to]! || paid[to]! > 0 ||
       transfers.some(other => other.fromId === transfer.toId);
   });
-  if (!errors.length && (invalidTransfer || exceedsServerPayerLimit(plan) ||
+  const allocationFailed = !errors.length && (invalidTransfer || exceedsServerPayerLimit(plan) ||
       (supportCents > 0 || parsed.some((server,i) => server.tips !== targets[i])) &&
-      !assignments.length && !transfers.length)) {
-    addIssue('No valid settlement found: pay only genuine server shortfalls, never fund another server’s support payments, and use at most two incoming payers per recipient. Review amounts before finalizing.');
+      !assignments.length && !transfers.length);
+  if (allocationFailed) {
+    addIssue('No valid settlement found: pay only genuine server shortfalls, never fund another server’s support payments, and use at most two incoming payers per recipient. The allocator could not find a valid plan; review individual balances and payout constraints.');
   }
-  if (sum(paid) !== supportCents ||
+  if (!errors.length && (sum(paid) !== supportCents ||
       sum(assignments.map(payment => payment.cents)) !== supportCents ||
       employees.some(person => {
         const payments = assignments.filter(payment => payment.employeeId === person.id);
         return new Set(payments.map(payment => payment.serverId)).size > 2 ||
           sum(payments.map(payment => payment.cents)) !== person.actualCents;
-      })) {
+      }))) {
     addIssue('Support payments failed reconciliation.');
   }
 
@@ -217,14 +215,14 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const transferInCents = sum(transfers.filter(t => t.toId === server.id).map(t => t.cents));
     const transferOutCents = sum(transfers.filter(t => t.fromId === server.id).map(t => t.cents));
     return {
-      id: server.id, name: server.name, reportedCents: server.tips, hours: server.hours / 100,
+      id: server.id, name: server.name, reportedCents: server.tips, hours: server.hours / 100, salesCents: server.salesCents,
       supportPaidCents: paid[i]!, transferInCents, transferOutCents,
       takeHomeCents: server.tips - paid[i]! + transferInCents - transferOutCents,
       targetCents: targets[i]!,
     };
   });
-  if (sum(serverSettlements.map(x => x.takeHomeCents)) !== serverPoolCents ||
-      serverSettlements.some(x => x.takeHomeCents !== x.targetCents)) addIssue('Settlement failed reconciliation.');
+  if (!errors.length && (sum(serverSettlements.map(x => x.takeHomeCents)) !== serverPoolCents ||
+      serverSettlements.some(x => x.takeHomeCents !== x.targetCents))) addIssue('Settlement failed reconciliation.');
   return {
     errors, issues,
     totals: {

@@ -220,3 +220,78 @@ test('fit whole support payments in smaller balances before splitting',()=>{
     [['large','Chantal',10000],['small','C',5000],['medium','B',7000]]);
   assert.deepEqual(r.transfers,[]);
 });
+
+
+test('invalid allocation is reported once rather than as cascading reconciliation errors', () => {
+  const state=newServiceState('2026-12-01');
+  const template=demoState().servers[0];
+  state.servers=[120,120,120,40].map((n,i)=>({...template,id:String(i),name:'Server '+i,reportedTips:String(n)}));
+  const result=calculateSettlement(state);
+  assert.equal(result.errors.length,1);
+  assert.match(result.errors[0], /No valid settlement found/);
+});
+
+
+test('deterministic two-source settlements match an exhaustive minimum-split oracle', () => {
+  // Independent oracle enumerates every cent allocation for small integer cases.
+  // Score is lexicographic: server receipt splits first, support splits second.
+  const oracle = (a, b, obligations) => {
+    let best;
+    const walk = (i, leftA, leftB, ss, ps) => {
+      if (i === obligations.length) {
+        if (leftA || leftB) return;
+        if (!best || ss < best[0] || (ss === best[0] && ps < best[1])) best = [ss, ps];
+        return;
+      }
+      const { amount, isServer } = obligations[i];
+      for (let x = Math.max(0, amount-leftB); x <= Math.min(amount,leftA); x++) {
+        const split = x > 0 && x < amount ? 1 : 0;
+        walk(i+1,leftA-x,leftB-(amount-x),ss+(isServer?split:0),ps+(isServer?0:split));
+      }
+    };
+    walk(0,a,b,0,0);
+    return best;
+  };
+  let seed = 1729;
+  const next = n => { seed = (Math.imul(seed,1664525)+1013904223)>>>0; return seed%n; };
+  for (let i=0; i<250; i++) {
+    const a=1+next(12), b=1+next(12), deficit=next(a+b+1);
+    const amounts=[next(a+b-deficit+1)];
+    amounts.push(next(a+b-deficit-amounts[0]+1));
+    amounts.push(a+b-deficit-amounts[0]-amounts[1]);
+    const servers=[server('A',100+a),server('B',100+b),server('C',100-deficit)];
+    const targets=[100,100,100], recipients=amounts.map((amount,j)=>employee('P'+j,amount));
+    const plan=checkServerFirst(servers,targets,recipients);
+    assert.deepEqual([splitCount(plan.transfers.map(t=>t.toId)),splitCount(plan.assignments.map(p=>p.employeeId))],
+      oracle(a,b,[{amount:deficit,isServer:true},...amounts.map(amount=>({amount,isServer:false}))]), 'case '+i);
+  }
+});
+
+test('known-feasible whole support allocations across three to seven donors never introduce splits', () => {
+  let seed=937;
+  const next=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};
+  for(let i=0;i<150;i++){
+    const count=3+next(5), capacities=Array(count).fill(0), recipients=[];
+    for(let j=0;j<count;j++){
+      for(let k=0;k<2;k++){
+        const amount=1+next(300);
+        capacities[j]+=amount;
+        recipients.push(employee('P'+j+'-'+k,amount));
+      }
+    }
+    const targets=capacities.map(()=>10000);
+    const servers=capacities.map((n,j)=>server('D'+j,10000+n));
+    // Fixture contains a known all-whole solution; no need to accept a split.
+    const result=checkServerFirst(servers,targets,recipients);
+    assert.equal(result.assignments.length,recipients.length,'case '+i);
+    assert.deepEqual(result.transfers,[]);
+  }
+});
+
+test('an exact two-source support payout may not create an indirect server transfer', () => {
+  const r=checkServerFirst([server('A',10500),server('B',10300),server('C',10000)],
+    [10000,10000,10000],[employee('support',800)]);
+  assert.deepEqual(r.transfers,[]);
+  assert.equal(r.assignments.length,2);
+  assert.equal(sum(r.assignments.map(p=>p.cents)),800);
+});

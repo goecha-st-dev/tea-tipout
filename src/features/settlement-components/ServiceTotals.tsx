@@ -1,10 +1,11 @@
 import { Fragment } from 'react';
 import { roleAbsent } from '@/lib/attendance';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { rolePayoutPool } from '@/lib/support-payout-edits';
 import { effectiveSupportRate, supportToServerTipsRatio } from '@/lib/analytics';
 import { roleName, ROLE_ORDER } from '@/lib/defaults';
 import { usd } from '@/lib/money';
-import { activeSupportRate, formattedRate } from '@/lib/support-rates';
+import { activeSupportRate, formattedRate, signatureRunnerSalesCents } from '@/lib/support-rates';
 
 interface ServiceTotalsProps {
   state: ServiceState;
@@ -71,8 +72,9 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                 <div className="daily-quantity daily-quantity-total"><span>Total signature items</span><strong>{t.signatureQty}</strong></div>
               </div>
               <div className="daily-total-lines">
+                <div><span>{t.runnerTeaQty} tea &amp; caviar items × $30</span><strong>{usd(signatureRunnerSalesCents(t.runnerTeaQty))}</strong></div>
                 <div className="daily-total-emphasis">
-                  <span>Food runner · {t.runnerTeaQty} items × $0.30</span>
+                  <span>Tea item tipout · 3%</span>
                   <strong>{usd(signatureRunnerCents)}</strong>
                 </div>
               </div>
@@ -126,7 +128,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                     <div role="cell" className="daily-support-role">
                       <strong>{roleName[role]}</strong>
                       <small>{roleAbsent(state, role) ? 'Did not work today' : roleFormula[role]}</small>
-                      {!roleAbsent(state, role) && <small>Actual effective: {effectiveSupportRate(role, actualByRole[role], baseByRole[role], t.runnerTeaQty)}</small>}
+                      {!roleAbsent(state, role) && <small>Actual effective: {effectiveSupportRate(role, rolePayoutPool(state, result, role).poolCents, baseByRole[role], t.runnerTeaQty)}</small>}
                     </div>
                     <strong role="cell">{usd(poolByRole[role])}</strong>
                     <strong role="cell">{usd(actualByRole[role])}</strong>
@@ -135,7 +137,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                     <div role="row" className="daily-support-subrow">
                       <div role="cell" className="daily-support-role">
                         <strong>Signature tea items</strong>
-                        <small>{t.runnerTeaQty} tea &amp; caviar items × $0.30</small>
+                        <small>{t.runnerTeaQty} items × $30 × 3%</small>
                       </div>
                       <strong role="cell">{usd(signatureRunnerCents)}</strong>
                       <span role="cell" className="daily-support-unsplit" aria-label="Included in combined actual payout">—</span>
@@ -161,7 +163,7 @@ export const ServiceTotals = ({ state, result }: ServiceTotalsProps) => {
                 </div>
               </div>
               <p className="daily-footnote">
-                Actual amounts and effective percentages reflect manual support overrides. Food runner actual payouts are shown as one combined total; the two detail rows break down only the calculated amount. The configured rates remain unchanged.
+                Actual amounts and effective percentages reflect manual support overrides. Food runner actual payouts are shown as one combined total; the two detail rows break down only the calculated amount. Calculated columns use the configured formula; actual percentages reflect the adjusted pool.
               </p>
               <div className="daily-total-lines daily-settlement-lines">
                 <div><span>Total net sales (all servers)</span><strong>{usd(t.salesCents)}</strong></div>

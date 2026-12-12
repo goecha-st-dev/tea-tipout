@@ -50,6 +50,10 @@ jobs:
   assemble:
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      dev_index_sha: ${{ steps.dev_digest.outputs.index_sha }}
+      dev_script_path: ${{ steps.dev_digest.outputs.script_path }}
+      dev_script_sha: ${{ steps.dev_digest.outputs.script_sha }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -62,6 +66,17 @@ jobs:
           cp -a builds/site-dev/. site/dev/
           cp -a builds/site-staging/. site/staging/
           touch site/.nojekyll
+      - name: Record Dev artifact fingerprints
+        id: dev_digest
+        shell: bash
+        run: |
+          set -euo pipefail
+          script_path=$(grep -oE '/tea-tipout/dev/assets/[^" ]+\.js' site/dev/index.html | head -n 1)
+          test -n "$script_path"
+          script_file="site/dev/${script_path#/tea-tipout/dev/}"
+          echo "index_sha=$(sha256sum site/dev/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          echo "script_path=$script_path" >> "$GITHUB_OUTPUT"
+          echo "script_sha=$(sha256sum "$script_file" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
@@ -79,3 +94,26 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deployment
+      - name: Verify published Dev HTML and JavaScript
+        shell: bash
+        env:
+          INDEX_SHA: ${{ needs.assemble.outputs.dev_index_sha }}
+          SCRIPT_PATH: ${{ needs.assemble.outputs.dev_script_path }}
+          SCRIPT_SHA: ${{ needs.assemble.outputs.dev_script_sha }}
+        run: |
+          set -euo pipefail
+          origin="https://goecha-st-dev.github.io"
+          test -n "$INDEX_SHA" && test -n "$SCRIPT_SHA" && test -n "$SCRIPT_PATH"
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --location --compressed --max-time 20 -H 'Cache-Control: no-cache' "$origin/tea-tipout/dev/" -o /tmp/dev-index.html &&
+               curl --fail --silent --show-error --location --compressed --max-time 20 -H 'Cache-Control: no-cache' "$origin$SCRIPT_PATH" -o /tmp/dev-script.js &&
+               echo "$INDEX_SHA  /tmp/dev-index.html" | sha256sum --check &&
+               echo "$SCRIPT_SHA  /tmp/dev-script.js" | sha256sum --check; then
+              echo "Published Dev HTML and JavaScript match the tested artifact."
+              exit 0
+            fi
+            echo "Dev delivery verification attempt $attempt did not match."
+            sleep 10
+          done
+          echo "::error::Published Dev files do not match the tested artifact."
+          exit 1

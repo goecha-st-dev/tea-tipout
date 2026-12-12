@@ -6,6 +6,7 @@ import { addAndFocus, entryId } from '@/components/ui/entry-focus';
 import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { Choice, Field, MoneyField } from '@/components/ui/field';
+import { EditableWorkspaceGrid, type EditableGridColumn } from '@/components/ui/workspace-grid';
 import { newId, newMiscTipout } from '@/lib/defaults';
 import { miscShares, matchingMisc, miscSuggestions, editMiscTipout, joinMiscSplit, leaveMiscSplit, removeMiscTipout } from '@/lib/misc-tipouts';
 import { duplicateDisplayNames } from '@/lib/employee-names';
@@ -22,24 +23,39 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
   const edit = (id: string, change: Partial<MiscTipout>) => onChange(current => ({
     ...current, miscTipouts: editMiscTipout(current.miscTipouts ?? [], id, change),
   }));
+  const columns: EditableGridColumn<MiscTipout>[] = [
+    { key:'name', label:'Name', width:'minmax(0,1fr)', render:item=>
+      <Field id={entryId('misc',item.id)} label={`Recipient name for ${item.name || 'miscellaneous payout'}`}
+        value={item.name} onChange={event=>edit(item.id,{name:event.target.value})}/> },
+    { key:'payout', label:'Payout', width:'minmax(5.9rem,.95fr)', align:'end', render:item=>{
+      const share=shares.get(item.id);
+      return <output className="editable-grid-output" aria-label={`Calculated payout for ${item.name || 'miscellaneous recipient'}`}>{!share || share.error ? '—' : usd(share.cents)}</output>;
+    }},
+    { key:'remove', label:'', width:'44px', align:'center', render:item=>
+      <Button className="editable-grid-remove" variant="ghost" size="sm" aria-label={`Remove ${item.name || 'miscellaneous recipient'}`} onClick={async()=>{
+        if (await confirmAction(item.splitGroupId ? 'Remove this recipient? The shared payout will be divided among the remaining recipients.' : 'Remove this miscellaneous payout?')) onChange(current=>({...current,miscTipouts:removeMiscTipout(current.miscTipouts ?? [],item.id)}));
+      }}><Trash2 size={16} aria-hidden="true"/></Button> },
+  ];
   return <div className="misc-tipout-grid">
-    {items.map(item => {
+    <EditableWorkspaceGrid items={items} columns={columns} label="Miscellaneous payouts"
+      rowLabel={item=>`Payout details for ${item.name || 'miscellaneous recipient'}`}
+      renderDetails={item=>{
       const share = shares.get(item.id);
-      const total = !share || share.error ? '—' : usd(share.cents);
       const matches = items.filter(other => matchingMisc(item, other));
       const target = matches.find(other => other.id === splitTargets[item.id]) ?? matches[0];
       const grouped = !!item.splitGroupId;
       const roleSuggestions = miscSuggestions(items, item, 'roleLabel');
       const descriptionSuggestions = miscSuggestions(items, item, 'description');
-      return <div className="misc-tipout-row" key={item.id}>
-        <div className="misc-tipout-identity">
-          <Field id={entryId('misc', item.id)} label="Recipient name" value={item.name} onChange={event => edit(item.id, { name: event.target.value })} />
+      return <div className="misc-tipout-details">
+        <div className="editable-grid-detail">
           <Choice label="Calculation" value={item.mode} onChange={event => edit(item.id, { mode: event.target.value as MiscTipoutMode })}>
             <option value="fixed">Fixed amount</option><option value="percentage">% of net sales</option><option value="quantity">Qty × amount</option>
           </Choice>
-          <Button variant="ghost" size="sm" aria-label="Remove miscellaneous recipient" onClick={async () => {
-            if (await confirmAction(grouped ? 'Remove this recipient? The shared payout will be divided among the remaining recipients.' : 'Remove this miscellaneous payout?')) onChange(current => ({ ...current, miscTipouts: removeMiscTipout(current.miscTipouts ?? [], item.id) }));
-          }}><Trash2 size={16} aria-hidden="true" /></Button>
+        </div>
+        <div className="misc-tipout-values">
+          {item.mode === 'fixed' && <MoneyField id={miscFieldId(item.id,'amount')} label={grouped ? "Shared total amount" : "Amount"} value={item.amount} onValueChange={amount => edit(item.id, { amount })} />}
+          {item.mode === 'percentage' && <Field id={miscFieldId(item.id,'percentage')} label={grouped ? "Shared tipout % of net sales" : "Tipout % of net sales"} inputMode="decimal" value={item.percentage} onChange={event => edit(item.id, { percentage: event.target.value })} />}
+          {item.mode === 'quantity' && <><Field id={miscFieldId(item.id,'quantity')} label={grouped ? "Shared quantity" : "Quantity"} inputMode="numeric" value={item.quantity} onChange={event => edit(item.id, { quantity: event.target.value })} /><MoneyField id={miscFieldId(item.id,'unitAmount')} label="Amount per item" value={item.unitAmount} onValueChange={unitAmount => edit(item.id, { unitAmount })} /></>}
         </div>
         {labels.has(item.id) && <small className="roster-duplicate">{labels.get(item.id)} · Possible duplicate</small>}
         <Field label="Role (optional)" placeholder="e.g. Setup" maxLength={80} value={item.roleLabel ?? ''}
@@ -71,14 +87,8 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
             ? share?.error ? 'Review shared calculation.' : `${usd(share!.poolCents)} total · ${share!.count} recipients. Calculation edits apply to the group.`
             : `Off: individual payout. On: share one pool with ${target?.name || 'the matching recipient'}.`}</small>
         </div>}
-        <div className="misc-tipout-values">
-          {item.mode === 'fixed' && <MoneyField id={miscFieldId(item.id,'amount')} label={grouped ? "Shared total amount" : "Amount"} value={item.amount} onValueChange={amount => edit(item.id, { amount })} />}
-          {item.mode === 'percentage' && <Field id={miscFieldId(item.id,'percentage')} label={grouped ? "Shared tipout % of net sales" : "Tipout % of net sales"} inputMode="decimal" value={item.percentage} onChange={event => edit(item.id, { percentage: event.target.value })} />}
-          {item.mode === 'quantity' && <><Field id={miscFieldId(item.id,'quantity')} label={grouped ? "Shared quantity" : "Quantity"} inputMode="numeric" value={item.quantity} onChange={event => edit(item.id, { quantity: event.target.value })} /><MoneyField id={miscFieldId(item.id,'unitAmount')} label="Amount per item" value={item.unitAmount} onValueChange={unitAmount => edit(item.id, { unitAmount })} /></>}
-          <div className="misc-tipout-total"><small>{grouped ? 'Individual share' : 'Payout'}</small><strong>{total}</strong></div>
-        </div>
       </div>;
-    })}
+    }} />
     <Button variant="outline" size="sm" disabled={(state.miscTipouts?.length ?? 0) >= 50} onClick={() => {
       const item = newMiscTipout();
       addAndFocus(() => onChange(current => ({ ...current, miscTipouts: [...(current.miscTipouts ?? []), item] })), entryId('misc', item.id));

@@ -1,0 +1,8 @@
+{
+  "name": "tea-tipout-qa",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "1.60.0"
+  }
+}

@@ -1,4 +1,5 @@
 import { downloadText } from './storage.ts';
+import { versionedExportFilename } from './export-filename.ts';
 
 export type ExportResult = 'shared' | 'downloaded' | 'cancelled' | 'copied';
 
@@ -6,12 +7,13 @@ export type ExportResult = 'shared' | 'downloaded' | 'cancelled' | 'copied';
 export const shareFile = async (
   filename: string, content: Blob | string, mime: string,
 ): Promise<ExportResult> => {
-  const file = new File([content], filename, { type: mime });
+  const versionedName = versionedExportFilename(filename);
+  const file = new File([content], versionedName, { type: mime });
   if (typeof navigator.share === 'function' &&
       typeof navigator.canShare === 'function' &&
       navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: filename });
+      await navigator.share({ files: [file], title: versionedName });
       return 'shared';
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';
@@ -19,12 +21,12 @@ export const shareFile = async (
     }
   }
   if (typeof content === 'string') {
-    downloadText(filename, content, mime);
+    downloadText(versionedName, content, mime);
   } else {
     const url = URL.createObjectURL(file);
     const element = document.createElement('a');
     element.href = url;
-    element.download = filename;
+    element.download = versionedName;
     document.body.append(element);
     element.click();
     element.remove();
@@ -33,7 +35,7 @@ export const shareFile = async (
   return 'downloaded';
 };
 
-export const sharePlainText = async (title: string, contents: string): Promise<ExportResult> => {
+export const sharePlainText = async (title: string, contents: string, filename = 'tea-tipout-summary.txt'): Promise<ExportResult> => {
   if (typeof navigator.share === 'function') {
     try {
       await navigator.share({ title, text: contents });
@@ -50,6 +52,6 @@ export const sharePlainText = async (title: string, contents: string): Promise<E
       // Fall back to a text document if clipboard permissions are unavailable.
     }
   }
-  downloadText('tea-tipout-summary.txt', contents, 'text/plain');
+  downloadText(versionedExportFilename(filename), contents, 'text/plain');
   return 'downloaded';
 };

@@ -10,7 +10,9 @@ import { usd } from '@/lib/money';
 import { addAndSelectOutlet, outletCatalog, selectOutlet } from '@/lib/outlets';
 import { effectiveSupportRate } from '@/lib/analytics';
 import { standardSupportRate } from '@/lib/support-rates';
-import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, displayedSupportRate, applySupportRates } from '@/lib/service-updates';
+import { withoutSupportRate, updateSupportEmployee, withKeepEqual, withSplitByHours, applySupportRates } from '@/lib/service-updates';
+import { toast } from 'sonner';
+import { editSupportPayout, rolePayoutPool, currentSupportRate, type SupportPayoutMode } from '@/lib/support-payout-edits';
 import { roleAbsent, removeRosterSupport } from '@/lib/attendance';
 import { MiscTipoutGrid } from './report-components/MiscTipoutGrid';
 import { EmployeeAddControl } from './InlineEmployeePicker';
@@ -43,6 +45,27 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
     onChange(current => updateSupportEmployee(current, id, changes));
   };
 
+  const [payoutModes, setPayoutModes] = useState<Partial<Record<Role, SupportPayoutMode>>>({});
+  const rolePool = (role: Role) => rolePayoutPool(state, result, role);
+  const canRedistribute = (role: Role) => state.support.filter(person => person.role === role &&
+    (role !== 'runner' || (person.runnerTeaEligible ?? true) || (person.runnerFoodEligible ?? !person.runnerTeaOnly))).length > 1;
+  const payoutMode = (role: Role): SupportPayoutMode =>
+    state.supportKeepEqual?.[role] || !canRedistribute(role) ? 'change-total' : payoutModes[role] ?? 'fixed-pool';
+  const payoutProps = (role: Role) => ({
+    payoutMode: payoutMode(role),
+    onPayoutModeChange: (mode: SupportPayoutMode) => setPayoutModes(current => ({...current, [role]: mode})),
+    canRedistribute: canRedistribute(role),
+    reserveCents: rolePool(role).reserveCents,
+    onPayoutCommit: (id: string, value: string) => {
+      try {
+        const next = editSupportPayout(state, result, id, value, payoutMode(role));
+        if (next !== state) { onChange(next); clearRateDraft(role); }
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'Unable to adjust payout.');
+      }
+    },
+  });
+
   const outlets = outletCatalog(state);
   const busserCount = state.support.filter(employee => employee.role === 'busser').length;
 
@@ -73,9 +96,13 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
   const miscTotal = result.employees.filter(person => person.role === 'misc').reduce((sum, person) => sum + person.actualCents, 0);
 
   const effectiveByRole = Object.fromEntries(ROLE_ORDER.map(role => [
-    role, roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, actualByRole[role], baseByRole[role].cents, result.totals.runnerTeaQty),
+    role, roleAbsent(state, role) ? 'Not working' : effectiveSupportRate(role, rolePool(role).poolCents, baseByRole[role].cents, result.totals.runnerTeaQty),
   ])) as Record<Role, string>;
 
+  const liveRateValue = (role: Role) => {
+    const rate = currentSupportRate(state, result, role);
+    return /^\d+(?:\.\d+)?%$/.test(rate) ? rate.slice(0, -1) : '';
+  };
   const clearRateDraft = (role: Role) => setRateDrafts(current => {
     const next = { ...current };
     delete next[role];
@@ -85,12 +112,12 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
   return (
     <div className="support-workspace">
       <h2 className="support-workspace-heading"><UsersRound className="theme-section-icon" aria-hidden="true" />Support tipout</h2>
-      <CategoryTabs categories={categories} active={activeRole} onSelect={setSelectedRole}
+      <CategoryTabs categories={categories} active={activeRole} onSelect={role => { setSelectedRole(role); window.requestAnimationFrame(() => { if (window.matchMedia('(max-width: 760px)').matches) document.querySelector('.support-role-tabs')?.scrollIntoView({ block: 'start', behavior: 'instant' }); }); }}
         label="Support categories" hasMisc={miscCount > 0} panelId={role => `support-panel-${role}`}
         renderCategory={role => <>
           <span>{SHORT_ROLE[role]}</span>
-          <strong>{usd(role === 'misc' ? miscTotal : actualByRole[role])}</strong>
-          <small>{role === 'misc' ? `${miscCount} ${miscCount === 1 ? 'recipient' : 'recipients'}` : effectiveByRole[role]}</small>
+          <strong>{usd(role === 'misc' ? miscTotal : rolePool(role).poolCents)}</strong>
+          <small>{role === 'misc' ? `${miscCount} ${miscCount === 1 ? 'recipient' : 'recipients'}` : roleAbsent(state,role) ? 'Not working' : currentSupportRate(state, result, role)}</small>
         </>} />
       <WorkspaceGrid mobileSingle className="support-role-grid">
         {ROLE_ORDER.map(role => (
@@ -101,20 +128,22 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
             mobileActive={activeRole === role}
             aria-label={roleName[role]}
           >
-            {role === 'runner' ? <RunnerPoolCard state={state} result={result} onChange={onChange}
-              percentage={rateDrafts[role] ?? displayedSupportRate(state,role,state.supportRateOverrides[role] ?? standardSupportRate(role,busserCount),effectiveByRole[role])}
+            {role === 'runner' ? <RunnerPoolCard state={state} result={result} onChange={onChange} {...payoutProps(role)}
+              effectivePercentage={effectiveByRole[role]}
+              percentage={rateDrafts[role] ?? liveRateValue(role)}
               hasOverride={rateDrafts[role] !== undefined || state.supportRateOverrides[role] !== undefined || state.support.some(person=>person.role===role&&person.override.trim()!=='')}
               onPercentageChange={percentage=>setRateDrafts(current=>({...current,[role]:percentage}))}
               onApplyPercentage={percentage=>{onChange(current=>applySupportRates(current,{[role]:percentage}));clearRateDraft(role);}}
               onResetPercentage={()=>{onChange(current=>withoutSupportRate(current,role));clearRateDraft(role);}}
               footerNavigation={categoryNavigation(role)}/>: <SupportRoleCard
               role={role}
+              {...payoutProps(role)}
               footerNavigation={categoryNavigation(role)}
               employees={state.support.filter(person => person.role === role)}
               calculatedEmployees={result.employees}
               actualCents={actualByRole[role]}
               effectivePercentage={effectiveByRole[role]}
-              percentage={rateDrafts[role] ?? displayedSupportRate(state, role, state.supportRateOverrides[role] ?? standardSupportRate(role, busserCount), effectiveByRole[role])}
+              percentage={rateDrafts[role] ?? liveRateValue(role)}
               defaultPercentage={standardSupportRate(role, busserCount)}
               baseCents={baseByRole[role].cents}
               baseLabel={baseByRole[role].label}

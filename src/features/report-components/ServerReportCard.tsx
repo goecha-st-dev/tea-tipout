@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { ReceiptText, RotateCcw, Trash2 } from 'lucide-react';
-import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
-import { WorkspaceDisclosureToggle } from '@/components/ui/workspace-disclosure';
+import { WorkspaceDisclosureRoot, WorkspaceDisclosureToggle, WorkspaceDisclosurePanel } from '@/components/ui/workspace-disclosure';
 import { SectionCard } from '@/components/ui/section-card';
 import { cents, usd } from '@/lib/money';
 import { CocktailExclusions } from './CocktailExclusions';
@@ -62,7 +61,7 @@ export const ServerReportCard = ({
   onExcludedChange,
 }: ServerReportCardProps) => {
   return (
-    <Collapsible className="server-report-disclosure" open={expanded} onOpenChange={next => { if (next !== expanded) onToggle(); }}>
+    <WorkspaceDisclosureRoot className="server-report-disclosure" open={expanded} onToggle={onToggle}>
     <SectionCard
       title={server.name.trim() || `Server ${index + 1}`}
 
@@ -99,7 +98,7 @@ export const ServerReportCard = ({
           <strong>{previewMoney(server.netSales)}</strong>
         </div>
       </div>
-      <CollapsibleContent keepMounted hidden={false} className="server-card-body" data-mobile-open={expanded}>
+      <WorkspaceDisclosurePanel printSafe className="server-card-body" data-mobile-open={expanded}>
         <ServerReportFields
           server={server}
           index={index}
@@ -125,8 +124,8 @@ export const ServerReportCard = ({
         {expanded && <WorkspaceDisclosureToggle className="server-card-collapse no-print"
           title="Collapse" open={true} indicator="arrow"
           label={`Collapse ${server.name.trim() || `Server ${index + 1}`} report`} />}
-      </CollapsibleContent>
+      </WorkspaceDisclosurePanel>
     </SectionCard>
-    </Collapsible>
+    </WorkspaceDisclosureRoot>
   );
 };

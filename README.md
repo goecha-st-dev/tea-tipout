@@ -14,6 +14,8 @@ npm test
 npm run build
 ```
 
+Use the [PR and release standards](docs/release-standards.md) and [promotion gates](docs/promotion-gates.md) for all changes.
+
 ## Current calculation rules
 
 | Role | Calculated payout |
@@ -22,7 +24,7 @@ npm run build
 | Hosts | 1% of net sales by default |
 | Bartenders | 5% of eligible liquor sales by default, excluding tea-made cocktails; per-report rounding |
 | Cocktail food runners | 5% of reported cocktail food sales by default |
-| Tea runners | $0.30 per standard or upgraded tea item plus separately reported caviar service |
+| Tea runners | $0.90 per standard or upgraded tea item plus separately reported caviar service |
 | Miscellaneous | Fixed amount, percentage of net sales, or quantity times unit amount |
 
 Support percentages are adjustable. Explicitly absent roles have no calculated pool. All services use independent tea and cocktail food eligibility and hours; each pool is split equally unless its By hours option is selected. Previously saved services may recalculate when they include caviar or when independent rounding changes a cent. Standard signature and upgraded tea are separate POS quantities: add them to get total signature items. Existing saved services containing upgrades may recalculate under this correction; verify paperwork before paying. Separately reported caviar must not already be included in signature quantity.
@@ -45,7 +47,7 @@ The ordered waterfall assigns support payments, allowing at most two payers per 
 - Staging: https://goecha-st-dev.github.io/tea-tipout/staging/
 - Production: https://goecha-st-dev.github.io/tea-tipout/
 
-GitHub Actions verifies pull requests and pushes to all three branches. Pages assembles builds for all three branches. Browser storage is namespaced by environment; use JSON export/import to intentionally transfer test data. Production promotion is a separate decision.
+GitHub Actions verifies pull requests and pushes to all three branches. Pages assembles builds for all three branches. The Home screen, workflow header, and Settings & About identify the environment, package version and checked-out Git revision. Local builds are labeled Local; the full revision is available in Settings. Develop and Staging use their existing separate draft/history keys; the production keys remain unchanged. The three Pages paths share the same origin, so storage namespacing is not a security or access-control boundary. Use JSON export/import to intentionally transfer test data. Production promotion is a separate decision.
 
 ## Security and acceptance
 
