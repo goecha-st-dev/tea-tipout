@@ -79,8 +79,11 @@ test('legacy records retain reserve while new policy and seed survive JSON',()=>
   const restored=parseBackup(JSON.stringify(outletBackup(state,[{id:'old',at:'2026-12-12T00:00:00Z',state:legacy}])));
   assert.equal(restored.state.supportRoundingVersion,2);
   assert.equal(restored.state.serverRoundingSeed,'test-seed');
-  assert.deepEqual(restored.result,current);
-  assert.deepEqual(calculateSettlement(restored.history[0].state),old);
+  // Backup normalization adds optional undefined properties. Compare the
+  // complete JSON-representable result, including every financial instruction.
+  const serialized = result => JSON.parse(JSON.stringify(result));
+  assert.deepEqual(serialized(restored.result),serialized(current));
+  assert.deepEqual(serialized(calculateSettlement(restored.history[0].state)),serialized(old));
   assert.equal(useExactSupportRounding(state),state);
   assert.equal(normalizeState({...state,serverRoundingSeed:undefined}),null);
   assert.equal(normalizeState({...state,supportRoundingVersion:99}),null);
