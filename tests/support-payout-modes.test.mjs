@@ -50,7 +50,7 @@ test('change-total edits only the target and increases or decreases the total by
 });
 
 test('reserved pennies remain in pool across manual edits, backup roundtrip and reset',()=>{
-  const state=stateFor('3000.34'),id=state.support[0].id;
+  const state={...stateFor('3000.34'),supportRoundingVersion:1,serverRoundingSeed:undefined},id=state.support[0].id;
   const before=calculateSettlement(state);
   assert.equal(rolePayoutPool(state,before,'busser').reserveCents,1);
   let next=apply(state,id,'40.00','fixed-pool');
