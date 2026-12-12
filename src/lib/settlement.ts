@@ -9,6 +9,7 @@ import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from
 import { roleRoundingReserve } from './support-payout-edits.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 import { allocateServerFirst, exceedsServerPayerLimit } from './tipout-allocation.ts';
+import { preferPracticalSupportSplits } from './support-split-preference.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number; salesCents: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
