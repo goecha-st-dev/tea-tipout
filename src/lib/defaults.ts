@@ -49,7 +49,7 @@ export function initialState(date = localDate()): ServiceState {
 /** New services use an explicit attendance roster, never placeholder recipients.
  * initialState remains available for legacy migration and existing fixtures. */
 export const newServiceState = (date?: string): ServiceState => ({
-  ...initialState(date), supportRoundingVersion: 1, employeeDirectory: defaultEmployeeDirectory(), employeeDirectoryPresetVersion: 1, runnerPoolsV2: true, support: [], absentRoles: [...ROLE_ORDER], miscTipouts: [],
+  ...initialState(date), supportSplitPreferenceVersion: 1, supportRoundingVersion: 1, employeeDirectory: defaultEmployeeDirectory(), employeeDirectoryPresetVersion: 1, runnerPoolsV2: true, support: [], absentRoles: [...ROLE_ORDER], miscTipouts: [],
 });
 export const newMiscTipout = (): MiscTipout => ({
   id: newId(), name: '', description: '', roleLabel: '', mode: 'fixed', percentage: '', amount: '', quantity: '', unitAmount: '',
