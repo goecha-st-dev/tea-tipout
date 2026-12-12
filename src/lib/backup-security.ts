@@ -62,6 +62,7 @@ function cleanService(state: ServiceState): ServiceState {
     },
     supportKeepEqual, supportRateOverrides, runnerTeaSplitByHours, runnerPoolsV2, bartenderOutlets, bartenderOutletsManaged,
     supportRoundingVersion: state.supportRoundingVersion,
+    supportSplitPreferenceVersion: state.supportSplitPreferenceVersion,
     supportManualRemainderCents: state.supportManualRemainderCents,
     employeeDirectoryPresetVersion: state.employeeDirectoryPresetVersion,
     employeeDirectory: state.employeeDirectory?.map(({ role, name }) => ({ role, name })),
