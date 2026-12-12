@@ -1,0 +1,70 @@
+name: Publish reviewed release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Reviewed stable package version (without v)
+        required: true
+        type: string
+      revision:
+        description: Exact verified main commit (40-character SHA)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: tipout-stable-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Do not publish from develop, staging, a tag, or a feature branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate reviewed release and deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          EXPECTED_REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_REVISION" =~ ^[a-f0-9]{40}$ ]]
+          test "$EXPECTED_REVISION" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/validate-release.mjs "$RELEASE_VERSION" "$RUNNER_TEMP/release-notes.md"
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          test "$main_sha" = "$GITHUB_SHA"
+          for workflow in ci.yml deploy-pages.yml; do
+            conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&branch=main&event=push&per_page=1" --jq '.workflow_runs[0] | if .status == "completed" then .conclusion else "pending" end')
+            test "$conclusion" = "success" || { echo "$workflow has not passed on the exact main commit"; exit 1; }
+          done
+          tag="v$RELEASE_VERSION"
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq ".[] | select(.ref == \"refs/tags/$tag\") | .ref")
+          test -z "$existing" || { echo "Release tag already exists; will not overwrite it."; exit 1; }
+      - name: Publish stable GitHub release for verified main revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          test "$main_sha" = "$GITHUB_SHA"
+          # Atomic ref creation fails if the version already exists. Never move a tag.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/v$RELEASE_VERSION" -f "sha=$GITHUB_SHA" --silent
+          gh release create "v$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Tipout Studio v$RELEASE_VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --latest

@@ -38,3 +38,15 @@ Use `!` or a `BREAKING CHANGE:` footer to identify a breaking change. Never labe
 Follow [promotion gates](promotion-gates.md): feature branch → develop → staging → main. Review the exact tested revision and all current checks. No pending, failing, canceled or missing required checks. Record environment deployment results after merging. Native-device and financial acceptance remain separate from automated verification.
 
 Revert via a reviewed PR with the same gates. Do not force-push branches or delete local service history. A version or tag identifies a release; it does not authorize deployment.
+
+## Reviewed semantic release procedure
+
+The starting package version is 1.1.0 across all three branches; CI inventories the actual Git tags. Do not invent or backdate a release tag. Before the first release, verify the existing tags/releases and select the exact prior released commit or explicitly reviewed baseline SHA containing the current package version. If it is not an ancestor of develop, reconcile history before continuing.
+
+1. Update local develop, fetch remote tags (`git fetch --tags origin`), and create a clean `release/*` branch from the approved revision.
+2. Run `node scripts/prepare-release.mjs patch|minor|major <verified-tag-or-full-sha>` (choose exactly one bump). The command updates package and lockfile versions and generates a categorized changelog from conventional commit subjects. It does not commit, tag or publish.
+3. Review the changelog for accuracy and sensitive data, run typecheck/tests/build, and open a release PR into develop using the metadata template. Verify all gates and merge only after review. Promote the reviewed revision through staging and main with physical/financial acceptance.
+4. After the exact main commit has successful push Verify and Pages deployment runs, explicitly dispatch **Publish reviewed release** on main with the stable package version and full main commit SHA. The workflow validates package/lockfile/changelog, verifies that main still matches, and rejects an existing version tag before creating the stable GitHub release. This workflow publishes metadata only, never promotes or deploys a branch. Do not dispatch until repository owner approves the stable release.
+5. If release publication fails after a tag is created, inspect that tag and release state; never overwrite or automatically delete the tag. Complete or correct the release only after review. Roll back application code via the ordinary reviewed PR and use a new patch version for corrections rather than moving a published tag.
+
+Develop and Staging expose SemVer-compatible prerelease build IDs (for example `1.1.0-dev.g12345678`) in Settings & About, using the actual checked-out commit. This is build identification, not an automatically published prerelease or version increment.
