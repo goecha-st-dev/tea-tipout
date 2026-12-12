@@ -56,6 +56,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
     onPayoutModeChange: (mode: SupportPayoutMode) => setPayoutModes(current => ({...current, [role]: mode})),
     canRedistribute: canRedistribute(role),
     reserveCents: rolePool(role).reserveCents,
+    realRoundingRecipients: state.supportRoundingVersion === 2,
     onPayoutCommit: (id: string, value: string) => {
       try {
         const next = editSupportPayout(state, result, id, value, payoutMode(role));
