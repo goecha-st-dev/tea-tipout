@@ -182,7 +182,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
   if (state.serverSplit === 'hours' && parsed.length && sum(parsed.map(s => s.hours)) === 0) addIssue('Enter server hours to use hourly distribution.', serverLocation(parsed[0]!.id,parsed[0]!.name,'hours','Shift hours'));
   // In v2 any undistributable exact-equal residue stays in server tips. No
   // synthetic recipient, and never award more than the ordinary rounding share.
-  const targets = serverPoolCents >= 0 ? allocateServerTargets(serverPoolCents,
+  let targets = serverPoolCents >= 0 ? allocateServerTargets(serverPoolCents,
     state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours),
     parsed.map(s => s.id), realRecipients ? state.serverRoundingSeed : undefined) : parsed.map(() => 0);
   // Calculate final targets first, then reserve server shortfalls before support payouts.
@@ -196,7 +196,22 @@ export function calculateSettlement(state: ServiceState): Settlement {
   // allocation and reconciliation as every other support obligation.
   for (const person of employees) if (!orderedRecipients.includes(person)) orderedRecipients.push(person);
   const emptyPlan = {paid: parsed.map(() => 0), assignments: [], transfers: []};
-  const baseline = errors.length ? emptyPlan : allocateServerFirst(parsed, targets, orderedRecipients, emptyPlan);
+  let baseline = errors.length ? emptyPlan : allocateServerFirst(parsed, targets, orderedRecipients, emptyPlan);
+  // The random tie-break must not prevent an otherwise feasible checkout.
+  // Retry the original deterministic tie order if the seeded targets fail.
+  if (realRecipients && !errors.length && !baseline.assignments.length && !baseline.transfers.length &&
+      (supportCents > 0 || parsed.some((server,i) => server.tips !== targets[i]))) {
+    const originalTargets = allocateServerTargets(serverPoolCents,
+      state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours), parsed.map(s => s.id));
+    if (originalTargets.some((amount,i) => amount !== targets[i])) {
+      const alternative = allocateServerFirst(parsed, originalTargets, orderedRecipients, emptyPlan);
+      if (alternative.assignments.length || alternative.transfers.length ||
+          (supportCents === 0 && parsed.every((server,i) => server.tips === originalTargets[i]))) {
+        targets = originalTargets;
+        baseline = alternative;
+      }
+    }
+  }
   const plan = state.supportSplitPreferenceVersion === 1 ? preferPracticalSupportSplits(baseline) : baseline;
   const { paid, assignments, transfers } = plan;
   const invalidTransfer = transfers.some(transfer => {
