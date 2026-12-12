@@ -187,7 +187,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
   // allocation and reconciliation as every other support obligation.
   for (const person of employees) if (!orderedRecipients.includes(person)) orderedRecipients.push(person);
   const emptyPlan = {paid: parsed.map(() => 0), assignments: [], transfers: []};
-  const plan = errors.length ? emptyPlan : allocateServerFirst(parsed, targets, orderedRecipients, emptyPlan);
+  const baseline = errors.length ? emptyPlan : allocateServerFirst(parsed, targets, orderedRecipients, emptyPlan);
+  const plan = state.supportSplitPreferenceVersion === 1 ? preferPracticalSupportSplits(baseline) : baseline;
   const { paid, assignments, transfers } = plan;
   const invalidTransfer = transfers.some(transfer => {
     const from = parsed.findIndex(server => server.id === transfer.fromId);
