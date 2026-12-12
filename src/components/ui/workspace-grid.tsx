@@ -57,22 +57,23 @@ function EditableGridRow({ label, children }: { label: string; children: ReactNo
 }
 
 /** Column configuration is the single source of truth for headers and editable rows. */
-export function EditableWorkspaceGrid<T extends { id: string }>({ items, columns, label, rowLabel, renderDetails }: {
+export function EditableWorkspaceGrid<T extends { id: string }>({ items, columns, label, rowLabel, renderDetails, layout }: {
   items: readonly T[];
   columns: readonly EditableGridColumn<T>[];
   label: string;
   rowLabel: (item: T) => string;
   renderDetails?: (item: T, index: number) => ReactNode;
+  layout?: 'compact-five';
 }) {
   if (!items.length) return null;
   const style = { '--editable-columns': columns.map(column => column.width).join(' ') } as CSSProperties;
-  return <div className="editable-workspace-grid" aria-label={label} style={style} role="group">
+  return <div className="editable-workspace-grid" data-layout={layout} aria-label={label} style={style} role="group">
     <div className="editable-grid-track editable-grid-heading" aria-hidden="true">
       {columns.map(column => <span key={column.key} data-align={column.align}>{column.label}</span>)}
     </div>
     {items.map((item,index) => <EditableGridRow key={item.id} label={rowLabel(item)}>
       <div className="editable-grid-track">
-        {columns.map(column => <div className="editable-grid-cell" data-align={column.align} key={column.key}>{column.render(item,index)}</div>)}
+        {columns.map(column => <div className="editable-grid-cell" data-column={column.key} data-label={column.label} data-align={column.align} key={column.key}>{column.render(item,index)}</div>)}
       </div>
       {renderDetails?.(item,index)}
     </EditableGridRow>)}

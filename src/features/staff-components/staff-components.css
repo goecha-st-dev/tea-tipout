@@ -175,8 +175,7 @@
   .support-service-overview > .workspace-disclosure-body[data-workspace-open="true"] { padding:.35rem; }
 }
 
-/* Bar uses the same editable grid tracks as every other support role.
-   Outlet stays inline; optional hours cannot compress the three data columns. */
+/* Keep the native outlet selector compact in the shared editable grid. */
 #support-panel-bartender .editable-grid-cell .native-select-control {
   padding-inline-end: 1.15rem;
   text-overflow: ellipsis;
@@ -185,18 +184,6 @@
   inset-inline-end: .15rem;
   width: .85rem;
   height: .85rem;
-}
-.bartender-hours {
-  display: grid;
-  justify-content: end;
-}
-.bartender-hours .field {
-  grid-template-columns: auto minmax(4.5rem, 6rem);
-}
-.bartender-hours input {
-  min-height: 44px;
-  font-size: 16px;
-  text-align: right;
 }
 .bartender-payout-total > strong {
   text-align: right;

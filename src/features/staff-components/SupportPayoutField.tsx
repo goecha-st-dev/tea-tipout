@@ -74,22 +74,24 @@ export function SupportPayoutField({id,label,className,amountCents,onCommit}:Pay
 
 
 /** Common employee cells. Role-specific columns and details are supplied by the caller. */
-export function supportEmployeeColumns({fallback,amountFor,onName,onPayout,onRemove,extra=[]}: {
+export function supportEmployeeColumns({fallback,amountFor,onName,onPayout,onRemove,extra=[],afterPayout=[]}: {
   fallback:string;
   amountFor:(id:string)=>number;
   onName:(id:string,value:string)=>void;
   onPayout:(id:string,value:string)=>void;
   onRemove:(id:string)=>void;
   extra?: readonly EditableGridColumn<SupportEmployee>[];
+  afterPayout?: readonly EditableGridColumn<SupportEmployee>[];
 }): EditableGridColumn<SupportEmployee>[] {
   return [
     {key:'name',label:'Name',width:'minmax(0,1fr)',render:person=>
       <Field id={entryId('support',person.id)} label={`Name for ${person.name || fallback}`} value={person.name}
         onChange={event=>onName(person.id,event.target.value)}/>},
     ...extra,
-    {key:'payout',label:'Payout',width:'minmax(5.9rem,.95fr)',align:'end',render:person=>
+    {key:'payout',label:'Payout',width:afterPayout.length ? '5.75rem' : 'minmax(5.9rem,.95fr)',align:'end',render:person=>
       <SupportPayoutField id={supportFieldId(person.id,'payout')} label={`Total payout for ${person.name || fallback}`}
         amountCents={amountFor(person.id)} onCommit={value=>onPayout(person.id,value)}/>},
+    ...afterPayout,
     {key:'remove',label:'',width:'44px',align:'center',render:person=>
       <Button className="editable-grid-remove" variant="ghost" size="sm" aria-label={`Remove ${person.name || fallback}`}
         onClick={()=>onRemove(person.id)}><Trash2 size={16} aria-hidden="true"/></Button>},

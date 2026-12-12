@@ -102,7 +102,7 @@ try {
         const grid = panel.locator('.editable-workspace-grid');
         await grid.waitFor({state:'visible'});
         if(role==='bartender') {
-          assert.deepEqual(await grid.locator('.editable-grid-heading > span').allTextContents(),['Name','Outlet','Payout','']);
+          assert.deepEqual(await grid.locator('.editable-grid-heading > span').allTextContents(),['Name','Outlet','Payout','Hours','']);
           const row=grid.locator('.editable-grid-row').first();
           const outlet=row.locator('.editable-grid-track select');
           assert.equal(await outlet.inputValue(),'outlet:Churchill');
@@ -110,14 +110,26 @@ try {
           assert.ok((await outlet.boundingBox()).height>=43,width+': undersized outlet control');
           const hours=panel.getByLabel('Eligible hours for QA Bar',{exact:true});
           assert.ok(await hours.isVisible());
-          assert.equal(await row.locator('.editable-grid-track input').count(),2,width+': hours crowds the main data columns');
+          assert.equal(await row.locator('.editable-grid-track input').count(),3,width+': missing inline hours');
+          const payout=row.locator('[data-column="payout"] input');
+          const hoursBox=await hours.boundingBox(), payoutBox=await payout.boundingBox();
+          assert.ok(Math.abs(hoursBox.y-payoutBox.y)<=2,width+': payout and hours not side by side');
+          assert.ok(payoutBox.x+payoutBox.width<=hoursBox.x+1,width+': payout overlaps hours');
+          assert.ok(hoursBox.width<=57 && hoursBox.width>=55,width+': hours column must stay compact');
+          assert.ok(payoutBox.width<=93 && payoutBox.width>=91,width+': payout width must stay compact');
+          assert.ok(hoursBox.x-(payoutBox.x+payoutBox.width)<=5,width+': payout and hours separated unnecessarily');
+          assert.equal(await outlet.locator('option[value="outlet:Ship Tavern"]').textContent(),'Tavern');
+          await outlet.selectOption('outlet:Ship Tavern');
+          assert.equal(await outlet.inputValue(),'outlet:Ship Tavern');
+          await outlet.selectOption('outlet:Churchill');
           const toggle=panel.getByRole('checkbox',{name:'By hours',exact:true});
           await toggle.uncheck();
           await hours.waitFor({state:'hidden'});
+          assert.deepEqual(await grid.locator('.editable-grid-heading > span').allTextContents(),['Name','Outlet','Payout','']);
           assert.ok(await outlet.isVisible());
           await toggle.check();
           await hours.waitFor({state:'visible'});
-          assert.deepEqual(await grid.locator('.editable-grid-heading > span').allTextContents(),['Name','Outlet','Payout','']);
+          assert.deepEqual(await grid.locator('.editable-grid-heading > span').allTextContents(),['Name','Outlet','Payout','Hours','']);
           assert.ok(await panel.locator('.bartender-payout-total').isVisible());
         }
         await grid.scrollIntoViewIfNeeded();
@@ -131,8 +143,9 @@ try {
             font:parseFloat(getComputedStyle(control).fontSize),
             input:control.tagName==='INPUT',
           }));
+          const compact=getComputedStyle(element.querySelector('.editable-grid-heading')).display==='none';
           return {left:bounds.left,right:bounds.right,viewport:document.documentElement.clientWidth,
-            headings,rows,controls,overflow:element.scrollWidth-element.clientWidth};
+            headings,rows,controls,compact,overflow:element.scrollWidth-element.clientWidth};
         });
         assert.ok(geometry.rows.length>0, width+' '+role+': no employee rows');
         assert.ok(geometry.left>=-1 && geometry.right<=geometry.viewport+1, width+' '+role+': grid outside viewport');
@@ -140,8 +153,9 @@ try {
         for(const row of geometry.rows) {
           assert.equal(row.length,geometry.headings.length);
           row.forEach((cell,index)=>{
-            assert.ok(Math.abs(cell.x-geometry.headings[index].x)<=1,width+' '+role+': misaligned column '+index);
-            assert.ok(Math.abs(cell.width-geometry.headings[index].width)<=1,width+' '+role+': inconsistent track width');
+            const reference=geometry.compact ? geometry.rows[0][index] : geometry.headings[index];
+            assert.ok(Math.abs(cell.x-reference.x)<=1,width+' '+role+': misaligned column '+index);
+            assert.ok(Math.abs(cell.width-reference.width)<=1,width+' '+role+': inconsistent track width');
           });
         }
         for(const control of geometry.controls) {
@@ -172,15 +186,16 @@ try {
               const trackRect=track.getBoundingClientRect();
               const id=input.getAttribute('aria-describedby')?.split(' ').find(id=>id.endsWith('-hint'));
               const description=id&&document.getElementById(id);
-              const controls=Array.from(track.querySelectorAll('input,.editable-grid-remove')).map(el=>el.getBoundingClientRect());
+              const compact=getComputedStyle(row.closest('.editable-workspace-grid').querySelector('.editable-grid-heading')).display==='none';
+              const controls=Array.from(track.querySelectorAll(compact?'[data-column="payout"] input,[data-column="hours"] input':'input,.editable-grid-remove')).map(el=>el.getBoundingClientRect());
               return {validDescription:!!description&&hint.contains(description),hintWidth:hintRect.width,trackWidth:trackRect.width,
                 hintTop:hintRect.top,inputBottom:inputRect.bottom,controlTopSpread:Math.max(...controls.map(r=>r.top))-Math.min(...controls.map(r=>r.top)),
-                overflow:row.scrollWidth-row.clientWidth,trackHeight:trackRect.height};
+                overflow:row.scrollWidth-row.clientWidth,trackHeight:trackRect.height,compact};
             });
             assert.ok(measured.validDescription,width+' '+role+': description not associated with field');
             assert.ok(measured.hintWidth>=measured.trackWidth-1,width+' '+role+': message squeezed into cell');
             assert.ok(measured.hintTop>=measured.inputBottom-1,width+' '+role+': message overlaps controls');
-            assert.ok(measured.trackHeight<=56 && measured.controlTopSpread<=2,width+' '+role+': inputs no longer aligned');
+            assert.ok(measured.trackHeight<=(measured.compact?132:56) && measured.controlTopSpread<=2,width+' '+role+': inputs no longer aligned');
             assert.ok(measured.overflow<=1,width+' '+role+': invalid row overflows horizontally');
             await row.screenshot({path:resolve(artifacts,width+'-'+role+'-hours-error-'+fields.indexOf(hoursField)+'.png')});
             await hoursField.fill(original);
