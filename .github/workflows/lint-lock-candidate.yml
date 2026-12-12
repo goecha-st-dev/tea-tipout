@@ -40,6 +40,37 @@ jobs:
           audit_after=$?
           set -e
           echo "Candidate audit status: $audit_after (review before adoption)"
+          node --input-type=module - "$report" <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          const folder = process.argv[2];
+          const read = name => JSON.parse(readFileSync(folder + '/' + name, 'utf8'));
+          const normalize = report => {
+            assert.ok(report.auditReportVersion === 2 && report.vulnerabilities && report.metadata?.vulnerabilities, 'Expected complete npm audit v2 report');
+            return Object.fromEntries(Object.entries(report.vulnerabilities).sort(([a], [b]) => a.localeCompare(b)).map(([name, finding]) => [name, {
+              severity: finding.severity,
+              direct: finding.isDirect,
+              range: finding.range,
+              via: finding.via.map(v => typeof v === 'string' ? v : { source: v.source, severity: v.severity, url: v.url }).sort((a,b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+              nodes: [...finding.nodes].sort()
+            }]));
+          };
+          const before = read('audit-before.json'), after = read('audit-after.json');
+          const old = normalize(before), next = normalize(after);
+          const summary = {
+            before: before.metadata.vulnerabilities,
+            after: after.metadata.vulnerabilities,
+            added: Object.keys(next).filter(name => !(name in old)).map(name => ({name, ...next[name]})),
+            removed: Object.keys(old).filter(name => !(name in next)).map(name => ({name, ...old[name]})),
+            changed: Object.keys(next).filter(name => name in old && JSON.stringify(old[name]) !== JSON.stringify(next[name])).map(name => ({name, before: old[name], after: next[name]}))
+          };
+          writeFileSync(folder + '/audit-delta.json', JSON.stringify(summary, null, 2) + '\n');
+          console.log(JSON.stringify(summary, null, 2));
+          NODE
+          # Record registry support warnings without adopting alternate versions.
+          npm view eslint@9.39.1 version deprecated engines --json > "$report/eslint-pin-support.json"
+          npm view eslint@latest version deprecated engines --json > "$report/eslint-latest-support.json"
+          cat "$report/eslint-pin-support.json" "$report/eslint-latest-support.json"
           npm ls --all > "$report/installed-tree.txt"
           cmp package-lock.json "$report/package-lock.json"
       - name: Validate candidate config and representative source fixtures
