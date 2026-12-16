@@ -389,6 +389,10 @@ export const settlementCsv = (
           '',
           formatCents(server.reportedCents),
         ],
+        ...(state.serverSplit === 'hours' ? [
+          [state.date, server.name, 'Shift hours', '', '', server.hours] as CsvRow,
+          [state.date, server.name, 'Hourly take-home target', '', formatCents(server.targetCents)] as CsvRow,
+        ] : []),
         ...supportPayments,
         ...outgoing,
         [state.date, server.name, 'Total support tipouts', '', formatCents(server.supportPaidCents)],
