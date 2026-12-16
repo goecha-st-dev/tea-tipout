@@ -3,7 +3,6 @@ import { Martini, Pencil, ReceiptText, UsersRound } from 'lucide-react';
 import { flushSync } from 'react-dom';
 import { CategoryTabs, CategoryNavigation } from '@/components/ui/category-navigation';
 import { Button } from '@/components/ui/button';
-import { Choice } from '@/components/ui/field';
 import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { toggleDisclosure } from '@/lib/disclosure-state';
@@ -194,15 +193,6 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
               onCloseAll={() => setExpandedServerIds(new Set())} />
           </div>}
         </div>
-        {state.servers.length > 0 && <Choice id="server-tip-distribution" label="Server tip distribution"
-          value={state.serverSplit} onChange={event => {
-            const mode = event.currentTarget.value === 'hours' ? 'hours' : 'equal';
-            onChange(current => ({ ...current, serverSplit: mode }));
-          }}>
-          <option value="equal">Equal</option>
-          <option value="hours">By hours</option>
-        </Choice>}
-        {state.serverSplit === 'hours' && state.servers.length > 0 && <p className="fineprint">Enter shift hours for every server. The remaining tips after support payouts are split proportionally; an explicit 0 hours receives no share.</p>}
         {state.servers.length === 0 && (
           <div className="server-board-empty">
             <p>No server reports yet.</p>
