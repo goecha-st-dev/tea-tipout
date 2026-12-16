@@ -200,7 +200,7 @@ try {
       await page.getByRole('button',{name:'Undo last change'}).click();
       assert.equal(await hours.inputValue(),original,width+': hours undo did not restore original value');
       await page.locator('nav[aria-label="Workflow"] button').filter({hasText:/Settle/}).click();
-      const table = page.getByRole('table',{name:'Support tipout payments',includeHidden:true});
+      const table = page.getByRole('table',{name:'Outgoing tipout payments',includeHidden:true});
       await table.waitFor({state:'visible'});
       await table.scrollIntoViewIfNeeded();
       await page.evaluate(()=>document.fonts.ready);
