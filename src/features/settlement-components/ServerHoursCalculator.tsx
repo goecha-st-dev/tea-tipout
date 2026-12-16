@@ -8,6 +8,7 @@ import { ValidationContext } from '@/components/ui/validation';
 import { calculateSettlement } from '@/lib/settlement';
 import { usd } from '@/lib/money';
 import { reportFieldId } from '@/lib/validation-targets';
+import './server-hours-calculator.css';
 
 interface Props {
   state: ServiceState;
