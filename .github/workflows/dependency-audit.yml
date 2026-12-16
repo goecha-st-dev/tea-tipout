@@ -88,7 +88,20 @@ jobs:
             assert.ok(summary.lock.removed.includes('node_modules/npm'));
             assert.ok(summary.lock.removed.every(name => /^node_modules\/(?:npm|latest)(?:\/|$)/.test(name)));
             assert.deepEqual(summary.lock.added, []);
-            assert.deepEqual(summary.lock.changed, []);
+            // npm recalculates these two optional peer classifications on removal.
+            // Verify exact metadata changes; no retained version, URL, integrity or other field may change.
+            const allowed = ['node_modules/@types/react', 'node_modules/csstype'];
+            assert.deepEqual([...summary.lock.changed].sort(), allowed.sort());
+            const before = JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/dependency-base/package-lock.json', 'utf8')).packages;
+            const after = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages;
+            for (const name of allowed) {
+              assert.equal(before[name].dev, true);
+              assert.equal(before[name].devOptional, undefined);
+              const expected = {...before[name]};
+              delete expected.dev;
+              expected.devOptional = true;
+              assert.deepEqual(after[name], expected);
+            }
             for (const scope of Object.values(summary.audits)) assert.deepEqual(scope.added, []);
           }
           NODE
@@ -110,6 +123,7 @@ jobs:
           mkdir -p "$candidate"
           cp package.json package-lock.json "$candidate/"
           (cd "$candidate" && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
+          cp "$candidate/package-lock.json" "$report/regenerated-package-lock.json"
           node --input-type=module - "$candidate" <<'NODE'
           import { readFileSync } from 'node:fs';
           import assert from 'node:assert/strict';
