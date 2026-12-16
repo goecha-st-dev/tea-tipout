@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ServiceTotals } from './settlement-components/ServiceTotals';
+import { ServerHoursCalculator } from './settlement-components/ServerHoursCalculator';
 import { ServerSettlementCard } from './settlement-components/ServerSettlementCard';
 import { SettlementLine } from './settlement-components/SettlementLine';
 import { SupportPayoutChecklist } from './settlement-components/SupportPayoutChecklist';
@@ -43,6 +44,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
   if (result.errors.length) {
     return (
       <div className="settlement-workspace">
+        <ServerHoursCalculator state={state} onChange={onChange} />
         <Card className="settlement-error-card">
           <CardHeader><CardTitle><AlertCircle className="inline-icon" /> Resolve report errors</CardTitle></CardHeader>
           <CardContent>
@@ -86,6 +88,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
         </div>
       </div>
 
+      <ServerHoursCalculator state={state} onChange={onChange} />
       <section className="settlement-details-group" aria-label="Settlement details">
       <div className="settlement-section-controls no-print">
         <h2><Layers className="theme-section-icon" aria-hidden="true" />Settlement details</h2>

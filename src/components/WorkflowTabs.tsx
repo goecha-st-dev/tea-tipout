@@ -1,11 +1,13 @@
 import { useKeyboardViewport } from '@/hooks/useKeyboardViewport';
-import { BadgeCheck, ClipboardList, History, UsersRound, Undo2 } from 'lucide-react';
+import { BadgeCheck, ClipboardList, History, UsersRound, Undo2, Wrench } from 'lucide-react';
 import { WORKFLOW_STEPS } from '@/config/ui';
 import { Button } from '@/components/ui/button';
 
 interface WorkflowTabsProps {
   selected?: WorkflowTab;
   onSelect: (tab: WorkflowTab) => void;
+  toolsOpen: boolean;
+  onTools: () => void;
   canUndo: boolean;
   onUndo: () => void;
 }
@@ -24,7 +26,7 @@ const MOBILE_LABELS: Record<WorkflowTab, string> = {
   history: 'History',
 };
 
-export const WorkflowTabs = ({ selected, onSelect, canUndo, onUndo }: WorkflowTabsProps) => {
+export const WorkflowTabs = ({ selected, onSelect, toolsOpen, onTools, canUndo, onUndo }: WorkflowTabsProps) => {
   const keyboardOpen = useKeyboardViewport();
   return (
   <nav className="tabs no-print" aria-label="Workflow" data-keyboard-open={keyboardOpen}>
@@ -46,6 +48,9 @@ export const WorkflowTabs = ({ selected, onSelect, canUndo, onUndo }: WorkflowTa
         </Button>
       );
     })}
+    <Button variant="ghost" size="sm" className={toolsOpen ? 'selected' : undefined} onClick={onTools} aria-current={toolsOpen ? 'step' : undefined}>
+      <Wrench size={18} aria-hidden="true" /><span>Tools</span>
+    </Button>
     <Button variant="ghost" size="sm" className="workflow-undo" disabled={!canUndo} onClick={onUndo}
       aria-label="Undo last change" title="Undo last change">
       <Undo2 size={18} aria-hidden="true" />
