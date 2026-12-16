@@ -6,9 +6,10 @@
     color-scheme: light;
     --tea-canvas: #e6cdb3;
     --tea-panel: #f7ecdd;
-    --tea-ink: #261b18;
-    --tea-muted: #39291f;
+    --tea-ink: #481c20;
+    --tea-muted: #54282e;
     --tea-accent: #481c20;
+    --tea-selection-ink: #481c20;
     --tea-accent-hover: #291619;
     --tea-accent-soft: #ead6c2;
     --tea-gold: #694721;
@@ -604,7 +605,7 @@
   .editable-workspace-grid .editable-grid-remove:focus-visible { outline:2px solid var(--tea-grid-ink); }
   .editable-workspace-grid .field small { color:var(--tea-grid-muted); }
   .editable-workspace-grid .field :is(input,select) {
-    color:#35101a;
+    color:var(--tea-ink);
     background:var(--tea-liquid-input);
     box-shadow:inset 0 1px 2px rgb(255 255 255 / 80%), inset 0 -1px 2px rgb(88 27 15 / 18%);
     border-color:rgb(255 233 205 / 78%);
