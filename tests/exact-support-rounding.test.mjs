@@ -40,7 +40,8 @@ test('screenshot case: exactly equal support and the remaining cent goes to the 
   assert.equal(backup.state.supportRoundingVersion,1);
   assert.deepEqual(backup.result.totals,result.totals);
   assert.deepEqual(calculateSettlement(backup.history[0].state).totals,legacy.totals);
-  assert.equal(useExactSupportRounding(backup.history[0].state).supportRoundingVersion,1);
+  assert.equal(useExactSupportRounding(backup.history[0].state).supportRoundingVersion,2);
+  assert.equal(backup.history[0].state.supportRoundingVersion,undefined);
 });
 test('server equal targets still conserve every cent and differ by at most one',()=>{
   const state=scenario();

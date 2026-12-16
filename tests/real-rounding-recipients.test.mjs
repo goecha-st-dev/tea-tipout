@@ -125,3 +125,29 @@ test('no support recipients and varied cent totals preserve server reconciliatio
     assert.ok(Math.abs(r.servers[0].takeHomeCents-r.servers[1].takeHomeCents)<=1);
   }
 });
+
+test('legacy active draft and imported backup remove the remainder without rewriting history', () => {
+  const legacy = {...withKeepEqual(setup(),'busser',true), supportRoundingVersion:1, serverRoundingSeed:undefined, supportSplitPreferenceVersion:undefined};
+  const archive = {id:'legacy',at:'2026-12-12T00:00:00Z',state:legacy};
+  const old = calculateSettlement(legacy);
+  assert.equal(old.employees.find(p=>p.id==='support-pool-rounding').actualCents,3);
+  const parsed = parseBackup(JSON.stringify(outletBackup(legacy,[archive])));
+  for (const input of [legacy, parsed.state, {...legacy,supportRoundingVersion:undefined}]) {
+    const before = structuredClone(input);
+    const active = useExactSupportRounding(input);
+    assert.equal(active.supportRoundingVersion,2);
+    assert.equal(active.supportSplitPreferenceVersion,1);
+    assert.equal(useExactSupportRounding(active),active);
+    assert.equal(useExactSupportRounding(input).serverRoundingSeed,active.serverRoundingSeed);
+    assert.deepEqual(input,before);
+    const current = calculateSettlement(active);
+    verify(active,current);
+    assert.deepEqual(amounts(current),[250,250,250,250]);
+    assert.equal(current.totals.supportCents,1000);
+    assert.equal(current.totals.serverPoolCents,19000);
+    assert.doesNotMatch(settlementCsv(active,current),/Support pool \\(rounding remainder\\)/);
+    assert.equal(normalizeState(active).serverRoundingSeed,active.serverRoundingSeed);
+  }
+  assert.equal(parsed.history[0].state.supportRoundingVersion,1);
+  assert.equal(calculateSettlement(parsed.history[0].state).employees.find(p=>p.id==='support-pool-rounding').actualCents,3);
+});
