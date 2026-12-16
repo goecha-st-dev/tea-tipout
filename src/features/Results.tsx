@@ -93,9 +93,9 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
           onExpandAll={() => { setExpandedSections(new Set(sectionIds)); setExpandedServerIds(new Set(serverIds)); }}
           onCloseAll={() => { setExpandedSections(new Set()); setExpandedServerIds(new Set()); }} />
       </div>
-      <WorkspaceDisclosure title="Support tipout breakdown" icon={UsersRound} description={`${result.servers.length} servers · ${usd(result.totals.supportCents)} total support tipout`}
+      <WorkspaceDisclosure title="Server tipout breakdown" icon={UsersRound} description={`${result.servers.length} servers · ${usd(result.servers.reduce((sum, server) => sum + server.supportPaidCents + server.transferOutCents, 0))} total outgoing`}
         className="settlement-checkouts" open={expandedSections.has('checkouts')} onToggle={() => toggleSection('checkouts')}
-        action={expandedSections.has('checkouts') && <BulkDisclosureActions label="Support tipout breakdown by server" ids={serverIds} expanded={expandedServerIds}
+        action={expandedSections.has('checkouts') && <BulkDisclosureActions label="Tipout breakdown by server" ids={serverIds} expanded={expandedServerIds}
           onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
           onCloseAll={() => setExpandedServerIds(new Set())} />}>
         <WorkspaceGrid
