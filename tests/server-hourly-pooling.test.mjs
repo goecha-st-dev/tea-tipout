@@ -68,9 +68,15 @@ test('equal mode remains the default; toggling does not discard hours; blank or 
   assert.ok(calculateSettlement(allZero).errors.some(e=>e.includes('Enter server hours')));
 });
 
-test('reports expose a service-scoped distribution selector and reuse existing shift hours fields',()=>{
+test('settlement exposes an on-demand calculator with isolated edits and shared allocation',()=>{
   const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-  assert.match(read('src/features/Reports.tsx'),/label="Server tip distribution"/);
+  const tool=read('src/features/settlement-components/ServerHoursCalculator.tsx');
+  assert.match(tool,/useState\(false\)/);
+  assert.match(tool,/calculateSettlement\(candidate\)/);
+  assert.match(tool,/disabled=\{!valid\}/);
+  assert.match(tool,/onChange\(candidate\); onClose\(\)/);
+  assert.match(tool,/EditableWorkspaceGrid/);
+  assert.match(read('src/features/Results.tsx'),/<ServerHoursCalculator state=\{state\} onChange=\{onChange\}/);
   assert.match(read('src/features/Reports.tsx'),/splitByHours=\{state.serverSplit === 'hours'\}/);
   assert.match(read('src/features/report-components/ServerReportFields.tsx'),/field.key !== 'hours' \|\| splitByHours/);
 });
