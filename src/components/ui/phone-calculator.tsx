@@ -8,7 +8,7 @@ import './phone-calculator.css';
 const keys = ['C','±','%','÷','7','8','9','×','4','5','6','-','1','2','3','+','0','.','='];
 const names:Record<string,string> = {'C':'Clear','±':'Change sign','%':'Percent','÷':'Divide','×':'Multiply','-':'Subtract','+':'Add','.':'Decimal point','=':'Equals'};
 
-export function CalculatorPanel({ onClose, onCopied, titleId = 'phone-calculator-title' }: { onClose?: () => void; onCopied?: () => void; titleId?: string }) {
+export function CalculatorPanel({ onClose, onCopied, titleId = 'phone-calculator-title', hideHeading = false }: { onClose?: () => void; onCopied?: () => void; titleId?: string; hideHeading?: boolean }) {
   const [state,setState]=useState(initialCalculator);
   const press=(key:string)=>setState(current=>calculatorKey(current,key));
   const copy=async()=>{
@@ -26,11 +26,11 @@ export function CalculatorPanel({ onClose, onCopied, titleId = 'phone-calculator
         event.preventDefault();press(key==='Enter'?'=':key);
       }
     }}>
-    <div className="phone-calculator-heading">
+    {!hideHeading && <div className="phone-calculator-heading">
       <Calculator size={24} aria-hidden="true" />
       <h2 id={titleId}>Calculator</h2>
       {onClose && <Button variant="ghost" size="sm" aria-label="Close calculator" onClick={onClose}><X size={20} aria-hidden="true" /></Button>}
-    </div>
+    </div>}
     <div className="calculator-display">
       <small>{state.operator ? state.accumulator+' '+state.operator : 'Result'}</small>
       <output aria-live="polite" aria-atomic="true">{state.display}</output>
