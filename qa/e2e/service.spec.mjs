@@ -123,6 +123,26 @@ test('synthetic service from roster through settlement, save and backup restore'
     await confirm(page,'Import backup').click();
     await expect(page.locator('.report-workspace')).toBeVisible();
     await assertSettlement();
+    const mixed = {
+      ...backup.state,
+      servers: backup.state.servers.map((server,i)=>({...server,reportedTips:i===0?'500.00':'100.00'})),
+    };
+    await page.getByLabel('Import JSON backup',{exact:true}).setInputFiles({
+      name:'mixed-payments.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...backup,state:mixed})),
+    });
+    await confirm(page,'Import backup').click();
+    await expect(page.locator('.report-workspace')).toBeVisible();
+    await workflow(page,/Settle/).click();
+    await expect(page.getByText('Balanced settlement',{exact:true})).toBeVisible();
+    const payer=page.locator('.settlement-server-card').filter({has:page.getByRole('heading',{name:'QA Server A',exact:true})});
+    const receiver=page.locator('.settlement-server-card').filter({has:page.getByRole('heading',{name:'QA Server B',exact:true})});
+    const outgoing=payer.getByRole('table',{name:'Outgoing tipout payments'});
+    await expect(outgoing.getByRole('row').filter({hasText:'QA Server B'})).toContainText('$148.30');
+    await expect(outgoing.getByRole('row').filter({hasText:'QA Server B'})).toContainText('Server');
+    await expect(outgoing.locator('tfoot')).toContainText('$251.70');
+    await expect(receiver.getByText('Receive from QA Server A',{exact:true})).toBeVisible();
+    await expect(receiver.getByText('Receive from QA Server A',{exact:true}).locator('..')).toContainText('$148.30');
+    await expect(page.getByText('Server totals & transfers',{exact:true})).toHaveCount(0);
   });
   expect(errors).toEqual([]);
 });
