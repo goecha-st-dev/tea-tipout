@@ -19,13 +19,13 @@ import { SupportRateEditor } from './SupportRateEditor';
 import './runner-pool-card.css';
 
 interface Props {
-  payoutMode:SupportPayoutMode; onPayoutModeChange:(mode:SupportPayoutMode)=>void; canRedistribute:boolean; reserveCents:number; onPayoutCommit:(id:string,value:string)=>void;
+  payoutMode:SupportPayoutMode; onPayoutModeChange:(mode:SupportPayoutMode)=>void; canRedistribute:boolean; reserveCents:number; realRoundingRecipients?:boolean; onPayoutCommit:(id:string,value:string)=>void;
   effectivePercentage:string;
   state:ServiceState; result:Settlement; onChange:Dispatch<SetStateAction<ServiceState>>;
   percentage:string; hasOverride:boolean; onPercentageChange:(v:string)=>void;
   onApplyPercentage:(v:string)=>void; onResetPercentage:()=>void; footerNavigation:ReactNode;
 }
-export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeChange,canRedistribute,reserveCents,onPayoutCommit,effectivePercentage,percentage,hasOverride,onPercentageChange,onApplyPercentage,onResetPercentage,footerNavigation}:Props) {
+export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeChange,canRedistribute,reserveCents,realRoundingRecipients,onPayoutCommit,effectivePercentage,percentage,hasOverride,onPercentageChange,onApplyPercentage,onResetPercentage,footerNavigation}:Props) {
   const t=result.totals;
   const people=state.support.filter(person=>person.role==='runner');
   const actual=result.employees.filter(person=>person.role==='runner').reduce((sum,person)=>sum+person.actualCents,0);
@@ -61,7 +61,7 @@ export function RunnerPoolCard({state,result,onChange,payoutMode,onPayoutModeCha
       <CheckboxField label="Food by hours" checked={foodHours} onChange={event=>onChange(current=>withSplitByHours(current,'runner',event.target.checked))}/>
     </div>
     {people.length > 0 && <SupportPayoutModeControl mode={payoutMode} onChange={onPayoutModeChange}
-      equalPay={state.supportKeepEqual?.runner} canRedistribute={canRedistribute} reserveCents={reserveCents} />}
+      equalPay={state.supportKeepEqual?.runner} canRedistribute={canRedistribute} reserveCents={reserveCents} realRoundingRecipients={realRoundingRecipients} />}
     <EditableWorkspaceGrid items={people} columns={columns} label="Food runner payouts" rowLabel={person=>`Payout details for ${person.name || 'runner'}`}
       renderDetails={person=>{
         const calculated=calculatedById.get(person.id);

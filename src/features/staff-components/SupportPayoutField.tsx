@@ -25,9 +25,10 @@ interface ModeProps {
   equalPay?: boolean;
   canRedistribute: boolean;
   reserveCents: number;
+  realRoundingRecipients?: boolean;
 }
 
-export function SupportPayoutModeControl({mode,onChange,equalPay,canRedistribute,reserveCents}:ModeProps) {
+export function SupportPayoutModeControl({mode,onChange,equalPay,canRedistribute,reserveCents,realRoundingRecipients}:ModeProps) {
   return <div className="support-payout-mode">
     <strong className="payout-mode-label">Payout adjustments</strong>
     <div className="support-payout-mode-options" role="group" aria-label="Payout adjustment mode">
@@ -37,7 +38,7 @@ export function SupportPayoutModeControl({mode,onChange,equalPay,canRedistribute
       <button type="button" className={mode === 'change-total' || equalPay ? 'is-selected' : ''}
         aria-pressed={mode === 'change-total' || !!equalPay} onClick={()=>onChange('change-total')}>Change total</button>
     </div>
-    <small className="payout-mode-explanation">{equalPay ? 'Equal pay: edits update every recipient.'
+    <small className="payout-mode-explanation">{equalPay ? (realRoundingRecipients ? 'Equal pay: edits update every recipient. Indivisible cents stay with servers.' : 'Equal pay: edits update every recipient.')
       : mode === 'fixed-pool' ? 'Total and % stay fixed.'
       : 'Total and % update.'}</small>
     {reserveCents > 0 && <small>{usd(reserveCents)} retained in the support rounding pool.</small>}

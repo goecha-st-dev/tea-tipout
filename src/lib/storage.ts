@@ -140,7 +140,9 @@ export const validState = (value: unknown): value is ServiceState =>
   (value.employeeDirectoryPresetVersion === undefined || value.employeeDirectoryPresetVersion === 1) &&
   (value.tipoutAllocationVersion === undefined || value.tipoutAllocationVersion === 2) &&
   (value.supportSplitPreferenceVersion === undefined || value.supportSplitPreferenceVersion === 1) &&
-  (value.supportRoundingVersion === undefined || value.supportRoundingVersion === 1) &&
+  (value.supportRoundingVersion === undefined || value.supportRoundingVersion === 1 || value.supportRoundingVersion === 2) &&
+  (value.serverRoundingSeed === undefined || (typeof value.serverRoundingSeed === 'string' && /^[A-Za-z0-9-]{1,128}$/.test(value.serverRoundingSeed))) &&
+  (value.supportRoundingVersion !== 2 || typeof value.serverRoundingSeed === 'string') &&
   typeof value.signatureTotalSales === 'string' &&
   validShape(value, false, true, true) &&
   isSplitConfiguration(value.supportSplitByHours) &&
