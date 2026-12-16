@@ -460,7 +460,6 @@
     border-radius: .65rem;
     background: var(--tea-glass-inset, var(--tea-accent-soft));
   }
-  .settlement-transfer-group { background: transparent; }
 }
 @media (max-width: 640px) {
   .settlement-receipt-group h4 { font-size: .9rem; }
@@ -517,11 +516,11 @@
   width: min(100%, 22rem);
   min-height: 48px;
 }
-.settlement-transfer-group .settlement-receipt-payments > .sum-emphasis {
+.settlement-receipt-payments > .sum-emphasis {
   display: flex; justify-content: space-between; align-items: baseline;
   flex-wrap: wrap; gap: .35rem .5rem;
 }
-.settlement-transfer-group .settlement-receipt-payments > .sum-emphasis > span { min-width: 0; }
+.settlement-receipt-payments > .sum-emphasis > span { min-width: 0; }
 
 /* Settlement disclosures keep their full title and an independent tap target. */
 @media screen {

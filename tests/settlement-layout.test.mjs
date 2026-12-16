@@ -69,7 +69,8 @@ test('server receipts contain their own totals and transfers without duplicate t
   assert.ok(view.includes('serverTransferDetails(result.transfers, server.id)'));
   assert.ok(view.includes("const sectionIds = ['checkouts', 'payouts', 'daily']"));
   assert.ok(card.includes('{!expanded && <div className="settlement-server-summary">'));
-  assert.ok(card.includes('aria-label="Server totals and transfers"'));
+  assert.ok(card.includes('aria-label="Server take-home"'));
+  assert.doesNotMatch(card,/settlement-transfer-group|Server totals &amp; transfers|Transfer to/);
   assert.ok(card.includes('{incoming.length > 0 && <>'));
   assert.ok(card.indexOf('incoming.length > 0') < card.indexOf('Receive from'));
   assert.ok(card.indexOf('Receive from') < card.indexOf('label="Actual take-home" amountCents={server.takeHomeCents} emphasis'));
@@ -122,8 +123,12 @@ test('support receipt displays one aligned row per payment with a four-column to
   assert.match(table, /assignments\.map\(assignment =>/);
   assert.match(table, /outletFor\(assignment\.employeeId\) \|\| 'Not selected'/);
   assert.match(table, /−\{usd\(assignment\.cents\)\}/);
-  assert.match(table, /colSpan=\{3\}>Total support tipouts/);
-  assert.match(table, /usd\(server\.supportPaidCents\)/);
+  assert.match(table, /colSpan=\{3\}>Total outgoing tipouts/);
+  assert.match(table, /usd\(totals\.outgoingCents\)/);
+  assert.match(table, /outgoing\.map\(transfer =>/);
+  assert.match(table, /nameFor\(transfer\.toId\)/);
+  assert.match(table, />Server<\/td>/);
+  assert.doesNotMatch(table, /incoming\.map/);
   assert.match(table, /colSpan=\{4\} className="settlement-receipt-empty"/);
   assert.match(grid, /\.workspace-table \.workspace-table-amount \{ text-align:right; white-space:nowrap;/);
 });
