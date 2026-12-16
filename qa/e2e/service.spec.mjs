@@ -134,8 +134,8 @@ test('synthetic service from roster through settlement, save and backup restore'
     await expect(page.locator('.report-workspace')).toBeVisible();
     await workflow(page,/Settle/).click();
     await expect(page.getByText('Balanced settlement',{exact:true})).toBeVisible();
-    const payer=page.locator('.settlement-server-card').filter({has:page.getByRole('heading',{name:'QA Server A',exact:true})});
-    const receiver=page.locator('.settlement-server-card').filter({has:page.getByRole('heading',{name:'QA Server B',exact:true})});
+    const payer=page.locator('.settlement-server-card').filter({has:page.getByRole('button',{name:'Hide QA Server A settlement details',exact:true})});
+    const receiver=page.locator('.settlement-server-card').filter({has:page.getByRole('button',{name:'Hide QA Server B settlement details',exact:true})});
     const outgoing=payer.getByRole('table',{name:'Outgoing tipout payments'});
     await expect(outgoing.getByRole('row').filter({hasText:'QA Server B'})).toContainText('$148.30');
     await expect(outgoing.getByRole('row').filter({hasText:'QA Server B'})).toContainText('Server');
