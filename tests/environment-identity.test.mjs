@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { storageEnvironment, displayEnvironment, buildLabel } from '../src/lib/environment.ts';
+import { storageEnvironment, displayEnvironment, environmentLabel, buildLabel } from '../src/lib/environment.ts';
 import { storageKeys } from '../src/lib/storage.ts';
 
 test('published environments retain exact historical storage keys and identity', () => {
@@ -33,4 +33,11 @@ test('build identity uses package version and the checked-out commit, not the tr
   assert.match(read('src/features/HomeScreen.tsx'), /<BuildIdentity\s*\/>/);
   assert.match(read('src/components/WorkflowHeader.tsx'), /<BuildIdentity\s*\/>/);
   assert.match(read('src/features/Settings.tsx'), /BUILD_INFO\.revision/);
+});
+
+test('live build is labeled Release without changing internal environment identity', () => {
+  assert.equal(environmentLabel[displayEnvironment('/tea-tipout/')], 'Release');
+  assert.equal(environmentLabel.dev, 'Develop');
+  assert.equal(environmentLabel.staging, 'Staging');
+  assert.equal(environmentLabel.local, 'Local');
 });
