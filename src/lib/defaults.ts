@@ -55,6 +55,18 @@ export const newMiscTipout = (): MiscTipout => ({
   id: newId(), name: '', description: '', roleLabel: '', mode: 'fixed', percentage: '', amount: '', quantity: '', unitAmount: '',
 });
 
-/** Upgrade an editable service only; do not rewrite historical settlement snapshots. */
-export const useExactSupportRounding = (state: ServiceState): ServiceState =>
-  state.supportRoundingVersion !== undefined ? state : { ...state, supportRoundingVersion: 1 };
+/** Upgrade an editable draft only. Never call for archived settlement snapshots.
+ * Legacy service identity gives repeated imports a stable tie-break seed.
+ * New services continue to receive a fresh seed when created. */
+export const useExactSupportRounding = (state: ServiceState): ServiceState => {
+  if (state.supportRoundingVersion === 2 && state.supportSplitPreferenceVersion === 1) return state;
+  if (state.supportRoundingVersion === 2) return { ...state, supportSplitPreferenceVersion: 1 };
+  let hash = 2166136261;
+  for (const char of JSON.stringify([state.date, state.servers.map(server => server.id).sort()])) {
+    hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  }
+  return {
+    ...state, supportRoundingVersion: 2, serverRoundingSeed: 'legacy-' + (hash >>> 0).toString(16),
+    supportSplitPreferenceVersion: 1, supportManualRemainderCents: undefined,
+  };
+};
