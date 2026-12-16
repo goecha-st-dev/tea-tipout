@@ -11,7 +11,8 @@ import { outletBackup } from '../src/lib/outlets.ts';
 
 const sum = values => values.reduce((a,b)=>a+b,0);
 const scenario = () => {
-  let state = newServiceState('2026-12-03');
+  // These screenshot regressions intentionally exercise the historical v1 policy.
+  let state = {...newServiceState('2026-12-03'), supportRoundingVersion:1, serverRoundingSeed:undefined};
   state.servers = [
     {...newServer('A'),netSales:'33367.00',reportedTips:'1000.00'},
     {...newServer('B'),netSales:'0',reportedTips:'1000.00'},

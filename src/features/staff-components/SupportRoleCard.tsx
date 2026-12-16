@@ -19,6 +19,7 @@ interface SupportRoleCardProps {
   onPayoutModeChange: (mode: SupportPayoutMode) => void;
   canRedistribute: boolean;
   reserveCents: number;
+  realRoundingRecipients?: boolean;
   onPayoutCommit: (id: string, value: string) => void;
   footerNavigation?: ReactNode;
   employees: SupportEmployee[];
@@ -45,7 +46,7 @@ interface SupportRoleCardProps {
 
 /** One flat rate/recipient workspace; settings share SupportRateEditor. */
 export const SupportRoleCard = ({
-  role, payoutMode, onPayoutModeChange, canRedistribute, reserveCents, onPayoutCommit, footerNavigation, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
+  role, payoutMode, onPayoutModeChange, canRedistribute, reserveCents, realRoundingRecipients, onPayoutCommit, footerNavigation, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
   defaultPercentage, baseCents, baseLabel, hasOverride, bartenderOptions,
   onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, addControl,
@@ -121,7 +122,7 @@ export const SupportRoleCard = ({
       </div>
 
       {employees.length > 0 && <SupportPayoutModeControl mode={payoutMode} onChange={onPayoutModeChange}
-        equalPay={keepEqual} canRedistribute={canRedistribute} reserveCents={reserveCents} />}
+        equalPay={keepEqual} canRedistribute={canRedistribute} reserveCents={reserveCents} realRoundingRecipients={realRoundingRecipients} />}
       <EditableWorkspaceGrid items={employees} columns={columns} label={`${roleName[role]} payouts`}
         rowLabel={employee=>`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}
         layout={bartenderOptions && divideByHours ? 'compact-five' : undefined} />
