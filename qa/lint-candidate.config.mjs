@@ -29,11 +29,14 @@ export default [
     '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports', fixStyle: 'inline-type-imports' }],
   } },
   { files: jsxFiles, languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
-    plugins: { 'jsx-a11y': jsxA11y }, rules: jsxA11y.flatConfigs.recommended.rules,
+    plugins: { 'jsx-a11y': jsxA11y }, rules: { ...jsxA11y.flatConfigs.recommended.rules,
+      // Domain role props on custom components are not DOM aria roles.
+      'jsx-a11y/aria-role': ['error', { ignoreNonDOM: true }],
+    },
   },
   { files: reactFiles, plugins: { 'react-hooks': reactHooks }, rules: {
     'react-hooks/rules-of-hooks': 'error',
-    'react-hooks/exhaustive-deps': 'warn',
+    'react-hooks/exhaustive-deps': 'error',
   } },
   // Audit compiler-related React rules separately before deciding which to enforce.
   prettier,
