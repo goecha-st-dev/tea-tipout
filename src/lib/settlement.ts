@@ -3,12 +3,14 @@ import { independentRunnerShares, runnerTeaQuantity, runnerTeaPool } from './run
 import { ROLE_ORDER } from './defaults.ts';
 import { roleAbsent } from './attendance.ts';
 import { miscShares } from './misc-tipouts.ts';
-import { duplicateDisplayNames } from './employee-names.ts';
+import { duplicateDisplayNames, employeeNameKey } from './employee-names.ts';
 import { allocate, cents, equalSupportShares, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
 import { roleRoundingReserve } from './support-payout-edits.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 import { allocateServerFirst, exceedsServerPayerLimit } from './tipout-allocation.ts';
+import { preferPracticalSupportSplits } from './support-split-preference.ts';
+import { allocateServerTargets } from './server-rounding.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number; salesCents: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -39,7 +41,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     }
   }
   if (!state.servers.length) addIssue('Add at least one server.', { tab:'reports', fieldId:'server-report-list', label:'Reports · Add server' });
-  if (state.servers.length > 50 || state.support.length > 100) addIssue('Too many report or support rows.', { tab:'reports', fieldId:'server-report-list', label:'Reports · Employee count' });
+  if (state.servers.length + (state.settlementOnlyServers?.length ?? 0) > 50 || state.support.length > 100) addIssue('Too many report or support rows.', { tab:'reports', fieldId:'server-report-list', label:'Reports · Employee count' });
 
   const parsed: ParsedServer[] = [];
   let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0;
@@ -81,10 +83,26 @@ export function calculateSettlement(state: ServiceState): Settlement {
     }));
     if (rowExcluded > rowLiquor) addIssue(`${name}: excluded cocktail sales ($${(rowExcluded / 100).toFixed(2)}) exceed liquor sales ($${(rowLiquor / 100).toFixed(2)}). Check saved dollar exclusions and quantities.`, loc('liquorSales','Liquor sales and exclusions'));
     barTipoutCents += percentageTipoutCents(Math.max(0, rowLiquor - rowExcluded), rateBasisPoints.bartender);
+    if (state.serverSplit === 'hours' && state.supportRoundingVersion === 2 && !server.hours.trim()) {
+      addIssue(`${name}: enter shift hours (0 if no hourly share).`, loc('hours','Shift hours'));
+    }
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`, loc('hours','Shift hours')) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
     signatureQty += rowSigQty + rowUpgradeQty; excluded += rowExcluded;
     parsed.push({ id: server.id, name, tips: rowTips, hours, salesCents: rowSales });
+  }
+  const serverNames = new Set(state.servers.map(server => employeeNameKey(server.name)));
+  for (const server of state.settlementOnlyServers ?? []) {
+    const nameKey = employeeNameKey(server.name);
+    const name = displayNames.get(server.id) ?? (server.name.trim() || 'Settlement-only server');
+    if (!nameKey) addIssue('Enter a name for each settlement-only server.');
+    else if (serverNames.has(nameKey)) addIssue(`${name}: already on the server list. Edit the existing entry instead.`);
+    serverNames.add(nameKey);
+    if (state.serverSplit === 'hours' && !server.hours.trim()) {
+      addIssue(`${name}: enter shift hours (0 if no hourly share).`);
+    }
+    const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`) : 0;
+    parsed.push({ id: server.id, name, tips: 0, hours, salesCents: 0 });
   }
   for (const drink of state.drinks) {
     if (!drink.name.trim()) addIssue('Give every excluded cocktail a name or remove it.', cocktailLocation(drink.id,'Unnamed cocktail','name'));
@@ -103,6 +121,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     host: roleAbsent(state, 'host') ? 0 : percentageTipoutCents(sales, rateBasisPoints.host),
   };
   const strictEqual = state.supportRoundingVersion === 1;
+  const realRecipients = state.supportRoundingVersion === 2;
   const employees: CalculatedEmployee[] = [];
   let supportRemainderCents = 0;
   const actualByRole: Record<Role, number> = { busser: 0, runner: 0, bartender: 0, host: 0 };
@@ -113,6 +132,9 @@ export function calculateSettlement(state: ServiceState): Settlement {
       continue;
     }
     const divideByHours = state.supportSplitByHours[role];
+    // Explicit Equal pay remains exact. Otherwise give the whole role pool to
+    // eligible people using largest remainder (one-cent differences allowed).
+    const exactRole = strictEqual || (realRecipients && state.supportKeepEqual?.[role] === true);
     const employeeLoc = (person: SupportEmployee, field: string, label: string) => supportLocation(role, (displayNames.get(person.id) ?? (person.name || role)) + ' · ' + label, supportFieldId(person.id,field));
     const weights = role !== 'runner' && divideByHours
       ? staff.map(e => readHours(e.eligibleHours, `${e.name || role} eligible hours`, employeeLoc(e,'hours','Eligible hours')))
@@ -124,11 +146,11 @@ export function calculateSettlement(state: ServiceState): Settlement {
       ? independentRunnerShares(staff, runnerTeaPoolCents, runnerFoodPoolCents, state.runnerTeaSplitByHours ?? divideByHours, divideByHours,
           (message, person, field) => addIssue(message, person && field
             ? employeeLoc(person, field, field === 'teaHours' ? 'Tea hours' : field === 'foodHours' ? 'Cocktail food hours' : 'Eligibility')
-            : supportLocation(role, 'Food runners · Eligibility')), strictEqual)
+            : supportLocation(role, 'Food runners · Eligibility')), exactRole)
       : undefined;
     const shares = independent
       ? independent.tea.map((value, index) => value + independent.food[index]!)
-      : strictEqual && !divideByHours ? equalSupportShares(pools[role], staff.map(() => true)) : allocate(pools[role], weights);
+      : exactRole && !divideByHours ? equalSupportShares(pools[role], staff.map(() => true)) : allocate(pools[role], weights);
     const roleStart = employees.length;
     for (const [index, employee] of staff.entries()) {
       if (!employee.name.trim()) addIssue(`Enter a name for each ${role} recipient.`, employeeLoc(employee,'name','Name'));
@@ -137,7 +159,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
       employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual, ...(independent ? {runnerTeaCents:independent.tea[index]!,runnerFoodCents:independent.food[index]!} : {}) });
     }
     supportRemainderCents += roleRoundingReserve(state, role, pools[role], employees.slice(roleStart));
-    if (strictEqual && state.supportKeepEqual?.[role] && new Set(employees.slice(roleStart).map(person => person.actualCents)).size > 1) {
+    if ((strictEqual || realRecipients) && state.supportKeepEqual?.[role] && new Set(employees.slice(roleStart).map(person => person.actualCents)).size > 1) {
       addIssue('Equal pay requires identical payouts. Edit one payout or turn off Equal pay.', employeeLoc(staff[0]!, 'payout', 'Payout'));
     }
   }
@@ -174,7 +196,11 @@ export function calculateSettlement(state: ServiceState): Settlement {
   const serverPoolCents = tips - supportCents;
   if (serverPoolCents < 0) addIssue('Actual support tipouts exceed reported server tips. Review support payouts and reported card tips.');
   if (state.serverSplit === 'hours' && parsed.length && sum(parsed.map(s => s.hours)) === 0) addIssue('Enter server hours to use hourly distribution.', serverLocation(parsed[0]!.id,parsed[0]!.name,'hours','Shift hours'));
-  const targets = serverPoolCents >= 0 ? allocate(serverPoolCents, state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours)) : parsed.map(() => 0);
+  // In v2 any undistributable exact-equal residue stays in server tips. No
+  // synthetic recipient, and never award more than the ordinary rounding share.
+  let targets = serverPoolCents >= 0 ? allocateServerTargets(serverPoolCents,
+    state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours),
+    parsed.map(s => s.id), realRecipients ? state.serverRoundingSeed : undefined) : parsed.map(() => 0);
   // Calculate final targets first, then reserve server shortfalls before support payouts.
   // Follow the visible role hierarchy, then employee order within each role.
   // Raw insertion order can differ from the roster when attendance roles are added later.
@@ -186,7 +212,23 @@ export function calculateSettlement(state: ServiceState): Settlement {
   // allocation and reconciliation as every other support obligation.
   for (const person of employees) if (!orderedRecipients.includes(person)) orderedRecipients.push(person);
   const emptyPlan = {paid: parsed.map(() => 0), assignments: [], transfers: []};
-  const plan = errors.length ? emptyPlan : allocateServerFirst(parsed, targets, orderedRecipients, emptyPlan);
+  let baseline = errors.length ? emptyPlan : allocateServerFirst(parsed, targets, orderedRecipients, emptyPlan);
+  // The random tie-break must not prevent an otherwise feasible checkout.
+  // Retry the original deterministic tie order if the seeded targets fail.
+  if (realRecipients && !errors.length && !baseline.assignments.length && !baseline.transfers.length &&
+      (supportCents > 0 || parsed.some((server,i) => server.tips !== targets[i]))) {
+    const originalTargets = allocateServerTargets(serverPoolCents,
+      state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours), parsed.map(s => s.id));
+    if (originalTargets.some((amount,i) => amount !== targets[i])) {
+      const alternative = allocateServerFirst(parsed, originalTargets, orderedRecipients, emptyPlan);
+      if (alternative.assignments.length || alternative.transfers.length ||
+          (supportCents === 0 && parsed.every((server,i) => server.tips === originalTargets[i]))) {
+        targets = originalTargets;
+        baseline = alternative;
+      }
+    }
+  }
+  const plan = state.supportSplitPreferenceVersion === 1 ? preferPracticalSupportSplits(baseline) : baseline;
   const { paid, assignments, transfers } = plan;
   const invalidTransfer = transfers.some(transfer => {
     const from = parsed.findIndex(server => server.id === transfer.fromId);

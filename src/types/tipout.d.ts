@@ -3,6 +3,7 @@ type PayoutRole = Role | 'misc';
 type MiscTipoutMode = 'percentage' | 'fixed' | 'quantity';
 interface MiscTipout { id: string; name: string; description?: string; roleLabel?: string; splitGroupId?: string; mode: MiscTipoutMode; percentage: string; amount: string; quantity: string; unitAmount: string }
 type SplitMode = 'equal' | 'hours';
+interface SettlementOnlyServer { id: string; name: string; hours: string }
 
 interface DrinkPreset { id: string; name: string; price: string }
 interface ServerReport {
@@ -48,11 +49,16 @@ interface ServiceState {
   employeeDirectory?: DirectoryEntry[];
   /** One-time built-in roster refresh marker, independent of service attendance. */
   employeeDirectoryPresetVersion?: 1;
-  version: 6;
+  /** Version 7 prevents older builds from silently dropping settlement-only payouts. */
+  version: 6 | 7;
   /** Default: original reconciled waterfall. Version 2 retained only to reproduce previously optimized services. */
   tipoutAllocationVersion?: 2;
-  /** Equal support shares round down; legacy finalized records retain original cent allocation. */
-  supportRoundingVersion?: 1;
+  /** Prefer practical support splits for newly created services; historical records stay unchanged. */
+  supportSplitPreferenceVersion?: 1;
+  /** Version 1 preserves the historical reserve; version 2 allocates only to real recipients. */
+  supportRoundingVersion?: 1 | 2;
+  /** Stable per-service seed for server target remainder ties in version 2. */
+  serverRoundingSeed?: string;
   date: string;
   handoffTime: string;
   serverSplit: SplitMode;
@@ -78,6 +84,8 @@ interface ServiceState {
   bartenderOutletsManaged?: boolean;
   drinks: DrinkPreset[];
   servers: ServerReport[];
+  /** Payout recipients with no POS report or attendance entry. */
+  settlementOnlyServers?: SettlementOnlyServer[];
   support: SupportEmployee[];
   /** Explicitly absent support roles; omitted in legacy services. */
   absentRoles?: Role[];

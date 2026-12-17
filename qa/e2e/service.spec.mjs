@@ -123,6 +123,58 @@ test('synthetic service from roster through settlement, save and backup restore'
     await confirm(page,'Import backup').click();
     await expect(page.locator('.report-workspace')).toBeVisible();
     await assertSettlement();
+    const mixed = {
+      ...backup.state,
+      servers: backup.state.servers.map((server,i)=>({...server,reportedTips:i===0?'500.00':'100.00'})),
+    };
+    await page.getByLabel('Import JSON backup',{exact:true}).setInputFiles({
+      name:'mixed-payments.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...backup,state:mixed})),
+    });
+    await confirm(page,'Import backup').click();
+    await expect(page.locator('.report-workspace')).toBeVisible();
+    await workflow(page,/Settle/).click();
+    await expect(page.getByText('Balanced settlement',{exact:true})).toBeVisible();
+    const payer=page.locator('.settlement-server-card').filter({has:page.getByRole('button',{name:'Hide QA Server A settlement details',exact:true})});
+    const receiver=page.locator('.settlement-server-card').filter({has:page.getByRole('button',{name:'Hide QA Server B settlement details',exact:true})});
+    const outgoing=payer.getByRole('table',{name:'Outgoing tipout payments'});
+    await expect(outgoing.getByRole('row').filter({hasText:'QA Server B'})).toContainText('$148.30');
+    await expect(outgoing.getByRole('row').filter({hasText:'QA Server B'})).toContainText('Server');
+    await expect(outgoing.locator('tfoot')).toContainText('$251.70');
+    await expect(receiver.getByText('Receive from QA Server A',{exact:true})).toBeVisible();
+    await expect(receiver.getByText('Receive from QA Server A',{exact:true}).locator('..')).toContainText('$148.30');
+    await expect(page.getByText('Server totals & transfers',{exact:true})).toHaveCount(0);
+    // Reproduce the real older-backup workflow, including a three-cent reserve.
+    const busser = backup.state.support.find(person=>person.role==='busser');
+    const legacy = {
+      ...backup.state, supportRoundingVersion:1, serverRoundingSeed:undefined,
+      supportSplitPreferenceVersion:undefined,
+      support: Array.from({length:4},(_,i)=>({...busser,id:'legacy-busser-'+i,name:'QA Legacy Busser '+i,override:''})),
+      servers: backup.state.servers.map((server,i)=>({...server,netSales:i===0?'1003.00':'0',reportedTips:'300.00'})),
+      absentRoles:['runner','host','bartender'], miscTipouts:[], supportRateOverrides:{busser:'1'},
+      supportSplitByHours:{busser:false,runner:false,host:false,bartender:false},
+      supportKeepEqual:{busser:true,runner:false,host:false,bartender:false},
+      supportManualRemainderCents:undefined,
+    };
+    const legacyHistory = [{id:'legacy-archive',at:'2026-12-01T00:00:00Z',state:legacy}];
+    const verifyMigrated = async () => {
+      await workflow(page,/Settle/).click();
+      await expect(page.getByText('Balanced settlement',{exact:true})).toBeVisible();
+      await expect(page.getByText('Support pool (rounding remainder)',{exact:true})).toHaveCount(0);
+      const paid = await page.locator('.settlement-server-card table tfoot .workspace-table-amount').allTextContents();
+      expect(paid.reduce((sum,amount)=>sum+money(amount),0)).toBe(1000);
+      await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tea-tipout-mira-v1')).supportRoundingVersion)).toBe(2);
+      expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('tea-tipout-mira-history-v1'))[0].state.supportRoundingVersion)).toBe(1);
+    };
+    await page.getByLabel('Import JSON backup',{exact:true}).setInputFiles({
+      name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...backup,state:legacy,history:legacyHistory})),
+    });
+    await confirm(page,'Import backup').click();
+    await expect(page.locator('.report-workspace')).toBeVisible();
+    await verifyMigrated();
+    await page.evaluate(state=>localStorage.setItem('tea-tipout-mira-v1',JSON.stringify(state)),legacy);
+    await page.reload();
+    await page.getByRole('button',{name:/Resume service/}).click();
+    await verifyMigrated();
   });
   expect(errors).toEqual([]);
 });

@@ -81,6 +81,7 @@ export const settlementDetailLines = (state: ServiceState, result: Settlement): 
       '',
       `### ${server.name}`,
       `  Reported card tips: ${usd(server.reportedCents)}`,
+      ...(state.serverSplit === 'hours' ? [`  Shift hours: ${server.hours}`, `  Hourly take-home target: ${usd(server.targetCents)}`] : []),
     );
     const outgoing = result.transfers.filter(transfer => transfer.fromId === server.id);
     const assigned = result.assignments.filter(assignment => assignment.serverId === server.id);

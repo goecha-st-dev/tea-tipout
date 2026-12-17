@@ -19,7 +19,7 @@ export const HistoryPanel = ({ items, onOpen, onDelete }: HistoryPanelProps) => 
         <div key={item.id} className="history-row">
           <div>
             <strong>{item.state.date}</strong>
-            <small>{item.state.servers.length} servers · Saved {new Date(item.at).toLocaleString()}</small>
+            <small>{item.state.servers.length + (item.state.settlementOnlyServers?.length ?? 0)} servers · Saved {new Date(item.at).toLocaleString()}</small>
           </div>
           <div className="action-row">
             <Button size="sm" variant="outline" onClick={() => onOpen(item.state)}>Open</Button>

@@ -133,13 +133,34 @@ const isMiscTipout = (value: unknown): boolean => isRecord(value) &&
   (value.roleLabel === undefined || (typeof value.roleLabel === 'string' && value.roleLabel.length <= 80 && !/[\x00-\x1f\x7f]/.test(value.roleLabel))) &&
   (value.splitGroupId === undefined || (typeof value.splitGroupId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value.splitGroupId)));
 
+const hasValidSettlementOnlyServers = (value: Record<string, unknown>): boolean => {
+  if (value.version === 6) return value.settlementOnlyServers === undefined;
+  const rows = value.settlementOnlyServers;
+  if (value.version !== 7 || !Array.isArray(rows) || !rows.length ||
+      !Array.isArray(value.servers) || !Array.isArray(value.support) ||
+      value.servers.length + rows.length > 50) return false;
+  const ids = new Set([...value.servers, ...value.support,
+    ...(Array.isArray(value.miscTipouts) ? value.miscTipouts : [])].map(person => isRecord(person) ? person.id : undefined));
+  return rows.every(row => {
+    if (!isRecord(row) || typeof row.id !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(row.id) ||
+        ['__proto__', 'constructor', 'prototype'].includes(row.id) || ids.has(row.id) ||
+        typeof row.name !== 'string' || !row.name.trim() || row.name.length > 80 ||
+        /[\x00-\x1f\x7f]/.test(row.name) || typeof row.hours !== 'string' || row.hours.length > 16) return false;
+    ids.add(row.id);
+    return true;
+  });
+};
+
 export const validState = (value: unknown): value is ServiceState =>
   isRecord(value) &&
-  value.version === 6 &&
+  hasValidSettlementOnlyServers(value) &&
   (value.employeeDirectory === undefined || validEmployeeDirectory(value.employeeDirectory)) &&
   (value.employeeDirectoryPresetVersion === undefined || value.employeeDirectoryPresetVersion === 1) &&
   (value.tipoutAllocationVersion === undefined || value.tipoutAllocationVersion === 2) &&
-  (value.supportRoundingVersion === undefined || value.supportRoundingVersion === 1) &&
+  (value.supportSplitPreferenceVersion === undefined || value.supportSplitPreferenceVersion === 1) &&
+  (value.supportRoundingVersion === undefined || value.supportRoundingVersion === 1 || value.supportRoundingVersion === 2) &&
+  (value.serverRoundingSeed === undefined || (typeof value.serverRoundingSeed === 'string' && /^[A-Za-z0-9-]{1,128}$/.test(value.serverRoundingSeed))) &&
+  (value.supportRoundingVersion !== 2 || typeof value.serverRoundingSeed === 'string') &&
   typeof value.signatureTotalSales === 'string' &&
   validShape(value, false, true, true) &&
   isSplitConfiguration(value.supportSplitByHours) &&
@@ -386,6 +407,10 @@ export const settlementCsv = (
           '',
           formatCents(server.reportedCents),
         ],
+        ...(state.serverSplit === 'hours' ? [
+          [state.date, server.name, 'Shift hours', '', '', server.hours] as CsvRow,
+          [state.date, server.name, 'Hourly take-home target', '', formatCents(server.targetCents)] as CsvRow,
+        ] : []),
         ...supportPayments,
         ...outgoing,
         [state.date, server.name, 'Total support tipouts', '', formatCents(server.supportPaidCents)],

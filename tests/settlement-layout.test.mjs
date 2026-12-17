@@ -69,7 +69,8 @@ test('server receipts contain their own totals and transfers without duplicate t
   assert.ok(view.includes('serverTransferDetails(result.transfers, server.id)'));
   assert.ok(view.includes("const sectionIds = ['checkouts', 'payouts', 'daily']"));
   assert.ok(card.includes('{!expanded && <div className="settlement-server-summary">'));
-  assert.ok(card.includes('aria-label="Server totals and transfers"'));
+  assert.ok(card.includes('aria-label="Server take-home"'));
+  assert.doesNotMatch(card,/settlement-transfer-group|Server totals &amp; transfers|Transfer to/);
   assert.ok(card.includes('{incoming.length > 0 && <>'));
   assert.ok(card.indexOf('incoming.length > 0') < card.indexOf('Receive from'));
   assert.ok(card.indexOf('Receive from') < card.indexOf('label="Actual take-home" amountCents={server.takeHomeCents} emphasis'));
@@ -122,20 +123,27 @@ test('support receipt displays one aligned row per payment with a four-column to
   assert.match(table, /assignments\.map\(assignment =>/);
   assert.match(table, /outletFor\(assignment\.employeeId\) \|\| 'Not selected'/);
   assert.match(table, /−\{usd\(assignment\.cents\)\}/);
-  assert.match(table, /colSpan=\{3\}>Total support tipouts/);
-  assert.match(table, /usd\(server\.supportPaidCents\)/);
+  assert.match(table, /colSpan=\{3\}>Total outgoing tipouts/);
+  assert.match(table, /usd\(totals\.outgoingCents\)/);
+  assert.match(table, /outgoing\.map\(transfer =>/);
+  assert.match(table, /nameFor\(transfer\.toId\)/);
+  assert.match(table, />Server<\/td>/);
+  assert.doesNotMatch(table, /incoming\.map/);
   assert.match(table, /colSpan=\{4\} className="settlement-receipt-empty"/);
   assert.match(grid, /\.workspace-table \.workspace-table-amount \{ text-align:right; white-space:nowrap;/);
 });
 
-test('receipt columns use bounded content widths instead of allocating surplus width to names', () => {
+test('receipt columns reserve baseline widths even for empty payments and allow content growth', () => {
   const card=read('src/features/settlement-components/ServerSettlementCard.tsx');
   const css=read('src/components/ui/workspace-grid.css');
   assert.match(card,/className="workspace-table workspace-table--content-fit"/);
   assert.match(card,/className="workspace-table-name"/);
   assert.match(card,/className="workspace-table-role"/);
   assert.match(card,/className="workspace-table-outlet"/);
-  assert.match(css,/workspace-table--content-fit :is\(thead th,tbody th,tbody td\):not\(:last-child\):not\(\[colspan\]\) \{ width:1%; \}/);
+  assert.doesNotMatch(css,/workspace-table--content-fit[^\n]*width:1%;/);
+  assert.match(css,/workspace-table--content-fit thead th \{ white-space:nowrap; overflow-wrap:normal;/);
+  for (let n=1;n<=4;n++) assert.match(css,new RegExp('thead th:nth-child\\('+n+'\\) \\{ width:[0-9]+%; min-width:[0-9.]+rem;'));
+  assert.match(css,/table-layout:auto;/);
   assert.match(css,/workspace-table--content-fit \.workspace-table-role \{ white-space:nowrap; overflow-wrap:normal;/);
-  assert.match(css,/workspace-table--content-fit \.workspace-table-name \{ max-width:min\(/);
+  assert.doesNotMatch(css,/workspace-table--content-fit \.workspace-table-name \{ max-width:min\(/);
 });

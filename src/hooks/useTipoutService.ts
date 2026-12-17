@@ -84,6 +84,12 @@ export const useTipoutService = () => {
   const result = useMemo(() => calculateSettlement(state), [state]);
 
   useEffect(() => {
+    if (draftRead.value && draftRead.value.supportRoundingVersion !== 2) {
+      toast.info('Draft rounding updated', { id: 'draft-rounding-updated', description: 'Review the recalculated payouts before checkout. Saved history is unchanged.' });
+    }
+  }, [draftRead.value]);
+
+  useEffect(() => {
     if (!draftLocked && !saveState(state)) setStorageFailed(true);
   }, [state, draftLocked]);
 
@@ -127,7 +133,9 @@ export const useTipoutService = () => {
   };
 
   const replace = async (next: ServiceState): Promise<boolean> => {
-    if (!await confirmAction('Replace the current draft? Export a backup first if needed.', { title: 'Replace current draft?', confirmLabel: 'Replace draft' })) return false;
+    const roundingNotice = next.supportRoundingVersion !== 2
+      ? ' The editable copy will use current rounding and split rules; review its payouts. Saved history is unchanged.' : '';
+    if (!await confirmAction('Replace the current draft? Export a backup first if needed.' + roundingNotice, { title: 'Replace current draft?', confirmLabel: 'Replace draft' })) return false;
     resetDraft(current => useExactSupportRounding(carryEmployeeDirectory(current, carryOutlets(current, next))));
     return true;
   };
@@ -185,7 +193,9 @@ export const useTipoutService = () => {
       const parsed = parseBackup(await file.text());
       const active = useExactSupportRounding(parsed.state);
       const backup = { ...parsed, state: active, result: calculateSettlement(active) };
-      if (!await confirmAction(importPreview(backup, history.length), { title: 'Import JSON backup?', confirmLabel: 'Import backup' })) return false;
+      const roundingNotice = parsed.state.supportRoundingVersion !== 2 || parsed.state.supportSplitPreferenceVersion !== 1
+        ? 'The editable service uses current rounding and split rules. Review payouts; archived history keeps its original calculation policy.\n\n' : '';
+      if (!await confirmAction(roundingNotice + importPreview(backup, history.length), { title: 'Import JSON backup?', confirmLabel: 'Import backup' })) return false;
       const before = current.current;
       const priorState = before.present.state;
       const nextState = restoreEmployeeDirectory(priorState, restoreOutletBackup(priorState, backup.state));
