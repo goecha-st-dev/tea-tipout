@@ -19,6 +19,7 @@ interface SupportRoleCardProps {
   onPayoutModeChange: (mode: SupportPayoutMode) => void;
   canRedistribute: boolean;
   reserveCents: number;
+  realRoundingRecipients?: boolean;
   onPayoutCommit: (id: string, value: string) => void;
   footerNavigation?: ReactNode;
   employees: SupportEmployee[];
@@ -45,7 +46,7 @@ interface SupportRoleCardProps {
 
 /** One flat rate/recipient workspace; settings share SupportRateEditor. */
 export const SupportRoleCard = ({
-  role, payoutMode, onPayoutModeChange, canRedistribute, reserveCents, onPayoutCommit, footerNavigation, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
+  role, payoutMode, onPayoutModeChange, canRedistribute, reserveCents, realRoundingRecipients, onPayoutCommit, footerNavigation, employees, calculatedEmployees, actualCents, effectivePercentage, percentage,
   defaultPercentage, baseCents, baseLabel, hasOverride, bartenderOptions,
   onPercentageChange, onApplyPercentage, onResetPercentage, divideByHours, onToggleHours, keepEqual, onToggleKeepEqual,
   onEdit, onRemove, addControl,
@@ -69,12 +70,13 @@ export const SupportRoleCard = ({
     onPayout:onPayoutCommit,
     onRemove,
     extra:bartenderOptions ? [{
-      key:'outlet', label:'Outlet', width:'minmax(0,1.2fr)',
-      render:employee=><OutletField name={employee.name} value={employee.outlet} outlets={bartenderOptions.outlets}
+      key:'outlet', label:'Outlet', width:divideByHours ? 'minmax(5.5rem,6rem)' : 'minmax(0,1.2fr)',
+      render:employee=><OutletField name={employee.name} value={employee.outlet} outlets={bartenderOptions.outlets} compact
         onValueChange={name=>bartenderOptions.onSelectOutlet(employee.id,name)}
         onAddOutlet={name=>bartenderOptions.onAddOutlet(employee.id,name)} />
-    }] : divideByHours ? [{
-      key:'hours', label:'Hours', width:'minmax(3.5rem,.48fr)', align:'end' as const,
+    }] : [],
+    afterPayout: divideByHours ? [{
+      key:'hours', label:'Hours', width:'3.5rem', align:'end' as const,
       render:renderHours
     }] : [],
   });
@@ -120,10 +122,10 @@ export const SupportRoleCard = ({
       </div>
 
       {employees.length > 0 && <SupportPayoutModeControl mode={payoutMode} onChange={onPayoutModeChange}
-        equalPay={keepEqual} canRedistribute={canRedistribute} reserveCents={reserveCents} />}
+        equalPay={keepEqual} canRedistribute={canRedistribute} reserveCents={reserveCents} realRoundingRecipients={realRoundingRecipients} />}
       <EditableWorkspaceGrid items={employees} columns={columns} label={`${roleName[role]} payouts`}
         rowLabel={employee=>`Payout details for ${employee.name || ADD_ROLE_LABELS[role]}`}
-        renderDetails={bartenderOptions && divideByHours ? employee=><div className="editable-grid-detail bartender-hours">{renderHours(employee)}</div> : undefined} />
+        layout={bartenderOptions && divideByHours ? 'compact-five' : undefined} />
       {bartenderOptions && employees.length > 0 && <div className="support-payout-footer bartender-payout-total" aria-live="polite">
         <span>Total payout</span><strong>{usd(actualCents)}</strong>
       </div>}

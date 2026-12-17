@@ -18,7 +18,7 @@ export function displayEnvironment(base: string): AppEnvironment {
 export const environmentLabel: Record<AppEnvironment, string> = {
   dev: 'Develop',
   staging: 'Staging',
-  production: 'Production',
+  production: 'Release',
   local: 'Local',
 };
 

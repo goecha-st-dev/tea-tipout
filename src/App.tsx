@@ -10,6 +10,7 @@ import { ValidationContext } from '@/components/ui/validation';
 import { Button } from '@/components/ui/button';
 import { useTipoutService } from '@/hooks/useTipoutService';
 import { newServiceState } from '@/lib/defaults';
+import { ToolsPanel } from '@/features/ToolsPanel';
 import { HomeScreen } from '@/features/HomeScreen';
 
 /** App composes the layout and navigation. Data and domain work live elsewhere. */
@@ -18,10 +19,30 @@ const App = () => {
   const [home, setHome] = useState(true);
   const [hasStarted, setHasStarted] = useState(false);
   const [tab, setTab] = useState<WorkflowTab>('reports');
-  const [utilityView, setUtilityView] = useState<'settings' | 'export' | null>(null);
+  const [utilityView, setUtilityView] = useState<'settings' | 'export' | 'tools' | null>(null);
   const [validationRequest, setValidationRequest] = useState<ValidationLocation | null>(null);
   const fixIssue = (location: ValidationLocation) => { setUtilityView(null); setTab(location.tab); setValidationRequest({ ...location }); };
   const importRef = useRef<HTMLInputElement>(null);
+  const lastField = useRef<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null>(null);
+  const returnScroll = useRef(0);
+  const returnField = useRef<typeof lastField.current>(null);
+  const openTools = () => {
+    if (utilityView === 'tools') return;
+    returnField.current = utilityView ? null : lastField.current;
+    returnScroll.current = window.scrollY;
+    setUtilityView('tools');
+    window.requestAnimationFrame(() => window.scrollTo({top:0,behavior:'instant'}));
+  };
+  const returnFromTools = () => {
+    setUtilityView(null);
+    const field = returnField.current;
+    window.requestAnimationFrame(() => {
+      if (field?.isConnected && field.getClientRects().length && !field.disabled) {
+        field.focus({preventScroll:true});
+        field.scrollIntoView({block:'center',behavior:'instant'});
+      } else window.scrollTo({top:returnScroll.current,behavior:'instant'});
+    });
+  };
 
   const scrollToTop = () => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -134,6 +155,8 @@ const App = () => {
       {backupInput}
       <WorkflowTabs
         selected={utilityView ? undefined : tab}
+        toolsOpen={utilityView === 'tools'}
+        onTools={openTools}
         canUndo={service.canUndo}
         onUndo={service.undo}
         onSelect={next => {
@@ -149,6 +172,11 @@ const App = () => {
       />
       <section className="app-content compact-workspace" aria-label={utilityView === 'export' ? 'Share and export' : utilityView === 'settings' ? 'Settings' : 'Workflow content'}>
         <ValidationContext.Provider value={service.result.issues}>
+        {utilityView === 'tools' && <ToolsPanel state={service.state} onApply={next => { service.setState(next); advanceTo('settlement'); }} onReturn={returnFromTools} />}
+        <div hidden={utilityView === 'tools'} onFocusCapture={event => {
+          const field = event.target;
+          if (!utilityView && (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) && field.dataset.entryField === 'true') lastField.current = field;
+        }}>
         <WorkflowContent
           tab={tab}
           settingsOpen={utilityView === 'settings'}
@@ -170,6 +198,7 @@ const App = () => {
           onOpenHistory={next => replaceService(structuredClone(next))}
           onDeleteHistory={service.deleteHistory}
         />
+        </div>
         </ValidationContext.Provider>
       </section>
     </Layout>

@@ -25,9 +25,10 @@ interface ModeProps {
   equalPay?: boolean;
   canRedistribute: boolean;
   reserveCents: number;
+  realRoundingRecipients?: boolean;
 }
 
-export function SupportPayoutModeControl({mode,onChange,equalPay,canRedistribute,reserveCents}:ModeProps) {
+export function SupportPayoutModeControl({mode,onChange,equalPay,canRedistribute,reserveCents,realRoundingRecipients}:ModeProps) {
   return <div className="support-payout-mode">
     <strong className="payout-mode-label">Payout adjustments</strong>
     <div className="support-payout-mode-options" role="group" aria-label="Payout adjustment mode">
@@ -37,7 +38,7 @@ export function SupportPayoutModeControl({mode,onChange,equalPay,canRedistribute
       <button type="button" className={mode === 'change-total' || equalPay ? 'is-selected' : ''}
         aria-pressed={mode === 'change-total' || !!equalPay} onClick={()=>onChange('change-total')}>Change total</button>
     </div>
-    <small className="payout-mode-explanation">{equalPay ? 'Equal pay: edits update every recipient.'
+    <small className="payout-mode-explanation">{equalPay ? (realRoundingRecipients ? 'Equal pay: edits update every recipient. Indivisible cents stay with servers.' : 'Equal pay: edits update every recipient.')
       : mode === 'fixed-pool' ? 'Total and % stay fixed.'
       : 'Total and % update.'}</small>
     {reserveCents > 0 && <small>{usd(reserveCents)} retained in the support rounding pool.</small>}
@@ -74,22 +75,24 @@ export function SupportPayoutField({id,label,className,amountCents,onCommit}:Pay
 
 
 /** Common employee cells. Role-specific columns and details are supplied by the caller. */
-export function supportEmployeeColumns({fallback,amountFor,onName,onPayout,onRemove,extra=[]}: {
+export function supportEmployeeColumns({fallback,amountFor,onName,onPayout,onRemove,extra=[],afterPayout=[]}: {
   fallback:string;
   amountFor:(id:string)=>number;
   onName:(id:string,value:string)=>void;
   onPayout:(id:string,value:string)=>void;
   onRemove:(id:string)=>void;
   extra?: readonly EditableGridColumn<SupportEmployee>[];
+  afterPayout?: readonly EditableGridColumn<SupportEmployee>[];
 }): EditableGridColumn<SupportEmployee>[] {
   return [
     {key:'name',label:'Name',width:'minmax(0,1fr)',render:person=>
       <Field id={entryId('support',person.id)} label={`Name for ${person.name || fallback}`} value={person.name}
         onChange={event=>onName(person.id,event.target.value)}/>},
     ...extra,
-    {key:'payout',label:'Payout',width:'minmax(5.9rem,.95fr)',align:'end',render:person=>
+    {key:'payout',label:'Payout',width:afterPayout.length ? '5.75rem' : 'minmax(5.9rem,.95fr)',align:'end',render:person=>
       <SupportPayoutField id={supportFieldId(person.id,'payout')} label={`Total payout for ${person.name || fallback}`}
         amountCents={amountFor(person.id)} onCommit={value=>onPayout(person.id,value)}/>},
+    ...afterPayout,
     {key:'remove',label:'',width:'44px',align:'center',render:person=>
       <Button className="editable-grid-remove" variant="ghost" size="sm" aria-label={`Remove ${person.name || fallback}`}
         onClick={()=>onRemove(person.id)}><Trash2 size={16} aria-hidden="true"/></Button>},

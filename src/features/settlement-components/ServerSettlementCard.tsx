@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { WorkspaceDisclosureRoot, WorkspaceDisclosureToggle, WorkspaceDisclosurePanel } from '@/components/ui/workspace-disclosure';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { Metric } from '@/components/ui/metric';
@@ -14,13 +14,14 @@ interface ServerSettlementCardProps {
   nameFor: (id: string) => string;
   outletFor: (id: string) => string | undefined;
   showHours: boolean;
+  settlementOnly?: boolean;
   expanded: boolean;
   onToggle: () => void;
 }
 
 /** Compact server checkout summary with full print-safe, itemized receipt. */
 export function ServerSettlementCard({
-  server, assignments, outgoing, incoming, nameFor, outletFor, showHours, expanded, onToggle,
+  server, assignments, outgoing, incoming, nameFor, outletFor, showHours, settlementOnly, expanded, onToggle,
 }: ServerSettlementCardProps) {
   const totals = checkoutTotals(server);
 
@@ -35,11 +36,11 @@ export function ServerSettlementCard({
               title={server.name} open={expanded} toggleText="Details"
               label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`} />
           </div>
-          <div className="settlement-server-figures" aria-label="Server sales, card tips and support tipout">
+          {settlementOnly ? <small className="fineprint">Settlement only · no POS report</small> : <div className="settlement-server-figures" aria-label="Server sales, card tips and total outgoing tipouts">
             <Metric label="Net sales" value={usd(server.salesCents)} />
             <Metric label="Card tips" value={usd(server.reportedCents)} />
-            <Metric label="Support tipout" value={usd(server.supportPaidCents)} />
-          </div>
+            <Metric label="Total tipout" value={usd(totals.outgoingCents)} />
+          </div>}
         </div>
         {!expanded && <div className="settlement-server-summary">
           <div><small>Actual take-home</small><strong>{usd(server.takeHomeCents)}</strong></div>
@@ -48,9 +49,9 @@ export function ServerSettlementCard({
       <WorkspaceDisclosurePanel printSafe className="ui-card-content settlement-server-details" data-receipt-open={expanded}>
         <div className="summary-lines">
           <SettlementLine label="Reported credit-card tips" amountCents={server.reportedCents} />
-          <section className="settlement-receipt-group" aria-label="Support tipout breakdown">
-            <h4><Users size={16} aria-hidden="true" /> Support tipout breakdown</h4>
-            <table className="workspace-table workspace-table--content-fit" aria-label="Support tipout payments">
+          <section className="settlement-receipt-group" aria-label="Outgoing tipouts">
+            <h4><Users size={16} aria-hidden="true" /> Tipout breakdown</h4>
+            <table className="workspace-table workspace-table--content-fit" aria-label="Outgoing tipout payments">
               <thead>
                 <tr>
                   <th scope="col">Name</th>
@@ -60,51 +61,47 @@ export function ServerSettlementCard({
                 </tr>
               </thead>
               <tbody>
-                {assignments.length === 0 && <tr><td colSpan={4} className="settlement-receipt-empty">No support payments assigned.</td></tr>}
+                {assignments.length === 0 && outgoing.length === 0 && <tr><td colSpan={4} className="settlement-receipt-empty">No outgoing payments assigned.</td></tr>}
                 {assignments.map(assignment => (
-                  <tr key={assignment.employeeId}>
+                  <tr key={`support-${assignment.employeeId}`}>
                     <th scope="row"><span className="workspace-table-name">{assignment.employeeName}</span></th>
                     <td className="workspace-table-role">{assignment.role === 'bartender' ? 'Bar' : assignment.role}</td>
                     <td><span className="workspace-table-outlet">{assignment.role === 'bartender' ? outletFor(assignment.employeeId) || 'Not selected' : '—'}</span></td>
                     <td className="workspace-table-amount">−{usd(assignment.cents)}</td>
                   </tr>
                 ))}
+                {outgoing.map(transfer => (
+                  <tr key={`server-${transfer.fromId}-${transfer.toId}`}>
+                    <th scope="row"><span className="workspace-table-name">{nameFor(transfer.toId)}</span></th>
+                    <td className="workspace-table-role">Server</td>
+                    <td><span className="workspace-table-outlet">—</span></td>
+                    <td className="workspace-table-amount">−{usd(transfer.cents)}</td>
+                  </tr>
+                ))}
               </tbody>
               <tfoot>
                 <tr>
-                  <th scope="row" colSpan={3}>Total support tipouts</th>
-                  <td className="workspace-table-amount">{usd(server.supportPaidCents)}</td>
+                  <th scope="row" colSpan={3}>Total outgoing tipouts</th>
+                  <td className="workspace-table-amount">{usd(totals.outgoingCents)}</td>
                 </tr>
               </tfoot>
             </table>
           </section>
-          <section className="settlement-receipt-group settlement-transfer-group" aria-label="Server totals and transfers">
-            <h4><ArrowLeftRight size={16} aria-hidden="true" /> Server totals &amp; transfers</h4>
-            <div className="summary-lines settlement-receipt-payments">
-              {outgoing.map(transfer => (
+          <div className="summary-lines settlement-receipt-payments" aria-label="Server take-home">
+            {incoming.length > 0 && <>
+              {incoming.length > 1 && <p className="fineprint">Split incoming payment: no single-payer allocation was found under the current settlement rules.</p>}
+              <SettlementLine label="Report take-home (before incoming)" amountCents={totals.reportTakeHomeCents} />
+              {incoming.map(transfer => (
                 <SettlementLine
-                  key={`out-${transfer.fromId}-${transfer.toId}`}
-                  label={`Transfer to ${nameFor(transfer.toId)}`}
+                  key={`in-${transfer.fromId}-${transfer.toId}`}
+                  label={`Receive from ${nameFor(transfer.fromId)}`}
                   amountCents={transfer.cents}
-                  prefix="−"
+                  prefix="+"
                 />
               ))}
-              <SettlementLine label="Total outgoing tipouts" amountCents={totals.outgoingCents} />
-              {incoming.length > 0 && <>
-                {incoming.length > 1 && <p className="fineprint">Split incoming payment: no single-payer allocation was found under the current settlement rules.</p>}
-                <SettlementLine label="Report take-home (before incoming)" amountCents={totals.reportTakeHomeCents} />
-                {incoming.map(transfer => (
-                  <SettlementLine
-                    key={`in-${transfer.fromId}-${transfer.toId}`}
-                    label={`Receive from ${nameFor(transfer.fromId)}`}
-                    amountCents={transfer.cents}
-                    prefix="+"
-                  />
-                ))}
-              </>}
-              <SettlementLine label="Actual take-home" amountCents={server.takeHomeCents} emphasis />
-            </div>
-          </section>
+            </>}
+            <SettlementLine label="Actual take-home" amountCents={server.takeHomeCents} emphasis />
+          </div>
         </div>
         {showHours && <p className="fineprint">Allocated using {server.hours} hours.</p>}
       </WorkspaceDisclosurePanel>

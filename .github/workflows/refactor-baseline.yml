@@ -1,0 +1,48 @@
+name: Refactor baseline
+on:
+  pull_request:
+    branches: [develop]
+    paths: ['qa/baseline-*.mjs', 'docs/refactor-baseline.md', '.github/workflows/refactor-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - name: Build unmodified source and inventory
+        run: |
+          npm run build
+          node --experimental-strip-types qa/baseline-inventory.mjs
+      - name: Build synthetic-only browser preview
+        run: |
+          node qa/sanitize-presets.mjs
+          npm run build
+          npm install --prefix qa --no-package-lock --no-audit --no-fund
+          node qa/node_modules/@playwright/test/cli.js install --with-deps chromium webkit
+      - name: Capture browser baseline
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4175 --strictPort > "$RUNNER_TEMP/baseline-preview.log" 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4175/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4175/ > /dev/null
+          timeout --kill-after=15s 600s node --experimental-strip-types qa/baseline-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refactor-baseline
+          path: qa-artifacts/baseline/
+          retention-days: 30
+          if-no-files-found: error

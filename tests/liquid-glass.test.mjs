@@ -195,3 +195,13 @@ test('effective default glass tokens retain distinct curved specular highlights'
   }
   assert.match(css,/--tea-liquid-champagne: var\(--tea-glass-liquid\), var\(--tea-glass-inset\)/);
 });
+
+
+test('champagne reading surfaces use oxblood text, dark shells retain cream', () => {
+  assert.deepEqual(hex('ink'), hex('accent'));
+  assert.deepEqual(hex('ink'), [72,28,32]);
+  assert.ok(ratio(hex('ink'),hex('panel')) >= 4.5);
+  assert.ok(ratio(hex('muted'),hex('panel')) >= 4.5);
+  assert.match(css,/\.editable-workspace-grid \.editable-grid-row-hints :is\(small,strong\) \{ color: var\(--tea-ink\)/);
+  assert.match(css,/\.support-role-tab\.is-selected \{ background: var\(--tea-glass-selected\); color: var\(--tea-on-brand\)/);
+});

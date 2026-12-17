@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { WorkspaceGrid, WorkspaceGridItem } from '@/components/ui/workspace-grid';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ServiceTotals } from './settlement-components/ServiceTotals';
+import { ServerHoursCalculator } from './settlement-components/ServerHoursCalculator';
 import { ServerSettlementCard } from './settlement-components/ServerSettlementCard';
 import { SettlementLine } from './settlement-components/SettlementLine';
 import { SupportPayoutChecklist } from './settlement-components/SupportPayoutChecklist';
@@ -43,6 +44,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
   if (result.errors.length) {
     return (
       <div className="settlement-workspace">
+        <ServerHoursCalculator state={state} onChange={onChange} />
         <Card className="settlement-error-card">
           <CardHeader><CardTitle><AlertCircle className="inline-icon" /> Resolve report errors</CardTitle></CardHeader>
           <CardContent>
@@ -70,6 +72,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
     items.filter(item => item.serverId === id);
 
   const serverIds = result.servers.map(server => server.id);
+  const settlementOnlyIds = new Set(state.settlementOnlyServers?.map(server => server.id));
   const allExpanded = allDisclosuresExpanded(serverIds, expandedServerIds);
   const detailScope = nestedDisclosureScope<string, string>(sectionIds, expandedSections, 'checkouts', serverIds, expandedServerIds);
 
@@ -86,6 +89,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
         </div>
       </div>
 
+      <ServerHoursCalculator state={state} onChange={onChange} />
       <section className="settlement-details-group" aria-label="Settlement details">
       <div className="settlement-section-controls no-print">
         <h2><Layers className="theme-section-icon" aria-hidden="true" />Settlement details</h2>
@@ -93,9 +97,9 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
           onExpandAll={() => { setExpandedSections(new Set(sectionIds)); setExpandedServerIds(new Set(serverIds)); }}
           onCloseAll={() => { setExpandedSections(new Set()); setExpandedServerIds(new Set()); }} />
       </div>
-      <WorkspaceDisclosure title="Support tipout breakdown" icon={UsersRound} description={`${result.servers.length} servers · ${usd(result.totals.supportCents)} total support tipout`}
+      <WorkspaceDisclosure title="Server tipout breakdown" icon={UsersRound} description={`${result.servers.length} servers · ${usd(result.servers.reduce((sum, server) => sum + server.supportPaidCents + server.transferOutCents, 0))} total outgoing`}
         className="settlement-checkouts" open={expandedSections.has('checkouts')} onToggle={() => toggleSection('checkouts')}
-        action={expandedSections.has('checkouts') && <BulkDisclosureActions label="Support tipout breakdown by server" ids={serverIds} expanded={expandedServerIds}
+        action={expandedSections.has('checkouts') && <BulkDisclosureActions label="Tipout breakdown by server" ids={serverIds} expanded={expandedServerIds}
           onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
           onCloseAll={() => setExpandedServerIds(new Set())} />}>
         <WorkspaceGrid
@@ -116,6 +120,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
                 nameFor={nameFor}
                 outletFor={outletFor}
                 showHours={state.serverSplit === 'hours'}
+                settlementOnly={settlementOnlyIds.has(server.id)}
                 expanded={expandedServerIds.has(server.id)}
                 onToggle={() => setExpandedServerIds(current => toggleDisclosure(current, server.id))}
               />
