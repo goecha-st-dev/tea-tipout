@@ -172,7 +172,7 @@ const App = () => {
       />
       <section className="app-content compact-workspace" aria-label={utilityView === 'export' ? 'Share and export' : utilityView === 'settings' ? 'Settings' : 'Workflow content'}>
         <ValidationContext.Provider value={service.result.issues}>
-        {utilityView === 'tools' && <ToolsPanel state={service.state} onChange={service.setState} onReturn={returnFromTools} />}
+        {utilityView === 'tools' && <ToolsPanel state={service.state} onApply={next => { service.setState(next); advanceTo('settlement'); }} onReturn={returnFromTools} />}
         <div hidden={utilityView === 'tools'} onFocusCapture={event => {
           const field = event.target;
           if (!utilityView && (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) && field.dataset.entryField === 'true') lastField.current = field;

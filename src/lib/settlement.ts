@@ -3,7 +3,7 @@ import { independentRunnerShares, runnerTeaQuantity, runnerTeaPool } from './run
 import { ROLE_ORDER } from './defaults.ts';
 import { roleAbsent } from './attendance.ts';
 import { miscShares } from './misc-tipouts.ts';
-import { duplicateDisplayNames } from './employee-names.ts';
+import { duplicateDisplayNames, employeeNameKey } from './employee-names.ts';
 import { allocate, cents, equalSupportShares, hourUnits, numberOf } from './money.ts';
 import { activeSupportRate, percentageTipoutCents, supportRateBasisPoints } from './support-rates.ts';
 import { roleRoundingReserve } from './support-payout-edits.ts';
@@ -41,7 +41,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     }
   }
   if (!state.servers.length) addIssue('Add at least one server.', { tab:'reports', fieldId:'server-report-list', label:'Reports · Add server' });
-  if (state.servers.length > 50 || state.support.length > 100) addIssue('Too many report or support rows.', { tab:'reports', fieldId:'server-report-list', label:'Reports · Employee count' });
+  if (state.servers.length + (state.settlementOnlyServers?.length ?? 0) > 50 || state.support.length > 100) addIssue('Too many report or support rows.', { tab:'reports', fieldId:'server-report-list', label:'Reports · Employee count' });
 
   const parsed: ParsedServer[] = [];
   let sales = 0, tips = 0, food = 0, liquor = 0, signatureQty = 0;
@@ -90,6 +90,19 @@ export function calculateSettlement(state: ServiceState): Settlement {
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
     signatureQty += rowSigQty + rowUpgradeQty; excluded += rowExcluded;
     parsed.push({ id: server.id, name, tips: rowTips, hours, salesCents: rowSales });
+  }
+  const serverNames = new Set(state.servers.map(server => employeeNameKey(server.name)));
+  for (const server of state.settlementOnlyServers ?? []) {
+    const nameKey = employeeNameKey(server.name);
+    const name = displayNames.get(server.id) ?? (server.name.trim() || 'Settlement-only server');
+    if (!nameKey) addIssue('Enter a name for each settlement-only server.');
+    else if (serverNames.has(nameKey)) addIssue(`${name}: already on the server list. Edit the existing entry instead.`);
+    serverNames.add(nameKey);
+    if (state.serverSplit === 'hours' && !server.hours.trim()) {
+      addIssue(`${name}: enter shift hours (0 if no hourly share).`);
+    }
+    const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`) : 0;
+    parsed.push({ id: server.id, name, tips: 0, hours, salesCents: 0 });
   }
   for (const drink of state.drinks) {
     if (!drink.name.trim()) addIssue('Give every excluded cocktail a name or remove it.', cocktailLocation(drink.id,'Unnamed cocktail','name'));

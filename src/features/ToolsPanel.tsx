@@ -7,11 +7,11 @@ import './tools-panel.css';
 
 interface Props {
   state: ServiceState;
-  onChange: (state: ServiceState) => void;
+  onApply: (state: ServiceState) => void;
   onReturn: () => void;
 }
 
-export function ToolsPanel({ state, onChange, onReturn }: Props) {
+export function ToolsPanel({ state, onApply, onReturn }: Props) {
   const [tool, setTool] = useState<'calculator' | 'hourly' | null>(null);
   return <section className="tools-workspace no-print" aria-label="Tools">
     <div className="tools-heading">
@@ -25,6 +25,6 @@ export function ToolsPanel({ state, onChange, onReturn }: Props) {
       <Button variant="outline" onClick={() => setTool('hourly')}><Clock size={21} aria-hidden="true" /> Hourly server tipout <ChevronRight size={16} aria-hidden="true" /></Button>
     </div>}
     {tool === 'calculator' && <CalculatorPanel titleId="tools-heading-title" hideHeading onCopied={onReturn} />}
-    {tool === 'hourly' && (state.servers.length ? <HourlyEditor state={state} onChange={onChange} onClose={onReturn} /> : <p>Add servers first.</p>)}
+    {tool === 'hourly' && <HourlyEditor state={state} onChange={onApply} onClose={onReturn} fromTools />}
   </section>;
 }

@@ -7,3 +7,7 @@
 .hourly-server-name { display:flex; align-items:center; min-height:44px; overflow-wrap:anywhere; font-weight:650; }
 .hourly-tool-hint { color:var(--tea-muted); font-size:.75rem; }
 .hourly-tool-error { color:var(--tea-danger); font-size:.8rem; margin:0; }
+.hourly-extra-server { display:flex; align-items:center; gap:.125rem; min-width:0; }
+.hourly-extra-server .field { flex:1; min-width:0; }
+.hourly-extra-server .ui-button { flex:none; min-width:36px; min-height:44px; }
+.hourly-add-server { justify-self:start; min-height:44px; }
