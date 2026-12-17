@@ -83,6 +83,9 @@ export function calculateSettlement(state: ServiceState): Settlement {
     }));
     if (rowExcluded > rowLiquor) addIssue(`${name}: excluded cocktail sales ($${(rowExcluded / 100).toFixed(2)}) exceed liquor sales ($${(rowLiquor / 100).toFixed(2)}). Check saved dollar exclusions and quantities.`, loc('liquorSales','Liquor sales and exclusions'));
     barTipoutCents += percentageTipoutCents(Math.max(0, rowLiquor - rowExcluded), rateBasisPoints.bartender);
+    if (state.serverSplit === 'hours' && state.supportRoundingVersion === 2 && !server.hours.trim()) {
+      addIssue(`${name}: enter shift hours (0 if no hourly share).`, loc('hours','Shift hours'));
+    }
     const hours = state.serverSplit === 'hours' ? readHours(server.hours, `${name} shift hours`, loc('hours','Shift hours')) : 0;
     sales += rowSales; tips += rowTips; food += rowFood; liquor += rowLiquor;
     signatureQty += rowSigQty + rowUpgradeQty; excluded += rowExcluded;

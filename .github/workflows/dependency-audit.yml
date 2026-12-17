@@ -1,0 +1,141 @@
+name: Dependency audit
+on:
+  pull_request:
+    branches: [develop]
+    paths: ['package.json', 'package-lock.json', '.github/workflows/dependency-audit.yml']
+permissions:
+  contents: read
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare locked dependency security
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/dependency-base"
+          report="$RUNNER_TEMP/dependency-audit"
+          mkdir -p "$base" "$report"
+          git show "$BASE_SHA:package.json" > "$base/package.json"
+          git show "$BASE_SHA:package-lock.json" > "$base/package-lock.json"
+          audit() {
+            local directory="$1" name="$2"
+            shift 2
+            local status=0
+            (cd "$directory" && npm audit --package-lock-only --json "$@") > "$report/$name.json" || status=$?
+            echo "$name audit exit: $status (findings require review)"
+          }
+          audit "$base" before-full
+          audit "$base" before-production --omit=dev
+          audit "$PWD" after-full
+          audit "$PWD" after-production --omit=dev
+          node --input-type=module - "$base" "$report" <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          const [base, report] = process.argv.slice(2);
+          const read = path => JSON.parse(readFileSync(path, 'utf8'));
+          const before = read(base + '/package-lock.json').packages;
+          const after = read('package-lock.json').packages;
+          const removed = Object.keys(before).filter(name => !Object.hasOwn(after, name));
+          const added = Object.keys(after).filter(name => !Object.hasOwn(before, name));
+          const changed = Object.keys(after).filter(name => name && Object.hasOwn(before, name) &&
+            JSON.stringify(before[name]) !== JSON.stringify(after[name]));
+          const summary = { lock: { removed, added, changed }, audits: {} };
+          const checked = name => {
+            const value = read(report + '/' + name + '.json');
+            assert.ok(value.auditReportVersion === 2 && value.vulnerabilities && value.metadata?.vulnerabilities,
+              'Incomplete audit: ' + name);
+            return value;
+          };
+          for (const scope of ['full', 'production']) {
+            const old = checked('before-' + scope);
+            const next = checked('after-' + scope);
+            summary.audits[scope] = {
+              before: old.metadata.vulnerabilities,
+              after: next.metadata.vulnerabilities,
+              added: Object.keys(next.vulnerabilities).filter(name => !Object.hasOwn(old.vulnerabilities, name)),
+              removed: Object.keys(old.vulnerabilities).filter(name => !Object.hasOwn(next.vulnerabilities, name)),
+              changed: Object.keys(next.vulnerabilities).filter(name => Object.hasOwn(old.vulnerabilities, name) &&
+                JSON.stringify(next.vulnerabilities[name]) !== JSON.stringify(old.vulnerabilities[name])),
+            };
+          }
+          writeFileSync(report + '/summary.json', JSON.stringify(summary, null, 2) + '\n');
+          console.log(JSON.stringify({ lock: { removed: removed.length, added: added.length, changed: changed.length },
+            audits: summary.audits }, null, 2));
+          NODE
+      - name: Check isolated removal and lock reproducibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/dependency-audit"
+          node --input-type=module - "$report" <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          const summary = JSON.parse(readFileSync(process.argv[2] + '/summary.json', 'utf8'));
+          // Only apply the targeted removal assertions to the transition that
+          // removes the obsolete package, not unrelated future dependency PRs.
+          if (summary.lock.removed.includes('node_modules/latest')) {
+            assert.ok(summary.lock.removed.includes('node_modules/npm'));
+            assert.ok(summary.lock.removed.every(name => /^node_modules\/(?:npm|latest)(?:\/|$)/.test(name)));
+            assert.deepEqual(summary.lock.added, []);
+            // npm recalculates these two optional peer classifications on removal.
+            // Verify exact metadata changes; no retained version, URL, integrity or other field may change.
+            const allowed = ['node_modules/@types/react', 'node_modules/csstype'];
+            assert.deepEqual([...summary.lock.changed].sort(), allowed.sort());
+            const before = JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/dependency-base/package-lock.json', 'utf8')).packages;
+            const after = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages;
+            for (const name of allowed) {
+              assert.equal(before[name].dev, true);
+              assert.equal(before[name].devOptional, undefined);
+              const expected = {...before[name]};
+              delete expected.dev;
+              expected.devOptional = true;
+              assert.deepEqual(after[name], expected);
+            }
+            for (const scope of Object.values(summary.audits)) assert.deepEqual(scope.added, []);
+          }
+          NODE
+          # Check source imports and direct CLI use without executing the old package.
+          if git grep -n -I -E "(from[[:space:]]+|import[[:space:]]*[(]?[[:space:]]*|require[[:space:]]*[(][[:space:]]*)['\"]latest(/[^'\"]*)?['\"]" -- src tests scripts qa; then
+            echo "Review source references to the removed package."
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 1
+          fi
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+          assert.ok(Object.values(manifest.scripts ?? {}).every(command => !/(^|[\s;&|])latest(?:\s|$)/.test(command)));
+          NODE
+          candidate="$RUNNER_TEMP/dependency-repro"
+          mkdir -p "$candidate"
+          cp package.json package-lock.json "$candidate/"
+          (cd "$candidate" && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
+          cp "$candidate/package-lock.json" "$report/regenerated-package-lock.json"
+          node --input-type=module - "$candidate" <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          const folder = process.argv[2];
+          const read = name => JSON.parse(readFileSync(name, 'utf8'));
+          assert.deepEqual(read(folder + '/package-lock.json'), read('package-lock.json'),
+            'npm lock regeneration changed the candidate; review the delta');
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-audit
+          path: ${{ runner.temp }}/dependency-audit/
+          retention-days: 14
+          if-no-files-found: error
