@@ -168,6 +168,7 @@ export const Settings = ({ state, onChange, onClose }: SettingsProps) => {
           <div>
             <h4>Build information</h4>
             <p>{BUILD_INFO.label} · {BUILD_INFO.shortLabel}</p>
+            <p>Build ID: {BUILD_INFO.buildId}</p>
             <p style={{ overflowWrap: 'anywhere' }}>Revision: {BUILD_INFO.revision || 'Local build; Git revision unavailable'}</p>
             <p>Develop and Staging use separate storage keys. These paths share the same website origin with Production and are not a security boundary.</p>
           </div>

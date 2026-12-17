@@ -1,0 +1,26 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { assertPackageVersions, nextVersion, releaseNotes } from './release-utils.mjs';
+
+const run = (cmd,args) => execFileSync(cmd,args,{ encoding:'utf8', stdio:['ignore','pipe','pipe'] }).trim();
+const git = (...args) => run('git',args);
+const json = file => JSON.parse(readFileSync(file,'utf8'));
+const [impact, baseline] = process.argv.slice(2);
+if (!impact || !baseline || !(/^[a-f0-9]{40}$/.test(baseline) || /^v\d+\.\d+\.\d+$/.test(baseline))) throw new Error('Usage: node scripts/prepare-release.mjs patch|minor|major <verified-baseline-tag-or-full-sha>');
+if (git('status','--porcelain')) throw new Error('Use a clean release branch.');
+if (!git('branch','--show-current').startsWith('release/')) throw new Error('Prepare versions only on a release/* branch.');
+const current = assertPackageVersions(json('package.json'),json('package-lock.json'));
+const next = nextVersion(current,impact);
+const baselineSha = git('rev-parse','--verify',baseline+'^{commit}');
+git('merge-base','--is-ancestor',baselineSha,'HEAD');
+const previous = JSON.parse(git('show',baselineSha+':package.json'));
+if (previous.version !== current) throw new Error('Baseline commit does not contain the current package version.');
+if (git('tag','--list','v'+next)) throw new Error('Target tag already exists.');
+const existing = readFileSync('CHANGELOG.md','utf8');
+if (existing.split(/\r?\n/).includes('## '+next)) throw new Error('Target version already has a changelog entry.');
+const subjects = git('log','--format=%s','--no-merges',baselineSha+'..HEAD').split('\n');
+const notes = releaseNotes(next,subjects);
+run('npm',['version',next,'--no-git-tag-version','--ignore-scripts']);
+assertPackageVersions(json('package.json'),json('package-lock.json'));
+writeFileSync('CHANGELOG.md',existing.replace('# Changelog\n','# Changelog\n\n'+notes+'\n'));
+console.log('Prepared '+next+' from '+baselineSha+'. Review changelog and diff, run checks, and open a release PR into develop. No commit or tag was created.');
