@@ -74,9 +74,50 @@ test('settlement exposes an on-demand calculator with isolated edits and shared 
   assert.match(tool,/useState\(false\)/);
   assert.match(tool,/calculateSettlement\(candidate\)/);
   assert.match(tool,/disabled=\{!valid\}/);
-  assert.match(tool,/onChange\(candidate\); onClose\(\)/);
+  assert.match(tool,/onChange\(candidate\); if \(!fromTools\) onClose\(\)/);
   assert.match(tool,/EditableWorkspaceGrid/);
   assert.match(read('src/features/Results.tsx'),/<ServerHoursCalculator state=\{state\} onChange=\{onChange\}/);
   assert.match(read('src/features/Reports.tsx'),/splitByHours=\{state.serverSplit === 'hours'\}/);
   assert.match(read('src/features/report-components/ServerReportFields.tsx'),/field.key !== 'hours' \|\| splitByHours/);
+});
+
+test('settlement-only server shares the existing pool without adding POS sales, tips, or changing support', () => {
+  const base = fixture();
+  const before = calculateSettlement(base);
+  const extra = { id: 'D', name: 'QA Late Server', hours: '4' };
+  const state = { ...base, version: 7, settlementOnlyServers: [extra] };
+  const result = calculateSettlement(state);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.totals, before.totals);
+  assert.deepEqual(result.employees, before.employees);
+  assert.deepEqual(result.servers.map(server => server.takeHomeCents), [30000, 30000, 15000, 15000]);
+  const late = result.servers.at(-1);
+  assert.equal(late.reportedCents, 0);
+  assert.equal(late.salesCents, 0);
+  assert.equal(late.transferInCents, 15000);
+  assert.equal(late.supportPaidCents + late.transferOutCents, 0);
+  assert.ok(result.transfers.filter(transfer => transfer.toId === late.id).length <= 2);
+  assert.equal(state.servers.length, 3);
+  assert.deepEqual(state.employeeDirectory, base.employeeDirectory);
+  const restored = parseBackup(JSON.stringify(outletBackup(state, [{ id: 'saved', at: '2026-12-17T03:00:00Z', state }])));
+  assert.deepEqual(restored.state.settlementOnlyServers, [extra]);
+  assert.deepEqual(restored.history[0].state.settlementOnlyServers, [extra]);
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.result)), JSON.parse(JSON.stringify(result)));
+  assert.match(settlementCsv(state, result), /"QA Late Server","Hourly take-home target","","150\.00"/);
+  assert.match(settlementDetailLines(state, result).join('\n'), /Receive \$150\.00 from QA Full [AB]/);
+});
+
+test('rejects duplicate names and invalid hours; validates IDs and does not accept an unversioned payout row', () => {
+  const base = fixture();
+  const extra = { id: 'D', name: 'QA Late Server', hours: '4' };
+  const state = { ...base, version: 7, settlementOnlyServers: [extra] };
+  const replace = patch => ({ ...state, settlementOnlyServers: [{ ...extra, ...patch }] });
+  assert.match(calculateSettlement(replace({ name: ' qa  full a ' })).errors.join(), /already on the server list/);
+  assert.match(calculateSettlement(replace({ name: '' })).errors.join(), /enter a name/i);
+  assert.match(calculateSettlement(replace({ hours: '' })).errors.join(), /enter shift hours/i);
+  assert.ok(calculateSettlement(replace({ hours: '30' })).errors.length);
+  assert.equal(calculateSettlement(replace({ hours: '0' })).servers.at(-1).takeHomeCents, 0);
+  for (const invalid of [replace({ id: 'A' }), replace({ id: 'support' }), { ...state, version: 6 }]) {
+    assert.throws(() => parseBackup(JSON.stringify(outletBackup(invalid, []))), /Unsupported service data/);
+  }
 });

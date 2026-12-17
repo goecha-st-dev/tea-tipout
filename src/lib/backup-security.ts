@@ -44,7 +44,7 @@ function cleanService(state: ServiceState): ServiceState {
   if (!dateValid(state.date) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(state.handoffTime)) {
     fail('Backup contains an invalid service date or handoff time.');
   }
-  if (!uniqueIds([...state.servers, ...state.support, ...(state.miscTipouts ?? [])]) || !uniqueIds(state.drinks)) {
+  if (!uniqueIds([...state.servers, ...(state.settlementOnlyServers ?? []), ...state.support, ...(state.miscTipouts ?? [])]) || !uniqueIds(state.drinks)) {
     fail('Backup contains missing or repeated record IDs. Employee names may still match.');
   }
   if ((state.bartenderOutlets?.length ?? 0) > 200) fail('Backup contains too many outlets.');
@@ -75,6 +75,7 @@ function cleanService(state: ServiceState): ServiceState {
       id, name, netSales, reportedTips, foodSales, cocktailFoodSales, liquorSales, signatureQty,
       signatureUpgradeQty, caviarQty, signatureSales, hours, excludedSales, excludedQuantities,
     })),
+    settlementOnlyServers: state.settlementOnlyServers?.map(({ id, name, hours }) => ({ id, name, hours })),
     support: state.support.map(({ id, role, name, outlet, eligibleHours, override, runnerTeaOnly, runnerTeaEligible, runnerFoodEligible, runnerTeaHours, runnerFoodHours }) =>
       ({ id, role, name, outlet, eligibleHours, override, runnerTeaOnly, runnerTeaEligible, runnerFoodEligible, runnerTeaHours, runnerFoodHours })),
   };
@@ -111,7 +112,7 @@ export const importPreview = (backup: ReturnType<typeof parseBackup>, existingHi
   const { state, result, history, historyWithIssues } = backup;
   return [
     'Review JSON backup before replacing your data:',
-    `Service: ${state.date} | ${state.servers.length} servers | ${state.support.length + (state.miscTipouts?.length ?? 0)} support`,
+    `Service: ${state.date} | ${result.servers.length} servers | ${state.support.length + (state.miscTipouts?.length ?? 0)} support`,
     `Sales: ${usd(result.totals.salesCents)} | Card tips: ${usd(result.totals.tipsCents)}`,
     `Support: ${usd(result.totals.supportCents)} | Server take-home: ${usd(result.totals.serverPoolCents)}`,
     `Replaces ${existingHistory} saved services with ${history.length} from this file.`,

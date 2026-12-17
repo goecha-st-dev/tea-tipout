@@ -72,6 +72,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
     items.filter(item => item.serverId === id);
 
   const serverIds = result.servers.map(server => server.id);
+  const settlementOnlyIds = new Set(state.settlementOnlyServers?.map(server => server.id));
   const allExpanded = allDisclosuresExpanded(serverIds, expandedServerIds);
   const detailScope = nestedDisclosureScope<string, string>(sectionIds, expandedSections, 'checkouts', serverIds, expandedServerIds);
 
@@ -119,6 +120,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
                 nameFor={nameFor}
                 outletFor={outletFor}
                 showHours={state.serverSplit === 'hours'}
+                settlementOnly={settlementOnlyIds.has(server.id)}
                 expanded={expandedServerIds.has(server.id)}
                 onToggle={() => setExpandedServerIds(current => toggleDisclosure(current, server.id))}
               />

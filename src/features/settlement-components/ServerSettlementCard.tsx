@@ -14,13 +14,14 @@ interface ServerSettlementCardProps {
   nameFor: (id: string) => string;
   outletFor: (id: string) => string | undefined;
   showHours: boolean;
+  settlementOnly?: boolean;
   expanded: boolean;
   onToggle: () => void;
 }
 
 /** Compact server checkout summary with full print-safe, itemized receipt. */
 export function ServerSettlementCard({
-  server, assignments, outgoing, incoming, nameFor, outletFor, showHours, expanded, onToggle,
+  server, assignments, outgoing, incoming, nameFor, outletFor, showHours, settlementOnly, expanded, onToggle,
 }: ServerSettlementCardProps) {
   const totals = checkoutTotals(server);
 
@@ -35,11 +36,11 @@ export function ServerSettlementCard({
               title={server.name} open={expanded} toggleText="Details"
               label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`} />
           </div>
-          <div className="settlement-server-figures" aria-label="Server sales, card tips and total outgoing tipouts">
+          {settlementOnly ? <small className="fineprint">Settlement only · no POS report</small> : <div className="settlement-server-figures" aria-label="Server sales, card tips and total outgoing tipouts">
             <Metric label="Net sales" value={usd(server.salesCents)} />
             <Metric label="Card tips" value={usd(server.reportedCents)} />
             <Metric label="Total tipout" value={usd(totals.outgoingCents)} />
-          </div>
+          </div>}
         </div>
         {!expanded && <div className="settlement-server-summary">
           <div><small>Actual take-home</small><strong>{usd(server.takeHomeCents)}</strong></div>
