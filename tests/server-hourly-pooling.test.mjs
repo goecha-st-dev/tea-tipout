@@ -68,15 +68,15 @@ test('equal mode remains the default; toggling does not discard hours; blank or 
   assert.ok(calculateSettlement(allZero).errors.some(e=>e.includes('Enter server hours')));
 });
 
-test('settlement exposes an on-demand calculator with isolated edits and shared allocation',()=>{
+test('only Tools expose the hourly calculator; reports still show applied hours',()=>{
   const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
   const tool=read('src/features/settlement-components/ServerHoursCalculator.tsx');
-  assert.match(tool,/useState\(false\)/);
   assert.match(tool,/calculateSettlement\(candidate\)/);
   assert.match(tool,/disabled=\{!valid\}/);
-  assert.match(tool,/onChange\(candidate\); if \(!fromTools\) onClose\(\)/);
+  assert.match(tool,/onApply\(candidate\)/);
   assert.match(tool,/EditableWorkspaceGrid/);
-  assert.match(read('src/features/Results.tsx'),/<ServerHoursCalculator state=\{state\} onChange=\{onChange\}/);
+  assert.match(read('src/features/ToolsPanel.tsx'),/<HourlyEditor/);
+  assert.doesNotMatch(read('src/features/Results.tsx'),/ServerHoursCalculator|HourlyEditor/);
   assert.match(read('src/features/Reports.tsx'),/splitByHours=\{state.serverSplit === 'hours'\}/);
   assert.match(read('src/features/report-components/ServerReportFields.tsx'),/field.key !== 'hours' \|\| splitByHours/);
 });
