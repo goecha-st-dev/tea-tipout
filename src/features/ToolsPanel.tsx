@@ -25,6 +25,6 @@ export function ToolsPanel({ state, onApply, onReturn }: Props) {
       <Button variant="outline" onClick={() => setTool('hourly')}><Clock size={21} aria-hidden="true" /> Hourly server tipout <ChevronRight size={16} aria-hidden="true" /></Button>
     </div>}
     {tool === 'calculator' && <CalculatorPanel titleId="tools-heading-title" hideHeading onCopied={onReturn} />}
-    {tool === 'hourly' && <HourlyEditor state={state} onChange={onApply} onClose={onReturn} fromTools />}
+    {tool === 'hourly' && <HourlyEditor state={state} onApply={onApply} onClose={onReturn} />}
   </section>;
 }

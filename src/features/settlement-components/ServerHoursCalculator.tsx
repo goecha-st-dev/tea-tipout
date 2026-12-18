@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Calculator, Plus, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { EditableWorkspaceGrid, type EditableGridColumn } from '@/components/ui/workspace-grid';
-import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
 import { ValidationContext } from '@/components/ui/validation';
 import { calculateSettlement } from '@/lib/settlement';
 import { newId } from '@/lib/defaults';
@@ -13,15 +12,14 @@ import './server-hours-calculator.css';
 
 interface Props {
   state: ServiceState;
-  onChange: (state: ServiceState) => void;
+  onApply: (state: ServiceState) => void;
+  onClose: () => void;
 }
 
 type HourlyRow = SettlementOnlyServer & { settlementOnly?: boolean };
 
-export function HourlyEditor({ state, onChange, onClose, fromTools = false }: Props & {
-  onClose: () => void;
-  fromTools?: boolean;
-}) {
+/** The hourly preview stays in Tools until Apply changes the service once. */
+export function HourlyEditor({ state, onApply, onClose }: Props) {
   const [mode, setMode] = useState<SplitMode>(state.serverSplit);
   const [hours, setHours] = useState<Record<string, string>>(() =>
     Object.fromEntries(state.servers.map(server => [server.id, server.hours])));
@@ -84,28 +82,17 @@ export function HourlyEditor({ state, onChange, onClose, fromTools = false }: Pr
       <EditableWorkspaceGrid items={rows} columns={columns} label="Server hourly calculator"
         rowLabel={server => 'Hours and take-home for ' + (server.name || 'new server')} />
     </ValidationContext.Provider>
-    {fromTools && <Button className="hourly-add-server" size="sm" variant="outline" onClick={addServer} disabled={rows.length >= 50}>
+    <Button className="hourly-add-server" size="sm" variant="outline" onClick={addServer} disabled={rows.length >= 50}>
       <Plus size={16} aria-hidden="true" /> Add server
-    </Button>}
-    {fromTools && <small className="hourly-tool-hint">Extra servers stay here until applied. They get a settlement row, not a POS report.</small>}
+    </Button>
+    <small className="hourly-tool-hint">Extra servers stay here until applied. They get a settlement row, not a POS report.</small>
     {mode === 'hours' && <small className="hourly-tool-hint">Enter actual hours. 0 hours receives no share.</small>}
     {!valid && <p role="status" className="hourly-tool-error">{preview.errors[0] || 'Enter hours for every server.'}</p>}
     <div className="hourly-tool-actions">
       <Button size="sm" variant="outline" onClick={onClose}>Cancel</Button>
-      <Button size="sm" disabled={!valid} onClick={() => { onChange(candidate); if (!fromTools) onClose(); }}>
-        {fromTools ? 'Apply to Settlement' : 'Apply split'}
+      <Button size="sm" disabled={!valid} onClick={() => onApply(candidate)}>
+        Apply to Settlement
       </Button>
     </div>
   </div>;
-}
-
-/** Preview edits in isolation; only Apply changes the service (one undoable edit). */
-export function ServerHoursCalculator({ state, onChange }: Props) {
-  const [open,setOpen] = useState(false);
-  if (!state.servers.length && !state.settlementOnlyServers?.length) return null;
-  return <WorkspaceDisclosure className="hourly-server-tool no-print" title="Server hourly calculator"
-    icon={Calculator} description={state.serverSplit === 'hours' ? 'By hours · applied' : 'Equal split · optional tool'}
-    open={open} onToggle={() => setOpen(value => !value)}>
-    {open && <HourlyEditor state={state} onChange={onChange} onClose={() => setOpen(false)} />}
-  </WorkspaceDisclosure>;
 }
