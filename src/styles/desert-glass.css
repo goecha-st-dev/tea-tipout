@@ -666,6 +666,5 @@
   .support-role-tab.is-selected { background: var(--tea-glass-selected); color: var(--tea-on-brand); }
   .settlement-details-group > .workspace-disclosure > .workspace-disclosure-header > .workspace-disclosure-toggle { background: transparent; color: var(--tea-glass-outer-ink); }
   .settlement-details-group > .workspace-disclosure > :is(.workspace-disclosure-toggle,.workspace-disclosure-header) :is(.workspace-disclosure-copy small,.workspace-disclosure-count,.workspace-chevron) { color: var(--tea-glass-outer-ink); }
-  .hourly-server-tool .workspace-disclosure-toggle { color: var(--tea-ink); }
   .hourly-tool-mode .ui-button[aria-pressed="true"] { background: var(--tea-brand); color: var(--tea-on-brand); }
 }

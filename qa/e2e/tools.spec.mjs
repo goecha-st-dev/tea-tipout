@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-async function seedService(page) {
+async function seedService(page, serverSplit = 'equal') {
   const state = JSON.parse(await readFile(new URL('../synthetic-service.json',import.meta.url),'utf8'));
+  state.serverSplit = serverSplit;
   const server = (id,name,tips) => ({id,name,netSales:'0',reportedTips:tips,foodSales:'',cocktailFoodSales:'',liquorSales:'',signatureQty:'',signatureUpgradeQty:'',caviarQty:'',signatureSales:'',hours:'',excludedSales:{},excludedQuantities:{}});
   state.servers=[server('qa-a','QA Server A','300.00'),server('qa-b','QA Server B','150.00')];
   await page.addInitScript(state=>{
@@ -47,6 +48,8 @@ test('Tools returns to a report field and applies hourly server pooling explicit
   await tools.getByRole('button',{name:'Apply to Settlement'}).click();
   await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tea-tipout-mira-v1')).serverSplit)).toBe('hours');
   await expect(page.getByText('Balanced settlement',{exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:/Server hourly calculator/})).toHaveCount(0);
+  await expect(page.getByText('Allocated using 8 hours.',{exact:true})).toBeVisible();
   await expect(page.locator('.settlement-server-card')).toHaveCount(2);
 });
 
@@ -100,4 +103,22 @@ test('extra server stays in Tools until applied, then appears only in the settle
   await expect.poll(readDraft).toEqual(before);
   await nav.getByRole('button', { name: /Settle/ }).click();
   await expect(page.locator('.settlement-server-card')).toHaveCount(2);
+});
+
+test('blocked settlement has no calculator; missing hours can be fixed from Tools', async ({page}) => {
+  await seedService(page, 'hours');
+  const nav = page.getByRole('navigation', { name: 'Workflow' });
+  await nav.getByRole('button', { name: /Settle/ }).click();
+  await expect(page.getByRole('heading', { name: 'Resolve report errors' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Server hourly calculator/ })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'Tools', exact: true }).click();
+  const tools = page.getByRole('region', { name: 'Tools', exact: true });
+  await tools.getByRole('button', { name: 'Hourly server tipout', exact: true }).click();
+  const apply = tools.getByRole('button', { name: 'Apply to Settlement' });
+  await expect(apply).toBeDisabled();
+  await tools.getByLabel('Hours for QA Server A', { exact: true }).fill('8');
+  await tools.getByLabel('Hours for QA Server B', { exact: true }).fill('4');
+  await apply.click();
+  await expect(page.getByText('Balanced settlement', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Server hourly calculator/ })).toHaveCount(0);
 });
