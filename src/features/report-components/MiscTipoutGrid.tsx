@@ -11,6 +11,7 @@ import { newId, newMiscTipout } from '@/lib/defaults';
 import { miscShares, matchingMisc, miscSuggestions, editMiscTipout, joinMiscSplit, leaveMiscSplit, removeMiscTipout } from '@/lib/misc-tipouts';
 import { duplicateDisplayNames } from '@/lib/employee-names';
 import { usd } from '@/lib/money';
+import { wholeEqualShare } from '@/lib/support-cash-mode';
 import './misc-tipout-grid.css';
 
 export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
@@ -29,7 +30,7 @@ export const MiscTipoutGrid = ({ state, onChange, salesCents }: {
         value={item.name} onChange={event=>edit(item.id,{name:event.target.value})}/> },
     { key:'payout', label:'Payout', width:'minmax(5.9rem,.95fr)', align:'end', render:item=>{
       const share=shares.get(item.id);
-      return <output className="editable-grid-output" aria-label={`Calculated payout for ${item.name || 'miscellaneous recipient'}`}>{!share || share.error ? '—' : usd(share.cents)}</output>;
+      return <output className="editable-grid-output" aria-label={`Calculated payout for ${item.name || 'miscellaneous recipient'}`}>{!share || share.error ? '—' : usd(state.supportCashMode === 'whole' ? wholeEqualShare(share.poolCents, share.count) : share.cents)}</output>;
     }},
     { key:'remove', label:'', width:'44px', align:'center', render:item=>
       <Button className="editable-grid-remove" variant="ghost" size="sm" aria-label={`Remove ${item.name || 'miscellaneous recipient'}`} onClick={async()=>{

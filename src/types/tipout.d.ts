@@ -3,6 +3,7 @@ type PayoutRole = Role | 'misc';
 type MiscTipoutMode = 'percentage' | 'fixed' | 'quantity';
 interface MiscTipout { id: string; name: string; description?: string; roleLabel?: string; splitGroupId?: string; mode: MiscTipoutMode; percentage: string; amount: string; quantity: string; unitAmount: string }
 type SplitMode = 'equal' | 'hours';
+type SupportCashMode = 'whole' | 'exact';
 interface SettlementOnlyServer { id: string; name: string; hours: string }
 
 interface DrinkPreset { id: string; name: string; price: string }
@@ -50,7 +51,9 @@ interface ServiceState {
   /** One-time built-in roster refresh marker, independent of service attendance. */
   employeeDirectoryPresetVersion?: 1;
   /** Version 7 prevents older builds from silently dropping settlement-only payouts. */
-  version: 6 | 7;
+  version: 6 | 7 | 8;
+  /** Version 8 explicitly requires whole-dollar payout policy. Older services remain exact. */
+  supportCashMode?: 'whole';
   /** Default: original reconciled waterfall. Version 2 retained only to reproduce previously optimized services. */
   tipoutAllocationVersion?: 2;
   /** Prefer practical support splits for newly created services; historical records stay unchanged. */
@@ -97,6 +100,8 @@ interface CalculatedEmployee extends Omit<SupportEmployee, 'role'> {
   runnerFoodCents?: number;
   suggestedCents: number;
   actualCents: number;
+  /** Actual payout minus the cent-precise entitlement; absent in exact mode. */
+  cashRoundingCents?: number;
 }
 interface SupportAssignment {
   employeeId: string;

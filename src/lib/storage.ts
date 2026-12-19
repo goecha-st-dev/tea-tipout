@@ -135,8 +135,9 @@ const isMiscTipout = (value: unknown): boolean => isRecord(value) &&
 
 const hasValidSettlementOnlyServers = (value: Record<string, unknown>): boolean => {
   if (value.version === 6) return value.settlementOnlyServers === undefined;
+  if (value.version === 8 && value.settlementOnlyServers === undefined) return true;
   const rows = value.settlementOnlyServers;
-  if (value.version !== 7 || !Array.isArray(rows) || !rows.length ||
+  if ((value.version !== 7 && value.version !== 8) || !Array.isArray(rows) || !rows.length ||
       !Array.isArray(value.servers) || !Array.isArray(value.support) ||
       value.servers.length + rows.length > 50) return false;
   const ids = new Set([...value.servers, ...value.support,
@@ -154,6 +155,7 @@ const hasValidSettlementOnlyServers = (value: Record<string, unknown>): boolean 
 export const validState = (value: unknown): value is ServiceState =>
   isRecord(value) &&
   hasValidSettlementOnlyServers(value) &&
+  (value.version === 8 ? value.supportCashMode === 'whole' && value.supportRoundingVersion === 2 : value.supportCashMode === undefined) &&
   (value.employeeDirectory === undefined || validEmployeeDirectory(value.employeeDirectory)) &&
   (value.employeeDirectoryPresetVersion === undefined || value.employeeDirectoryPresetVersion === 1) &&
   (value.tipoutAllocationVersion === undefined || value.tipoutAllocationVersion === 2) &&
@@ -475,6 +477,10 @@ export const settlementCsv = (
     }),
     [state.date, 'ALL SERVERS', 'Total net sales (all servers)', '', formatCents(totals.salesCents)],
     [state.date, 'ALL SERVERS', 'Total reported card tips before support tipout', '', formatCents(totals.tipsCents)],
+    ...(state.supportCashMode === 'whole' ? [
+      [state.date, 'ALL SERVERS', 'Support payout mode', 'Whole dollars (round up)', ''] as CsvRow,
+      [state.date, 'ALL SERVERS', 'Support rounding adjustment', '', formatCents(result.employees.reduce((sum, person) => sum + (person.cashRoundingCents ?? 0), 0))] as CsvRow,
+    ] : []),
     [state.date, 'ALL SERVERS', 'Actual support tipout', '', formatCents(totals.supportCents)],
     [state.date, 'ALL SERVERS', 'Server take-home after support', '', formatCents(totals.serverPoolCents)],
   ];

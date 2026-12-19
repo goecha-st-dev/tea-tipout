@@ -1,5 +1,5 @@
 import { serverLocation, supportLocation, supportFieldId, miscFieldId, cocktailLocation, exclusionFieldId } from './validation-targets.ts';
-import { independentRunnerShares, runnerTeaQuantity, runnerTeaPool } from './runner-pools.ts';
+import { independentRunnerShares, runnerEligibility, runnerTeaQuantity, runnerTeaPool } from './runner-pools.ts';
 import { ROLE_ORDER } from './defaults.ts';
 import { roleAbsent } from './attendance.ts';
 import { miscShares } from './misc-tipouts.ts';
@@ -10,7 +10,8 @@ import { roleRoundingReserve } from './support-payout-edits.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 import { allocateServerFirst, exceedsServerPayerLimit } from './tipout-allocation.ts';
 import { preferPracticalSupportSplits } from './support-split-preference.ts';
-import { allocateServerTargets } from './server-rounding.ts';
+import { allocateServerTargets, alternateEqualTargets } from './server-rounding.ts';
+import { wholeDollarCents, wholeEqualShare } from './support-cash-mode.ts';
 
 type ParsedServer = { id: string; name: string; tips: number; hours: number; salesCents: number };
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -120,7 +121,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
     bartender: roleAbsent(state, 'bartender') ? 0 : barTipoutCents,
     host: roleAbsent(state, 'host') ? 0 : percentageTipoutCents(sales, rateBasisPoints.host),
   };
-  const strictEqual = state.supportRoundingVersion === 1;
+  const wholeSupport = state.supportCashMode === 'whole';
+  const strictEqual = state.supportRoundingVersion === 1 && !wholeSupport;
   const realRecipients = state.supportRoundingVersion === 2;
   const employees: CalculatedEmployee[] = [];
   let supportRemainderCents = 0;
@@ -154,11 +156,25 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const roleStart = employees.length;
     for (const [index, employee] of staff.entries()) {
       if (!employee.name.trim()) addIssue(`Enter a name for each ${role} recipient.`, employeeLoc(employee,'name','Name'));
-      const actual = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`, employeeLoc(employee,'payout','Payout'));
+      const exact = employee.override.trim() === '' ? shares[index]! : readMoney(employee.override, `${employee.name} payout override`, employeeLoc(employee,'payout','Payout'));
+      let actual = wholeSupport ? wholeDollarCents(exact) : exact;
+      if (wholeSupport && exactRole && !employee.override.trim()) {
+        if (role !== 'runner' && !divideByHours) actual = wholeEqualShare(pools[role], staff.length);
+        // Runner pools remain independent; combine their unrounded equal shares
+        // before rounding the recipient once. Hour-weighted pools keep their cent allocation.
+        if (independent) {
+          const teaByHours = state.runnerTeaSplitByHours ?? divideByHours;
+          const teaCount = Math.max(1, staff.filter(person => runnerEligibility(person,'tea')).length);
+          const foodCount = Math.max(1, staff.filter(person => runnerEligibility(person,'food')).length);
+          const teaNumerator = teaByHours ? independent.tea[index]! * teaCount : runnerEligibility(employee,'tea') ? runnerTeaPoolCents : 0;
+          const foodNumerator = divideByHours ? independent.food[index]! * foodCount : runnerEligibility(employee,'food') ? runnerFoodPoolCents : 0;
+          actual = Math.ceil((teaNumerator * foodCount + foodNumerator * teaCount) / (teaCount * foodCount * 100)) * 100;
+        }
+      }
       actualByRole[role] += actual;
-      employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual, ...(independent ? {runnerTeaCents:independent.tea[index]!,runnerFoodCents:independent.food[index]!} : {}) });
+      employees.push({ ...employee, name: displayNames.get(employee.id) ?? employee.name, suggestedCents: shares[index]!, actualCents: actual, ...(wholeSupport ? {cashRoundingCents:actual-exact} : {}), ...(independent ? {runnerTeaCents:independent.tea[index]!,runnerFoodCents:independent.food[index]!} : {}) });
     }
-    supportRemainderCents += roleRoundingReserve(state, role, pools[role], employees.slice(roleStart));
+    if (!wholeSupport) supportRemainderCents += roleRoundingReserve(state, role, pools[role], employees.slice(roleStart));
     if ((strictEqual || realRecipients) && state.supportKeepEqual?.[role] && new Set(employees.slice(roleStart).map(person => person.actualCents)).size > 1) {
       addIssue('Equal pay requires identical payouts. Edit one payout or turn off Equal pay.', employeeLoc(staff[0]!, 'payout', 'Payout'));
     }
@@ -174,8 +190,9 @@ export function calculateSettlement(state: ServiceState): Settlement {
       if (item.mode === 'quantity' && item.quantity.trim()) { try { numberOf(item.quantity,'Quantity'); field = 'unitAmount'; } catch { /* Quantity needs correction. */ } }
       addIssue(share.error, miscLoc(field, field === 'unitAmount' ? 'Amount per item' : field === 'percentage' ? 'Tipout %' : field === 'quantity' ? 'Quantity' : 'Amount'));
     }
+    const actual = wholeSupport && share && !share.error ? wholeEqualShare(share.poolCents, share.count) : amount;
     employees.push({ id: item.id, role: 'misc', name: displayNames.get(item.id) ?? item.name,
-      outlet: '', eligibleHours: '', override: '', suggestedCents: amount, actualCents: amount });
+      outlet: '', eligibleHours: '', override: '', suggestedCents: amount, actualCents: actual, ...(wholeSupport ? {cashRoundingCents:actual-amount} : {}) });
   }
   if (strictEqual) {
     const groups = new Set<string>();
@@ -194,7 +211,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
   }
   const supportCents = sum(employees.map(e => e.actualCents));
   const serverPoolCents = tips - supportCents;
-  if (serverPoolCents < 0) addIssue('Actual support tipouts exceed reported server tips. Review support payouts and reported card tips.');
+  if (serverPoolCents < 0) addIssue(wholeSupport ? 'Rounded support tipouts exceed reported server tips. Choose Exact total or review payouts.' : 'Actual support tipouts exceed reported server tips. Review support payouts and reported card tips.');
   if (state.serverSplit === 'hours' && parsed.length && sum(parsed.map(s => s.hours)) === 0) addIssue('Enter server hours to use hourly distribution.', serverLocation(parsed[0]!.id,parsed[0]!.name,'hours','Shift hours'));
   // In v2 any undistributable exact-equal residue stays in server tips. No
   // synthetic recipient, and never award more than the ordinary rounding share.
@@ -212,7 +229,8 @@ export function calculateSettlement(state: ServiceState): Settlement {
   // allocation and reconciliation as every other support obligation.
   for (const person of employees) if (!orderedRecipients.includes(person)) orderedRecipients.push(person);
   const emptyPlan = {paid: parsed.map(() => 0), assignments: [], transfers: []};
-  let baseline = errors.length ? emptyPlan : allocateServerFirst(parsed, targets, orderedRecipients, emptyPlan);
+  const allocatePlan = (candidate: number[]) => allocateServerFirst(parsed, candidate, orderedRecipients, emptyPlan, undefined, wholeSupport);
+  let baseline = errors.length ? emptyPlan : allocatePlan(targets);
   // The random tie-break must not prevent an otherwise feasible checkout.
   // Retry the original deterministic tie order if the seeded targets fail.
   if (realRecipients && !errors.length && !baseline.assignments.length && !baseline.transfers.length &&
@@ -220,7 +238,7 @@ export function calculateSettlement(state: ServiceState): Settlement {
     const originalTargets = allocateServerTargets(serverPoolCents,
       state.serverSplit === 'equal' ? parsed.map(() => 1) : parsed.map(s => s.hours), parsed.map(s => s.id));
     if (originalTargets.some((amount,i) => amount !== targets[i])) {
-      const alternative = allocateServerFirst(parsed, originalTargets, orderedRecipients, emptyPlan);
+      const alternative = allocatePlan(originalTargets);
       if (alternative.assignments.length || alternative.transfers.length ||
           (supportCents === 0 && parsed.every((server,i) => server.tips === originalTargets[i]))) {
         targets = originalTargets;
@@ -228,7 +246,13 @@ export function calculateSettlement(state: ServiceState): Settlement {
       }
     }
   }
-  const plan = state.supportSplitPreferenceVersion === 1 ? preferPracticalSupportSplits(baseline) : baseline;
+  if (wholeSupport && !errors.length && state.serverSplit === 'equal' && supportCents > 0 && !baseline.assignments.length) {
+    for (const alternativeTargets of alternateEqualTargets(serverPoolCents, parsed.map(server => server.tips), targets)) {
+      const alternative = allocatePlan(alternativeTargets);
+      if (alternative.assignments.length) { targets = alternativeTargets; baseline = alternative; break; }
+    }
+  }
+  const plan = !wholeSupport && state.supportSplitPreferenceVersion === 1 ? preferPracticalSupportSplits(baseline) : baseline;
   const { paid, assignments, transfers } = plan;
   const invalidTransfer = transfers.some(transfer => {
     const from = parsed.findIndex(server => server.id === transfer.fromId);
@@ -241,9 +265,9 @@ export function calculateSettlement(state: ServiceState): Settlement {
       (supportCents > 0 || parsed.some((server,i) => server.tips !== targets[i])) &&
       !assignments.length && !transfers.length);
   if (allocationFailed) {
-    addIssue('No valid settlement found: pay only genuine server shortfalls, never fund another server’s support payments, and use at most two incoming payers per recipient. The allocator could not find a valid plan; review individual balances and payout constraints.');
+    addIssue(wholeSupport ? 'No whole-dollar support payment plan found within server payout and payer limits. Choose Exact total to use cents or review the payouts.' : 'No valid settlement found: pay only genuine server shortfalls, never fund another server’s support payments, and use at most two incoming payers per recipient. The allocator could not find a valid plan; review individual balances and payout constraints.');
   }
-  if (!errors.length && (sum(paid) !== supportCents ||
+  if (!errors.length && ((wholeSupport && assignments.some(payment => payment.cents % 100 !== 0)) || sum(paid) !== supportCents ||
       sum(assignments.map(payment => payment.cents)) !== supportCents ||
       employees.some(person => {
         const payments = assignments.filter(payment => payment.employeeId === person.id);

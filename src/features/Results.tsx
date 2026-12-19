@@ -4,6 +4,7 @@ import { ValidationList } from '@/components/ui/validation';
 import { serverTransferDetails } from '@/lib/analytics';
 import { SaveCelebration } from '@/components/ui/save-celebration';
 import { usd } from '@/lib/money';
+import { supportCashAdjustment, withSupportCashMode } from '@/lib/support-cash-mode';
 import { allDisclosuresExpanded, nestedDisclosureScope, toggleDisclosure } from '@/lib/disclosure-state';
 import { BulkDisclosureActions } from '@/components/ui/bulk-disclosure-actions';
 import { Button } from '@/components/ui/button';
@@ -48,6 +49,8 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
           <CardContent>
             <p>Fix these entries before finalizing or exporting.</p>
             <ValidationList issues={result.issues} onFix={onFix} />
+            {state.supportCashMode === 'whole' && result.errors.some(error => /whole-dollar support|Rounded support tipouts/.test(error)) &&
+              <Button variant="outline" onClick={() => onChange(withSupportCashMode(state, 'exact'))}>Use Exact total</Button>}
           </CardContent>
         </Card>
         <WorkspaceDisclosure
@@ -131,7 +134,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
 
       <WorkspaceDisclosure
         title="Support payout checklist" icon={ListChecks}
-        description={`${new Set(result.assignments.map(a => a.employeeId)).size} support · ${result.assignments.length} payments · ${usd(result.totals.supportCents)} total`}
+        description={`${new Set(result.assignments.map(a => a.employeeId)).size} support · ${result.assignments.length} payments · ${usd(result.totals.supportCents)} total${state.supportCashMode === 'whole' ? ' · Rounded up +' + usd(supportCashAdjustment(result)) : ''}`}
         open={expandedSections.has('payouts')}
         onToggle={() => toggleSection('payouts')}
       >
