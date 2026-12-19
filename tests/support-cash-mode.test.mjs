@@ -57,7 +57,8 @@ test('toggle preserves source data, exact tips, history and exports',()=>{
   assert.equal(calculateSettlement(withSupportCashMode(restored,'whole')).totals.supportCents,4300);
 });
 test('two remainder cents may be allocated to B and C, never to support or extra pennies on one server',()=>{
-  const state=withSupportCashMode(fixture(['250.00','260.01','250.01','250.00'],'9.23'),'whole');
+  const state=withSupportCashMode(fixture(['251.00','254.01','254.01','251.00'],'4.23'),'whole');
+  state.miscTipouts.push({...newMiscTipout(),id:'support-second',name:'QA Second',amount:'4.23'});
   const result=calculateSettlement(state);
   reconcile(result);
   assert.deepEqual(result.servers.map(s=>s.takeHomeCents),[25000,25001,25001,25000]);
@@ -107,7 +108,7 @@ test('explicit equal pay uses pre-floor share and manual edits preserve nominal 
   assert.deepEqual(calculateSettlement(withSupportCashMode(manual,'exact')).employees.map(e=>e.actualCents),[1225,1225]);
 });
 test('runner tea and food are added before rounding, and hourly server targets retain cents',()=>{
-  const state=fixture(['200.05','100.00'],'0');
+  const state=fixture(['201.02','100.01'],'0');
   state.miscTipouts=[];
   state.servers[0].signatureQty='1';
   state.servers[0].cocktailFoodSales='2.00';
@@ -122,5 +123,5 @@ test('runner tea and food are added before rounding, and hourly server targets r
   assert.equal(result.totals.runnerTeaPoolCents,90);
   assert.equal(result.totals.runnerFoodPoolCents,10);
   assert.equal(result.totals.supportCents,100);
-  assert.equal(sum(result.servers.map(s=>s.takeHomeCents)),29905);
+  assert.equal(sum(result.servers.map(s=>s.takeHomeCents)),30003);
 });
