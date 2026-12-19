@@ -166,7 +166,7 @@ export function exceedsServerPayerLimit(plan: Plan): boolean {
  */
 export function allocateServerFirst(
   servers: readonly Server[], targets: readonly number[], recipients: readonly CalculatedEmployee[],
-  _fallback: Plan, _version?: 2,
+  _fallback: Plan, _version?: 2, wholeSupport = false,
 ): Plan {
   const empty = (): Plan => ({ paid: servers.map(() => 0), assignments: [], transfers: [] });
   if (servers.length !== targets.length || !servers.length ||
@@ -181,6 +181,7 @@ export function allocateServerFirst(
     .filter(x => x.amount > 0).sort((a,b) => b.amount-a.amount || a.index-b.index);
   const support = recipients.map((r,index) => ({index, amount:r.actualCents}))
     .filter(x => x.amount > 0).sort((a,b) => b.amount-a.amount || a.index-b.index);
+  if (wholeSupport && support.some(person => person.amount % 100 !== 0)) return empty();
   const required = [...deficits,...support].reduce((n,x) => n+x.amount,0);
   if (!Number.isSafeInteger(required) || remaining.reduce((a,b)=>a+b,0)!==required) return empty();
   if (servers.length>50 || recipients.length>101) return empty();
@@ -215,10 +216,31 @@ export function allocateServerFirst(
         result.push([first,{index:second.index,amount:rest}]);
       }
     }
+    if (wholeSupport && server) {
+      // For a split incoming server transfer, consider boundary portions
+      // that leave both donors with whole-dollar capacity for support.
+      for (const first of donors) {
+        for (const second of donors) {
+          if (second.index <= first.index) continue;
+          const low = Math.max(1, need - second.amount);
+          const high = Math.min(first.amount, need - 1);
+          if (low > high || (first.amount + second.amount - need) % 100 !== 0) continue;
+          const residue = first.amount % 100;
+          const smallest = low + (residue - low % 100 + 100) % 100;
+          const largest = high - (high % 100 - residue + 100) % 100;
+          for (const amount of new Set([smallest, largest])) {
+            if (amount < low || amount > high) continue;
+            result.push([{index:first.index,amount},{index:second.index,amount:need-amount}]);
+          }
+        }
+      }
+    }
     return result;
   };
   const visit = (index:number, serverSplits:number, supportSplits:number): boolean => {
     if (++attempts>budget || ++totalAttempts>totalBudget) return false;
+    // After server deficits are funded, all remaining surplus must be payable in dollars.
+    if (wholeSupport && index === deficits.length && remaining.some(n => n % 100 !== 0)) return false;
     if (index===deficits.length+support.length) return remaining.every(n=>n===0);
     const isServer=index<deficits.length;
     const obligation=(isServer?deficits[index]:support[index-deficits.length])!;

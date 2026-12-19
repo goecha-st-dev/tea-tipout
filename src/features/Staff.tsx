@@ -18,6 +18,8 @@ import { MiscTipoutGrid } from './report-components/MiscTipoutGrid';
 import { EmployeeAddControl } from './InlineEmployeePicker';
 import { RunnerPoolCard } from './staff-components/RunnerPoolCard';
 import { SupportRoleCard } from './staff-components/SupportRoleCard';
+import { SupportCashModeControl } from './staff-components/SupportPayoutField';
+import { supportCashAdjustment, supportCashMode, withSupportCashMode } from '@/lib/support-cash-mode';
 import './staff-components/staff-components.css';
 
 interface StaffProps {
@@ -57,6 +59,7 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
     canRedistribute: canRedistribute(role),
     reserveCents: rolePool(role).reserveCents,
     realRoundingRecipients: state.supportRoundingVersion === 2,
+    wholeDollars: supportCashMode(state) === 'whole',
     onPayoutCommit: (id: string, value: string) => {
       try {
         const next = editSupportPayout(state, result, id, value, payoutMode(role));
@@ -113,6 +116,8 @@ export const Staff = ({ state, onChange, result, validationRequest }: StaffProps
   return (
     <div className="support-workspace">
       <h2 className="support-workspace-heading"><UsersRound className="theme-section-icon" aria-hidden="true" />Support tipout</h2>
+      <SupportCashModeControl mode={supportCashMode(state)} adjustmentCents={supportCashAdjustment(result)}
+        onChange={mode => { onChange(current => withSupportCashMode(current, mode)); setRateDrafts({}); }} />
       <CategoryTabs categories={categories} active={activeRole} onSelect={role => { setSelectedRole(role); window.requestAnimationFrame(() => { if (window.matchMedia('(max-width: 760px)').matches) document.querySelector('.support-role-tabs')?.scrollIntoView({ block: 'start', behavior: 'instant' }); }); }}
         label="Support categories" hasMisc={miscCount > 0} panelId={role => `support-panel-${role}`}
         renderCategory={role => <>

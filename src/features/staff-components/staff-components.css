@@ -188,3 +188,7 @@
 .bartender-payout-total > strong {
   text-align: right;
 }
+
+/* One compact service-level cash control, using shared payout option tracks. */
+.support-cash-mode { display:grid; gap:.15rem; min-width:0; max-width:32rem; width:100%; margin-inline:auto; }
+.support-cash-adjustment { font-size:.75rem; text-align:end; color:var(--tea-glass-outer-ink,var(--tea-ink)); }
