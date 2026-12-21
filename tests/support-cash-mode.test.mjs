@@ -53,7 +53,9 @@ test('toggle preserves source data, exact tips, history and exports',()=>{
   assert.equal(restored.version,6);
   assert.equal(calculateSettlement(restored).totals.supportCents,4223);
   assert.deepEqual(restored.servers,exact.servers);
-  assert.deepEqual(restored.miscTipouts,exact.miscTipouts);
+  // Backup normalization may materialize optional fields as undefined.
+  // Compare the persisted records while still checking every serialized value.
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.miscTipouts)), JSON.parse(JSON.stringify(exact.miscTipouts)));
   assert.equal(calculateSettlement(withSupportCashMode(restored,'whole')).totals.supportCents,4300);
 });
 test('two remainder cents may be allocated to B and C, never to support or extra pennies on one server',()=>{
