@@ -148,9 +148,9 @@ const App = () => {
       {tab === 'staff' && !utilityView ? (
         <WorkspaceDisclosure className="support-service-overview no-print" title="Service totals" icon={BarChart3}
           description={`${service.state.servers.length} servers`} defaultOpen={false}>
-          <ServiceTotalsOverview totals={service.result.totals} />
+          <ServiceTotalsOverview result={service.result} reports={service.state.servers} />
         </WorkspaceDisclosure>
-      ) : <ServiceTotalsOverview totals={service.result.totals} />}
+      ) : <ServiceTotalsOverview result={service.result} reports={service.state.servers} />}
       {notices}
       {backupInput}
       <WorkflowTabs
