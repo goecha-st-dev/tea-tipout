@@ -24,3 +24,10 @@ test('drink quantities show a muted subtotal under the input and expand to five 
   assert.ok(source.indexOf('<Field') < source.indexOf('className="cocktail-line-total"'));
   assert.ok(source.includes('{subtotal(entered, drink)}'));
 });
+
+test('wrapped report labels and drink names share aligned input and subtotal rows', () => {
+  assert.ok(css.includes('@supports (grid-template-rows: subgrid)'));
+  assert.ok(css.includes('grid-row: span 3; grid-template-rows: subgrid;'));
+  assert.ok(css.includes('.cocktail-quantity-item > .field { grid-row: 2; align-self: start; }'));
+  assert.ok(css.includes('.cocktail-quantity-item > .cocktail-line-total { grid-row: 3; }'));
+});
