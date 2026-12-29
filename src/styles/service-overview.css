@@ -236,3 +236,16 @@
   .header-date-field input,.service-actions > summary { min-height:44px; }
   .service-actions > summary { border-color:var(--tea-input-outline); }
 }
+
+/* Live preview occupies the existing support disclosure header, not another card. */
+@media screen {
+  .support-service-overview > .workspace-disclosure-toggle { gap: .35rem; padding: .3rem .5rem; min-height: 44px; }
+  .support-service-overview > .workspace-disclosure-toggle > .workspace-disclosure-copy { flex: 1 1 0; }
+  .support-service-overview .workspace-disclosure-copy > strong { font-size: .85rem; }
+  .support-service-overview .workspace-disclosure-copy > small { font-size: .72rem; }
+  .support-service-overview .workspace-disclosure-summary { flex: 0 1 auto; max-width: 55%; text-align: right; }
+  .support-take-home-preview { display: grid; gap: .05rem; }
+  .support-take-home-preview > small { font-size: .7rem; line-height: 1.2; font-weight: 650; }
+  .support-take-home-preview > strong { font-size: .95rem; line-height: 1.2; color: var(--tea-accent); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .support-service-overview > .workspace-disclosure-toggle > .workspace-chevron { flex: none; margin-inline-start: 0; }
+}
