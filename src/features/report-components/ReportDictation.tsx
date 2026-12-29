@@ -39,9 +39,7 @@ export function ReportDictation({ server, index, splitByHours, onFieldChange }: 
   };
 
   return <>
-    <div className="report-dictation-action no-print">
-      <Button variant="outline" size="sm" onClick={open}><Mic size={16} aria-hidden="true" /> Dictate</Button>
-    </div>
+    <Button variant="ghost" size="sm" className="report-dictation-action no-print" aria-label="Dictate" title="Dictate" onClick={open}><Mic size={18} aria-hidden="true" /></Button>
     <dialog ref={dialog} className="report-dictation-dialog no-print" aria-labelledby={id + '-title'} onClose={reset}>
       <h3 id={id + '-title'}>Dictate · {server.name.trim() || 'Server ' + (index + 1)}</h3>
       <p>Choose a field, then tap the microphone on your phone’s text keyboard. Review the number before applying it. Dictation availability and processing depend on your device settings.</p>

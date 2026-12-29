@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { parseReportDictation } from '../src/lib/report-dictation.ts';
 
 test('spoken dollars reuse the currency parser and preserve cents', () => {
@@ -41,4 +42,13 @@ test('iPhone split currency transcripts preserve the whole amount and decimal ce
   }
   assert.equal(parseReportDictation('6720 $.20', 'quantity'), null);
   assert.equal(parseReportDictation('6720 $.20', 'hours'), null);
+});
+
+test('dictation trigger shares the existing action row instead of adding report height', () => {
+  const card = readFileSync(new URL('../src/features/report-components/ServerReportCard.tsx', import.meta.url), 'utf8');
+  const control = readFileSync(new URL('../src/features/report-components/ReportDictation.tsx', import.meta.url), 'utf8');
+  assert.ok(card.indexOf('<ReportDictation ') > card.indexOf('className="server-card-actions"'));
+  assert.ok(card.indexOf('<ReportDictation ') < card.indexOf('<WorkspaceDisclosurePanel'));
+  assert.ok(control.includes('aria-label="Dictate"'));
+  assert.ok(!control.includes('<div className="report-dictation-action'));
 });
