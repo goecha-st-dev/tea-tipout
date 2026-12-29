@@ -352,23 +352,11 @@
 .server-board-item.is-active .report-field-section + .report-field-section {
   margin-top: .25rem;
 }
-.server-board-item.is-active .report-fields-grid {
-  row-gap: .8rem;
-}
 .server-board-item.is-active .report-money-field input {
   font-variant-numeric: tabular-nums;
   font-weight: 750;
 }
-@media (min-width: 820px) {
-  .server-board-item.is-active .report-fields-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1180px) {
-  .server-board-item.is-active .report-fields-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
+
 
 
 /* Compact attendance roster; names and outlet choices share the actual service rows. */
@@ -497,7 +485,7 @@
   .server-card-collapse > .workspace-chevron { margin-inline-start: 0; }
 }
 
-/* Tea quantities stay in one compact row at every viewport width. */
+/* Keep quantity controls compact; the screen layout follows the available report width. */
 .report-fields .report-fields-grid.report-tea-grid,
 .server-board-item.is-active .report-fields-grid.report-tea-grid {
   display: grid;
@@ -641,4 +629,92 @@
 @media print {
   .report-section-panel { display: block !important; }
   .report-workspace .report-section-tabs, .report-workspace .report-server-tabs { display: none !important; }
+}
+
+/* Compact report entry: size against the report, not the viewport or outer card. */
+@media screen {
+  .report-fields .report-field-section { container-type: inline-size; }
+  .report-fields, .cocktail-exclusions { --report-label-size: .75rem; --report-label-weight: 700; --report-label-leading: 1.15; --report-cell-gap: .1rem; --report-section-gap: .3rem; --report-input-height: 38px; }
+  .server-card-body .report-fields { gap: var(--report-section-gap); }
+  .server-card-body .report-fields .report-field-section + .report-field-section { margin-top: 0; padding-top: var(--report-section-gap); }
+  .server-card-body .report-fields .report-fields-grid { gap: .15rem .35rem; align-items: start; }
+  .report-fields .report-fields-grid > .field { display: grid; min-width: 0; gap: var(--report-cell-gap); grid-template-rows: minmax(1.75rem, auto) auto 1fr; }
+  .report-fields .report-fields-grid > .field > label {
+    min-height: 0; font-size: var(--report-label-size); font-weight: var(--report-label-weight); line-height: var(--report-label-leading); overflow-wrap: anywhere; align-self: end;
+  }
+  .report-fields .report-fields-grid .field-control { min-width: 0; }
+  .server-card-body .report-fields .report-fields-grid input {
+    width: 100%; min-width: 0; min-height: var(--report-input-height); padding-block: .15rem; line-height: 1.2;
+    font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums;
+  }
+  .report-fields .report-fields-grid .report-money-field input { padding-inline: 1rem .3rem; text-align: end; }
+  .report-fields .report-money-field .field-adornment { left: .3rem; font-size: .75rem; }
+  .report-fields .report-fields-grid:not(.report-tea-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @container (min-width: 19rem) {
+    .report-fields .report-fields-grid:not(.report-tea-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @container (min-width: 18rem) {
+    .report-fields .report-fields-grid.report-tea-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .report-fields .report-tea-grid > .report-shift-hours { grid-column: auto; }
+  }
+  .server-card-body .report-fields .report-section-title { margin: 0 0 .15rem; padding-block: 0; font-size: .78rem; font-weight: 750; line-height: 1.2; }
+}
+
+/* Compact drink grid: quantity is the only editable control. Subtotals remain
+   directly underneath; the printable report retains its original table layout. */
+@media screen {
+  .server-card-body .sub-panel.cocktail-exclusions { container-type: inline-size; margin-top: var(--report-section-gap); padding: var(--report-section-gap) 0 0; }
+  .cocktail-exclusions .cocktail-exclusions-heading { gap: .2rem .4rem; margin-bottom: .15rem; }
+  .cocktail-exclusions .cocktail-exclusions-heading h3 { margin: 0; font-size: .78rem; font-weight: 750; line-height: 1.2; }
+  .cocktail-exclusions .cocktail-exclusions-total { gap: .25rem; }
+  .cocktail-exclusions .cocktail-exclusions-total output { font-size: .85rem; }
+  .cocktail-quantity-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+  .cocktail-quantity-header { display: none; }
+  .cocktail-quantity-item {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(1.75rem, auto) auto auto;
+    align-items: start; gap: .15rem; padding: 0; border-bottom: 0;
+  }
+  .cocktail-quantity-name { font-size: var(--report-label-size); font-weight: var(--report-label-weight); line-height: var(--report-label-leading); text-align: center; align-self: end; overflow-wrap: anywhere; }
+  .server-card-body .cocktail-quantity-item .field input { min-height: var(--report-input-height); padding-block: .15rem; line-height: 1.2; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .cocktail-quantity-name small[data-unit-price] { display: none; }
+  .cocktail-line-total {
+    font-size: .72rem; color: var(--tea-muted); font-weight: 500;
+    justify-self: center; text-align: center;
+  }
+  @container (max-width: 12rem) {
+    .cocktail-quantity-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (min-width: 15rem) {
+    .cocktail-quantity-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
+  }
+  @container (min-width: 21rem) {
+    .cocktail-quantity-list:has(> .cocktail-quantity-item:nth-child(6)) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+}
+
+/* Share row tracks rather than letting individual wrapped labels move inputs.
+   The fallback above reserves space on older browsers without subgrid. */
+@media screen {
+  @supports (grid-template-rows: subgrid) {
+    .report-fields .report-fields-grid {
+      grid-auto-rows: auto; align-items: stretch;
+    }
+    .report-fields .report-fields-grid > .field {
+      grid-row: span 3; grid-template-rows: subgrid;
+    }
+    .report-fields .report-fields-grid > .field > label {
+      grid-row: 1; min-height: 0; align-self: end;
+    }
+    .report-fields .report-fields-grid > .field > .field-control {
+      grid-row: 2; align-self: start;
+    }
+    .report-fields .report-fields-grid > .field > small { grid-row: 3; }
+    .cocktail-quantity-list { grid-auto-rows: auto; align-items: stretch; }
+    .cocktail-quantity-item { grid-row: span 3; grid-template-rows: subgrid; }
+    .cocktail-quantity-item > .cocktail-quantity-name { grid-row: 1; }
+    .cocktail-quantity-item > .field { grid-row: 2; align-self: start; }
+    .cocktail-quantity-item > .cocktail-line-total { grid-row: 3; }
+  }
 }

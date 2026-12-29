@@ -7,6 +7,7 @@ import { cents, usd } from '@/lib/money';
 import { CocktailExclusions } from './CocktailExclusions';
 import { ServerTipCalculator } from './ServerTipCalculator';
 import { ServerReportFields } from './ServerReportFields';
+import { ReportDictation } from './ReportDictation';
 
 interface ServerReportCardProps {
   server: ServerReport;
@@ -99,6 +100,7 @@ export const ServerReportCard = ({
         </div>
       </div>
       <WorkspaceDisclosurePanel printSafe className="server-card-body" data-mobile-open={expanded}>
+        <ReportDictation server={server} index={index} splitByHours={splitByHours} onFieldChange={onFieldChange} />
         <ServerReportFields
           server={server}
           index={index}

@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseReportDictation } from '../src/lib/report-dictation.ts';
+
+test('spoken dollars reuse the currency parser and preserve cents', () => {
+  for (const [input, expected] of [
+    ['5628', '5628.00'],
+    ['five thousand six hundred twenty-eight', '5628.00'],
+    ['one thousand three hundred fifty-one dollars and seventeen cents', '1351.17'],
+    ['1,351 dollars and 17 cents', '1351.17'],
+    ['five dollars and five cents', '5.05'],
+    ['75 cents', '0.75'],
+    ['five point zero five', '5.05'],
+    ['$1,250.50', '1250.50'],
+    ['zero', '0.00'],
+  ]) assert.equal(parseReportDictation(input, 'money'), expected, input);
+});
+
+test('quantities and hours stay separate from currency', () => {
+  assert.equal(parseReportDictation('sixty-four', 'quantity'), '64');
+  assert.equal(parseReportDictation('0', 'quantity'), '0');
+  assert.equal(parseReportDictation('six point five hours', 'hours'), '6.5');
+  assert.equal(parseReportDictation('25 hours', 'hours'), null);
+  assert.equal(parseReportDictation('1.5', 'quantity'), null);
+});
+
+test('ambiguous transcripts and malformed or out-of-range values do not apply', () => {
+  for (const input of ['', 'one two', 'five or six', 'negative ten', '-5', '1,25',
+    '1.234', 'one dollar and one hundred cents', '1000000.01', 'five thousand thousand',
+    'net sales 20 and tips 50']) assert.equal(parseReportDictation(input, 'money'), null, input);
+});

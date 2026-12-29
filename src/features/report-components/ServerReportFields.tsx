@@ -1,6 +1,8 @@
 import { reportFieldId } from '@/lib/validation-targets';
 import { REPORT_FIELDS, REPORT_FIELD_GROUPS } from '@/config/ui';
 import { Field, MoneyField } from '@/components/ui/field';
+import { toast } from 'sonner';
+import { isReportedGuestCountInput } from '@/lib/guest-count';
 import { Form } from '@/components/ui/form';
 
 interface ServerReportFieldsProps {
@@ -42,7 +44,14 @@ export function ServerReportFields({
                     value={server[key] ?? ''}
                     inputMode={inputMode}
                     placeholder={placeholder}
-                    onChange={event => onFieldChange(key, event.target.value)}
+                    onChange={event => {
+                      const value = event.target.value;
+                      if (key === 'reportedGuestCount' && !isReportedGuestCountInput(value)) {
+                        toast.error('Enter a whole, non-negative guest count.');
+                        return;
+                      }
+                      onFieldChange(key, value);
+                    }}
                   />
                 )
               )}
