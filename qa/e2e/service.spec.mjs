@@ -51,6 +51,29 @@ test('synthetic service from roster through settlement, save and backup restore'
       if (testInfo.project.use.isMobile) await page.locator('.report-server-tabs').getByRole('button', { name, exact: true }).click();
       const fields = card.locator('.report-fields');
       if (!await fields.isVisible()) await card.locator('.server-card-details-trigger').click();
+      if (testInfo.project.use.isMobile) {
+        const geometry = await fields.evaluate(form => {
+          const sections = [...form.querySelectorAll('.report-field-section')];
+          const cocktail = form.parentElement.querySelector('.cocktail-exclusions');
+          const first = form.querySelector('input');
+          const second = sections[1];
+          return {
+            sectionGap: second.getBoundingClientRect().top - sections[0].getBoundingClientRect().bottom,
+            sectionPadding: parseFloat(getComputedStyle(second).paddingTop),
+            cocktailGap: cocktail.getBoundingClientRect().top - form.getBoundingClientRect().bottom,
+            cocktailPadding: parseFloat(getComputedStyle(cocktail).paddingTop),
+            headingMargin: parseFloat(getComputedStyle(cocktail.querySelector('h3')).marginBottom),
+            inputHeight: first.getBoundingClientRect().height,
+            inputFont: parseFloat(getComputedStyle(first).fontSize),
+          };
+        });
+        for (const key of ['sectionGap','sectionPadding','cocktailGap','cocktailPadding','headingMargin']) {
+          expect(geometry[key], key).toBeLessThanOrEqual(7);
+        }
+        expect(geometry.inputHeight).toBeGreaterThanOrEqual(38);
+        expect(geometry.inputHeight).toBeLessThanOrEqual(42);
+        expect(geometry.inputFont).toBeGreaterThanOrEqual(16);
+      }
       for (const [label,value] of [['Net sales','1000.00'],['Card tips','300.00'],['Cocktail food','100.00'],['Liquor sales','100.00'],['Signature tea qty','10'],['Signature upgrade qty','2'],['Caviar service qty','1']]) {
         await fields.getByLabel(label, { exact: true }).fill(value);
       }
