@@ -97,8 +97,6 @@
   .compact-workspace .summary-lines { gap:var(--workspace-gap); }
   .compact-workspace .support-role-tabs { gap:var(--workspace-gap); }
   .compact-workspace .support-role-tab { min-height:var(--workspace-control); padding:.15rem .2rem; }
-  .compact-workspace .report-workspace .report-fields-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .compact-workspace .report-workspace .report-tea-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .compact-workspace .report-workspace .report-tea-grid > .field > label { min-height:0; }
   .compact-workspace .settlement-details-group > .workspace-disclosure > .workspace-disclosure-body,
   .compact-workspace .settlement-details-group .settlement-server-card .ui-card-header,
