@@ -635,9 +635,9 @@
 @media screen {
   .report-fields .report-field-section { container-type: inline-size; }
   .report-fields .report-fields-grid { gap: .35rem; align-items: start; }
-  .report-fields .report-fields-grid > .field { min-width: 0; gap: .2rem; }
+  .report-fields .report-fields-grid > .field { display: grid; min-width: 0; gap: .2rem; grid-template-rows: minmax(3.75em, auto) auto 1fr; }
   .report-fields .report-fields-grid > .field > label {
-    min-height: 2.5em; font-size: .75rem; line-height: 1.25; overflow-wrap: anywhere;
+    min-height: 2.5em; font-size: .75rem; line-height: 1.25; overflow-wrap: anywhere; align-self: end;
   }
   .report-fields .report-fields-grid .field-control { min-width: 0; }
   .report-fields .report-fields-grid input {
@@ -664,10 +664,10 @@
   .cocktail-quantity-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
   .cocktail-quantity-header { display: none; }
   .cocktail-quantity-item {
-    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(2.5em, auto) auto auto;
-    align-items: end; gap: .15rem; padding: 0; border-bottom: 0;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(3.25rem, auto) auto auto;
+    align-items: start; gap: .15rem; padding: 0; border-bottom: 0;
   }
-  .cocktail-quantity-name { font-size: .75rem; text-align: center; }
+  .cocktail-quantity-name { font-size: .75rem; text-align: center; align-self: end; }
   .cocktail-quantity-name small[data-unit-price] { display: none; }
   .cocktail-line-total {
     font-size: .72rem; color: var(--tea-muted); font-weight: 500;
@@ -683,5 +683,30 @@
     .cocktail-quantity-list:has(> .cocktail-quantity-item:nth-child(6)) {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
+  }
+}
+
+/* Share row tracks rather than letting individual wrapped labels move inputs.
+   The fallback above reserves space on older browsers without subgrid. */
+@media screen {
+  @supports (grid-template-rows: subgrid) {
+    .report-fields .report-fields-grid {
+      grid-auto-rows: auto; align-items: stretch;
+    }
+    .report-fields .report-fields-grid > .field {
+      grid-row: span 3; grid-template-rows: subgrid;
+    }
+    .report-fields .report-fields-grid > .field > label {
+      grid-row: 1; min-height: 0; align-self: end;
+    }
+    .report-fields .report-fields-grid > .field > .field-control {
+      grid-row: 2; align-self: start;
+    }
+    .report-fields .report-fields-grid > .field > small { grid-row: 3; }
+    .cocktail-quantity-list { grid-auto-rows: auto; align-items: stretch; }
+    .cocktail-quantity-item { grid-row: span 3; grid-template-rows: subgrid; }
+    .cocktail-quantity-item > .cocktail-quantity-name { grid-row: 1; }
+    .cocktail-quantity-item > .field { grid-row: 2; align-self: start; }
+    .cocktail-quantity-item > .cocktail-line-total { grid-row: 3; }
   }
 }
