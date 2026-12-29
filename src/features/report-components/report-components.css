@@ -352,9 +352,6 @@
 .server-board-item.is-active .report-field-section + .report-field-section {
   margin-top: .25rem;
 }
-.server-board-item.is-active .report-fields-grid {
-  row-gap: .8rem;
-}
 .server-board-item.is-active .report-money-field input {
   font-variant-numeric: tabular-nums;
   font-weight: 750;
@@ -649,7 +646,7 @@
   }
   .report-fields .report-fields-grid .report-money-field input { padding-inline: .25rem; text-align: end; }
   .report-fields .report-fields-grid:not(.report-tea-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @container (min-width: 21rem) {
+  @container (min-width: 19rem) {
     .report-fields .report-fields-grid:not(.report-tea-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @container (min-width: 18rem) {
@@ -658,4 +655,21 @@
     .report-fields .report-tea-grid > .report-shift-hours > label { min-height: 2.5em; }
   }
   .report-fields .report-section-title { margin-bottom: .35rem; padding-block: .25rem; }
+}
+
+/* Exclusion tiles retain the existing quantity, unit price and subtotal, with a
+   row layout for print and narrow cards. */
+@media screen {
+  .cocktail-exclusions { container-type: inline-size; }
+  @container (min-width: 18rem) {
+    .cocktail-quantity-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
+    .cocktail-quantity-header { display: none; }
+    .cocktail-quantity-item {
+      grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(3.25rem, auto) auto auto;
+      align-items: end; gap: .2rem; padding: .2rem 0;
+    }
+    .cocktail-quantity-name { font-size: .75rem; }
+    .cocktail-quantity-name small { font-size: .7rem; }
+    .cocktail-line-total { font-size: .75rem; }
+  }
 }
