@@ -6,6 +6,7 @@ import { normalizeOutlets, canonicalOutlet, outletKey } from './outlets.ts';
 import { DEFAULT_DRINKS, initialState } from './defaults.ts';
 import { checkoutTotals, effectiveSupportRate } from './analytics.ts';
 import { cents } from './money.ts';
+import { aggregateReportedGuests, isReportedGuestCountInput, reportedGuestCount } from './guest-count.ts';
 import { rolePayoutPool } from './support-payout-edits.ts';
 import { activeSupportRate, formattedRate, signatureRunnerSalesCents, SIGNATURE_RUNNER_ITEM_BASE_CENTS, SIGNATURE_RUNNER_CENTS } from './support-rates.ts';
 import type { calculateSettlement } from './settlement.ts';
@@ -81,7 +82,8 @@ const isServerReport = (value: unknown, legacy: boolean, requireCocktailFood: bo
     (legacy || isStringMap(value.excludedQuantities)) &&
     (!requireCocktailFood || typeof value.cocktailFoodSales === 'string') &&
     (!requireSignatureUpgrade || typeof value.signatureUpgradeQty === 'string') &&
-    (value.caviarQty === undefined || typeof value.caviarQty === 'string');
+    (value.caviarQty === undefined || typeof value.caviarQty === 'string') &&
+    (value.reportedGuestCount === undefined || isReportedGuestCountInput(value.reportedGuestCount));
 };
 
 const isSupportEmployee = (value: unknown): boolean =>
@@ -440,7 +442,10 @@ export const settlementCsv = (
     bartender: totals.eligibleLiquorCents,
     host: totals.salesCents,
   };
+  const guestSummary = aggregateReportedGuests(state.servers);
   const summaryRows: CsvRow[] = [
+    ...state.servers.map(server => [state.date, server.name, 'Reported POS guests', '', '', reportedGuestCount(server.reportedGuestCount) ?? ''] as CsvRow),
+    [state.date, 'ALL SERVERS', 'Total reported POS guests', '', '', guestSummary.total ?? '', '', '', '', `${guestSummary.reportedServers}/${guestSummary.serverCount} reports supplied`],
     ...(['busser', 'runner', 'bartender', 'host'] as Role[]).map(role =>
       [state.date, 'ALL SERVERS', `${role} tipout rate`, '', '', '', rates[role]] as CsvRow),
     [state.date, 'ALL SERVERS', 'Signature tea quantity', '', '', totals.signatureQty],

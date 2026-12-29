@@ -40,6 +40,7 @@ export const REPORT_FIELDS: ReadonlyArray<{
   { group: 'totals', key: 'name', label: 'Server name' },
   { group: 'totals', key: 'netSales', label: 'Net sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
   { group: 'totals', key: 'reportedTips', label: 'Card tips', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
+  { group: 'totals', key: 'reportedGuestCount', label: 'Guests (#GSTS)', inputMode: 'numeric', placeholder: '—' },
   { group: 'totals', key: 'cocktailFoodSales', label: 'Cocktail food', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
   { group: 'totals', key: 'liquorSales', label: 'Liquor sales', inputMode: 'decimal', placeholder: '0.00', adornment: '$' },
   { group: 'tea', key: 'signatureQty', label: 'Signature tea qty', inputMode: 'numeric', placeholder: '0' },
