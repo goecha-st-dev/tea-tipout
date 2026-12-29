@@ -2,12 +2,14 @@ import { Users } from 'lucide-react';
 import { WorkspaceDisclosureRoot, WorkspaceDisclosureToggle, WorkspaceDisclosurePanel } from '@/components/ui/workspace-disclosure';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { Metric } from '@/components/ui/metric';
-import { checkoutTotals } from '@/lib/analytics';
+import { checkoutTotals, tipToSalesRatio } from '@/lib/analytics';
+import { reportedGuestCount } from '@/lib/guest-count';
 import { usd } from '@/lib/money';
 import { SettlementLine } from './SettlementLine';
 
 interface ServerSettlementCardProps {
   server: ServerSettlement;
+  report?: Pick<ServerReport, 'reportedGuestCount' | 'netSales' | 'reportedTips'>;
   assignments: ReadonlyArray<SupportAssignment>;
   outgoing: ReadonlyArray<Transfer>;
   incoming: ReadonlyArray<Transfer>;
@@ -21,9 +23,12 @@ interface ServerSettlementCardProps {
 
 /** Compact server checkout summary with full print-safe, itemized receipt. */
 export function ServerSettlementCard({
-  server, assignments, outgoing, incoming, nameFor, outletFor, showHours, settlementOnly, expanded, onToggle,
+  server, report, assignments, outgoing, incoming, nameFor, outletFor, showHours, settlementOnly, expanded, onToggle,
 }: ServerSettlementCardProps) {
   const totals = checkoutTotals(server);
+  const guests = reportedGuestCount(report?.reportedGuestCount);
+  const grossRate = report?.netSales.trim() && report.reportedTips.trim()
+    ? tipToSalesRatio(report.reportedTips, report.netSales) : '—';
 
   return (
     <WorkspaceDisclosureRoot className="server-settlement-disclosure" open={expanded} onToggle={onToggle}>
@@ -36,9 +41,10 @@ export function ServerSettlementCard({
               title={server.name} open={expanded} toggleText="Details"
               label={`${expanded ? 'Hide' : 'Show'} ${server.name} settlement details`} />
           </div>
-          {settlementOnly ? <small className="fineprint">Settlement only · no POS report</small> : <div className="settlement-server-figures" aria-label="Server sales, card tips and total outgoing tipouts">
+          {settlementOnly ? <small className="fineprint">Settlement only · no POS report</small> : <div className="settlement-server-figures" aria-label="Server guests, sales, card tips and total outgoing tipouts">
+            <Metric label="Gst" value={guests === null ? '—' : guests.toLocaleString('en-US')} />
             <Metric label="Net sales" value={usd(server.salesCents)} />
-            <Metric label="Card tips" value={usd(server.reportedCents)} />
+            <Metric label="Card tips" value={usd(server.reportedCents)} valueSuffix={grossRate.endsWith('%') ? grossRate.replace(/\.0%$/, '%') : undefined} />
             <Metric label="Total tipout" value={usd(totals.outgoingCents)} />
           </div>}
         </div>

@@ -74,7 +74,7 @@ test('synthetic service from roster through settlement, save and backup restore'
         expect(geometry.inputHeight).toBeLessThanOrEqual(42);
         expect(geometry.inputFont).toBeGreaterThanOrEqual(16);
       }
-      for (const [label,value] of [['Net sales','1000.00'],['Card tips','300.00'],['Cocktail food','100.00'],['Liquor sales','100.00'],['Signature tea qty','10'],['Signature upgrade qty','2'],['Caviar service qty','1']]) {
+      for (const [label,value] of [['Net sales','1000.00'],['Card tips','300.00'],['Guests (#GSTS)',String(index === 0 ? 12 : 18)],['Cocktail food','100.00'],['Liquor sales','100.00'],['Signature tea qty','10'],['Signature upgrade qty','2'],['Caviar service qty','1']]) {
         await fields.getByLabel(label, { exact: true }).fill(value);
       }
     }
@@ -106,6 +106,25 @@ test('synthetic service from roster through settlement, save and backup restore'
     await expect(page.getByText('Balanced settlement',{exact:true})).toBeVisible();
     const cards = page.locator('.settlement-server-card');
     await expect(cards).toHaveCount(2);
+    await expect(page.locator('.settlement-checkouts > .workspace-disclosure-header')).toContainText('30 guests');
+    for (const [index, count] of [12,18].entries()) {
+      const figures = cards.nth(index).locator('.settlement-server-figures');
+      await expect(figures.locator('.metric')).toHaveCount(4);
+      expect(await figures.locator('.metric').evaluateAll(metrics => metrics.map(metric => getComputedStyle(metric).textAlign))).toEqual(['left','left','left','left']);
+      await expect(figures.locator('.metric').filter({has:page.getByText('Gst',{exact:true})}).locator('strong')).toHaveText(String(count));
+      await expect(figures.locator('.metric-value-suffix')).toHaveText('30%');
+      const geometry = await figures.locator('.metric-value-suffix').evaluate(suffix => {
+        const value = suffix.parentElement;
+        const range = document.createRange();
+        range.selectNode(value.firstChild);
+        const amount = range.getBoundingClientRect(), percent = suffix.getBoundingClientRect();
+        const next = value.parentElement.nextElementSibling.getBoundingClientRect();
+        return { sameLine: percent.top < amount.bottom && percent.bottom > amount.top,
+          beside: percent.left >= amount.right - 1,
+          fits: percent.right <= next.left + 1 };
+      });
+      expect(geometry).toEqual({sameLine:true, beside:true, fits:true});
+    }
     const actual = await cards.evaluateAll(cards=>cards.map(card=>{
       const rows=Array.from(card.querySelectorAll('table tbody tr')).filter(row=>row.cells.length===4);
       const total=card.querySelector('table tfoot .workspace-table-amount').textContent;
@@ -154,7 +173,7 @@ test('synthetic service from roster through settlement, save and backup restore'
     await assertSettlement();
     const mixed = {
       ...backup.state,
-      servers: backup.state.servers.map((server,i)=>({...server,reportedTips:i===0?'500.00':'100.00'})),
+      servers: backup.state.servers.map((server,i)=>({...server,reportedTips:i===0?'500.00':'100.00',reportedGuestCount:i===0?'0':''})),
     };
     await page.getByLabel('Import JSON backup',{exact:true}).setInputFiles({
       name:'mixed-payments.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...backup,state:mixed})),
@@ -165,6 +184,11 @@ test('synthetic service from roster through settlement, save and backup restore'
     await expect(page.getByText('Balanced settlement',{exact:true})).toBeVisible();
     const payer=page.locator('.settlement-server-card').filter({has:page.getByRole('button',{name:'Hide QA Server A settlement details',exact:true})});
     const receiver=page.locator('.settlement-server-card').filter({has:page.getByRole('button',{name:'Hide QA Server B settlement details',exact:true})});
+    await expect(page.locator('.settlement-checkouts > .workspace-disclosure-header')).toContainText('Guests: —');
+    await expect(payer.locator('.settlement-server-figures .metric').first().locator('strong')).toHaveText('0');
+    await expect(receiver.locator('.settlement-server-figures .metric').first().locator('strong')).toHaveText('—');
+    await expect(payer.locator('.settlement-server-figures .metric-value-suffix')).toHaveText('50%');
+    await expect(receiver.locator('.settlement-server-figures .metric-value-suffix')).toHaveText('10%');
     const outgoing=payer.getByRole('table',{name:'Outgoing tipout payments'});
     await expect(outgoing.getByRole('row').filter({hasText:'QA Server B'})).toContainText('$148.30');
     await expect(outgoing.getByRole('row').filter({hasText:'QA Server B'})).toContainText('Server');
