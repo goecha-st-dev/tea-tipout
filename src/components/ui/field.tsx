@@ -1,5 +1,6 @@
 import { useContext, useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
-import { backspaceMoney, moneyFromDigits, moneyInputDisplayValue } from '@/lib/money';
+import { toast } from 'sonner';
+import { backspaceMoney, moneyFromDigits, moneyFromPaste, moneyInputDisplayValue } from '@/lib/money';
 import { useFieldValidation } from './validation';
 import { cn } from '@/lib/utils';
 import { NativeSelect } from './native-select';
@@ -62,7 +63,7 @@ type MoneyFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'val
 /** One mobile-first, fixed-decimal money control for POS, cocktails and payouts.
  * The *stored* value remains conventional dollars, preserving old backups. */
 export const MoneyField = ({
-  id, label, hint, className, value, calculatedValue, onValueChange, onKeyDown, onFocus, onBlur, ...props
+  id, label, hint, className, value, calculatedValue, onValueChange, onKeyDown, onFocus, onBlur, onPaste, ...props
 }: MoneyFieldProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -135,6 +136,19 @@ export const MoneyField = ({
             onBlur?.(event);
           }}
           onKeyDown={handleKeyDown}
+          onPaste={event => {
+            onPaste?.(event);
+            if (event.defaultPrevented) return;
+            // A calculator result replaces the whole money amount.
+            event.preventDefault();
+            const formatted = moneyFromPaste(event.clipboardData.getData('text/plain'));
+            if (formatted === null) {
+              toast.error('Paste a valid dollar amount with up to two decimals.');
+              return;
+            }
+            changeValue(formatted);
+            moveCaretToEnd();
+          }}
           onChange={event => {
             const nativeInput = event.nativeEvent as InputEvent;
             const raw = event.currentTarget.value;
