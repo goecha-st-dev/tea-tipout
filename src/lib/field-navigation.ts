@@ -15,6 +15,6 @@ export function entryControls(root: ParentNode): EntryControl[] {
 }
 export function adjacentField(root: ParentNode, current: EntryControl, direction: -1 | 1): EntryControl | undefined {
   const scope = current.closest('[data-entry-scope]');
-  const fields = entryControls(scope && root.contains(scope) ? scope : root);
+  const fields = entryControls(scope && root instanceof Node && root.contains(scope) ? scope : root);
   return fields[navigationIndex(fields.indexOf(current), fields.length, direction)];
 }
