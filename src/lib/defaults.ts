@@ -15,7 +15,7 @@ export function newId(): string {
 }
 export function newServer(name = '', id = newId()): ServerReport {
   return {
-    id, name, netSales: '', reportedTips: '', foodSales: '', cocktailFoodSales: '', liquorSales: '',
+    id, name, netSales: '', reportedTips: '', reportedGuestCount: '', foodSales: '', cocktailFoodSales: '', liquorSales: '',
     signatureQty: '', signatureUpgradeQty: '', caviarQty: '', signatureSales: '', hours: '', excludedSales: {}, excludedQuantities: {},
   };
 }

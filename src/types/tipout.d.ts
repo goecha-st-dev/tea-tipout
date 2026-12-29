@@ -11,6 +11,8 @@ interface ServerReport {
   name: string;
   netSales: string;
   reportedTips: string;
+  /** MICROS Order Type #GSTS, not a tea-only count; absent in historical reports. */
+  reportedGuestCount?: string;
   /** Original POS food total, retained for historical import compatibility. */
   foodSales: string;
   cocktailFoodSales: string;
