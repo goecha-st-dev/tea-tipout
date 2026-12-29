@@ -127,13 +127,14 @@ test('one compact workspace density applies to all workflow views through the ex
 test('server sales, tips and support payout use the shared metric grid without crowding the title', () => {
   const card = read('src/features/settlement-components/ServerSettlementCard.tsx');
   const css = read('src/features/settlement-components/service-totals.css');
-  const labels = ['Net sales', 'Card tips', 'Total tipout'];
+  const labels = ['Gst', 'Net sales', 'Card tips', 'Total tipout'];
   const positions = labels.map(label => card.indexOf('<Metric label="' + label + '"'));
   assert.ok(positions.every((position,index) => position > card.indexOf('className="settlement-server-figures"') && (!index || position > positions[index-1])));
   assert.ok(card.includes('<Metric label="Net sales" value={usd(server.salesCents)} />'));
   assert.ok(card.includes('title={server.name} open={expanded}'));
-  assert.match(css, /\.settlement-server-figures \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
-  assert.match(css, /\.settlement-server-figures > \.metric \{[\s\S]*?text-align: right;/);
+  assert.match(css, /\.settlement-server-figures \{\s*display: grid;\s*grid-template-columns: max-content minmax\(0, 1fr\) minmax\(max-content, 1\.5fr\) minmax\(0, 1fr\)/);
+  assert.match(css, /\.settlement-server-figures > \.metric \{[^}]*text-align: left;/);
+  assert.match(card, /valueSuffix=\{grossRate.endsWith/);
 });
 
 
