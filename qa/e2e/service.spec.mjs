@@ -111,7 +111,7 @@ test('synthetic service from roster through settlement, save and backup restore'
       const figures = cards.nth(index).locator('.settlement-server-figures');
       await expect(figures.locator('.metric')).toHaveCount(4);
       await expect(figures.locator('.metric').filter({has:page.getByText('Guests',{exact:true})}).locator('strong')).toHaveText(String(count));
-      await expect(figures.locator('.metric-detail')).toHaveText('30.0% of sales');
+      await expect(figures.locator('.metric-value-suffix')).toHaveText('30.0%');
     }
     const actual = await cards.evaluateAll(cards=>cards.map(card=>{
       const rows=Array.from(card.querySelectorAll('table tbody tr')).filter(row=>row.cells.length===4);
@@ -175,8 +175,8 @@ test('synthetic service from roster through settlement, save and backup restore'
     await expect(page.locator('.settlement-checkouts > .workspace-disclosure-header')).toContainText('Guests: —');
     await expect(payer.locator('.settlement-server-figures .metric').first().locator('strong')).toHaveText('0');
     await expect(receiver.locator('.settlement-server-figures .metric').first().locator('strong')).toHaveText('—');
-    await expect(payer.locator('.settlement-server-figures .metric-detail')).toHaveText('50.0% of sales');
-    await expect(receiver.locator('.settlement-server-figures .metric-detail')).toHaveText('10.0% of sales');
+    await expect(payer.locator('.settlement-server-figures .metric-value-suffix')).toHaveText('50.0%');
+    await expect(receiver.locator('.settlement-server-figures .metric-value-suffix')).toHaveText('10.0%');
     const outgoing=payer.getByRole('table',{name:'Outgoing tipout payments'});
     await expect(outgoing.getByRole('row').filter({hasText:'QA Server B'})).toContainText('$148.30');
     await expect(outgoing.getByRole('row').filter({hasText:'QA Server B'})).toContainText('Server');
