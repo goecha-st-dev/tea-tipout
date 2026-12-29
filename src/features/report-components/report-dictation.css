@@ -1,5 +1,4 @@
-.report-dictation-action { display:flex; justify-content:flex-end; margin-block-end:.35rem; }
-.report-dictation-action .ui-button { min-height:44px; }
+.server-card-actions > .report-dictation-action.ui-button { flex:0 0 44px; width:44px; min-width:44px; min-height:44px; padding:0; justify-content:center; }
 .report-dictation-dialog {
   width:min(calc(100% - 1.5rem),25rem); max-height:85dvh; overflow:auto; margin:auto;
   padding:.8rem; border:1px solid var(--tea-glass-edge,var(--tea-outline));

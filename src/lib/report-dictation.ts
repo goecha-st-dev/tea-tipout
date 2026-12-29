@@ -73,6 +73,10 @@ export function parseReportDictation(transcript: string, kind: DictationValueKin
     if (kind === 'money') {
       const direct = moneyFromPaste(raw);
       if (direct !== null) return direct;
+      // iOS can insert the dollar marker between the whole amount and its decimal.
+      // Only accept a single, unambiguous amount; retain the shared bounds and cent parser.
+      const splitCurrency = raw.match(/^(\d+|\d{1,3}(?:,\d{3})+)\s+\$\s*\.(\d{1,2})$/);
+      if (splitCurrency) return moneyFromPaste(`${splitCurrency[1]}.${splitCurrency[2]}`);
       const currency = raw.match(/^(.+?) dollars?(?:(?: and)? (.+?) cents?)?$/);
       if (currency) {
         if (!currency[2]) {
