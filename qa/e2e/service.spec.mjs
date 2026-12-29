@@ -124,6 +124,32 @@ test('synthetic service from roster through settlement, save and backup restore'
           fits: percent.right <= next.left + 1 };
       });
       expect(geometry).toEqual({sameLine:true, beside:true, fits:true});
+      if (testInfo.project.use.isMobile) {
+        const checkSpacing = async () => {
+          const spacing = await figures.evaluate(grid => {
+            const title = grid.previousElementSibling.getBoundingClientRect();
+            const bounds = grid.getBoundingClientRect();
+            const cells = [...grid.querySelectorAll('.metric')];
+            return {
+              titleGap: bounds.top - title.bottom,
+              labelOffset: Math.max(...cells.map(cell => cell.querySelector('span').getBoundingClientRect().top - bounds.top)),
+              labelValueGap: Math.max(...cells.map(cell => cell.querySelector('strong').getBoundingClientRect().top - cell.querySelector('span').getBoundingClientRect().bottom)),
+              height: bounds.height,
+            };
+          });
+          expect(spacing.titleGap).toBeLessThanOrEqual(6);
+          expect(spacing.labelOffset).toBeLessThanOrEqual(6);
+          expect(spacing.labelValueGap).toBeLessThanOrEqual(5);
+          expect(spacing.height).toBeLessThanOrEqual(48);
+        };
+        await checkSpacing();
+        const toggle = cards.nth(index).locator('.settlement-receipt-trigger');
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded','false');
+        await checkSpacing();
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded','true');
+      }
     }
     const actual = await cards.evaluateAll(cards=>cards.map(card=>{
       const rows=Array.from(card.querySelectorAll('table tbody tr')).filter(row=>row.cells.length===4);

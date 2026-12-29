@@ -170,7 +170,7 @@
   padding: .7rem .75rem;
   border-bottom: 0;
 }
-.settlement-server-identity { display: grid; gap: .15rem; min-width: 0; }
+.settlement-server-identity { display: grid; grid-auto-rows: max-content; align-content: start; gap: .1rem; min-width: 0; }
 .settlement-server-identity .ui-card-title {
   font-family: var(--tea-heading-font);
   font-size: clamp(.98rem, 2.4vw, 1.14rem);
@@ -282,16 +282,22 @@
   grid-template-columns: max-content minmax(0, 1fr) minmax(max-content, 1.5fr) minmax(0, 1fr);
   container-type: inline-size;
   gap: .25rem;
-  margin-top: .15rem;
-  align-items: stretch;
+  margin-top: 0;
+  align-items: start;
+  align-content: start;
+  grid-auto-rows: max-content;
 }
 .settlement-server-figures > .metric {
   display: grid;
-  grid-template-rows: 1fr auto;
-  gap: .15rem;
+  grid-template-rows: max-content max-content;
+  align-content: start;
+  align-items: start;
+  gap: .1rem;
   min-width: 0;
+  min-height: 0;
+  height: auto;
   margin: 0;
-  padding: .2rem .25rem;
+  padding: .1rem .25rem;
   background: transparent;
   box-shadow: none;
   border: 0;
@@ -303,7 +309,7 @@
   color: var(--tea-muted);
   font-size: .72rem;
   line-height: 1.2;
-  align-self: end;
+  align-self: start;
 }
 .settlement-server-figures > .metric > strong {
   color: var(--tea-ink);
@@ -599,4 +605,17 @@
 /* Keep the existing receipt section; remove excess padding around the table. */
 @media screen and (max-width:760px) {
   .settlement-receipt-group:has(> .workspace-table) { padding:var(--workspace-pad,.4rem); gap:var(--workspace-gap,.25rem); }
+}
+
+/* Receipt summary has content-sized rows; avoid stretching when card details are open. */
+@media screen {
+  .compact-workspace .settlement-details-group .settlement-server-card .ui-card-header {
+    gap: .2rem; padding: var(--workspace-pad, .4rem); min-height: 0;
+  }
+  .compact-workspace .settlement-details-group .settlement-receipt-trigger.workspace-disclosure-toggle {
+    min-height: 44px; padding: .1rem 0; gap: .35rem;
+  }
+  .settlement-server-title-row { min-height: 44px; align-items: center; }
+  .settlement-server-figures { min-height: 0; }
+  .settlement-details-group .settlement-server-summary { padding-top: .25rem; }
 }
