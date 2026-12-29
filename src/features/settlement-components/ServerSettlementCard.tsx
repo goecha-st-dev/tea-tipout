@@ -44,7 +44,7 @@ export function ServerSettlementCard({
           {settlementOnly ? <small className="fineprint">Settlement only · no POS report</small> : <div className="settlement-server-figures" aria-label="Server guests, sales, card tips and total outgoing tipouts">
             <Metric label="Guests" value={guests === null ? '—' : guests.toLocaleString('en-US')} />
             <Metric label="Net sales" value={usd(server.salesCents)} />
-            <Metric label="Card tips" value={usd(server.reportedCents)} valueSuffix={grossRate.endsWith('%') ? grossRate : undefined} />
+            <Metric label="Card tips" value={usd(server.reportedCents)} valueSuffix={grossRate.endsWith('%') ? grossRate.replace(/\.0%$/, '%') : undefined} />
             <Metric label="Total tipout" value={usd(totals.outgoingCents)} />
           </div>}
         </div>
