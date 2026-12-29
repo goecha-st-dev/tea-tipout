@@ -657,19 +657,31 @@
   .report-fields .report-section-title { margin-bottom: .35rem; padding-block: .25rem; }
 }
 
-/* Exclusion tiles retain the existing quantity, unit price and subtotal, with a
-   row layout for print and narrow cards. */
+/* Compact drink grid: quantity is the only editable control. Subtotals remain
+   directly underneath; the printable report retains its original table layout. */
 @media screen {
   .cocktail-exclusions { container-type: inline-size; }
-  @container (min-width: 18rem) {
+  .cocktail-quantity-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+  .cocktail-quantity-header { display: none; }
+  .cocktail-quantity-item {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(2.5em, auto) auto auto;
+    align-items: end; gap: .15rem; padding: 0; border-bottom: 0;
+  }
+  .cocktail-quantity-name { font-size: .75rem; text-align: center; }
+  .cocktail-quantity-name small[data-unit-price] { display: none; }
+  .cocktail-line-total {
+    font-size: .72rem; color: var(--tea-muted); font-weight: 500;
+    justify-self: center; text-align: center;
+  }
+  @container (max-width: 12rem) {
+    .cocktail-quantity-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (min-width: 15rem) {
     .cocktail-quantity-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
-    .cocktail-quantity-header { display: none; }
-    .cocktail-quantity-item {
-      grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(3.25rem, auto) auto auto;
-      align-items: end; gap: .2rem; padding: .2rem 0;
+  }
+  @container (min-width: 21rem) {
+    .cocktail-quantity-list:has(> .cocktail-quantity-item:nth-child(6)) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
-    .cocktail-quantity-name { font-size: .75rem; }
-    .cocktail-quantity-name small { font-size: .7rem; }
-    .cocktail-line-total { font-size: .75rem; }
   }
 }
