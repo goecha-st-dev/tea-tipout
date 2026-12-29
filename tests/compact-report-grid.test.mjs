@@ -14,3 +14,13 @@ test('report columns follow the available card width with a narrow fallback', ()
   assert.ok(!shared.includes('.report-workspace .report-fields-grid { grid-template-columns:'));
   assert.ok(!shared.includes('.report-workspace .report-tea-grid { grid-template-columns:'));
 });
+
+test('drink quantities show a muted subtotal under the input and expand to five columns only as needed', () => {
+  const source = readFileSync(new URL('../src/features/report-components/CocktailExclusions.tsx', import.meta.url), 'utf8');
+  assert.ok(css.includes('.cocktail-quantity-name small[data-unit-price] { display: none; }'));
+  assert.ok(css.includes('.cocktail-quantity-list:has(> .cocktail-quantity-item:nth-child(6))'));
+  assert.ok(css.includes('grid-template-columns: repeat(5, minmax(0, 1fr))'));
+  assert.ok(css.includes('font-size: .72rem; color: var(--tea-muted); font-weight: 500;'));
+  assert.ok(source.indexOf('<Field') < source.indexOf('className="cocktail-line-total"'));
+  assert.ok(source.includes('{subtotal(entered, drink)}'));
+});
