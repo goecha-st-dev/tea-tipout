@@ -110,6 +110,7 @@ test('synthetic service from roster through settlement, save and backup restore'
     for (const [index, count] of [12,18].entries()) {
       const figures = cards.nth(index).locator('.settlement-server-figures');
       await expect(figures.locator('.metric')).toHaveCount(4);
+      expect(await figures.locator('.metric').evaluateAll(metrics => metrics.map(metric => getComputedStyle(metric).textAlign))).toEqual(['left','left','left','left']);
       await expect(figures.locator('.metric').filter({has:page.getByText('Guests',{exact:true})}).locator('strong')).toHaveText(String(count));
       await expect(figures.locator('.metric-value-suffix')).toHaveText('30.0%');
     }
