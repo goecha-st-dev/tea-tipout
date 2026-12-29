@@ -634,15 +634,16 @@
 /* Compact report entry: size against the report, not the viewport or outer card. */
 @media screen {
   .report-fields .report-field-section { container-type: inline-size; }
-  .report-fields .report-fields-grid { gap: .35rem; align-items: start; }
-  .report-fields .report-fields-grid > .field { display: grid; min-width: 0; gap: .2rem; grid-template-rows: minmax(3.75em, auto) auto 1fr; }
+  .report-fields, .cocktail-exclusions { --report-label-size: .75rem; --report-label-weight: 700; --report-label-leading: 1.15; --report-cell-gap: .2rem; }
+  .report-fields .report-fields-grid { gap: .25rem .35rem; align-items: start; }
+  .report-fields .report-fields-grid > .field { display: grid; min-width: 0; gap: var(--report-cell-gap); grid-template-rows: minmax(1.75rem, auto) auto 1fr; }
   .report-fields .report-fields-grid > .field > label {
-    min-height: 2.5em; font-size: .75rem; line-height: 1.25; overflow-wrap: anywhere; align-self: end;
+    min-height: 0; font-size: var(--report-label-size); font-weight: var(--report-label-weight); line-height: var(--report-label-leading); overflow-wrap: anywhere; align-self: end;
   }
   .report-fields .report-fields-grid .field-control { min-width: 0; }
   .report-fields .report-fields-grid input {
     width: 100%; min-width: 0; min-height: 44px;
-    font-size: 16px; font-variant-numeric: tabular-nums;
+    font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums;
   }
   .report-fields .report-fields-grid .report-money-field input { padding-inline: .25rem; text-align: end; }
   .report-fields .report-fields-grid:not(.report-tea-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -652,9 +653,8 @@
   @container (min-width: 18rem) {
     .report-fields .report-fields-grid.report-tea-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .report-fields .report-tea-grid > .report-shift-hours { grid-column: auto; }
-    .report-fields .report-tea-grid > .report-shift-hours > label { min-height: 2.5em; }
-  }
-  .report-fields .report-section-title { margin-bottom: .35rem; padding-block: .25rem; }
+    }
+  .report-fields .report-section-title { margin-bottom: .2rem; padding-block: .1rem; font-size: .85rem; font-weight: 700; }
 }
 
 /* Compact drink grid: quantity is the only editable control. Subtotals remain
@@ -664,10 +664,11 @@
   .cocktail-quantity-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
   .cocktail-quantity-header { display: none; }
   .cocktail-quantity-item {
-    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(3.25rem, auto) auto auto;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(1.75rem, auto) auto auto;
     align-items: start; gap: .15rem; padding: 0; border-bottom: 0;
   }
-  .cocktail-quantity-name { font-size: .75rem; text-align: center; align-self: end; }
+  .cocktail-quantity-name { font-size: var(--report-label-size); font-weight: var(--report-label-weight); line-height: var(--report-label-leading); text-align: center; align-self: end; overflow-wrap: anywhere; }
+  .cocktail-quantity-item .field input { min-height: 44px; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
   .cocktail-quantity-name small[data-unit-price] { display: none; }
   .cocktail-line-total {
     font-size: .72rem; color: var(--tea-muted); font-weight: 500;
