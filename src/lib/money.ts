@@ -73,8 +73,19 @@ export const formatDollarInput = (value: string): string => {
   }
 };
 
-/** Numeric keypad: each typed digit is one cent (1234 -> $12.34).
- * Paste accepts an existing amount with dollars and a decimal, as well. */
+/** Parse an entire pasted US dollar amount, not a sequence of keypad cents. */
+export const moneyFromPaste = (text: string): string | null => {
+  const clean = text.trim();
+  if (!/^\$?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?|\.\d{1,2})$/.test(clean)) return null;
+  const dollars = clean.replace(/[$,]/g, '');
+  try {
+    return inputDollars(cents(dollars.startsWith('.') ? '0' + dollars : dollars));
+  } catch {
+    return null;
+  }
+};
+
+/** Numeric keypad: each typed digit is one cent (1234 -> $12.34). */
 export const moneyFromDigits = (text: string): string | null => {
   const digits = text.replace(/\D/g, '');
   if (!digits) return '';
