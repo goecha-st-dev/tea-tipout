@@ -279,7 +279,8 @@
 /* Readable checkout comparisons without expanding every receipt. */
 .settlement-server-figures {
   display: grid;
-  grid-template-columns: minmax(0, .45fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr) minmax(max-content, 1.5fr) minmax(0, 1fr);
+  container-type: inline-size;
   gap: .25rem;
   margin-top: .15rem;
   align-items: stretch;
@@ -306,10 +307,14 @@
 }
 .settlement-server-figures > .metric > strong {
   color: var(--tea-ink);
-  font-size: clamp(.82rem, 3.2vw, 1rem);
+  font-size: clamp(.72rem, 4cqi, .95rem);
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
   overflow-wrap: anywhere;
+}
+.settlement-server-figures > .metric > strong:has(.metric-value-suffix) {
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 .settlement-server-figures .metric-value-suffix {
   color: var(--tea-muted);

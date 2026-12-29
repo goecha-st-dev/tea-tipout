@@ -113,6 +113,17 @@ test('synthetic service from roster through settlement, save and backup restore'
       expect(await figures.locator('.metric').evaluateAll(metrics => metrics.map(metric => getComputedStyle(metric).textAlign))).toEqual(['left','left','left','left']);
       await expect(figures.locator('.metric').filter({has:page.getByText('Guests',{exact:true})}).locator('strong')).toHaveText(String(count));
       await expect(figures.locator('.metric-value-suffix')).toHaveText('30.0%');
+      const geometry = await figures.locator('.metric-value-suffix').evaluate(suffix => {
+        const value = suffix.parentElement;
+        const range = document.createRange();
+        range.selectNode(value.firstChild);
+        const amount = range.getBoundingClientRect(), percent = suffix.getBoundingClientRect();
+        const next = value.parentElement.nextElementSibling.getBoundingClientRect();
+        return { sameLine: percent.top < amount.bottom && percent.bottom > amount.top,
+          beside: percent.left >= amount.right - 1,
+          fits: percent.right <= next.left + 1 };
+      });
+      expect(geometry).toEqual({sameLine:true, beside:true, fits:true});
     }
     const actual = await cards.evaluateAll(cards=>cards.map(card=>{
       const rows=Array.from(card.querySelectorAll('table tbody tr')).filter(row=>row.cells.length===4);
