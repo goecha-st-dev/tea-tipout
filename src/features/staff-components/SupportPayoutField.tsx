@@ -26,9 +26,10 @@ interface ModeProps {
   canRedistribute: boolean;
   reserveCents: number;
   realRoundingRecipients?: boolean;
+  wholeDollars?: boolean;
 }
 
-export function SupportPayoutModeControl({mode,onChange,equalPay,canRedistribute,reserveCents,realRoundingRecipients}:ModeProps) {
+export function SupportPayoutModeControl({mode,onChange,equalPay,canRedistribute,reserveCents,realRoundingRecipients,wholeDollars}:ModeProps) {
   return <div className="support-payout-mode">
     <strong className="payout-mode-label">Payout adjustments</strong>
     <div className="support-payout-mode-options" role="group" aria-label="Payout adjustment mode">
@@ -39,8 +40,8 @@ export function SupportPayoutModeControl({mode,onChange,equalPay,canRedistribute
         aria-pressed={mode === 'change-total' || !!equalPay} onClick={()=>onChange('change-total')}>Change total</button>
     </div>
     <small className="payout-mode-explanation">{equalPay ? (realRoundingRecipients ? 'Equal pay: edits update every recipient. Indivisible cents stay with servers.' : 'Equal pay: edits update every recipient.')
-      : mode === 'fixed-pool' ? 'Total and % stay fixed.'
-      : 'Total and % update.'}</small>
+      : mode === 'fixed-pool' ? (wholeDollars ? 'Exact pool and % stay fixed; rounded total may change.' : 'Total and % stay fixed.')
+      : (wholeDollars ? 'Exact total and % update, then round up.' : 'Total and % update.')}</small>
     {reserveCents > 0 && <small>{usd(reserveCents)} retained in the support rounding pool.</small>}
   </div>;
 }
@@ -97,4 +98,19 @@ export function supportEmployeeColumns({fallback,amountFor,onName,onPayout,onRem
       <Button className="editable-grid-remove" variant="ghost" size="sm" aria-label={`Remove ${person.name || fallback}`}
         onClick={()=>onRemove(person.id)}><Trash2 size={16} aria-hidden="true"/></Button>},
   ];
+}
+
+/** Service-wide cash policy uses the same two-option styling as payout edits. */
+export function SupportCashModeControl({mode,onChange,adjustmentCents}: {
+  mode: SupportCashMode; onChange: (mode: SupportCashMode) => void; adjustmentCents: number;
+}) {
+  return <div className="support-cash-mode">
+    <div className="support-payout-mode-options" role="group" aria-label="Support payout rounding">
+      <Button variant="outline" className={mode === 'whole' ? 'is-selected' : ''}
+        aria-pressed={mode === 'whole'} onClick={()=>onChange('whole')}>Whole dollars</Button>
+      <Button variant="outline" className={mode === 'exact' ? 'is-selected' : ''}
+        aria-pressed={mode === 'exact'} onClick={()=>onChange('exact')}>Exact total</Button>
+    </div>
+    {mode === 'whole' && <small className="support-cash-adjustment" aria-live="polite">Rounded up{adjustmentCents > 0 ? ' · +' + usd(adjustmentCents) : ''}</small>}
+  </div>;
 }

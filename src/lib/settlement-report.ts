@@ -16,6 +16,7 @@ export const settlementSummaryLines = (state: ServiceState, result: Settlement):
     `Total server sales: ${usd(t.salesCents)}`,
     `Reported card tips: ${usd(t.tipsCents)}`,
     `Actual support paid: ${usd(t.supportCents)} (${supportToServerTipsRatio(t.supportCents, t.tipsCents)} of card tips)`,
+    ...(state.supportCashMode === 'whole' ? [`Support payout: Whole dollars (round up); adjustment +${usd(result.employees.reduce((sum, person) => sum + (person.cashRoundingCents ?? 0), 0))}`] : []),
     `Server take-home pool: ${usd(t.serverPoolCents)}`,
     '',
     'Server totals (actual settlement, includes incoming):',

@@ -33,7 +33,7 @@ export function HourlyEditor({ state, onApply, onClose }: Props) {
 
   const candidate = useMemo<ServiceState>(() => ({
     ...state,
-    version: extra.length ? 7 : 6,
+    version: state.supportCashMode === 'whole' ? 8 : extra.length ? 7 : 6,
     settlementOnlyServers: extra.length ? extra.map(row => ({ ...row, name: row.name.trim() })) : undefined,
     serverSplit: mode,
     servers: state.servers.map(server => ({ ...server, hours: hours[server.id] ?? server.hours })),

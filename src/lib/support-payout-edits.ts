@@ -35,7 +35,8 @@ export function currentSupportRate(state: ServiceState, result: Settlement, role
   const t = result.totals;
   const calculated = { busser: t.busserPoolCents, host: t.hostPoolCents, bartender: t.bartenderPoolCents, runner: t.runnerPoolCents }[role];
   const base = { busser: t.salesCents, host: t.salesCents, bartender: t.eligibleLiquorCents, runner: t.foodCents }[role];
-  const pool = rolePayoutPool(state, result, role).poolCents;
+  const rounding = result.employees.filter(person => person.role === role).reduce((sum, person) => sum + (person.cashRoundingCents ?? 0), 0);
+  const pool = rolePayoutPool(state, result, role).poolCents - rounding;
   if (pool === calculated || !state.support.some(person => person.role === role && person.override.trim())) {
     return formattedRate(activeSupportRate(state, role));
   }
@@ -48,22 +49,25 @@ export function editSupportPayout(state: ServiceState, result: Settlement, id: s
   if (!target || !value.trim()) return state;
   const role = target.role;
   const staff = state.support.filter(person => person.role === role);
-  const amounts = new Map(result.employees.filter(person => person.role === role).map(person => [person.id, person.actualCents]));
+  const recipients = result.employees.filter(person => person.role === role);
+  // Edits change the exact entitlement; display rounding never becomes an override.
+  const amounts = new Map(recipients.map(person => [person.id, person.actualCents - (person.cashRoundingCents ?? 0)]));
   if (staff.some(person => !amounts.has(person.id))) throw new Error('Review the support roster before adjusting payouts.');
   const next = cents(value, 'Payout');
-  if (next === amounts.get(id)) return state;
+  if (next === amounts.get(id) || (state.supportCashMode === 'whole' && next === recipients.find(person => person.id === id)?.actualCents)) return state;
   if (!eligible(target)) throw new Error('Select an eligible runner assignment before editing this payout.');
   const pool = rolePayoutPool(state, result, role);
+  const exactPool = sum([...amounts.values()]);
   // Genuine equal-share rounding is less than the number of recipients per pool.
   if (pool.reserveCents >= 200) throw new Error('Review missing runner assignments or hours before adjusting this pool.');
   if (state.supportKeepEqual?.[role]) {
     if (mode === 'fixed-pool') throw new Error('Turn off Equal pay to redistribute a fixed pool.');
     for (const person of staff) amounts.set(person.id, next);
   } else if (mode === 'fixed-pool') {
-    if (next > pool.payoutCents) throw new Error('Payout exceeds the available pool. Choose Change total to increase it.');
+    if (next > exactPool) throw new Error('Payout exceeds the available pool. Choose Change total to increase it.');
     const others = staff.filter(person => person.id !== id && eligible(person));
     const unavailable = staff.filter(person => person.id !== id && !eligible(person));
-    const remaining = pool.payoutCents - next - sum(unavailable.map(person => amounts.get(person.id)!));
+    const remaining = exactPool - next - sum(unavailable.map(person => amounts.get(person.id)!));
     if (remaining < 0 || (!others.length && remaining !== 0)) throw new Error('No other eligible recipient can absorb this adjustment. Choose Change total.');
     const weights = others.map(person => amounts.get(person.id)!);
     const shares = allocate(remaining, weights.some(Boolean) ? weights : others.map(() => 1));

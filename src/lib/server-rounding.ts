@@ -24,3 +24,35 @@ export function allocateServerTargets(
   order.forEach((row, i) => { result[row.index] = shares[i]!; });
   return result;
 }
+
+/** Bounded alternate equal-mode cent assignments, in stable seed preference.
+ * Prune impossible no-deficit candidates by donor residue; never increase
+ * the one-cent tolerance. The caller stops on the first reconciled plan. */
+export function* alternateEqualTargets(total: number, tips: readonly number[], preferred: readonly number[]): Generator<number[]> {
+  if (!tips.length) return;
+  const low = Math.floor(total / tips.length);
+  const remainder = total % tips.length;
+  if (!remainder) return;
+  const noDeficit = tips.every(amount => amount >= low + 1);
+  const order = tips.map((_, index) => index).sort((a, b) => preferred[b]! - preferred[a]! || a - b);
+  const candidate = tips.map(() => low);
+  let emitted = 0;
+  let visited = 0;
+  function* visit(position: number, left: number): Generator<number[]> {
+    if (++visited > 2048 || emitted >= 12 || left < 0 || left > tips.length - position) return;
+    if (position === order.length) {
+      if (left === 0 && candidate.some((amount, i) => amount !== preferred[i])) {
+        emitted++;
+        yield [...candidate];
+      }
+      return;
+    }
+    const index = order[position]!;
+    for (const extra of [1, 0]) {
+      if (extra > left || (noDeficit && (tips[index]! - low - extra) % 100 !== 0)) continue;
+      candidate[index] = low + extra;
+      yield* visit(position + 1, left - extra);
+    }
+  }
+  yield* visit(0, remainder);
+}
