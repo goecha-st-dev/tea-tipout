@@ -1,0 +1,20 @@
+.server-card-actions > .report-dictation-action.ui-button { flex:0 0 44px; width:44px; min-width:44px; min-height:44px; padding:0; justify-content:center; }
+.report-dictation-dialog {
+  width:min(calc(100% - 1.5rem),25rem); max-height:85dvh; overflow:auto; margin:auto;
+  padding:.8rem; border:1px solid var(--tea-glass-edge,var(--tea-outline));
+  border-radius:var(--tea-radius-section,1rem); color:var(--tea-ink);
+  background:var(--tea-glass-sheen),var(--tea-glass-liquid),var(--tea-panel);
+}
+.report-dictation-dialog::backdrop { background:#0008; }
+.report-dictation-dialog h3 { margin:0 0 .35rem; }
+.report-dictation-dialog p { margin:.4rem 0; font-size:.82rem; }
+.report-dictation-dialog label { display:block; margin-block-start:.5rem; font-size:.8rem; font-weight:650; }
+.report-dictation-dialog :is(input,select) {
+  display:block; width:100%; min-height:44px; padding:.4rem; font-size:16px;
+  border:1px solid var(--tea-input-outline,var(--tea-outline)); border-radius:var(--tea-radius-control,.65rem);
+  background:var(--tea-panel); color:var(--tea-ink);
+}
+.report-dictation-preview { font-variant-numeric:tabular-nums; font-weight:650; }
+.report-dictation-buttons { display:flex; justify-content:flex-end; gap:.35rem; margin-top:.5rem; }
+.report-dictation-buttons .ui-button { min-height:44px; }
+@media print { .report-dictation-action,.report-dictation-dialog { display:none !important; } }

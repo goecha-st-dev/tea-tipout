@@ -31,16 +31,18 @@ interface DisclosureToggleProps {
   className?: string;
   label?: string;
   toggleText?: string;
+  summary?: ReactNode;
   indicator?: 'chevron' | 'arrow';
 }
 
 /** Shared visual trigger; Base UI owns activation, aria-expanded and aria-controls. */
 export const WorkspaceDisclosureToggle = ({
-  title, description, count, icon: Icon, open, className, label, toggleText, indicator = 'chevron',
+  title, description, count, icon: Icon, open, className, label, toggleText, summary, indicator = 'chevron',
 }: DisclosureToggleProps) => (
   <CollapsibleTrigger className={cn('workspace-disclosure-toggle', className)} aria-label={label}>
     {Icon && <Icon className="workspace-disclosure-icon" size={20} aria-hidden="true" />}
     <span className="workspace-disclosure-copy"><strong>{title}{count !== undefined && <span className="workspace-disclosure-count"><span aria-hidden="true"> · </span>{count}</span>}</strong>{description && <small>{description}</small>}</span>
+    {summary != null && <span className="workspace-disclosure-summary">{summary}</span>}
     {indicator === 'arrow' ? (open ? <ArrowUp size={18} className="workspace-chevron" aria-hidden="true" /> : <ArrowDown size={18} className="workspace-chevron" aria-hidden="true" />) : toggleText ? <span className="workspace-disclosure-action" aria-hidden="true">{toggleText}<ChevronDown size={18} className={open ? 'workspace-chevron is-open' : 'workspace-chevron'} aria-hidden="true" /></span> : <ChevronDown size={18} className={open ? 'workspace-chevron is-open' : 'workspace-chevron'} aria-hidden="true" />}
   </CollapsibleTrigger>
 );
@@ -56,12 +58,12 @@ type WorkspaceDisclosureProps = Omit<DisclosureToggleProps, 'label' | 'open'> & 
 
 /** Shared controlled or local disclosure: separate actions and print-safe mounted content. */
 export const WorkspaceDisclosure = ({
-  id, title, description, count, icon, open: controlledOpen, onToggle, defaultOpen = false, children, className, action, toggleText, indicator,
+  id, title, description, count, icon, open: controlledOpen, onToggle, defaultOpen = false, children, className, action, toggleText, summary, indicator,
 }: WorkspaceDisclosureProps) => {
   const [localOpen, setLocalOpen] = useState(defaultOpen);
   const open = controlledOpen ?? localOpen;
   const toggle = <WorkspaceDisclosureToggle title={title} description={description} count={count} icon={icon}
-    open={open} toggleText={toggleText} indicator={indicator} className="no-print" />;
+    open={open} toggleText={toggleText} summary={summary} indicator={indicator} className="no-print" />;
   return (
     <WorkspaceDisclosureRoot render={<section />} id={id} className={cn('workspace-disclosure', className)}
       data-workspace-open={open} open={open} onToggle={() => { if (onToggle) onToggle(); else setLocalOpen(current => !current); }}>

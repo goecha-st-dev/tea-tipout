@@ -2,6 +2,7 @@ import { toast } from 'sonner';
 import { useRef, useState } from 'react';
 import { ArrowUp, BarChart3 } from 'lucide-react';
 import { WorkspaceDisclosure } from '@/components/ui/workspace-disclosure';
+import { serverTakeHomePreview } from '@/lib/server-take-home';
 import {
   Layout, ServiceNotices, ServiceTotalsOverview,
   WorkflowContent, WorkflowHeader, WorkflowTabs,
@@ -147,10 +148,11 @@ const App = () => {
     >
       {tab === 'staff' && !utilityView ? (
         <WorkspaceDisclosure className="support-service-overview no-print" title="Service totals" icon={BarChart3}
-          description={`${service.state.servers.length} servers`} defaultOpen={false}>
-          <ServiceTotalsOverview totals={service.result.totals} />
+          description={`${service.result.servers.length} servers`} defaultOpen={false}
+          summary={<span className="support-take-home-preview" aria-live="polite" aria-atomic="true"><small>Take-home / server</small><strong>{serverTakeHomePreview(service.result)}</strong></span>}>
+          <ServiceTotalsOverview result={service.result} reports={service.state.servers} />
         </WorkspaceDisclosure>
-      ) : <ServiceTotalsOverview totals={service.result.totals} />}
+      ) : <ServiceTotalsOverview result={service.result} reports={service.state.servers} />}
       {notices}
       {backupInput}
       <WorkflowTabs

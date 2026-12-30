@@ -73,7 +73,7 @@ export const CocktailExclusions = ({
             <div key={drink.id} className="cocktail-quantity-item">
               <div className="cocktail-quantity-name">
                 <strong>{drink.name || 'Unnamed cocktail'}</strong>
-                <small>{drink.price ? `$${drink.price} each` : 'Set price above'}</small>
+                <small data-unit-price={drink.price ? true : undefined}>{drink.price ? `${drink.price} each` : 'Set price above'}</small>
               </div>
               <Field
                 id={exclusionFieldId(server.id,drink.id)}

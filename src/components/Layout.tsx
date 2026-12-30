@@ -1,5 +1,6 @@
 import type { ReactNode, KeyboardEvent } from 'react';
 import { adjacentField, isEntryControl } from '@/lib/field-navigation';
+import { focusedFieldScrollDelta } from '@/lib/keyboard-viewport';
 
 interface LayoutProps {
   header: ReactNode;
@@ -15,10 +16,26 @@ const advanceEntry = (event: KeyboardEvent<HTMLElement>) => {
       event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
       !isEntryControl(event.target) || !(event.target instanceof HTMLInputElement) ||
       ['date', 'time', 'month', 'week', 'datetime-local'].includes(event.target.type)) return;
+  if (event.target.enterKeyHint === 'done') return;
   const next = adjacentField(event.currentTarget, event.target, 1);
   if (next) {
     event.preventDefault();
-    next.focus();
+    if (event.target.closest('[data-entry-scope="report"]')) {
+      // Avoid the browser's automatic document scroll before iOS adjusts its
+      // visual viewport. Keep focus synchronous for keyboard activation.
+      next.focus({ preventScroll: true });
+      requestAnimationFrame(() => {
+        if (document.activeElement !== next || !next.getClientRects().length) return;
+        const viewport = window.visualViewport;
+        if (viewport && Math.abs(viewport.scale - 1) >= .05) return;
+        const rect = next.getBoundingClientRect();
+        const delta = focusedFieldScrollDelta(rect.top, rect.bottom,
+          viewport?.offsetTop ?? 0, viewport?.height ?? window.innerHeight);
+        if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+      });
+    } else {
+      next.focus();
+    }
   } else {
     event.preventDefault();
     event.target.blur();

@@ -2,12 +2,18 @@ import { cents, numberOf } from './money.ts';
 import { percentageTipoutCents, supportRateBasisPoints, signatureRunnerTipoutCents } from './support-rates.ts';
 import { cocktailTotalCents } from './cocktails.ts';
 
+/** Shared display-only percentage, never used to allocate money. */
+const formatAmountRatio = (amountCents: number, baseCents: number): string => {
+  if (!Number.isFinite(amountCents) || !Number.isFinite(baseCents) || baseCents < 0) return 'Check amounts';
+  return baseCents === 0 ? '—' : `${((amountCents / baseCents) * 100).toFixed(1)}%`;
+};
+
 /** Informational ratio only. Never used to allocate or round tipout payments. */
 export const tipToSalesRatio = (reportedTips: string, netSales: string): string => {
   try {
     const sales = cents(netSales, 'Net sales');
     const tips = cents(reportedTips, 'Reported tips');
-    return sales === 0 ? '—' : `${((tips / sales) * 100).toFixed(1)}%`;
+    return formatAmountRatio(tips, sales);
   } catch {
     return 'Check amounts';
   }
@@ -20,12 +26,20 @@ export const runnerTipPreview = (signatureQty: string, cocktailFoodSales: string
 };
 
 /** Actual support payouts as a share of total reported server card tips. */
-export const supportToServerTipsRatio = (supportCents: number, tipsCents: number): string => {
-  if (!Number.isFinite(supportCents) || !Number.isFinite(tipsCents) || tipsCents < 0) {
-    return 'Check amounts';
-  }
-  return tipsCents === 0 ? '—' : `${((supportCents / tipsCents) * 100).toFixed(1)}%`;
-};
+export const supportToServerTipsRatio = (supportCents: number, tipsCents: number): string =>
+  formatAmountRatio(supportCents, tipsCents);
+
+/** Aggregate sales rates from the canonical settlement, not an average of
+ * individual percentages. Gross can remain available while support is incomplete;
+ * net is unavailable until the settlement reconciles. */
+export function serviceTipSalesRatios(result: Pick<Settlement, 'totals' | 'issues' | 'errors'>, reports: readonly Pick<ServerReport, 'netSales' | 'reportedTips'>[]) {
+  const { salesCents, tipsCents, serverPoolCents } = result.totals;
+  const inputReady = reports.length > 0 && reports.every(report => report.netSales.trim() && report.reportedTips.trim()) &&
+    !result.issues.some(issue => issue.location?.tab === 'reports' && /-(netSales|reportedTips)$/.test(issue.location.fieldId));
+  const gross = inputReady && tipsCents >= 0 ? formatAmountRatio(tipsCents, salesCents) : '—';
+  const net = inputReady && !result.errors.length && serverPoolCents >= 0 ? formatAmountRatio(serverPoolCents, salesCents) : '—';
+  return { gross, net };
+}
 
 // Use the same per-server rounding rule as the settlement bartender pool.
 export const bartenderTipPreview = (server: ServerReport, drinks: DrinkPreset[], rate = '5') => {

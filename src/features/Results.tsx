@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Printer, Share2, AlertCircle, CheckCircle2, UsersRound, ListChecks, FileText, Layers } from 'lucide-react';
 import { ValidationList } from '@/components/ui/validation';
 import { serverTransferDetails } from '@/lib/analytics';
+import { aggregateReportedGuests } from '@/lib/guest-count';
 import { SaveCelebration } from '@/components/ui/save-celebration';
 import { usd } from '@/lib/money';
 import { allDisclosuresExpanded, nestedDisclosureScope, toggleDisclosure } from '@/lib/disclosure-state';
@@ -69,6 +70,9 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
   const byServer = <T extends { serverId: string }>(items: readonly T[], id: string) =>
     items.filter(item => item.serverId === id);
 
+  const reportsById = new Map(state.servers.map(report => [report.id, report]));
+  const guests = aggregateReportedGuests(state.servers);
+  const guestTotal = guests.total === null ? 'Guests: —' : `${guests.total.toLocaleString('en-US')} guests`;
   const serverIds = result.servers.map(server => server.id);
   const settlementOnlyIds = new Set(state.settlementOnlyServers?.map(server => server.id));
   const allExpanded = allDisclosuresExpanded(serverIds, expandedServerIds);
@@ -94,7 +98,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
           onExpandAll={() => { setExpandedSections(new Set(sectionIds)); setExpandedServerIds(new Set(serverIds)); }}
           onCloseAll={() => { setExpandedSections(new Set()); setExpandedServerIds(new Set()); }} />
       </div>
-      <WorkspaceDisclosure title="Server tipout breakdown" icon={UsersRound} description={`${result.servers.length} servers · ${usd(result.servers.reduce((sum, server) => sum + server.supportPaidCents + server.transferOutCents, 0))} total outgoing`}
+      <WorkspaceDisclosure title="Server tipout breakdown" icon={UsersRound} description={`${result.servers.length} servers · ${guestTotal} · ${usd(result.servers.reduce((sum, server) => sum + server.supportPaidCents + server.transferOutCents, 0))} total outgoing`}
         className="settlement-checkouts" open={expandedSections.has('checkouts')} onToggle={() => toggleSection('checkouts')}
         action={expandedSections.has('checkouts') && <BulkDisclosureActions label="Tipout breakdown by server" ids={serverIds} expanded={expandedServerIds}
           onExpandAll={() => setExpandedServerIds(new Set(serverIds))}
@@ -112,6 +116,7 @@ export function Results({ state, result, onChange, onFinalize, onExport, onFix }
             >
               <ServerSettlementCard
                 server={server}
+                report={reportsById.get(server.id)}
                 assignments={byServer(result.assignments, server.id)}
                 {...serverTransferDetails(result.transfers, server.id)}
                 nameFor={nameFor}

@@ -207,6 +207,7 @@ export const Reports = ({ state, onChange, validationRequest }: ReportsProps) =>
             <WorkspaceGridItem
               key={server.id}
               id={`server-report-${server.id}`}
+              data-entry-scope="report"
               expanded={expandedServerIds.has(server.id)}
               mobileActive={activeServerId === server.id}
               tabIndex={-1}

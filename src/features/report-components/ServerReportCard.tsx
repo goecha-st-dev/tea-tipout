@@ -7,6 +7,7 @@ import { cents, usd } from '@/lib/money';
 import { CocktailExclusions } from './CocktailExclusions';
 import { ServerTipCalculator } from './ServerTipCalculator';
 import { ServerReportFields } from './ServerReportFields';
+import { ReportDictation } from './ReportDictation';
 
 interface ServerReportCardProps {
   server: ServerReport;
@@ -75,6 +76,7 @@ export const ServerReportCard = ({
           {expanded && <WorkspaceDisclosureToggle className="server-card-toggle server-card-collapse-top disclosure-compact no-print"
             title="" open={true} indicator="arrow"
             label={`Collapse ${server.name.trim() || `Server ${index + 1}`} report from top`} />}
+          {expanded && <ReportDictation server={server} index={index} splitByHours={splitByHours} onFieldChange={onFieldChange} />}
           {expanded && <Button variant="ghost" size="sm" className="server-clear-action no-print" onClick={onClearReport}>
             <RotateCcw size={16} aria-hidden="true" /> Clear report
           </Button>}
