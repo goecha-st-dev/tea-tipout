@@ -26,3 +26,9 @@ export function buildLabel(version: string, revision: string): string {
   const short = /^[a-f0-9]{40}$/i.test(revision) ? revision.slice(0, 8).toLowerCase() : 'local';
   return `v${version} · ${short}`;
 }
+
+/** SemVer-compatible build identity; does not bump the package or create tags. */
+export function prereleaseBuildId(version: string, environment: AppEnvironment, revision: string): string {
+  const sha = /^[a-f0-9]{40}$/i.test(revision) ? 'g' + revision.slice(0, 8).toLowerCase() : 'local';
+  return environment === 'production' ? `${version}+${sha}` : `${version}-${environment}.${sha}`;
+}
