@@ -52,3 +52,23 @@ test('dictation trigger shares the existing action row instead of adding report 
   assert.ok(control.includes('aria-label="Dictate"'));
   assert.ok(!control.includes('<div className="report-dictation-action'));
 });
+
+test('mixed word/digit dictation and cardinal decimals normalize to exact amounts', () => {
+  for (const [input, expected] of [
+    ['six thousand 720', '6720.00'], ['6 thousand seven hundred twenty', '6720.00'],
+    ['six thousand 7 hundred 20 dollars and 20 cents', '6720.20'],
+    ['six thousand seven hundred twenty point twenty', '6720.20'],
+    ['sixty seven hundred twenty dollars and twenty cents', '6720.20'],
+    ['67 hundred 20 dollars and 20 cents', '6720.20'],
+    ['one hundred 5 point oh five', '105.05'], ['five point twenty-five', '5.25'],
+    ['five point five', '5.50'], ['5 point 05', '5.05'],
+    ['one thousand twenty 5', '1025.00'], ['1 million', '1000000.00'],
+  ]) assert.equal(parseReportDictation(input, 'money'), expected, input);
+  for (const input of ['6 720', 'six 720', 'one two', '6 thousand 1000', '67 hundred thousand',
+    '6 thousand 0', 'six thousand hundred twenty', 'one hundred hundred', '5 point 123',
+    '5 point zero twenty', 'five point five six seven', '6 thousand and', '1 million 1',
+    '6 thousand 720 and 500 dollars']) assert.equal(parseReportDictation(input, 'money'), null, input);
+  assert.equal(parseReportDictation('1 hundred 5', 'quantity'), '105');
+  assert.equal(parseReportDictation('six point twenty-five hours', 'hours'), '6.25');
+  assert.equal(parseReportDictation('twenty four point oh one hours', 'hours'), null);
+});

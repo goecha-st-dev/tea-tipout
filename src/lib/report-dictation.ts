@@ -5,23 +5,33 @@ export type DictationValueKind = 'money' | 'quantity' | 'hours';
 const small = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
 const tens = ['twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 
+function digitToken(word: string): number {
+  if (/^[0-9]$/.test(word)) return Number(word);
+  const n = small.indexOf(word);
+  return n >= 0 && n <= 9 ? n : -1;
+}
+
 function underHundred(words: string[]): number | null {
   if (words.length === 1) {
-    const unit = small.indexOf(words[0] ?? '');
+    const token = words[0] ?? '';
+    if (/^\d{1,2}$/.test(token)) return Number(token);
+    const unit = small.indexOf(token);
     if (unit >= 0) return unit;
     const ten = tens.indexOf(words[0] ?? '');
     return ten >= 0 ? (ten + 2) * 10 : null;
   }
   const ten = tens.indexOf(words[0] ?? '');
-  const unit = small.indexOf(words[1] ?? '');
+  const unit = digitToken(words[1] ?? '');
   return words.length === 2 && ten >= 0 && unit > 0 && unit < 10 ? (ten + 2) * 10 + unit : null;
 }
 
-function underThousand(words: string[]): number | null {
-  if (words[1] !== 'hundred') return underHundred(words);
-  const head = small.indexOf(words[0] ?? '');
-  if (head <= 0 || head > 9) return null;
-  let rest = words.slice(2);
+function hundredGroup(words: string[], allowExtended = false): number | null {
+  if (words.length === 1 && /^\d{1,3}$/.test(words[0] ?? '')) return Number(words[0]);
+  const scale = words.indexOf('hundred');
+  if (scale === -1) return underHundred(words);
+  const head = underHundred(words.slice(0, scale));
+  if (head === null || head <= 0 || head > (allowExtended ? 99 : 9)) return null;
+  let rest = words.slice(scale + 1);
   if (!rest.length) return head * 100;
   if (rest[0] === 'and') rest = rest.slice(1);
   const tail = underHundred(rest);
@@ -34,17 +44,17 @@ function whole(raw: string): number | null {
     const n = Number(raw.replace(/,/g, ''));
     return Number.isSafeInteger(n) && n <= 1_000_000 ? n : null;
   }
-  if (raw === 'one million') return 1_000_000;
-  if (!/^[a-z]+(?:[ -][a-z]+)*$/.test(raw)) return null;
+  if (raw === 'one million' || raw === '1 million') return 1_000_000;
+  if (!/^(?:[a-z]+|\d+)(?:[ -](?:[a-z]+|\d+))*$/.test(raw)) return null;
   const words = raw.split(/[ -]/);
   const scale = words.indexOf('thousand');
-  if (scale === -1) return underThousand(words);
-  const head = underThousand(words.slice(0, scale));
+  if (scale === -1) return hundredGroup(words, true);
+  const head = hundredGroup(words.slice(0, scale));
   if (head === null || head === 0) return null;
   let tailWords = words.slice(scale + 1);
   if (!tailWords.length) return head * 1000;
   if (tailWords[0] === 'and') tailWords = tailWords.slice(1);
-  const tail = underThousand(tailWords);
+  const tail = hundredGroup(tailWords);
   return tail !== null && tail > 0 ? head * 1000 + tail : null;
 }
 
@@ -56,12 +66,19 @@ function decimalWords(raw: string): string | null {
   }
   if (parts.length !== 2) return null;
   const value = whole(parts[0] ?? '');
-  const fraction = (parts[1] ?? '').split(' ').map(word => {
-    const n = small.indexOf(word);
-    return n >= 0 && n <= 9 ? String(n) : /^\d{1,2}$/.test(word) ? word : '';
+  const fractionWords = (parts[1] ?? '').split(/[ -]/);
+  // Preserve explicitly spoken decimal digits (including leading zero).
+  const digits = fractionWords.map(word => {
+    const n = word === 'oh' ? 0 : digitToken(word);
+    return n >= 0 ? String(n) : /^\d{2}$/.test(word) ? word : '';
   });
-  if (value === null || fraction.some(digit => !digit) || !/^\d{1,2}$/.test(fraction.join(''))) return null;
-  return String(value) + '.' + fraction.join('');
+  let fraction = digits.every(Boolean) && /^\d{1,2}$/.test(digits.join('')) ? digits.join('') : null;
+  // A cardinal fraction such as "point twenty-five" also means .25.
+  if (fraction === null) {
+    const n = underHundred(fractionWords);
+    if (n !== null && n >= 10) fraction = String(n);
+  }
+  return value === null || fraction === null ? null : String(value) + '.' + fraction;
 }
 
 /** Accept only complete, bounded transcripts and reuse financial/domain validators. */
